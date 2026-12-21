@@ -26,6 +26,7 @@ Einstellung in `werkzeug/cloudflare/wrangler.toml` (Name `kenilzia-mp`, Durable 
 2. Am PC im Projektordner: `cd werkzeug/cloudflare`, dann `npx wrangler login` (Browser öffnet sich, „Allow“), dann `npx wrangler deploy`.
 3. Beim ersten Mal fragt Cloudflare nach einer workers.dev-Unteradresse: einen Namen wählen.
 4. Am Ende steht die Adresse da, etwa `https://kenilzia-mp.<name>.workers.dev`. Im Spiel als Vermittler: `wss://kenilzia-mp.<name>.workers.dev/mp` (oder Claude trägt sie fest ein).
+5. Eingetragen: `wss://kenilzia-mp.kevin-friebel.workers.dev/mp` steht fest als `MPRELAY` in js/net.js. Im Spiel unter „Technik“ lässt er sich überschreiben.
 
 Noch offen: Kurznachrichten und Zeichen auf der Karte, Aufgaben für zwei.
 

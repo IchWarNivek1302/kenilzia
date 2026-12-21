@@ -5,7 +5,9 @@
 //  Gastgeber → Gast: willkommen {pl,s}, stand {d,full}, antw {k,r}, takt {eff,w,pause}, enc {list}, ankunft {sid}, meld {text}
 const MP={on:false,host:false,ws:null,id:0,room:"",name:"",pl:0,peers:new Map(),wish:new Map(),wait:new Map(),k:0,snap:{},hold:false,full:0,tick:0,eff:.1,act:0,pause:null,note:"",mode:"koop"};
 const MPCOL=["#f0b429","#4fc3f7","#9ccc65","#ef6c9a"];
-const mpUrl=()=>{try{const u=localStorage.getItem("kz-mp-url");if(u)return u}catch{}return location.protocol==="http:"?"ws://"+location.host+"/mp":""};
+// Fester Vermittler auf Cloudflare (werkzeug/cloudflare-worker.js)
+const MPRELAY="wss://kenilzia-mp.kevin-friebel.workers.dev/mp";
+const mpUrl=()=>{try{const u=localStorage.getItem("kz-mp-url");if(u)return u}catch{}return location.protocol==="http:"?"ws://"+location.host+"/mp":MPRELAY};
 const mpCode=()=>Array.from({length:5},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
 const mpSend=o=>{if(MP.ws?.readyState===1)MP.ws.send(JSON.stringify(o))};
 const mpName=pl=>pl===MP.pl?"Du":S.players?.[pl]?.name||"Mitspieler";
@@ -168,7 +170,7 @@ ${famPactHtml()}
   <p id="mpst"></p><div class="row"><button class="danger" id="mpend">Mehrspieler beenden</button><button id="mpok">Schließen</button></div>`
  :`<h2>Mehrspieler</h2><p>Zu zweit in derselben Welt. Einer ist Gastgeber und rechnet die Welt, der andere tritt mit dem Raum-Code bei.</p>
   <label class="ph">Dein Name <input id="mpname" maxlength="24" value="${nm}" style="width:100%"></label>
-  <label class="ph">Vermittler <input id="mpurl" value="${mpUrl()}" placeholder="wss://…/mp" style="width:100%"></label>
+  <details><summary>Technik</summary><label class="ph">Vermittler <input id="mpurl" value="${mpUrl()}" placeholder="wss://…/mp" style="width:100%"></label></details>
   <h3>Eröffnen</h3><label class="ph">Spielart <select id="mpmode"><option value="zwei">Zwei Familien: jeder mit eigener Kasse</option><option value="koop">Koop: eine Familie, eine Kasse</option></select></label>
   <p><small>Dein Mitspieler bekommt eine eigene Heimat mit Kontor und Schiff. Bei zwei Familien hat er dazu eigene 10.000 Taler, eigene Aufgaben und eigenen Ruf. Lernaufgaben gibt es im Mehrspieler nicht.</small></p>
   <label class="homepick">Deine Heimat (neues Spiel) <select id="mphhome">${homes}</select></label>
