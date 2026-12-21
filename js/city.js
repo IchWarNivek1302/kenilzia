@@ -152,7 +152,7 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  for(const o of P.objs){if(crowds(o.i,o.j,o.img))continue;const x=X(o.i,o.j),y=Y(o.i,o.j)+TH/2,w=(o.big?TW*1.9:TW*(o.w||1.02))*(o.deco?.62:1);
   if(hideLots&&o.found!=null)continue;
   if(o.found!=null&&!has(t,o.found)){if((S.fwork[t]||[]).some(f=>f.i===o.found))add(o.i,o.j,spr("bau/bau2",x,y,TW)+pin(x,y-TW*1.1,FOUND[o.found][0]+" im Bau","site"));continue}
-  if(o.lot!=null){if(o.lot>=plots(t)){add(o.i,o.j,spr(CHOUSES[(o.lot*7+t)%CHOUSES.length],x,y,TW*1.02));continue}const l=S.lots[t][o.lot];if(hideLots&&l)continue;
+  if(o.lot!=null){if(o.lot>=plots(t)||!S.lots[t][o.lot]&&lotTaken(t,o.lot)){add(o.i,o.j,spr(CHOUSES[(o.lot*7+t)%CHOUSES.length],x,y,TW*1.02));continue}const l=S.lots[t][o.lot];if(hideLots&&l)continue;
    if(!l){const art=spr("bau/bauplatz",x,y,TW*.95);if(!lotsOk){add(o.i,o.j,art);continue}const ok=!buildRight(t,"h");
     add(o.i,o.j,hitBox("lot","Bauplatz "+(o.lot+1),x-TW/2,y-TH*1.1,TW,TH*1.1,art+`<g transform="translate(${x} ${y-TH*.9})"><rect x="-18" y="-14" width="36" height="26" rx="6" fill="${ok?"#2f8a4b":"#8f8577"}"/><text y="6" text-anchor="middle" class="lotno">${o.lot+1}</text></g>`,`data-lot="${o.lot}"`));continue}
    if(l.end){const k=clamp((S.t-(l.b??S.t-1))/Math.max(1,l.end-(l.b??l.end-1)),0,1);add(o.i,o.j,hitBox("lot","Baustelle",x-TW/2,y-TW*1.2,TW,TW*1.2,spr("bau/bau"+(1+Math.min(2,Math.floor(k*3))),x,y,TW)+person(x-20,y-10,"#6b3a7a","work")+pin(x,y-TW*1.35,`Fertig am ${dstr(l.end)}`,"site"),`data-lot="${o.lot}"`));continue}

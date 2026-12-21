@@ -421,7 +421,7 @@ const FOUND=[["Brunnen",2500,0,"Frisches Wasser: Die Stadt wächst schneller."],
 const SALARY=60,SAFE=330;
 // Bauplätze: fest verteilt in der Stadt, jeder trägt genau ein Bauwerk (Wohnhaus, Betrieb oder Spital)
 const plots=t=>Math.min(30,6+Math.floor(S.pop[t]/1200)+4*(S.wide[t]||0)),usedPlots=t=>(S.lots[t]||[]).filter(Boolean).length;
-const freeLot=t=>{const a=S.lots[t];for(let j=0;j<plots(t);j++)if(!a[j])return j;return -1};
+const freeLot=t=>{const a=S.lots[t];for(let j=0;j<plots(t);j++)if(!a[j]&&!lotTaken(t,j))return j;return -1};
 // Bauen: Bauzeit in Tagen und Baustoffe [Holz, Ziegel]. Fehlendes kauft der Baumeister auf dem Markt.
 const BAUREP=10,BUILD={h:[[8,8,4],[16,16,14],[26,26,28]],b:[12,14,8],f:[[15,4,14],[20,22,6],[35,10,36],[20,18,26],[40,10,70]]};
 const bplan=(w,i)=>w==="b"?BUILD.b:BUILD[w][i];
@@ -449,22 +449,22 @@ const has=(t,i)=>S.found[t].includes(i),mayor=t=>!!S.mayor?.includes(t);
 // Bürgermeister: Verdienste für die Stadt, erledigte Aufträge, Wahl. Stimmen kaufen geht, kann aber auffliegen.
 const MERIT=60,VOTEREP=40,VOTEJOBS=2,VOTERANK=3,CAMPAIGN=500,VOTEDAYS=30;
 const merit=(t,x)=>{S.merit[t]=Math.max(0,(S.merit[t]||0)+x)};
-const voteNeed=t=>[[`Verdienste ${Math.floor(S.merit[t]||0)} von ${MERIT}`,(S.merit[t]||0)>=MERIT],[`Ansehen ${Math.floor(S.rep[t])} von ${VOTEREP}`,S.rep[t]>=VOTEREP],[`Aufträge des Rathauses ${S.jobsDone[t]||0} von ${VOTEJOBS}`,(S.jobsDone[t]||0)>=VOTEJOBS],[`Rang ${RANKS[VOTERANK][0]}`,S.rank>=VOTERANK]];
+const voteNeed=t=>[...(otherMayor(t)?[[`Das Amt ist besetzt (${otherMayor(t).famName||"andere Familie"})`,false]]:[]),[`Verdienste ${Math.floor(S.merit[t]||0)} von ${MERIT}`,(S.merit[t]||0)>=MERIT],[`Ansehen ${Math.floor(S.rep[t])} von ${VOTEREP}`,S.rep[t]>=VOTEREP],[`Aufträge des Rathauses ${S.jobsDone[t]||0} von ${VOTEJOBS}`,(S.jobsDone[t]||0)>=VOTEJOBS],[`Rang ${RANKS[VOTERANK][0]}`,S.rank>=VOTERANK]];
 const voteCost=t=>Math.round(S.pop[t]/5/100)*100+500,oppScore=t=>60+S.pop[t]/150,myScore=t=>(S.merit[t]||0)+S.rep[t]/2+(S.vote[t]?.buy||0);
 const winP=t=>clamp((myScore(t)/(myScore(t)+oppScore(t))*1.25-.1)*fearVote(),.05,.95);
 function runFor(t){if(fearOffice("mayor")||mayor(t)||S.vote[t]||banned(t)||!atTown(t)||S.gold<CAMPAIGN||!voteNeed(t).every(x=>x[1]))return false;postGold("Wahlkampf",-(CAMPAIGN));S.vote[t]={end:S.t+VOTEDAYS,buy:0,n:0};ev("kandidatur",t);say(`Du trittst in ${T[t][0]} zur Wahl an. Gewählt wird am ${dstr(S.vote[t].end)}.`);return true}
 function buyVotes(t){const v=S.vote[t],c=voteCost(t);if(!v||S.gold<c)return false;postGold("Wahlkampf",-(c));v.n++;
  if(R()<.06*v.n){delete S.vote[t];fame(t,-25);merit(t,-20);S.ban[t]=Math.max(S.ban[t]||0,S.t+60);say(`Skandal in ${T[t][0]}! Gekaufte Stimmen fliegen auf. Deine Kandidatur ist geplatzt, und man jagt dich aus der Stadt.`);return"caught"}v.buy+=20;return true}
 function elections(){if(supply(HOME)>=.8)ev("versorgt",HOME);for(const k in S.vote){const t=+k,v=S.vote[t];if(v.end>S.t)continue;delete S.vote[t];
-  if(R()<winP(t)){S.mayor.push(t);fame(t,10);ev("gewaehlt",t);say(`Die Bürger von ${T[t][0]} wählen dich zum Bürgermeister! ${SALARY} Taler Amtsgehalt am Tag, Stiftungen zum halben Preis, und du baust Türme.`)}else{merit(t,-15);say(`Die Wahl in ${T[t][0]} geht knapp verloren. Mehr Verdienste helfen beim nächsten Mal.`)}}
+  if(!otherMayor(t)&&R()<winP(t)){S.mayor.push(t);fame(t,10);ev("gewaehlt",t);say(`Die Bürger von ${T[t][0]} wählen dich zum Bürgermeister! ${SALARY} Taler Amtsgehalt am Tag, Stiftungen zum halben Preis, und du baust Türme.`)}else{merit(t,-15);say(`Die Wahl in ${T[t][0]} geht knapp verloren. Mehr Verdienste helfen beim nächsten Mal.`)}}
  for(const t of [...S.mayor])if(S.rep[t]<20){S.mayor=S.mayor.filter(x=>x!==t);say(`Die Bürger von ${T[t][0]} haben genug: Du bist als Bürgermeister abgewählt.`)}}
 /* Eldermann der Hanse: höchstes Amt, nur für Bürgermeister, sitzt in der Hansehauptstadt S.hanse */
 const ELDERPAY=250,ELDERCOST=8000,ELDERDAYS=60;
-const elderNeed=()=>{const h=S.hanse;return[[`Bürgermeister in mindestens 2 Städten (${S.mayor.length})`,S.mayor.length>=2],[`Rang ${RANKS[5][0]}`,S.rank>=5],[`Ansehen in ${T[h][0]} ${Math.floor(S.rep[h])} von 70`,S.rep[h]>=70],[`Verdienste in ${T[h][0]} ${Math.floor(S.merit[h]||0)} von 120`,(S.merit[h]||0)>=120]]};
+const elderNeed=()=>{const h=S.hanse;return[...(S.elder?.who!=null&&S.elder.who!==(S.fi||0)?[[`Das Amt ist besetzt (${S.elder.name})`,false]]:[]),[`Bürgermeister in mindestens 2 Städten (${S.mayor.length})`,S.mayor.length>=2],[`Rang ${RANKS[5][0]}`,S.rank>=5],[`Ansehen in ${T[h][0]} ${Math.floor(S.rep[h])} von 70`,S.rep[h]>=70],[`Verdienste in ${T[h][0]} ${Math.floor(S.merit[h]||0)} von 120`,(S.merit[h]||0)>=120]]};
 const elderP=()=>clamp((S.elderPlus||0)+.15+.12*(S.mayor.length-2)+(S.rep[S.hanse]-70)/300+(S.merit[S.hanse]-120)/1200,.1,.6);
-function runElder(){if(fearOffice("elder")||S.elder.me||S.elder.vote||!atTown(S.hanse)||S.gold<ELDERCOST||!elderNeed().every(x=>x[1]))return false;postGold("Wahlkampf",-(ELDERCOST));ev("elderbewerbung");S.elder.vote=S.t+ELDERDAYS;say(`Du bewirbst dich als Eldermann der Hanse. Die Bürgermeister stimmen am ${dstr(S.elder.vote)} ab.`);return true}
-function elderDay(){const e=S.elder;if(e.me)ev("eldertag");if(!S.nests.length)ev("ohnenest");if(e.vote&&e.vote<=S.t){delete e.vote;if(R()<elderP()){e.me=true;e.since=S.t;fame(S.hanse,20);say(`Die Hanse wählt dich zum Eldermann! ${ELDERPAY} Taler am Tag, Aufträge der Hanse zahlen mehr, und in jeder Stadt achtet man dich.`)}else{merit(S.hanse,-40);say(`Die Bürgermeister wählen ${e.name} wieder zum Eldermann. Vielleicht beim nächsten Mal.`)}}
- if(e.me&&(S.mayor.length<1||S.rep[S.hanse]<45)){e.me=false;e.name=pick(CVN)+" "+pick(CNN);say(`Die Hanse setzt dich als Eldermann ab. Neuer Eldermann ist ${e.name}.`)}
+function runElder(){if(fearOffice("elder")||S.elder.me||S.elder.who!=null&&S.elder.who!==(S.fi||0)||S.elder.vote||!atTown(S.hanse)||S.gold<ELDERCOST||!elderNeed().every(x=>x[1]))return false;postGold("Wahlkampf",-(ELDERCOST));ev("elderbewerbung");S.elder.vote=S.t+ELDERDAYS;say(`Du bewirbst dich als Eldermann der Hanse. Die Bürgermeister stimmen am ${dstr(S.elder.vote)} ab.`);return true}
+function elderDay(){const e=S.elder;if(e.me)ev("eldertag");if(!S.nests.length)ev("ohnenest");if(e.vote&&e.vote<=S.t){delete e.vote;if(!(e.who!=null&&e.who!==(S.fi||0))&&R()<elderP()){e.me=true;e.since=S.t;if(S.fams){e.who=S.fi;e.name=S.famName||e.name}fame(S.hanse,20);say(`Die Hanse wählt dich zum Eldermann! ${ELDERPAY} Taler am Tag, Aufträge der Hanse zahlen mehr, und in jeder Stadt achtet man dich.`)}else{merit(S.hanse,-40);say(`Die Bürgermeister wählen ${e.name} wieder zum Eldermann. Vielleicht beim nächsten Mal.`)}}
+ if(e.me&&(S.mayor.length<1||S.rep[S.hanse]<45)){e.me=false;delete e.who;e.name=pick(CVN)+" "+pick(CNN);say(`Die Hanse setzt dich als Eldermann ab. Neuer Eldermann ist ${e.name}.`)}
  if(e.me&&Math.floor(S.t)%30===0)T.forEach((_,t)=>{S.rep[t]=Math.min(100,S.rep[t]+.5)})}
 /* Gerüchte in der Schenke: billig, ungenau */
 const TIPCOST=[60,120];
@@ -503,7 +503,7 @@ const rentSpan=i=>[HOUSE[i][2]*RENT[0][1]*.6,HOUSE[i][2]*RENT[4][1]];
 function rentMood(){T.forEach((_,t)=>{const n=sum(S.homes[t]);if(!n)return;const lv=rentLv(t),m=Math.round(rentOf(t));fame(t,RENT[lv][3]*Math.min(1.5,.5+n*.25));ev("miete",t,null,m);if(lv>=3)ev("hochmiete",t,null,m);if(lv<=1)ev("niedrigtag",t)})}
 const foundCost=(t,i)=>patronCost(FOUND[i][1]*(mayor(t)?.5:1));
 const safe=(x,y)=>S.found.some((a,t)=>a.includes(2)&&Math.hypot(T[t][1]-x,T[t][2]-y)<SAFE);
-const lotOk=(t,lot)=>lot>=0&&lot<plots(t)&&!S.lots[t][lot];
+const lotOk=(t,lot)=>lot>=0&&lot<plots(t)&&!S.lots[t][lot]&&!lotTaken(t,lot);
 function buildHouse(t,i,lot=freeLot(t)){const H=HOUSE[i];if(S.rank<H[3]||buildRight(t,"h")||!lotOk(t,lot)||S.gold<H[1]+matCost(t,"h",i))return false;return startWork(t,"h",i,lot,H[1])}
 const dropLot=(t,w,i)=>{const a=S.lots[t],j=a.findIndex(l=>l&&l.w===w&&l.i===i&&!l.end);if(j>=0)a[j]=null};
 function improveHouse(t,lot){
@@ -886,12 +886,14 @@ function htagWhy(){if(!S.htag||S.htag.done)return"Kein Hansetag angesetzt";if(S.
 function vote(k,v){const w=htagWhy();if(w)return w;if(!S.htag.ag.includes(k))return"Nicht auf der Tagesordnung";S.htag.vote[k]=v;ev("htagstimme");return""}
 // Als Eldermann darfst du einen Punkt der Tagesordnung tauschen (einmal)
 function swapAgenda(k,n){const h=S.htag;if(!S.elder?.me)return"Nur der Eldermann bestimmt die Tagesordnung.";if(!h||h.done||h.swapped)return"Geht nicht mehr.";if(!h.ag.includes(k)||h.ag.includes(n)||!LAWS[n])return"Geht nicht.";h.ag[h.ag.indexOf(k)]=n;h.swapped=true;if(n==="embargo")h.emb=pick(T.map((_,i)=>i).filter(i=>i!==HOME&&i!==S.hanse));delete h.vote[k];return""}
-function tally(k){const mine=new Set(myVotes()),my=S.htag.vote[k]||0;let yes=0,no=0;T.forEach((_,t)=>{const v=mine.has(t)&&my?my:townVote(t,k);if(v>0)yes++;else no++});return[yes,no]}
+function famVotes(){const out=[];famEach(()=>out.push({set:new Set(myVotes()),vote:{...S.htag.vote}}));return out}
+function tally(k,others=famVotes()){const all=[{set:new Set(myVotes()),vote:S.htag.vote},...others];let yes=0,no=0;
+ T.forEach((_,t)=>{const vs=[...new Set(all.filter(o=>o.set.has(t)&&o.vote[k]).map(o=>o.vote[k]))],v=vs.length===1?vs[0]:townVote(t,k);if(v>0)yes++;else no++});return[yes,no]}
 function htagDay(){if(!S.htag||S.htag.done&&S.t>S.htag.d+1)S.htag=htagNew();const h=S.htag;
- if(!h.said&&S.t>=h.d-HTAGSOON){h.said=true;say(`In ${HTAGSOON} Tagen ist Hansetag in ${T[S.hanse??10][0]}. Auf der Tagesordnung: ${h.ag.map(k=>LAWS[k][0]+(k==="embargo"?` gegen ${T[h.emb][0]}`:"")).join(", ")}. Abstimmen im Kontorbuch unter Lage.`)}
- if(!h.done&&S.t>=h.d){h.done=true;const out=[];for(const k of h.ag){const[y,n]=tally(k),pass=y>n;if(pass){S.laws[k]={until:h.d+HTAGT,t:k==="embargo"?h.emb:undefined};}else if(S.laws[k])delete S.laws[k];out.push(`${LAWS[k][0]}${k==="embargo"?` gegen ${T[h.emb][0]}`:""}: ${pass?"angenommen":"abgelehnt"} (${y} zu ${n})`);
+ if(!h.said&&S.t>=h.d-HTAGSOON){h.said=true;const say0=say;famEach(()=>say0(`In ${HTAGSOON} Tagen ist Hansetag. Abstimmen im Kontorbuch unter Lage.`));say(`In ${HTAGSOON} Tagen ist Hansetag in ${T[S.hanse??10][0]}. Auf der Tagesordnung: ${h.ag.map(k=>LAWS[k][0]+(k==="embargo"?` gegen ${T[h.emb][0]}`:"")).join(", ")}. Abstimmen im Kontorbuch unter Lage.`)}
+ if(!h.done&&S.t>=h.d){h.done=true;const out=[],fv=famVotes();for(const k of h.ag){const[y,n]=tally(k,fv),pass=y>n;if(pass){S.laws[k]={until:h.d+HTAGT,t:k==="embargo"?h.emb:undefined};}else if(S.laws[k])delete S.laws[k];out.push(`${LAWS[k][0]}${k==="embargo"?` gegen ${T[h.emb][0]}`:""}: ${pass?"angenommen":"abgelehnt"} (${y} zu ${n})`);
   const my=h.vote[k];if(my&&(my>0)===pass){ev("gesetz");maLaw(k,my)}}
-  ev("hansetag");say(`Hansetag in ${T[S.hanse??10][0]}: ${out.join("; ")}.`)}}
+  ev("hansetag");const msg=`Hansetag in ${T[S.hanse??10][0]}: ${out.join("; ")}.`;say(msg);famEach(()=>say(msg))}}
 // Der Vorstoß: ein Geleitzug der Hanse wartet in Kobenhavn, drei Piraten jagen ihn. Nur selbst gesteuert, mindestens zwei eigene Schiffe.
 const VORT=14,VORBONUS=2000;
 function vorWhy(s){if(!S.vor)return"Kein Auftrag";if(s.at!==S.vor.t)return`Der Geleitzug wartet in ${T[S.vor.t][0]}.`;if((S.vor.cool||0)>S.t)return"Die Händler warten noch auf frische Mannschaft.";if(flock(s).length<1)return"Du brauchst mindestens zwei Schiffe im Verband.";return convWhy(s)}
@@ -1263,7 +1265,7 @@ function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:neare
   const most=Math.min(3,1+Math.floor((S.t-p0)/360)+Math.floor(S.rank/4));if(S.pir.length<most&&S.t>=(S.calm||0)&&R()<.015*dif("pir")*(lawOn("flotte")?.5:1))spawnPirate()}
  if(day%4===0&&!FAMX){for(const n of S.nests)if(!n.found)n.hint=hintOf(n)}
  if(!FAMX)S.houses.forEach(h=>h.w=Math.round(h.w*(1.0022+(houseRep(h)-50)*.000025+(R()-.5)*.008)));
- S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();checkRank();yearDay();honDay();bitDay();gvDay();maDay();if(!FAMX){legendDay();houseUpDay()}warDay();echoDay();famDay();if(S.fear)S.fear=Math.max(0,S.fear-.03);unsealLetters(S);taleDay();if(!FAMX)fairDay();monoDay();blockDay();if(!FAMX)hungerDay();pestDay();if(!FAMX){houseDay();htagDay();trafficDay()}xDay();xPostDay()}
+ S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();checkRank();yearDay();honDay();bitDay();gvDay();maDay();if(!FAMX){legendDay();houseUpDay()}warDay();echoDay();famDay();if(S.fear)S.fear=Math.max(0,S.fear-.03);unsealLetters(S);taleDay();if(!FAMX)fairDay();monoDay();blockDay();if(!FAMX)hungerDay();pestDay();houseDay();if(!FAMX){htagDay();trafficDay()}xDay();xPostDay()}
 // Zeit vorrücken; liefert Meldungen, auf die der Spieler reagieren muss: {s} wartet auf Befehl, {s,p} Piratenbegegnung
 function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
  for(const s of[...S.ships])if(moving(s)&&!s.fight&&!(s.lead&&S.ships.some(x=>x.id===s.lead))){const end=move(s,d),got=end&&s.at<0&&salvage(s);if(!end)continue;if(s.at<0){if(s.chase)continue;findLogbook(s);if(!got)say(`Die ${s.name} liegt auf See vor Anker.`);out.push({s});continue}
@@ -2426,12 +2428,22 @@ function handOver(){const w=handWhy();if(w)return w;const k=heir(),F=S.fam;F.gen
 // die anderen in S.fams[i]. famUse(i) tauscht. advanceAll rechnet die Welt einmal (Familie 0) und jede weitere Familie ohne Welt (FAMX).
 const FAMW=new Set(["v","world","t","nid","stock","loot","storms","pir","nests","ev","yard","tow","wide","fest","pop","sail","wind","houses","riv","laws","offers","hanse","elder","tav","tav3","capInit","trf","pirNerf","lootNext","wallInit","ylv","yup","hbuild","leg","htag","map","diff","calm","players","fams","fi","fmode","careerCityName","hunger","wst","rigs"]);
 let FAMX=false;
-function famUse(i){if(!S.fams||i==null||i===S.fi||!S.fams[i])return;const keep={};for(const k of Object.keys(S))if(!FAMW.has(k)){keep[k]=S[k];delete S[k]}
- S.fams[S.fi]=keep;Object.assign(S,S.fams[i]);S.fams[i]=null;S.fi=i;HOME=S.home}
+// In der Welt liegen auch Teile, die je Familie verschieden sind: Stimmung der Häuser (HREL), Eldermann (me, vote, since), eigene Stimmen am Hansetag.
+const HREL=["mood","ally","feud","gift"];
+const famRel=()=>({hrel:(S.houses||[]).map(h=>Object.fromEntries(HREL.map(k=>[k,h[k]]))),erel:{me:!!S.elder?.me,vote:S.elder?.vote,since:S.elder?.since},hvote:S.htag?{d:S.htag.d,v:S.htag.vote}:null});
+function famRelSet(f){(S.houses||[]).forEach((h,j)=>{const r=f.hrel?.[j]||{mood:0,ally:false,feud:false,gift:-99};for(const k of HREL)h[k]=r[k]});
+ if(S.elder){const e=f.erel||{};S.elder.me=!!e.me;if(e.vote!=null)S.elder.vote=e.vote;else delete S.elder.vote;if(e.since!=null)S.elder.since=e.since;else delete S.elder.since}
+ if(S.htag)S.htag.vote=f.hvote&&f.hvote.d===S.htag.d?f.hvote.v||{}:{};delete S.hrel;delete S.erel;delete S.hvote}
+function famUse(i){if(!S.fams||i==null||i===S.fi||!S.fams[i]||S.fams[i].lite)return;const keep={};for(const k of Object.keys(S))if(!FAMW.has(k)){keep[k]=S[k];delete S[k]}
+ Object.assign(keep,famRel());S.fams[S.fi]=keep;Object.assign(S,S.fams[i]);famRelSet(S);S.fams[i]=null;S.fi=i;HOME=S.home}
+// Die anderen Familien (vollständig, nur beim Gastgeber; beim Gast nur Schiffe, Bauplätze und Ämter: lite)
+const famOthers=()=>S.fams?S.fams.filter((f,i)=>f&&i!==S.fi):[];
+function famEach(fn){if(!S.fams)return;const me=S.fi;for(let i=0;i<S.fams.length;i++){if(i===me||!S.fams[i]||S.fams[i].lite)continue;famUse(i);try{fn(i)}finally{famUse(me)}}}
+const otherMayor=t=>famOthers().find(f=>f.mayor?.includes(t)),lotTaken=(t,j)=>famOthers().some(f=>f.lots?.[t]?.[j]);
 // Neue Familie mit eigener Heimat, Kontor, Schiff und 10.000 Talern. Ihre Schiffe bekommen neue ids aus der gemeinsamen Zählung.
 function famNew(name,home){const old=S,h0=HOME;fresh(home);const fam={};for(const k of Object.keys(S))if(!FAMW.has(k))fam[k]=S[k];S=old;HOME=h0;
  const ids={};for(const s of fam.ships){ids[s.id]=S.nid;s.id=S.nid++}for(const c of fam.caps||[])if(c.ship!=null)c.ship=ids[c.ship]??c.ship;
- fam.gold=10000;fam.cash=[];fam.offers=undefined;delete fam.offers;fam.famName=name;return fam}
+ fam.gold=10000;fam.cash=[];fam.offers=undefined;delete fam.offers;fam.famName=name;fam.hrel=null;fam.erel={me:false};return fam}
 function famInit(){if(S.fams)return;S.fams=[null];S.fi=0;S.fmode="zwei"}
 function famAdd(name,home){famInit();const fam=famNew(name,T[home]?home:HOME),i=S.fams.length;for(const s of fam.ships)s.pl=i;S.fams.push(fam);return i}
 const famShips=()=>S.fams?S.fams.flatMap((f,i)=>i===S.fi||!f?[]:f.ships.map(s=>Object.assign(s,{pl:s.pl??i}))):[];

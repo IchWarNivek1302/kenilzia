@@ -15,6 +15,12 @@ function sailTo(d,fast){const s=ship();if(s.lead){cur=S.ships.indexOf(convLead(s
 const dotAt=(X,Y)=>T.findIndex(([,x,y])=>Math.hypot((x-V.x)*V.z-X,(y-V.y)*V.z-Y)<13);
 const rivName=r=>{const i=r.id??S.riv.indexOf(r);return CVN[(i*7+3)%CVN.length]+" "+CNN[(i*5+1)%CNN.length]};
 // Kleines Fenster für fremde Schiffe: wer, wie stark, wie viel Ladung (nicht welche)
+// Schiff einer anderen Familie (zwei Familien): wie ein fremder Händler, ohne Angriff
+function famShipBox(X,Y,v){const all=famShips().filter(o=>o.id===v.id||o.lead===v.id),f=S.fams?.[v.pl],cap=sum(all.map(o=>o.cap||KINDS[o.k][1])),ld=sum(all.map(o=>sum(o.hold||[])));
+ put($("foe"),`<button class="x" aria-label="Schließen" data-foex>×</button><h4>${v.name}</h4><small>Handelshaus ${f?.famName||""}</small>
+ <dl><dt>Güte</dt><dd>${gradeTag(grade(v))}</dd><dt>Schiff</dt><dd>${KINDS[v.k][0]}${all.length>1?`, Verband aus ${all.length} Schiffen`:""}</dd><dt>Mannschaft</dt><dd>${sum(all.map(o=>o.crew||0))} Mann</dd><dt>Ladung</dt><dd>${ld<=0?"leer":ld<cap*.3?"wenig":ld<cap*.7?"halb voll":"voll beladen"}</dd></dl>
+ ${all.length>1?`<ol class="conv">${all.map(o=>`<li><b>${KINDS[o.k][0]}</b> <span class="grade ${grade(o)>100?"good":grade(o)<100?"bad":""}">${grade(o)}</span><br>${guns(kLv(armPow(o)+(o.crew||0)),"foe")}</li>`).join("")}</ol>`:""}<small>Ein Handelshaus wie die anderen. Angreifen geht nicht.</small>`);
+ const el=$("foe"),W=innerWidth,H=innerHeight,r=cv.getBoundingClientRect();el.hidden=false;el.style.left=Math.min(W-260,Math.max(8,r.left+X+16))+"px";el.style.top=Math.min(H-el.offsetHeight-8,Math.max(60,r.top+Y-40))+"px";clearTimeout(foeBox.t);foeBox.t=setTimeout(()=>el.hidden=true,9000)}
 // Fremder Verband: jedes Schiff einzeln mit Art, Güte, Stärke als Kanonen und geschätzter Ladung
 function convList(o){const all=[o,...o.esc],hold=rivHold(o),ld=o.n||0;
  return`<ol class="conv">${all.map((e,i)=>{const role=i===0?"Führung":e.cargo?"Frachter":"Wache",c=i===0||e.cargo?escHold(e):0,fass=hold&&ld>0&&c?Math.round(ld*c/hold/5)*5||1:0;
@@ -62,6 +68,7 @@ cv.onpointerup=e=>{drop();$("foe").hidden=true;if(!pts.delete(e.pointerId)||move
  if(!lb&&i>=0){cur=i;carUI("sichtkreis");open(-1);return}
  const pi=S.pir.find(p=>sighted(p)&&Math.hypot(p.x-x,p.y-14-y)<Math.max(30,24/V.z));if(pi&&t<0){foeBox(X,Y,pi,true);seeShow={id:pi.id,until:performance.now()+7000};dirty=true;return}
  const rv=S.riv.find(r=>{if(r.at>=0)return false;const p=pos(r);return Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z)});if(rv&&t<0){foeBox(X,Y,rv,false);return}
+ const fv=famShips().find(v=>{if(v.at>=0||v.away||v.lead!=null)return false;const p=pos(v);return Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z)});if(fv&&t<0){famShipBox(X,Y,fv);return}
  if(t>=0){const own=S.ships.findIndex(v=>v.at===t);if(own>=0&&ship().at!==t)cur=own;if(sheet)shut();enterTown(t);return}
  if(dbl){mark=null;zoom(1.7,X,Y);draw(true);return}
  const sp=seaAt(X,Y);

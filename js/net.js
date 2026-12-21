@@ -13,8 +13,8 @@ const mpOwner=s=>s?.pl??0;
 const mpGuest=()=>MP.on&&!MP.host;
 // Zwei Familien: beim Gastgeber kurz die Familie eines Mitspielers einsetzen (famUse in logic.js), danach zurück
 function mpRun(pl,fn){if(!S.fams||pl==null)return fn();const me=S.fi;famUse(pl);try{return fn()}finally{famUse(me)}}
-// Sicht eines Mitspielers: seine Familie aktiv, von den anderen nur Name, Heimat, Kasse und Schiffe
-function mpAs(pl,fn){return mpRun(pl,()=>{if(!S.fams)return fn();const real=S.fams;S.fams=real.map(f=>f&&{famName:f.famName,home:f.home,gold:f.gold,ships:f.ships});try{return fn()}finally{S.fams=real}})}
+// Sicht eines Mitspielers: seine Familie aktiv, von den anderen nur Name, Heimat, Schiffe, Bauplätze und Ämter (keine Kasse)
+function mpAs(pl,fn){return mpRun(pl,()=>{if(!S.fams)return fn();const real=S.fams;S.fams=real.map(f=>f&&{lite:1,famName:f.famName,home:f.home,ships:f.ships,lots:f.lots,mayor:f.mayor});try{return fn()}finally{S.fams=real}})}
 function mpTo(id,p,full){mpAs(p.pl,()=>{const d=mpDiff(full,p.snap);if(Object.keys(d).length)mpSend({an:id,typ:"stand",d,full:full?1:0})})}
 
 // Stand als Änderung: je oberstem Feld nur geänderte Einträge (zwei Ebenen tief)
@@ -63,7 +63,7 @@ function mpPush(){for(const[id,p]of MP.peers)mpTo(id,p,false)}
 function mpEvents(w){mpPush();
  for(const e of w){const s=e.s,pl=S.fams&&e.f!=null?e.f:mpOwner(s);
   if(e.p||e.n||e.r){mpRun(pl,()=>{for(const m of members(s))m.fight=true});const x=e.p||e.n||e.r;x.fight=true;
-   mpSlow(`${e.p?"Piraten":e.n?"Ein Versteck":"Eine Prise"} bei der ${s.name} (${pl===0?(S.players?.[0]?.name||"Gastgeber"):mpName(pl)}). Alle segeln mit 1×.`);
+   const who=pl===0?(S.players?.[0]?.name||"Gastgeber"):S.players?.[pl]?.name||"Mitspieler";mpSlow(S.fams?`${who} hat eine Begegnung auf See. Alle segeln mit 1×.`:`${e.p?"Piraten":e.n?"Ein Versteck":"Eine Prise"} bei der ${s.name} (${who}). Alle segeln mit 1×.`);
    if(pl===0){enc.push(e);showEnc()}else mpSend({an:mpPeer(pl),typ:"enc",list:[{sid:s.id,typ:e.p?"p":e.n?"n":"r",fid:x.id,mine:!!e.mine}]})}
   else{if((MP.wish.get(pl)?.v||0)>.1)MP.wait.set(pl,true);
    if(pl===0){cur=Math.max(0,S.ships.indexOf(s));arrived(s)}else mpSend({an:mpPeer(pl),typ:"ankunft",sid:s.id})}}

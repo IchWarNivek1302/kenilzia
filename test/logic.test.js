@@ -1196,3 +1196,21 @@ new Function("assert",src+`
  assert(worst<=0,"Gewinn beim Rückverkauf: "+worst);
 `)(assert);
 ok("Kaufen und sofort zurückverkaufen bringt keinen Gewinn");
+// Zwei Familien: Häuser-Stimmung je Familie, Bauplätze, ein Bürgermeister je Stadt, ein Eldermann, Hansetag zählt beide
+new Function("assert",src+`
+ fresh(10);famAdd("Anna",3);S.houses[0].mood=60;S.houses[0].ally=true;
+ famUse(1);assert.equal(S.houses[0].mood,0);assert(!S.houses[0].ally);mood(0,-30);famUse(0);assert.equal(S.houses[0].mood,60);assert(S.houses[0].ally);
+ famUse(1);assert.equal(S.houses[0].mood,-30);famUse(0);
+ // Bauplatz der anderen Familie ist belegt
+ const t=5,j=freeLot(t);famUse(1);S.lots[t][j]={w:"h",i:0};famUse(0);assert(!lotOk(t,j));assert(freeLot(t)!==j);
+ // Bürgermeister: nur einer je Stadt
+ famUse(1);S.mayor.push(t);famUse(0);assert(otherMayor(t));assert(!voteNeed(t)[0][1]);S.vote[t]={end:S.t-1,buy:0,n:0};S.merit[t]=1e4;elections();assert(!S.mayor.includes(t));
+ // Eldermann: einer für alle
+ famUse(1);S.elder.vote=S.t-1;S.mayor=[1,2];S.rep[S.hanse]=100;S.merit[S.hanse]=1e4;S.elderPlus=1;elderDay();const anna=S.elder.me;famUse(0);
+ if(anna){assert(!S.elder.me);assert.equal(S.elder.who,1);assert(!runElder());famUse(1);assert(S.elder.me);famUse(0)}
+ // Hansetag: Stimmen der anderen Familie zählen
+ S.htag=htagNew();const k=S.htag.ag[0];famUse(1);S.rep=S.rep.map(()=>100);S.htag.vote[k]=1;famUse(0);S.htag.vote={};const[y,n]=tally(k);assert.equal(y,T.length);
+ famUse(1);assert.equal(S.htag.vote[k],1);famUse(0);
+ for(let i=0;i<200;i++)advanceAll(.5);famUse(1);famUse(0);
+`)(assert);
+ok("Zwei Familien: eigene Stimmung der Häuser, belegte Bauplätze, Ämter nur einmal, Hansetag zählt beide");
