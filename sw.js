@@ -36,7 +36,7 @@ const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal cr
  "geschichte":"g01 g02 g03 g04 g05 g06 g07 g08 g09 g10 g11 g12 g13 g14 g15 g16 g17 g18 g19 g20",
  "stadt/winter2":"creme",
  "siegel":"schiff muenzen anker klingen fisch fass krone turm kompass totenkopf schnee glocke",
- "dinge":"rolle urkunde kette ring truhe pelz fernrohr kompass glocke schluessel perlen banner kranz feder briefe stempel kriegsbrief kriegsflagge hochzeit wiege krieg_szene hochzeit_szene fass",
+ "dinge":"rolle urkunde kette ring truhe pelz fernrohr kompass glocke schluessel perlen banner kranz feder briefe stempel kriegsbrief kriegsflagge hochzeit wiege krieg_szene hochzeit_szene rumpf",
  "stadt/boden":"eis gras pflaster pflaster_w planken schnee wasser"};
 const VERSION="kz-26",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),

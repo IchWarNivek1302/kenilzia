@@ -927,14 +927,7 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 .wicht{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px}
 .wicht span{position:relative;display:inline-flex;align-items:center;gap:3px;padding:3px 6px 5px;border:1px solid rgba(90,60,30,.35);border-radius:6px;font-size:13px;background:rgba(255,250,235,.5)}
 .wicht span i{position:absolute;left:0;bottom:0;height:3px;background:#5a8f3a;border-radius:0 0 0 6px}
-/* Füllstand als Fass */
 .fass{display:inline-flex;align-items:stretch;gap:4px;vertical-align:middle}
-.fbild{position:relative;display:block;height:34px;aspect-ratio:211/320;background:url(img/dinge/fass.webp) center/100% 100% no-repeat;-webkit-mask:url(img/dinge/fass.webp) center/100% 100% no-repeat;mask:url(img/dinge/fass.webp) center/100% 100% no-repeat}
-.fass.big .fbild{height:110px}
-.fbild i{position:absolute;left:0;right:0;mix-blend-mode:multiply}
-.fbild .fa{bottom:5%;height:calc(var(--a)*.84%);background:#c8231a}
-.fbild .fw{bottom:calc(5% + var(--a)*.84%);height:calc(var(--w)*.84%);background:#c86414}
-.fsk{position:relative;width:34px;font-size:12px}.fsk b{position:absolute;left:0;line-height:1}.fsk b:first-child{top:12%}.fsk .fr{color:#a3221a}
 .fassrow{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.fleg p{margin:2px 0;font-size:14px}
 .fdot{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1px solid #0004;background:#e8d9b8}.fdot.fw{background:#c86414}.fdot.fa{background:#c8231a}
 .top .fass{margin-left:6px}
@@ -980,12 +973,14 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 .mtools{justify-content:flex-start}
 /* Schiff wählen mit Pfeilen */
 .partners .pick{display:inline-flex;gap:2px;align-items:stretch}.partners .pa{min-width:36px;padding:0 6px;font-size:13px}
-/* Füllstand: am PC zehn Fässer in einer Reihe, am Handy ein großes Fass */
-.freihe{display:inline-flex;gap:1px;align-items:flex-end}.freihe .fbild{height:26px}
-.fass .fbild.eins,.fsk{display:none!important}
-.fbild i{mix-blend-mode:normal}.fbild .fa{background:linear-gradient(90deg,#c41e0ecc,#ff4a30cc 45%,#b01a0bcc)}.fbild .fw{background:linear-gradient(90deg,#d8650acc,#ffad33cc 45%,#cf5f08cc)}
-.fass.big .freihe .fbild{height:40px}
-@media (max-width:799px){.freihe{display:none}.fass .fbild.eins{display:block!important}.fass.big .fsk{display:block!important}}
+/* Füllstand als Schiffsrumpf: Farben liegen im Laderaum, das Holz scheint durch */
+.rumpf{position:relative;display:block;width:270px;aspect-ratio:640/126;background:url(img/dinge/rumpf.webp) center/100% 100% no-repeat}
+.rin{position:absolute;inset:0;clip-path:polygon(5.5% 41%,95% 40.5%,94.2% 60%,91.4% 81.6%,8.3% 81.6%,6.2% 60%)}
+.rin i{position:absolute;inset:0;background:url(img/dinge/rumpf.webp) center/100% 100% no-repeat}
+.rin .fa{clip-path:inset(0 calc(94.5% - var(--a)*.895%) 0 5.5%);filter:brightness(1.15) sepia(1) saturate(14) hue-rotate(-28deg) contrast(1.1)}
+.rin .fw{clip-path:inset(0 calc(94.5% - (var(--a) + var(--w))*.895%) 0 calc(5.5% + var(--a)*.895%));filter:brightness(2.3) sepia(1) saturate(4.5) hue-rotate(-8deg)}
+.fass.big{display:block;width:100%}.fass.big .rumpf{width:100%}
+@media (max-width:799px){.mhead .top{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;align-items:center;gap:6px}.mhead .top .rumpf{width:100%}.mhead .top .fass{display:block}.mhead .top .q{display:flex;gap:3px;flex-wrap:nowrap}.mhead .top button{min-width:34px;padding:0 6px}}
 .fassrow{flex-wrap:wrap}
 /* Kopf des Markts: Partner und Laderaum am PC in einer Zeile */
 .lr b{white-space:nowrap}
@@ -994,5 +989,7 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 /* Stadt betreten: ruhig, im Stil der Seite */
 #ttl .goin{background:linear-gradient(#fbf3df,#ecdcb8);color:#3a2410;border:1px solid #6b4a2a;border-radius:8px;box-shadow:inset 0 -2px 0 #0000001a,0 1px 2px #0002;min-height:40px;padding:2px 10px;margin-left:6px}
 #ttl .goin b{font-weight:600;font-size:15px}#ttl .goin svg path:first-child{fill:#7a3b1e}#ttl .goin:hover{background:#f3e2bd}
-@media (max-width:799px){.top .fass .fbild.eins{height:44px}}
+
 @container (max-width:420px){.mr .mn .wt,.mr .mn>.wico{display:none}}
+
+#body .mhead .top{background:none;box-shadow:none;border:0}
