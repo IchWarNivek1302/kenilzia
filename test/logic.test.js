@@ -263,7 +263,7 @@ CARAUTO=true;freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&
  assert(carDrop(b)&&!c.shelf.includes(b)&&c.done[b]<0&&!c.offer.includes(b),"Ablehnen streicht für immer");
  const n0=S.ships.length;for(let k=0;k<12;k++)S.ships.push(newShip(0,HOME));assert(fleetFull());carPay({pay:{ship:0}});
  assert(S.ships.length===n0+13&&S.ships[S.ships.length-1].at===HOME,"Lohn-Schiff kommt auch bei voller Flotte, im Heimathafen");S.ships.length=n0;
- S.t=200;S.rank=3;S.pir=[];for(let k=0;k<600;k++)advance(.5);assert(!S.car.pir&&S.pir.length===0&&S.nests.length===0,"in der Karriere keine Piraten vor Kapitel 6");
+ S.t=200;S.rank=3;S.pir=[];for(let k=0;k<600;k++)advance(.5);assert(!S.car.pir&&S.pir.length<=3&&S.pir.every(p=>p.shy)&&S.nests.length===0,"in der Karriere vor Kapitel 6 nur vorsichtige Piraten");
  CARON.pir();assert(S.car.pir>=200);S.rank=3;for(let k=0;k<1200&&!S.pir.length;k++)advance(.5);assert(S.pir.length>0,"ab der Übungsaufgabe kommen Piraten");
  S.car={v:1,act:{L01:{b:{},t:0}},done:{},shelf:[],c:{},pop:[{start:1,add:["L01"]}],kap:{}};defaults();assert(S.car.v===2&&S.car.intro&&!S.car.pop&&Array.isArray(S.car.offer)&&Array.isArray(S.car.news),"alter Karriere-Stand wird angepasst");
  fresh();S.t=400;S.rank=2;const g0=S.gold,r0=S.rep[10];assert(carJoin()>=24&&S.car.done.L01<0&&S.car.done.L24<0&&S.car.kap[1]&&S.car.kap[2],"zuschalten hakt Kapitel 1 und 2 ab");
@@ -450,7 +450,7 @@ ok("Quests Erbe, Hungerwinter, Pest, Verräter, Flotte des Königs")
 fresh();S.car=null;honDay();assert(!S.log.some(l=>/Ehrentafel/.test(l[1])),"beim Start keine Ehren-Flut");
 ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.some(l=>/Ehrentafel: „Erste Taler“/.test(l[1])),"Ehre gemeldet");
 for(const t of ICY)ev("ankunft",t);honDay();assert(S.hon.h14,"Eisfahrer");
-{const y0=S.yr.y;ev("sieg");S.t=(y0-1400+1)*360-60+.5;yearDay();assert(S.chron[0]?.y===y0&&S.chron[0].c.sieg===1&&S.chron[0].c.gewinn===1200,"Jahresrückblick mit Zahlen");assert(S.yrShow===y0&&S.yr.y===y0+1&&!S.yr.c.sieg,"neues Jahr beginnt leer");}
+{const y0=S.yr.y;ev("sieg");S.t=(y0-1400+1)*360-60+.5;yearDay();assert(S.chron[0]?.y===y0&&S.chron[0].c.sieg===1&&S.chron[0].c.gewinn===1200,"Jahresrückblick mit Zahlen");assert(S.yrShow==null&&S.yr.y===y0+1&&!S.yr.c.sieg,"neues Jahr beginnt leer");}
 ok("Ehrentafel und Jahreschronik")
 // Der Vorstoß: nur mit Verband in Kobenhavn, Sieg ohne Verlust erfüllt die Aufgabe, mit Verlust nicht
 {fresh();const s=S.ships[0];assert(vorWhy(s)!=="","ohne Auftrag nicht");CARON.vorstoss();assert(S.vor&&S.vor.t===VORT,"Auftrag liegt in Kobenhavn");s.at=VORT;assert(/zwei Schiffe/.test(vorWhy(s)),"braucht zwei Schiffe");
@@ -566,8 +566,8 @@ ok("Älteste Aufgaben rücken nach, ausgeblendete bleiben aktiv und verborgen");
 new Function("assert",src+`
  fresh();const s=S.ships[0];
  assert.equal(hullWear(s,100,false,0),1);
- assert(Math.abs(hullWear(s,1,true,0)-.7*(1.15-.15*sk(s,1)))<1e-8);
- assert.equal(hullWear(s,0,false,1),2.5);
+ assert(Math.abs(hullWear(s,1,true,0)-.07*(1.15-.15*sk(s,1)))<1e-8);
+ assert.equal(hullWear(s,0,false,1),.25);
  s.hp=40.1;assert.equal(hullAlerts().length,0);
  s.hp=40;assert.equal(hullAlerts()[0],s);
  s.hullWarned=s.trackHull=true;
@@ -863,7 +863,7 @@ new Function("assert",src+`
  fresh();S.pir=[];
  assert.equal(S.riv.length,RIVSTART);assert.equal(new Set(S.riv.map(r=>r.id)).size,S.riv.length);
  assert(S.riv.every(r=>r.crew>=KINDS[r.k][5]),"Händler haben genug Leute zum Auslaufen");
- assert.deepEqual([0,360,1080,1800].map(trafficGoal),[20,30,45,60]);assert(trafficGoal(360*40)<=RIVMAX&&trafficGoal(360*40)>=78);
+ assert.deepEqual([0,360,1080,1800].map(trafficGoal),[15,23,45,60]);assert(trafficGoal(360*40)<=RIVMAX&&trafficGoal(360*40)>=78);
  for(let i=0;i<19;i++)S.ships.push(newShip(1,HOME));
  const g=houseGoals();assert(sum(g)<=RIVMAX&&g.every(x=>x>=1&&x<=HOUSECAP));assert(sum(g)/g.length>=7&&sum(g)/g.length<=13,"bei 20 eigenen Schiffen etwa 10 je Haus");
  S.ships.length=1;

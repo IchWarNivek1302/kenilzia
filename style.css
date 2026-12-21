@@ -907,3 +907,16 @@ dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37
 /* PC mit Maus: Platz genug, Bedienelemente wieder in voller Größe */
 @media (min-width:800px) and (pointer:fine){#purse,#tbar #trow,#tbar .citytools,#questToggle,#car,#dock{zoom:1}#speed{zoom:1.1}#tleave{zoom:.7}#tbar #trow,#tbar .citytools{zoom:1.35}#minibox{top:98px}#tbar{top:calc(98px + env(safe-area-inset-top))}}
 @media (min-width:800px) and (pointer:fine){#quests:not([hidden]) #questToggle,#quests #questToggle{font-size:17px}#quests button,#questRows b{font-size:15px}}
+/* Aufgabenliste durchsichtiger */
+#quests{background:#082f3999;text-shadow:0 1px 3px #000}
+@media(max-width:799px),(pointer:coarse){#quests:not([hidden]),.sheeton #quests:not([hidden]){background:rgba(8,47,57,.14)}#quests #questToggle{background:rgba(8,47,57,.14)}}
+/* Kein Spielname mehr oben links: die Taler stehen in der Ecke */
+#hud h1{display:none!important}
+/* Ware an Bord: Feld zwischen Kauf- und Verkaufspreis deutlich umrandet */
+#sheet #body .mc .bord.has{border:2px solid #f0b429;border-radius:8px;background:#f0b42938;box-shadow:0 0 0 1px #4e3015 inset}
+#sheet #body .mc .bord.has b{font-weight:800}
+/* Bedienelemente anordnen */
+body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibox,body.layedit #dock,body.layedit #wind,body.layedit #tleave{outline:2px dashed #f0b429;outline-offset:3px;cursor:grab;pointer-events:auto!important;touch-action:none}
+#laybar{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;max-width:min(92vw,520px);padding:12px 14px;border-radius:12px;background:#10343ef2;color:#fff3ce;border:2px solid #f0b429;box-shadow:0 4px 16px #0008;text-align:center}
+#laybar span{flex:1 1 100%;font-weight:700}
+#laybar button{min-height:40px;padding:0 14px}

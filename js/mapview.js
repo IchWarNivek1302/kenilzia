@@ -23,7 +23,7 @@ const mcv=$("mini"),mcx=mcv.getContext("2d"),MH=W*151/128,MZ=[1,1.6,2.5,4,6];
 let mz=0,mhit=[],mcen=null,mdrag=null;try{const o=JSON.parse(localStorage.getItem("kz-mini")||"{}");mz=o.z|0;if(o.w)$("minibox").style.width=o.w+"px"}catch{}
 const miniSave=()=>{try{localStorage.setItem("kz-mini",JSON.stringify({z:mz,w:$("minibox").offsetWidth}))}catch{}};
 // sichtbarer Ausschnitt der Übersicht in Weltkoordinaten (y ab -480)
-function mview(){const z=MZ[mz],w=W/z,h=MH/z,[a,b]=pad(),s=ship(),c=mcen&&mz?mcen:cityOn>=0?pos(s):{x:V.x+(V.w-a)/V.z/2,y:V.y+(V.h-b)/V.z/2};
+function mview(){const z=MZ[mz],w=W/z,h=MH/z,s=ship(),c=mcen&&mz?mcen:cityOn>=0?pos(s):{x:V.x+V.w/V.z/2,y:V.y+V.h/V.z/2};
  return{x:clamp(c.x-w/2,0,W-w),y:clamp(c.y-h/2,-480,MH-480-h),w,h}}
 function mini(){if(!TERR.naturalWidth)return;const d=Math.min(2,devicePixelRatio||1),bw=mcv.clientWidth,bh=mcv.clientHeight;if(!bw)return;
  if(mcv.width!==Math.round(bw*d)){mcv.width=Math.round(bw*d);mcv.height=Math.round(bh*d)}

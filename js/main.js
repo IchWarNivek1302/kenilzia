@@ -139,6 +139,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="end")cmd("routeAus",[s.id]);
  if(d.act==="go"&&D)return cmd("routeStart",[s.id,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]}))],r=>{if(r!=="ok"){if(r)toast(r);return}save();shut();setSpeed(speed||last)});
  if(d.df){const[k,v]=d.df.split(":");cmd("schwierig",[k,+v]);carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
+ if(d.act==="lay"){shut();layEdit(true);return}
  if(d.act==="snd"){carUI("einstellung");try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}
  if(d.act==="new")return MP.on?toast("Erst den Mehrspieler beenden."):pickGame(false);if(d.act==="mp")return mpBox();
  if(d.act==="xout")return codeOut();if(d.act==="xin")return codeIn();if(d.act==="xsave")return saveFile().then(()=>draw(true));if(d.act==="xsnap")return snapBox();

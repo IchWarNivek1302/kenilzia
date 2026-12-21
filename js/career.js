@@ -723,7 +723,7 @@ const TALES=(()=>{
  E1:plan(0,0,[roll(17),fight,talk(8,"Gerücht kaufen",500),goods(8,[2,20]),visit(2,"Bademeister bestechen","bad",1200),sea("An der Schäre ankern"),count("befreit",1,"Das Versteck Falkenschäre ausheben")],{wealth:600000,point:"rescue",all:10,j:2}),
  E2:plan(0,0,[... [10,13,20].map(t=>visit(t,"Bücher vergleichen","kontor")),talk(13,"Wer hatte Zugang? Der Schreiber trug den einzigen Schlüssel."),talk(20,"Die Wache bestätigt das Alibi des Verwalters."),choice(["Schreiber beschuldigen",0,80000,5],["Verwalter beschuldigen",0,0,-8])],{wealth:1000000,j:1}),
  E3:plan(6,0,[goods(0,[0,120]),pay(2,15000,"Bündnis finanzieren"),nest],{all:5,j:1}),
- E4:plan(0,0,[choice(["Wucherpreise verlangen",0,30000,-15],["Zu normalen Preisen verteilen",0,0,15]),...[0,3,5,20].map(t=>goods(t,[0,125]))],{season:3,random:true,j:1})
+ E4:plan(0,0,[choice(["Wucherpreise verlangen",0,30000,-15],["Zu normalen Preisen verteilen",0,0,15]),...[0,3,5,20].map(t=>goods(t,[0,125]))],{season:3,random:true,j:1,when:()=>S.t>=720})
  }
 })();
 const taleDone=id=>!!S.car?.tales?.done[id];

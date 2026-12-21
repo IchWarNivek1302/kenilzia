@@ -1068,7 +1068,7 @@ function capDay(){for(const c of[...S.caps]){if(c.train&&c.train.end<=S.t){const
    Wer selbst viele Schiffe hat, bekommt Konkurrenz: jedes Haus strebt etwa die Hälfte deiner Flotte an, je nach Geschick und Vermögen, höchstens HOUSECAP.
    Verlorene Schiffe bauen die Häuser in einer Werft nach: kostet Geld, dauert, belegt einen Werftplatz, nie in deiner Heimatstadt.
    Ausbessern belegt keinen Werftplatz: ein ganzer Verband geht auf einmal hinein und bleibt, bis der Schaden zusammen behoben ist. */
-const RIVMAX=80,RIVSTART=20,HOUSECAP=16,RICHMAX=2;
+const RIVMAX=80,RIVSTART=15,HOUSECAP=16,RICHMAX=2;
 /* Güte fremder Schiffe wirkt wie bei eigenen: Tempo (¼ % je Punkt), Rumpf und Laderaum (1 % je Punkt).
    Prachtschiffe (Güte 140 bis 170): ab 500.000 Vermögen, höchstens 2 zugleich, meist reiche Kauffahrer, selten Piraten.
    Legenden (Güte 175 bis 200): ab 1,5 Mio, höchstens eine, etwa einmal im Jahr, 60 bis 120 Tage auf See, nur durch Entern zu gewinnen. */
@@ -1102,7 +1102,8 @@ function legendDay(){S.leg??={};const L=S.leg;
  if(S.t<(L.next||0)||worth()<LEGW||R()>1/150)return;spawnLegend()}
 // Geschick der Häuser (Reihenfolge wie HOUSES): wie stark sie mit deiner Flotte mithalten
 const HOUSESK=[1.15,.9,1,1.3,1.1,.85];
-function trafficGoal(t=S.t){const y=Math.max(0,t)/360;return Math.round(y<1?20+10*y:y<3?30+7.5*(y-1):y<5?45+7.5*(y-3):Math.min(RIVMAX,60+20*(1-Math.exp(-(y-5)/4))))}
+// In den ersten zwei Jahren ein Viertel weniger Verkehr, im dritten Jahr wächst er auf das volle Maß
+function trafficGoal(t=S.t){const y=Math.max(0,t)/360,calm=y<2?.75:y<3?.75+.25*(y-2):1;return Math.round(calm*(y<1?20+10*y:y<3?30+7.5*(y-1):y<5?45+7.5*(y-3):Math.min(RIVMAX,60+20*(1-Math.exp(-(y-5)/4)))))}
 const houseShips=i=>S.riv.filter(r=>(r.house||0)===i).length+(S.hbuild||[]).filter(b=>b.h===i).length;
 function houseGoals(){const H=S.houses||[];if(!H.length)return[];const ws=sum(H.map(h=>Math.max(500,h.w))),avg=ws/H.length,goal=trafficGoal(),mine=S.ships.length+(S.orders||[]).length;
  let g=H.map((h,i)=>{const w=Math.max(500,h.w),fit=clamp(w/avg,.3,1.3),share=goal*(.5/H.length+.5*w/ws),match=mine*.5*(HOUSESK[i]||1)*fit;return clamp(Math.round(Math.max(share,match)),1,HOUSECAP)});
@@ -1117,7 +1118,10 @@ function rivConvoy(h,rich){const e=[],w=h?.w||5000,size=rich?1:R()<.55?0:R()<.6?
  for(let k=0;k<size;k++)e.push({k:pick([0,1,1,5,2]),arms:kit(R()*4,3),crew:6+Math.floor(R()*6),cargo:1,dmg:0,...escQ()});
  const guards=rich?3+(R()<.5?1:0):R()<.25+(w>60000?.15:0)?(R()<.3?2:1):0;
  for(let k=0;k<guards;k++)e.push({k:rich?pick([2,10,8]):pick([1,6]),arms:kit(rich?14+R()*14:4+R()*10,rich?10:6),crew:rich?18+Math.floor(R()*12):8+Math.floor(R()*10),dmg:0,...escQ(rich)});
- return e}
+ return convCut(e,rich)}
+// Verbandsgröße wächst mit den Jahren: erst höchstens 3 Schiffe, ab Jahr 3 vier, ab Jahr 10 fünf (das Handelsschiff zählt mit). Schatzkonvois dürfen eins mehr.
+const convMax=(t=S.t)=>{const y=Math.max(0,t)/360;return y<2?3:y<9?4:5};
+function convCut(e,rich){const n=convMax()-(rich?0:1);if(e.length<=n)return e;const g=e.filter(x=>!x.cargo),c=e.filter(x=>x.cargo);return(rich?[...g,...c]:[...c,...g]).slice(0,n)}
 // Güte der Begleitschiffe: wie bei Händlern, reiche Verbände besser
 const escQ=rich=>({q:rich?Math.round(10+R()*20):R()<.35?-Math.round(35*R()):rollQ(),tr:rollTr()});
 // Händler fahren immer mit genug Leuten, sonst liegen sie fest
@@ -1149,7 +1153,7 @@ function houseBuild(i){const h=S.houses[i],k=rivKind(h),c=rivCost(k);if(!h||h.w<
 function hbStock(b){const h=S.houses[b.h];for(const x of b.need){const n=Math.min(x[1],Math.floor(S.stock[b.t][x[0]]*.8));if(n>0){S.stock[b.t][x[0]]-=n;x[1]-=n;if(h)h.w-=Math.round(n*price(b.t,x[0]))}}
  b.need=b.need.filter(x=>x[1]>0);if(!b.need.length&&b.end==null)b.end=Math.floor(S.t)+newDays(b.k)}
 function trafficInit(){S.hbuild??=[];S.yup??=[];S.ylv??=T.map((_,t)=>t===S.hanse||S.pop[t]>=6500?3:S.pop[t]>=4500?2:1);
- for(const r of S.riv){r.id??=S.nid++;r.dmg??=0;r.crew=Math.max(r.crew||0,KINDS[r.k??1][5])}
+ for(const r of S.riv){r.id??=S.nid++;r.dmg??=0;r.crew=Math.max(r.crew||0,KINDS[r.k??1][5]);if(r.esc)r.esc=convCut(r.esc,r.rich)}
  if(!S.trf&&S.houses?.length){S.trf=1;const want=Math.min(Math.max(RIVSTART,trafficGoal()),30),g=houseGoals();
   for(let k=0;S.riv.length<want&&k<200;k++){const i=S.houses.map((_,j)=>j).sort((a,b)=>houseShips(a)/g[a]-houseShips(b)/g[b])[0];newRival(i,R()<.4?HOUSEX[i][0]:richTown())}}}
 function trafficDay(){
@@ -1183,7 +1187,8 @@ function rival(r){
 // Prozentpunkte pro Reisetag. Sturm ersetzt den normalen Verschleiß.
 const SEA_WEAR=.01;
 function hullWear(s,d,storm,iceDistance){
- return (storm ? .7*(1.15-.15*sk(s,1)):SEA_WEAR)*d+iceDistance*2.5
+ // Ohne Kampf nutzt sich ein Rumpf nur langsam ab: Sturm und Eis sind ein Zehntel von früher.
+ return (storm ? .07*(1.15-.15*sk(s,1)):SEA_WEAR)*d+iceDistance*.25
 }
 function hullAlerts(){
  const pending=[];
@@ -1199,7 +1204,7 @@ function move(s,d){const w=wayOf(s),a=along(w,s.dist),st=inStorm(a.x,a.y)&&!safe
  if(S.car&&s.hp!=null&&S.ships.includes(s)){if(st&&!s.inSt)ev("sturm");if(z&&!s.inIce)ev("eis");s.inSt=st?1:0;s.inIce=z?1:0}
  if(s.hp!=null){s.hp=Math.max(st?8:z?5:1,s.hp-hullWear(s,d,st,z?dd/z[2]:0))}
  // Eisberg gestreift: kostet Rumpf
- if(z&&s.hp!=null&&BERGS.some(b=>Math.hypot(b[0]-a.x,b[1]-a.y)<(b[3]?38:26))&&R()<d*.8){s.hp=Math.max(3,s.hp-2-R()*3);if(S.ships.includes(s)&&!(s.graze>S.t)){s.graze=S.t+3;say(`Die ${s.name} streift einen Eisberg. Der Rumpf ist beschädigt.`)}}
+ if(z&&s.hp!=null&&BERGS.some(b=>Math.hypot(b[0]-a.x,b[1]-a.y)<(b[3]?38:26))&&R()<d*.8){s.hp=Math.max(3,s.hp-.2-R()*.3);if(S.ships.includes(s)&&!(s.graze>S.t)){s.graze=S.t+3;say(`Die ${s.name} streift einen Eisberg. Der Rumpf ist beschädigt.`)}}
  if(s.dist<w.len)return false;if(s.to>=0&&s.jolly&&S.ships.includes(s)){intruder(s,s.to);s.anchor=w.p[Math.max(0,w.p.length-3)];s.from=s.to;s.to=-1}else if(s.to>=0){s.at=s.from=s.to;s.sund=0;if(!S.ships.includes(s)){s.w=null;s.dist=0;return true}beenAt(s.to);if(S.pest&&s.to===S.pest.t){for(const m of members(s)){m.pest=S.t+10;m.crew=Math.max(1,m.crew-Math.ceil(m.crew*.1))}say(`In ${T[s.to][0]} wütet die Pest. Die ${s.name} verliert Leute. Zehn Tage darf sie in keinen anderen Hafen.`)}else if(s.pest>S.t){for(const m of members(s))m.pest=0;ev("pestbruch",s.to);fame(s.to,-8);say(`Die ${s.name} läuft trotz Quarantäne in ${T[s.to][0]} ein! Die Leute fürchten die Pest, dein Ansehen leidet.`)}
  if(s.cast&&s.to===HOME){ev("heimgebracht",HOME,null,s.cast);fame(HOME,3);say(`Die ${s.name} bringt ${s.cast} Schiffbrüchige nach Hause. Am Kai wird geweint und gefeiert.`);s.cast=0}if(s.to===20&&S.car?.tales?.runs.S06)s.crew=Math.ceil(s.crew*.9);ev("ankunft",s.to)}else s.anchor=w.p[w.p.length-1];s.w=null;s.dist=0;return true}
 // Unter Piratenflagge lässt kein Hafen ein Schiff herein: die Wache erkennt es, die Türme feuern, es bleibt draußen liegen
@@ -1261,6 +1266,8 @@ function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:neare
  for(const j of[...S.jobs])if(j.due<S.t){S.jobs=S.jobs.filter(x=>x!==j);fame(j.t,-5);say(`Auftrag verfehlt: ${jobText(j)}. Dein Ansehen in ${T[j.t][0]} leidet.`)}
  // Piraten kommen erst ab dem vierten Monat und wenn du Krämer bist. In der Karriere erst ab der Übungsaufgabe in Kapitel 6 (S.car.pir = Starttag)
  const p0=S.car?S.car.pir:S.t>90&&S.rank>=1?90:0;
+ // Vorher kreuzen schon bis zu drei vorsichtige Piraten: die ersten 30 Tage greifen sie nicht an, danach nur jedes zweite Mal
+ if(!p0&&!FAMX&&S.t>20&&S.pir.length<3&&R()<.03){const p=spawnPirate();if(p)p.shy=S.t+30}
  if(p0&&!FAMX){if(S.nests.filter(n=>!n.gv).length<nestWant()&&R()<.05)newNest();
   const most=Math.min(3,1+Math.floor((S.t-p0)/360)+Math.floor(S.rank/4));if(S.pir.length<most&&S.t>=(S.calm||0)&&R()<.015*dif("pir")*(lawOn("flotte")?.5:1))spawnPirate()}
  if(day%4===0&&!FAMX){for(const n of S.nests)if(!n.found)n.hint=hintOf(n)}
@@ -1278,7 +1285,7 @@ function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
  for(const o of S.storms){o.x+=Math.cos(S.wind)*25*d;o.y+=Math.sin(S.wind)*25*d}}
  for(const p of[...S.pir]){if(p.fight)continue;if(!FAMX){pirMove(p,d);if(p.cool>S.t)continue;
   for(const r of S.riv)if(r.at<0&&r.n&&rstr(r)<pstr(p)*1.2){const q=here(r);if(Math.hypot(q[0]-p.x,q[1]-p.y)<45){r.n=0;p.cool=S.t+2;const h=S.houses[r.house||0]||pick(S.houses);h.w=Math.round(h.w*.97);if(R()<.3){sinkRival(r);if(R()<.5)say(`${p.name} hat ein Schiff von ${h.n} versenkt.`)}else{hurtRival(r,20+R()*40);if(R()<.4)say(`${p.name} hat ein Schiff von ${h.n} geplündert.`)}break}}}
-  if(p.cool>S.t)continue;for(const s of S.ships){if(s.at>=0||s.lead||s.fight||!S.pir.includes(p))continue;const q=here(s);if(Math.hypot(q[0]-p.x,q[1]-p.y)<30){const val=sum(members(s).map(m=>sum(m.hold.map((h,g)=>h*G[g][1]))));if(p.mend||val<1500&&!p.war||!p.war&&(S.fear||0)>=60&&R()<.5||nearPort(...q,260)||strength(s)>pstr(p)*1.3||R()>(.2+.4*Math.min(1,val/8000))*dif("pir")*(safe(...q)?.5:1)){p.cool=S.t+8;break}p.cool=S.t+6;ev("ueberfall");if(s.route)autoFight(s,p);else out.push({s,p});break}}}
+  if(p.cool>S.t)continue;for(const s of S.ships){if(s.at>=0||s.lead||s.fight||!S.pir.includes(p))continue;const q=here(s);if(Math.hypot(q[0]-p.x,q[1]-p.y)<30){const val=sum(members(s).map(m=>sum(m.hold.map((h,g)=>h*G[g][1]))));if(p.shy&&(S.t<p.shy||R()<.5)||p.mend||val<1500&&!p.war||!p.war&&(S.fear||0)>=60&&R()<.5||nearPort(...q,260)||strength(s)>pstr(p)*1.3||R()>(.2+.4*Math.min(1,val/8000))*dif("pir")*(safe(...q)?.5:1)){p.cool=S.t+8;break}p.cool=S.t+6;ev("ueberfall");if(s.route)autoFight(s,p);else out.push({s,p});break}}}
  for(const s of S.ships){if(!s.jolly||s.lead||s.fight||s.at>=0)continue;const q=here(s);for(const r of S.riv){if(r.at>=0||(r.cool||0)>S.t)continue;const o=here(r);if(Math.hypot(o[0]-q[0],o[1]-q[1])<34){r.cool=S.t+2;out.push({s,r});break}}}
  for(const n of S.nests)for(const s of S.ships){if(s.at>=0||s.lead||s.fight)continue;const q=here(s),l=Math.hypot(q[0]-n.x,q[1]-n.y);
   if(!n.found&&l<170){n.found=true;ev("versteckgefunden");say(`Die ${s.name} hat ein Piratenversteck entdeckt: ${n.name}! Schick ein starkes Schiff hin, um es auszuheben.`)}
@@ -1308,7 +1315,7 @@ const housePlace=()=>1+S.houses.filter(h=>h.w>worth()).length;
 // Jahreswechsel: Rückblick anlegen, die Oberfläche zeigt ihn einmal (S.yrShow)
 function yearDay(){const y=year(S.t);if(!S.yr)S.yr=yrNew();S.yr.w0??=Math.round(worth());if(S.yr.y===y)return;const o=S.yr,w1=Math.round(worth());
  S.chron.unshift({y:o.y,w0:o.w0,w1,c:o.c,best:o.best,place:housePlace(),rank:S.rank,ships:S.ships.length,kon:kontors().length,hon:Object.values(S.hon).filter(d=>year(d-1)===o.y).length});if(S.chron.length>40)S.chron.pop();
- S.yrShow=o.y;S.yr=yrNew();say(`Das Jahr ${o.y} ist vorbei. Der Jahresrückblick steht in der Chronik.`)}
+ S.yr=yrNew()}
 // 44 Ehren: id, Name, wofür, Prüfung
 const ICYALL=()=>ICY.every(t=>tot("ankunft@"+t)>0),PORTS=()=>T.filter((_,t)=>tot("ankunft@"+t)>0).length;
 const HON=[
