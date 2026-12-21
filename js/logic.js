@@ -129,7 +129,13 @@ function storyPrice(t,g){
  if(d.S15&&t===10||d.S20&&(t===5||t===9))return .95;
  return 1
 }
-const buyP=(t,g)=>{const p=Math.ceil(price(t,g)*storyPrice(t,g)*1.04*(icy(t)&&T[t][3].includes(g)?ICYBUY:1)*houseP(t,0)*lawP(t,0));return lawOn("korn")&&g===0?Math.min(p,Math.ceil(G[0][1]*KORNMAX)):p},sellP=(t,g)=>Math.max(1,Math.floor(price(t,g,S.stock[t][g]+1)*.96*(wanted(t,g)?WANTED:1)*(fairOn(t,g)?FAIRSELL:1)*(icy(t)?ICYSELL:1)*houseP(t,1)*lawP(t,1)));
+// Bedarf vor Ort (Messe, dringender Bedarf) hebt Kauf und Verkauf gleich, sonst ließe sich an Ort und Stelle mit Gewinn zurückverkaufen.
+const demF=(t,g)=>(wanted(t,g)?WANTED:1)*(fairOn(t,g)?FAIRSELL:1);
+const buyP=(t,g,s=S.stock[t][g])=>{const p=Math.ceil(price(t,g,s)*storyPrice(t,g)*1.04*demF(t,g)*(icy(t)&&T[t][3].includes(g)?ICYBUY:1)*houseP(t,0)*lawP(t,0));return lawOn("korn")&&g===0?Math.min(p,Math.ceil(G[0][1]*KORNMAX)):p},
+// Verkauf nie über SELLCAP mal dem Kaufpreis desselben Stücks (Lager eins höher), auch mit Kapitän: kein Gewinn durch Kaufen und sofort Zurückverkaufen
+ SELLCAP=.97,sellRaw=(t,g)=>price(t,g,S.stock[t][g]+1)*.96*demF(t,g)*(icy(t)&&!T[t][3].includes(g)?ICYSELL:1)*houseP(t,1)*lawP(t,1),
+ sellP=(t,g)=>Math.max(1,Math.floor(Math.min(sellRaw(t,g),buyP(t,g,S.stock[t][g]+1)*SELLCAP))),
+ sellX=(t,g,x)=>{const d=capDeal(x);return d===1?sellP(t,g):Math.max(1,Math.min(Math.round(sellRaw(t,g)*(2-d)),Math.floor(Math.round(buyP(t,g,S.stock[t][g]+1)*d)*SELLCAP)))};
 // Eiszonen um die eisigen Städte: halbe Fahrt und etwa 5 % mehr Schaden pro Anreise
 const ICEZ=ICY.map(t=>[T[t][1],T[t][2],t===5?520:t===3?420:280]),iceZone=(x,y)=>ICEZ.find(([a,b,r])=>Math.hypot(x-a,y-b)<r);
 // Eisberge: feste Felder in den Eisgebieten (fester Samen). Jeder sperrt 3×3 Zellen in offener See, die Wege führen drumherum.
@@ -144,7 +150,7 @@ const ICELOOT=[7,26,28,19];
 const WANTED=1.15,wanted=(t,g)=>{const u=urgent(t);return!!u&&u.g===g&&u.d>0};
 // Preis für n Stück vorab berechnen, ohne etwas zu ändern: n > 0 kaufen, n < 0 verkaufen
 function quote(x,g,n){const t=x.at,st0=S.stock[t][g];let k=0,tot=0;
- if(n>0)for(;k<n&&st0-k>=1;k++){S.stock[t][g]=st0-k;tot+=buyP(t,g)}else for(;k<-n&&k<x.hold[g];k++){S.stock[t][g]=st0+k;tot+=sellP(t,g)}
+ if(n>0)for(;k<n&&st0-k>=1;k++){S.stock[t][g]=st0-k;tot+=Math.round(buyP(t,g)*capDeal(x))}else for(;k<-n&&k<x.hold[g];k++){S.stock[t][g]=st0+k;tot+=sellX(t,g,x)}
  S.stock[t][g]=st0;return[k,tot]}
 const see=t=>{S.known[t]={d:Math.floor(S.t),p:G.map((_,g)=>sellP(t,g)),b:G.map((_,g)=>buyP(t,g)),s:S.stock[t].map(Math.round),u:urgent(t)?.g??-1}};
 // Informanten: in Städten, in denen du schon warst, melden sie jeden Tag Preise und Lager. INFPAY Taler die Woche
@@ -201,7 +207,7 @@ function flow(x,v){const m=Math.floor(S.t/30);if(!x.pm||x.pm[0]!==m)x.pm=[m,0,x.
 const shipPL=x=>{const m=Math.floor(S.t/30);return!x.pm?[0,0]:x.pm[0]===m?[x.pm[1],x.pm[2]]:x.pm[0]===m-1?[0,x.pm[1]]:[0,0]};
 // Vorschau: was n Stück kosten oder bringen. Jedes Stück verschiebt den Preis, weil sich das Lager der Stadt ändert.
 function tradeQuote(t,g,n,x){const s0=S.stock[t][g];let k=0,tot=0;try{if(n>0){const room=x.conv?sum(x.conv.map(v=>fits(v,g))):fits(x,g);while(k<n&&k<room&&S.stock[t][g]>=1&&tot+buyP(t,g)<=S.gold){tot+=Math.round(buyP(t,g)*capDeal(x));S.stock[t][g]--;k++}}
- else while(k<-n&&k<x.hold[g]){tot+=Math.round(sellP(t,g)*(2-capDeal(x)));S.stock[t][g]++;k++}}finally{S.stock[t][g]=s0}return[k,tot]}
+ else while(k<-n&&k<x.hold[g]){tot+=sellX(t,g,x);S.stock[t][g]++;k++}}finally{S.stock[t][g]=s0}return[k,tot]}
 // „Max“: so viele Stück, wie Geld, Platz und Lager hergeben. Jedes Stück verschiebt den Kurs, darum kann das sehr teuer werden;
 // die Anzeige zeigt den echten Durchschnitt über alle Stück (tradeQuote). Gibt die Stückzahl zurück.
 function maxN(t,g,dir,x){if(!(t>=0)||!S.stock[t])return 0;const s0=S.stock[t][g],room=x.conv?sum(x.conv.map(v=>fits(v,g))):fits(x,g),have=x.conv?sum(x.conv.map(v=>v.hold[g])):x.hold[g];let k=0,tot=0;
@@ -209,7 +215,7 @@ function maxN(t,g,dir,x){if(!(t>=0)||!S.stock[t])return 0;const s0=S.stock[t][g]
   else k=have}finally{S.stock[t][g]=s0}return k}
 function trade(x,g,n,ok=()=>true){const t=x.at;if(!(t>=0)||!S.stock[t]||banned(t))return[0,0];let k=0,tot=0;const cheap=n>0&&price(t,g)/G[g][1]<.8;
  if(n>0)while(k<n&&fits(x,g)>0&&S.stock[t][g]>=1&&S.gold>=buyP(t,g)&&ok(buyP(t,g))){const p=Math.round(buyP(t,g)*capDeal(x));postGold(tradeSource(x),-p);x.paid[g]+=p;S.stock[t][g]--;x.hold[g]++;k++;tot+=p;if(!x.kon)flow(x,-p)}
- else while(k<-n&&x.hold[g]>0&&ok(sellP(t,g))){const p=Math.round(sellP(t,g)*(2-capDeal(x))),c=x.paid[g]/x.hold[g];if(S.stock[t][g]<baseT(t,g)*.6){fame(t,G[g][1]/2500);merit(t,G[g][1]/1500)}postGold(tradeSource(x),p);S.turn+=p;if(!x.kon)flow(x,p);x.paid[g]-=c;S.stock[t][g]++;x.hold[g]--;k++;tot+=p-c}
+ else while(k<-n&&x.hold[g]>0&&ok(sellP(t,g))){const p=sellX(t,g,x),c=x.paid[g]/x.hold[g];if(S.stock[t][g]<baseT(t,g)*.6){fame(t,G[g][1]/2500);merit(t,G[g][1]/1500)}postGold(tradeSource(x),p);S.turn+=p;if(!x.kon)flow(x,p);x.paid[g]-=c;S.stock[t][g]++;x.hold[g]--;k++;tot+=p-c}
  see(t);if(k)houseTrade(t,g,k);if(k){if(n>0){ev("kauf",t,g,k);if(cheap)ev("guenstig",t,g,k)}else{ev("verkauf",t,g,k);if(fairOn(t,g)){ev("messe",t,g,k);if(tot>0)ev("messegewinn",t,g,Math.round(tot))}if(g===0&&S.hunger?.ts.includes(t))ev("hunger",t,0,k);if(season()===3){ev("winter",t,g,k);if(tot>0)ev("wintergewinn",t,g,Math.round(tot))}if(tot>0)ev("gewinn",t,g,Math.round(tot));if(ICY.includes(t))ev("eisverkauf",t,g,k)}if(MGR)ev("verwalter",t,g,k);else if(x.kon)ev("kontorhandel",t,g,k)}return[k,tot]}
 // Umladen zwischen Schiff und Kontor derselben Stadt; n > 0 bringt Ware ins Kontor
 function shift(s,ko,g,n){

@@ -1184,3 +1184,15 @@ new Function("assert",src+`
  assert(runCmd("kauf",[10,"s"+S.ships[0].id,T[10][3][0],3]).k===3);
 `)(assert);
 ok("Zwei Familien: eigene Kasse, Schiffe und Heimat, gemeinsame Welt und Märkte");
+// Kaufen und sofort zurückverkaufen bringt nie Gewinn (Kapitän 5 Sterne, Bündnis, Messe, Eisstadt, dringender Bedarf)
+new Function("assert",src+`
+ fresh(10);S.gold=1e9;const s=S.ships[0];s.cap=1e6;s.capMax=1e6;
+ S.caps=S.caps.filter(c=>c.ship!==s.id);S.caps.push({id:99,name:"Test",sk:[5,5,5,5,5,5],ship:s.id,t:HOME,age:40});assert(capDeal(s)<.95);
+ (S.houses||[]).forEach(h=>h.ally=true);S.warPriv={t:0,until:1e9};
+ let worst=-1e9;
+ for(let t=0;t<T.length;t++)for(const g of[...T[t][3],...T[t][4]]){s.at=t;s.hold=s.hold.map(()=>0);s.paid=s.paid.map(()=>0);
+  const g0=S.gold,st=S.stock[t][g];for(const n of[1,5,40]){const[k]=trade(s,g,n);trade(s,g,-k)}
+  worst=Math.max(worst,S.gold-g0);S.stock[t][g]=st}
+ assert(worst<=0,"Gewinn beim Rückverkauf: "+worst);
+`)(assert);
+ok("Kaufen und sofort zurückverkaufen bringt keinen Gewinn");
