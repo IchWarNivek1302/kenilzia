@@ -242,7 +242,7 @@ $("questRows").onclick=e=>{
  if(card){
   const side=card.closest(".carside");
   if(side)side.open=true;
-  card.open=true;card.scrollIntoView({block:"nearest"})
+  card.open=true;card.scrollIntoView({block:"nearest"});document.documentElement.scrollLeft=document.documentElement.scrollTop=document.body.scrollTop=document.body.scrollLeft=0
  }
 };
 $("body").addEventListener("click",e=>{
