@@ -71,6 +71,7 @@ cv.onpointerup=e=>{drop();$("foe").hidden=true;if(!pts.delete(e.pointerId)||move
  const pi=S.pir.find(p=>sighted(p)&&Math.hypot(p.x-x,p.y-14-y)<Math.max(30,24/V.z));if(pi&&t<0){foeBox(X,Y,pi,true);seeShow={id:pi.id,until:performance.now()+7000};dirty=true;return}
  const rv=S.riv.find(r=>{if(r.at>=0)return false;const p=pos(r);return Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z)});if(rv&&t<0){foeBox(X,Y,rv,false);return}
  const fv=famShips().find(v=>{if(v.at>=0||v.away||v.lead!=null)return false;const p=pos(v);return Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z)});if(fv&&t<0){famShipBox(X,Y,fv);return}
+ if(t<0&&mapSign(x,y))return;
  if(t>=0){const own=S.ships.findIndex(v=>v.at===t);if(own>=0&&ship().at!==t)cur=own;if(sheet)shut();enterTown(t);return}
  if(dbl){mark=null;zoom(1.7,X,Y);draw(true);return}
  const sp=seaAt(X,Y);
@@ -80,3 +81,10 @@ cv.addEventListener("wheel",e=>{e.preventDefault();tip(-1);zoom(Math.exp(clamp(-
 $("zi").onclick=()=>zoom(1.35);$("zo").onclick=()=>zoom(1/1.35);
 let placed=false;
 const size=new ResizeObserver(()=>{const b=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!b.width)return;V.w=b.width;V.h=b.height;cv.width=b.width*d;cv.height=b.height*d;if(!placed){placed=true;V.z=b.width<800?.72:Math.max(.5,b.width/1700);limit();centre(pos(ship()))}limit()});
+
+// Zollturm und Messezelte auf der Karte: antippen zeigt, was sie bedeuten
+function mapSign(x,y){const r=Math.max(26,22/V.z);
+ if(ZOLLP&&Math.hypot(ZOLLP[0]-x,ZOLLP[1]-12-y)<r){toast(`Zollturm am Sund: Wer hier durchsegelt, zahlt ${Math.round(ZOLL*zollF()*100)} % vom Wert der Ladung.`);return true}
+ const i=FAIRS.findIndex(f=>{const p=DECOR_FAIR[f[0]];return p&&fairLive(FAIRS.indexOf(f))&&Math.hypot(p[0]-x,p[1]-14-y)<r});
+ if(i>=0){const f=FAIRS[i],left=Math.ceil(fairStart(i)+FAIRDAYS-S.t);toast(`${f[3]} in ${T[f[0]][0]}: noch ${left} ${left===1?"Tag":"Tage"}. ${f[2].map(g=>G[g][0]).join(" und ")} bringen dort ein Drittel mehr.`);return true}
+ return false}

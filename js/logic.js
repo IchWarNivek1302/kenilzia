@@ -1026,7 +1026,7 @@ const dealStars=s=>Math.min(5,Math.floor((capOf(s)?.sk[3]??1)*2)/2);
 // Auf der Hauptkarte zählt Weitsicht mindestens wie 1 Stern (0 Sterne wirken nur auf Expeditionen)
 const watchStars=s=>clamp(Math.floor((capOf(s)?.sk[0]??1)*2)/2,1,5);
 const seeR=s=>PIRSEE*(taleDone("S28")?1.1:1)*(1+(watchStars(s)-1)*.14),capF=s=>(1+.03*(sk(s,1)-1))*(capOf(s)?.tr===3?.95:1),capFight=s=>(1+.07*(sk(s,2)-1))*(capOf(s)?.tr===5?1.08:1),capDeal=x=>x.kon?1:1-.015*(dealStars(x.conv?.[0]||shipOfId(x.lead)||x)-1);
-const lootSee=s=>(48+(watchStars(s)-1)*4)*(capOf(s)?.tr===1?1.15:1),lootInSight=l=>S.ships.some(s=>{const q=here(s);return Math.hypot(q[0]-l.x,q[1]-l.y)<lootSee(s)});
+const lootSee=s=>(48+(watchStars(s)-1)*4)*(capOf(s)?.tr===1?1.15:1),lootInSight=l=>S.ships.some(s=>{if(s.at>=0)return false;const q=here(s);return Math.hypot(q[0]-l.x,q[1]-l.y)<lootSee(s)});
 const lootSeen=l=>l.lastSeen!=null||lootInSight(l),lootMini=l=>l.lastSeen!=null&&S.t-l.lastSeen<28;
 // Erkundung: meist 0 Sterne, selten gut
 const capErk=()=>R()<.55?R()*.95:Math.min(5.2,1+R()**2.5*3.2);
