@@ -158,8 +158,9 @@ const KNOWDAYS=60,infoLive=t=>S.inf.includes(t)||!!S.kon[t]||S.ships.some(s=>s.a
  knownOk=t=>!!S.known[t]&&(infoLive(t)||S.t-S.known[t].d<=KNOWDAYS),
  knownUrg=t=>infoLive(t)?urgent(t):knownOk(t)&&S.known[t].u>=0?{g:S.known[t].u,d:S.known[t].ud||1}:null;
 // Informanten: in Städten, in denen du schon warst, melden sie jeden Tag Preise und Lager. INFPAY Taler die Woche
-// Lohn je Informant: je volle 100.000 Vermögen kommt der Grundlohn noch einmal dazu (5, 10, 15 …)
-const INFPAY=5,infPay=()=>INFPAY*(1+Math.floor(Math.max(0,worth())/1e5)),beenAt=t=>{if(!S.been.includes(t))S.been.push(t)};
+// Lohn je Informant und Woche nach Vermögen (Stufen INFSTEP: [ab Vermögen, Taler])
+const INFSTEP=[[0,5],[1e5,10],[2e5,20],[4e5,30],[1e6,50],[5e6,80],[2e7,100],[6e7,200]];
+const INFPAY=5,infPay=()=>{const w=worth();let p=INFPAY;for(const[a,v]of INFSTEP)if(w>=a)p=v;return p},beenAt=t=>{if(!S.been.includes(t))S.been.push(t)};
 function hireInf(t){if(S.inf.includes(t)){S.inf=S.inf.filter(x=>x!==t);return"fire"}if(!S.been.includes(t))return`In ${T[t][0]} warst du noch nie. Fahr einmal hin, dann findet sich dort jemand.`;S.inf.push(t);see(t);ev("informant",t);return"ok"}
 // Versorgung einer Stadt mit den Waren, die sie braucht (0 bis 1)
 const supply=t=>sum(T[t][4].map(g=>Math.min(1,S.stock[t][g]/(baseT(t,g)*.5))))/T[t][4].length;
