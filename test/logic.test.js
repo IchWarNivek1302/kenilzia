@@ -141,6 +141,12 @@ ok("Kontor, Umladen und Betriebe:",Math.round(ko.hold[23]-tuch),"Salzhering in 1
 
 fresh();s=S.ships[0];S.gold=1500;startRoute(s,[{t:10,load:[3],mode:"sell"},{t:14,load:[12],mode:"sell"}]);for(let i=0;i<400;i++)advance(.25);assert(s.route.earn>0);
 ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen");
+{fresh();const s=S.ships[0];S.gold=3000;let seen5=0;startRoute(s,[{t:10,items:[{g:3,a:"kauf",n:-1,p:0}],rest:true},{t:5,items:[{g:3,a:"verk",n:-1}],halt:"aus"},{t:14,items:[{g:3,a:"verk",n:-1,p:0},{g:12,a:"kauf",n:8,p:999}]}]);
+ assert(s.route.stops[0].items[0].a==="kauf"&&s.route.stops[1].halt==="aus");
+ for(let i=0;i<400;i++){advance(.25);if(s.at===5)seen5++;assert(!(s.hold[12]>8),"Kauf bis Menge an Bord")}
+ assert(s.route&&s.route.earn>0,"neue Route bringt Gewinn");assert.equal(seen5,0,"übersprungener Hafen wird nicht angelaufen");
+ s.route.stops.forEach(x=>{x.halt="aus"});assert.equal(routeNext(s),-1,"nichts zu tun");
+ ok("Route mit Kaufen/Verkaufen je Ware, Menge, Vorrang und übersprungenem Hafen: "+Math.round(s.route.earn)+" Taler")}
 
 fresh();s=S.ships[0];const p=spawnPirate();s.arms=[0,0,12,0,0,0,0,0];s.guns=12;s.crew=60;let w=0;for(let i=0;i<50;i++){const a=strength(s),b=pstr(p);w+=winChance(a,b)}assert(w/50>.8);
 S.pir=[p];const r=fight(s,p);assert(typeof r==="string");
@@ -271,8 +277,8 @@ CARAUTO=true;freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&
  fresh();assert.equal(S.car,null,"freies Spiel ohne Karriere");trade(S.ships[0],3,5)}
 ok("Karriere: Angebote annehmen, drei Plätze, Vertiefungen nebenbei, Mappe, Ablehnen, Zuschalten, Lohn-Schiff, Piraten erst ab Kapitel 6");
 // Durchschnitt: 10 Stück kosten im Schnitt mehr als 1, Max kauft alles, was Geld und Platz hergeben, zum echten Gesamtpreis
-{fresh();const s=S.ships[0],t=s.at;S.gold=1e6;s.cap=5000;S.stock[t][3]=Math.round(baseT(t,3));const g=3,[,p1]=tradeQuote(t,g,1,s),[k10,p10]=tradeQuote(t,g,10,s);assert(k10===10&&p10/10>p1,"10 Stück im Schnitt teurer als 1");
- const n=maxN(t,g,1,s),[kq,pq]=tradeQuote(t,g,n,s),g0=S.gold,[kb,pb]=trade(s,g,n);assert(kb===kq&&pb===pq&&g0-S.gold===pb,"Max zahlt genau den angezeigten Gesamtpreis");assert(pq/kq>p10/10,"Max im Schnitt teurer als 10")
+{fresh();const s=S.ships[0],t=s.at;S.gold=1e6;s.cap=5000;S.stock[t][3]=Math.round(baseT(t,3));const g=3,[,p1]=tradeQuote(t,g,1,s),[k10,p10]=tradeQuote(t,g,40,s);assert(k10===40&&p10/40>p1,"40 Stück im Schnitt teurer als 1");
+ const n=maxN(t,g,1,s),[kq,pq]=tradeQuote(t,g,n,s),g0=S.gold,[kb,pb]=trade(s,g,n);assert(kb===kq&&pb===pq&&g0-S.gold===pb,"Max zahlt genau den angezeigten Gesamtpreis");assert(pq/kq>p10/40,"Max im Schnitt teurer als 40")
  ok("Durchschnittspreis steigt mit der Menge, Max zahlt den echten Gesamtpreis")}
 // Wegunabhängig: 3×10 kostet wie 30×1 und 1×30, Verkauf ebenso; wenig Lager = teurer kaufen und mehr Geld beim Verkauf
 {fresh();const s=S.ships[0],t=s.at,g=3;S.gold=1e6;s.cap=5000;S.stock[t][g]=Math.round(baseT(t,g));const keep=JSON.stringify([S.stock[t],s.hold,s.paid,S.gold]);const back=()=>{const[a,b,c,d]=JSON.parse(keep);S.stock[t]=a;s.hold=b;s.paid=c;S.gold=d};

@@ -782,7 +782,7 @@ const autoFight=(s,p)=>strength(s)>=pstr(p)*.9?fight(s,p):load(s)?yieldTo(s,p):f
 const nearest=q=>{let b=0,d=1e9;T.forEach((t,i)=>{const e=Math.hypot(t[1]-q[0],t[2]-q[1]);if(e<d){d=e;b=i}});return b};
 
 /* Routen: Halt {t, load:[Waren], mode:"sell"|"kontor"} */
-function doStop(s){const why=routeWhy(s);if(why){s.oldRoute=s.route;s.route=null;say(`Die ${s.name} hält ihre Route in ${T[s.at][0]} an. ${why}`);return}const r=s.route,st=r.stops[r.i],t=s.at,k=S.kon[t],keep=new Set(st.load);ev("routenhalt",t);
+function doStop(s){const why=routeWhy(s);if(why){s.oldRoute=s.route;s.route=null;say(`Die ${s.name} hält ihre Route in ${T[s.at][0]} an. ${why}`);return}const r=s.route,st=r.stops[r.i],t=s.at,k=S.kon[t],keep=new Set(st.load||[]);if(st.items)return doStopX(s);ev("routenhalt",t);
  const earnBefore=r.earn,cashBefore=S.gold;
 
  const fleet=members(s);
@@ -811,6 +811,36 @@ function doStop(s){const why=routeWhy(s);if(why){s.oldRoute=s.route;s.route=null
   for(const v of fleet)if(left>0)left-=trade(v,g,left,p=>S.gold-p>=200&&(toK?p<=G[g][1]*1.15:p<S.known[nx.t].p[g]*.92))[0]
  });
  if(!routeFix(s,nx.t))depart(s,nx.t)}
+// Routen mit Einstellungen je Ware (st.items, Reihenfolge = Vorrang): a = "kauf" (Markt → Schiff, Höchstpreis p), "verk" (Schiff → Markt, Mindestpreis p),
+// "ein" (Kontor → Schiff), "aus" (Schiff → Kontor); n = Menge (-1 = so viel wie geht; beim Kaufen und Einladen: bis so viel an Bord ist).
+// p = 0 heißt automatisch: Kaufen nur, wenn es am nächsten Halt mehr bringt, Verkaufen nicht unter Einstand. Erst wird verkauft und abgeladen, dann geladen.
+// Halt: "normal", "werft" (nur anlegen, wenn ein Schiff unter RWERFT % ist, dann ausbessern), "aus" (überspringen). Halte ohne Arbeit werden übersprungen.
+// rest: übrige Ware (nicht in der Liste) wird mit Gewinn verkauft. Waren, die der Kontorverwalter einkauft, bleiben bis zu seiner Zielmenge im Kontor.
+const RACT=["kauf","verk","ein","aus"],RWERFT=90;
+const konKeep=(k,g)=>{const m=k?.mgr?.[g];return m&&(m[0]===2||m[0]===3)?m[2]||0:0};
+function stopUseful(s,st){if(!st.items)return true;if(st.halt==="aus")return false;const fl=members(s);if(st.halt==="werft")return fl.some(m=>m.hp<RWERFT);
+ if(st.items.some(o=>o.a==="kauf"||o.a==="ein"&&S.kon[st.t]))return true;if(st.items.some(o=>(o.a==="verk"||o.a==="aus"&&S.kon[st.t])&&sum(fl.map(v=>v.hold[o.g]))>0))return true;return!!st.rest&&fl.some(v=>load(v)>0)}
+function routeNext(s){const r=s.route,n=r.stops.length;for(let k=1;k<=n;k++){const i=(r.i+k)%n;if(stopUseful(s,r.stops[i]))return i}return -1}
+function doStopX(s,dep=0){const r=s.route,st=r.stops[r.i],t=s.at,k=S.kon[t],fl=members(s),earn0=r.earn,cash0=S.gold;
+ for(const v of fl.slice(1))Object.assign(v,{at:t,from:t,to:t,w:null,anchor:null,dist:0});
+ for(const v of fl)if(short(v))hire(v,minCrew(v)-v.crew);
+ routeEntry(s,S.gold-cash0);
+ if(st.halt!=="werft"){ev("routenhalt",t);
+  const nx0=routeNext(s),nt=nx0>=0?r.stops[nx0].t:t,on=g=>sum(fl.map(v=>v.hold[g]));
+  // 1. Verkaufen und abladen, in der Reihenfolge der Liste
+  for(const o of st.items){if(o.a==="verk"){let left=o.n<0?Infinity:o.n;for(const v of fl){if(left<=0)break;if(!v.hold[o.g])continue;const c=v.paid[o.g]/v.hold[o.g],[q,w]=trade(v,o.g,-Math.min(left,v.hold[o.g]),p=>o.p>0?p>=o.p:p>=c);left-=q;r.earn+=w}}
+   else if(o.a==="aus"&&k){const n=Math.min(o.n<0?Infinity:o.n,on(o.g));if(n>0)shift({conv:fl},k,o.g,n)}}
+  if(st.rest){const named=new Set(st.items.map(o=>o.g));for(const v of fl)G.forEach((_,g)=>{if(!v.hold[g]||named.has(g))return;const c=v.paid[g]/v.hold[g];r.earn+=trade(v,g,-v.hold[g],p=>p>=c)[1]})}
+  // 2. Laden: aus dem Kontor oder vom Markt, bis die Menge an Bord ist
+  for(const o of st.items){const want=(o.n<0?Infinity:o.n)-on(o.g);if(want<=0)continue;
+   if(o.a==="ein"&&k){const n=Math.min(want,Math.max(0,Math.floor(k.hold[o.g]-konKeep(k,o.g))));if(n>0)shift({conv:fl},k,o.g,-n)}
+   else if(o.a==="kauf"){let left=want;const ok=p=>S.gold-p>=200&&(o.p>0?p<=o.p:nt===t||p<S.known[nt].p[o.g]*.92);for(const v of fl){if(left<=0)break;left-=trade(v,o.g,Math.min(left,fits(v,o.g)),ok)[0]}}}
+ }
+ routeEntry(s,r.earn-earn0);routeArrival(s);
+ const ni=routeNext(s);if(ni<0){s.oldRoute=r;s.route=null;say(`Die ${s.name} hält ihre Route in ${T[t][0]} an: An keinem Halt gibt es etwas zu tun.`);return}
+ const wrap=ni<=r.i;r.i=ni;lapStep(s,wrap);const nt=r.stops[ni].t;
+ if(st.halt==="werft"&&routeFix(s,nt,RWERFT))return;if(nt===t){if(dep<2)doStopX(s,dep+1);else{s.oldRoute=r;s.route=null}return}
+ if(!routeFix(s,nt))depart(s,nt)}
 // Werftpause auf Route: Liegt ein Schiff des Verbands unter s.fixAt % (Vorgabe 60, 0 = aus), wird es im Werfthafen ausgebessert.
 // Werfthafen: die Heimat, wenn sie auf der Route liegt, sonst Häfen mit eigenem Kontor, sonst jeder Halt. Unter 25 % überall.
 // Das Schiff wartet in der Werft (s.work, 10 Punkte am Tag), danach geht die Route weiter. Kosten zählen gegen den Routengewinn.
@@ -818,12 +848,12 @@ const FIXDEF=60,FIXDAY=10,fixAtOf=s=>s.fixAt??FIXDEF;
 // Werftstadt frei wählbar (s.fixT), sonst automatisch. Kosten je Prozent in einer Stadt: fixPerAt (Werft am Ort und eigene Baustoffe machen es billiger)
 const fixPerAt=(s,t)=>KINDS[s.k][3]/260*(has(t,1)?.7:1)*yardF(t);
 function fixPorts(s,stops=s.route.stops){const ts=[...new Set(stops.map(x=>x.t))];if(s.fixT>=0&&ts.includes(s.fixT))return[s.fixT];if(ts.includes(HOME))return[HOME];const k=ts.filter(t=>S.kon[t]);return k.length?k:ts}
-function routeFix(s,to){const r=s.route,at=fixAtOf(s);if(!r||!at||s.at<0)return false;const here=fixPorts(s).includes(s.at),ms=members(s).filter(m=>m.hp<at&&(here||m.hp<25));if(!ms.length)return false;
+function routeFix(s,to,thr){const r=s.route,at=thr||fixAtOf(s);if(!r||!at||s.at<0)return false;const here=thr?true:fixPorts(s).includes(s.at),ms=members(s).filter(m=>m.hp<at&&(here||m.hp<25));if(!ms.length)return false;
  let most=0,cost=0;for(const m of ms){const h=m.hp,g0=S.gold;if(repair(m,100,true)){most=Math.max(most,repairDays(m,m.hp-h));cost+=g0-S.gold}}if(!most)return false;r.earn-=cost;routeEntry(s,-cost);r.fixC=(r.fixC||0)+cost;
  const days=Math.max(1,most),end=Math.floor(S.t)+days;s.work={w:"f",to,b:Math.floor(S.t),end};ev("routenwerft",s.at);
  say(`Die ${s.name} geht in ${T[s.at][0]} für ${days} Tag${days>1?"e":""} in die Werft (${cost} Taler). Danach fährt sie ihre Route weiter.`);return true}
 // Runden zählen: nach so vielen Halten, wie die Route hat, ist eine Runde um. Gewinn je Runde für Anzeige und Aufgaben.
-function lapStep(s){const r=s.route;r.n=(r.n||0)+1;if(r.n<r.stops.length)return;r.n=0;const lap=Math.round(r.earn-(r.lap0||0));r.lap0=r.earn;r.laps=(r.laps||0)+1;r.last=lap;r.best=Math.max(r.best??-1e9,lap);
+function lapStep(s,wrap){const r=s.route;if(wrap===undefined){r.n=(r.n||0)+1;if(r.n<r.stops.length)return}else if(!wrap)return;r.n=0;const lap=Math.round(r.earn-(r.lap0||0));r.lap0=r.earn;r.laps=(r.laps||0)+1;r.last=lap;r.best=Math.max(r.best??-1e9,lap);
  const towns=new Set(r.stops.map(x=>x.t)).size;ev("runde");S.lapBy??={};S.lapBy[towns]=Math.max(S.lapBy[towns]??-1e9,lap);if(towns>=15)ev("runde15")}
 // Beste Runde einer Route mit mindestens n verschiedenen Städten
 const lapBest=n=>Math.max(0,...Object.entries(S.lapBy||{}).filter(([k])=>+k>=n).map(([,v])=>v));
@@ -916,7 +946,7 @@ function vorWon(s,p,lost,fast){postGold("Kopfgeld",+(p.bounty));S.bounty+=p.boun
 function vorLost(s){for(const m of members(s)){loot(m,.5);m.crew=Math.max(1,Math.ceil(m.crew*.7))}S.vor.cool=S.t+10;return"Die Seewölfe sind zu stark. Der Geleitzug kehrt in den Hafen zurück. In zehn Tagen wagen die Händler es noch einmal."}
 function convWhy(L){return capOf(L)?"":`Ein Geleitzug braucht einen Kapitän auf dem Führungsschiff. Die ${L.name} hat keinen.`}
 function routeWhy(s){if(members(s).some(v=>v.work))return"Ein Schiff liegt in der Werft.";if(s.lead)return"Route am Führungsschiff einstellen.";const c=capOf(s);if(!c)return`Eine Route braucht einen Kapitän an Bord der ${s.name}. Ohne Kapitän nicht möglich.`;if(stars(c,3)<ROUTESK)return`Nicht möglich: Für eine Route braucht der Kapitän mindestens ${ROUTESK} Sterne Handel. ${c.name} hat ${stars(c,3)}.`;return""}
-function startRoute(s,stops){if(routeWhy(s))return false;ev("route");s.lead=null;s.route={stops:stops.map(x=>({t:x.t,load:[...x.load],mode:x.mode||"sell",limits:{...x.limits}})),i:0,earn:0,source:s.at>=0&&!stops.some(st=>st.t===s.at)?s.at:null,since:Math.floor(S.t)};if(s.at<0)return order(s,{t:stops[0].t});const i=stops.findIndex(x=>x.t===s.at);if(i>=0){s.route.i=i;doStop(s)}else depart(s,stops[0].t)}
+function startRoute(s,stops){if(routeWhy(s))return false;ev("route");s.lead=null;s.route={stops:stops.map(x=>({t:x.t,load:[...(x.load||[])],mode:x.mode||"sell",limits:{...x.limits},...(x.items?{items:x.items.filter(o=>o.g>=0&&o.g<NG&&RACT.includes(o.a)).map(o=>({g:+o.g,a:o.a,n:o.n==null||o.n<0?-1:Math.floor(o.n),p:Math.max(0,+o.p||0)})),halt:["normal","werft","aus"].includes(x.halt)?x.halt:"normal",rest:x.rest!==false}:{})})),i:0,earn:0,source:s.at>=0&&!stops.some(st=>st.t===s.at)?s.at:null,since:Math.floor(S.t)};const R=s.route,use=R.stops.map(x=>stopUseful(s,x)),f0=use.indexOf(true);if(f0<0){s.oldRoute=R;s.route=null;return false}if(s.at<0){R.i=f0;return order(s,{t:R.stops[f0].t})}const i=R.stops.findIndex((x,j)=>x.t===s.at&&use[j]);if(i>=0){R.i=i;doStop(s)}else{R.i=f0;depart(s,R.stops[f0].t)}}
 
 /* Treibgut, Stürme, Ereignisse */
 function salvage(s){const[x,y]=here(s),i=S.loot.findIndex(l=>Math.hypot(l.x-x,l.y-y)<42);if(i<0)return false;const l=S.loot[i];if(l.cast){S.loot.splice(i,1);s.cast=(s.cast||0)+l.cast;ev("gerettet");say(`Die ${s.name} findet die Schiffbrüchigen! ${l.cast} Leute, halb erfroren, aber am Leben. Bring sie nach ${T[HOME][0]}.`);return true}const n=Math.min(l.n,fits(s,l.g));if(n<=0){if(l.full!==s.id){l.full=s.id;say(`Die ${s.name} findet Treibgut, hat aber keinen Platz im Laderaum.`)}return false}s.hold[l.g]+=n;l.n-=n;if(l.rich&&!l.got){l.got=1;ev("schatz");if(l.nest)ev("schatznest");if(l.reimar)ev("reimar")}if(!l.n)S.loot.splice(i,1);say(l.n?`Treibgut! Die ${s.name} birgt nur ${n} von ${n+l.n} ${G[l.g][0]}: der Laderaum ist voll, ${l.n} treiben weiter.`:`Treibgut geborgen! Die ${s.name} hat jetzt ${n} ${G[l.g][0]} mehr im Laderaum.`);ev("treibgut",null,l.g,n);return true}

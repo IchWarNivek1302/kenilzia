@@ -1,4 +1,4 @@
-# Übergabe: Kenilzia (Stand kz-26, 21.12.2026)
+# Übergabe: Kenilzia (Stand kz-27, 21.12.2026)
 
 **Ab jetzt wird nur noch im Repo `IchWarNivek1302/kenilzia` gearbeitet** (Spiel: https://ichwarnivek1302.github.io/kenilzia/). Das alte Repo `bernsteinkurs` wird nicht mehr gebraucht: nichts mehr dort bauen, nichts mehr von dort holen. Alle Änderungen direkt hier, `VERSION` in `sw.js` als `kz-N` erhöhen, direkt auf `main` pushen.
 
@@ -11,6 +11,7 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Re
 - **Mehrspieler läuft übers Internet:** Koop (eine Kasse) und Zwei Familien (eigene Kassen, gemeinsame Welt). Vermittler auf Cloudflare (`werkzeug/cloudflare-worker.js`, fest eingetragen als `MPRELAY` in `js/net.js`), läuft dauerhaft, Spiel-Updates brauchen kein neues Hochladen dorthin.
 - Mehrere Spielstände (Einzel, Koop, Zwei Familien) in `state.js`.
 - Zuletzt: Bedienelemente selbst anordnen (`js/layout.js`), neues HUD (Tempo hochkant rechts), Karte aufgeräumt, Zollturm und Messen antippbar, Treibgut wächst mit dem Vermögen (`lootWorth`), Wissen über Städte nur mit Informant aktuell und nach 60 Tagen vergessen (`infoLive`, `knownOk`, `KNOWDAYS`), Informantenlohn in Stufen (`INFSTEP`), weniger Verschleiß (Sturm/Eis ÷10), weniger Verkehr und kleinere Konvois am Anfang (`trafficGoal`, `convMax`), vorsichtige Piraten von Anfang an (`p.shy`), Jahresrückblick-Fenster weg.
+- kz-27: flachere Preise und Wichtigkeit der Waren, Markt als Liste in Gruppen (zwei Spalten am PC), Laderaum als Schiffsrumpf, Routen je Ware mit Kaufen/Verkaufen/Kontor, Menge, Preisgrenze, Vorrang und Hafen-Schalter.
 - **Offen:** Quests besser übers Spiel verteilen (Vorschlag in `UEBERGABE_ANDERE_KI.md`, noch nicht entschieden), Kirche/Markt/Rathaus umfärben (macht ChatGPT), Mehrspieler: Gefecht gegen die andere Familie selbst steuern, Kurznachrichten und Zeichen auf der Karte, Aufgaben für zwei.
 
 ## 1. Worum es geht
@@ -23,8 +24,8 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Re
 ## 2. Arbeitsweise (bitte genau so)
 - Antworten auf Deutsch, locker und kurz. Fehler offen sagen. Einfache Dinge selbst entscheiden, bei sehr großen Umbauten kurz fragen. Sagt der Spieler „mach alles“, am Stück bauen.
 - Keine persönlichen Daten in Commits oder Anfragen nach außen.
-- Vor jedem Commit `npm test`, dann direkt auf `main` pushen (Wunsch des Spielers). Push auf `main` testet und veröffentlicht über GitHub Pages (`.github/workflows/pages.yml`). Prüfen: `curl -s "https://api.github.com/repos/IchWarNivek1302/bernsteinkurs/actions/runs?per_page=1"`.
-- Nach jeder Änderung `VERSION` in `sw.js` erhöhen (jetzt `kz-26`, nächste `kz-27`). Neue Spieldateien auch in `FILES`/`PIC` in `sw.js` und in den Kopierschritt des Workflows.
+- Vor jedem Commit `npm test`, dann direkt auf `main` pushen (Wunsch des Spielers). Push auf `main` testet und veröffentlicht über GitHub Pages (`.github/workflows/pages.yml`). Prüfen: `curl -s "https://api.github.com/repos/IchWarNivek1302/kenilzia/actions/runs?per_page=1"`.
+- Nach jeder Änderung `VERSION` in `sw.js` erhöhen (jetzt `kz-27`, nächste `kz-28`). Neue Spieldateien auch in `FILES`/`PIC` in `sw.js` und in den Kopierschritt des Workflows.
 - `werkzeug/stand.md` oben um einen Eintrag ergänzen.
 - Wenig testen (Wunsch des Spielers): `npm test` und höchstens ein kurzer Playwright-Blick bei 390 px. Keine zusätzlichen Testsysteme bauen. Der Test nutzt festen Zufall (gleicher Ablauf bei jedem Lauf); mit `SEED=7 npm test` lässt sich ein anderer Ablauf prüfen. Nach dem Push die Actions prüfen: Meldet GitHub beim Veröffentlichen „try again later“, liegt es an GitHub, dann `gh run rerun <id> --failed`. Lokal: `python3 -m http.server 8765` im Projektordner.
 - Oberfläche auf Deutsch, Knöpfe mindestens 36 px hoch, bei 360 px Breite prüfen. Texte für Handy und PC verschieden: `{{Handy|PC}}`.

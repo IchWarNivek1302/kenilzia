@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · kz-27
+- Preise flacher (`price`, `PMIN`/`PAMP`/`PK`/`PNOT`): Herstellerstadt etwa 70 %, neutral 100 %, Bedarfsstadt etwa 140 %, leer bis gut 220 % des Grundpreises (vorher 3- bis 10-fache Spannen). Handel bringt spürbar weniger.
+- Wichtigkeit der Waren `WICHT` (Gewicht in `supply`), Grundbedarf `GRUND` (Getreide, Fisch, Bier, Holz) zählt in jeder Stadt; Anzeige `wichtBox` unter Versorgung.
+- Markt als Liste in Gruppen (`mList`, `mGroups`, Vorgaben `MGRP0`, eigene Gruppen in localStorage `kz-mgrp`), am PC zwei Spalten, Schiffswahl mit ◀ ▶, Filter Alle/An Bord/Günstig/★, Zeilen mit Ware an Bord dunkler. Hinweistext und Filter „Gewinn“ entfernt.
+- Laderaum als Schiffsrumpf (`fass`, Bild `img/dinge/rumpf.webp`): rot Waffen und Mannschaft, orange Ware, dunkles Holz frei. „Stadt betreten“ im Pergament-Stil.
+- Routen je Ware (`st.items` mit `a` kauf/verk/ein/aus, Menge `n`, Preisgrenze `p`, Reihenfolge = Vorrang), Halt `normal`/`werft`/`aus`, `rest` (übrige Ware mit Gewinn verkaufen), sinnlose Halte überspringen (`stopUseful`, `routeNext`, `doStopX`), Verwalter-Zielmenge bleibt im Kontor (`konKeep`). Gemerkte Preise `kz-rpreis`, gespeicherte Routen `kz-routen`. Alte Routen fahren unverändert.
+
 ## 21.12.2026 · bk-156
 - Bilder für Handelskrieg und Familie eingebaut: Kopfbilder `krieg_szene`/`hochzeit_szene` in `warBox`/`famBox`, Symbole `kriegsflagge`, `kriegsbrief`, `hochzeit`, `wiege` (Klassen `kzscene`, `kzico`). Kinder heißen nie wie der Ehepartner.
 
