@@ -10,7 +10,7 @@ Eigenständiges Spiel: Name, Welt, Grafik und Texte sind selbst gemacht. Nichts 
 Für neue Sitzungen: zuerst `UEBERGABE.md` lesen (Stand, Wünsche, offene Punkte, Ideen, auch für andere KIs). Verlauf in `werkzeug/stand.md`.
 
 ## Starten und testen
-- `npm start` zeigt die Adressen für PC und Handy (nur Node, keine Pakete)
+- `npm start` zeigt die Adressen für PC und Handy (nur Node, keine Pakete). Der Mehrspieler-Vermittler (`vermittler.js`) läuft dabei mit unter `/mp`; Cloudflare-Fassung in `werkzeug/cloudflare-worker.js`
 - `npm test` prüft Wegsuche, Markt, Handel nur im Hafen, Kontore, Betriebe, Routen, Piraten, Ränge, Langzeitlauf und alte Spielstände (nur Node, keine Pakete). Fester Zufall (`Math.random` mit Startwert), anderer Ablauf: `SEED=7 npm test`
 - Kein Build-Schritt, keine Abhängigkeiten. Schriften kommen von Google Fonts, mit Ersatzschrift.
 
@@ -41,6 +41,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 | `js/city.js` | Stadt in Iso-Ansicht (Rauten 2:1, SVG mit Bildern aus `img/stadt/`): fester Plan je Stadt `cityPlan(t)` (Raster `g`, Dinge `objs`, Bauplätze `lots`, Wasser ab Zeile `WT`, Kai `Q`), Zeichnung `cityScene(t)` (Boden zuerst, Dinge nach i+j sortiert, Winterbilder sonst Klasse `snow`), Kamera `CV`, `enterTown`/`leaveTown`; Wappen `crest(t)`. Keine eigene Figur mehr, Leute laufen nur als Deko (`WALKERS`, Laufbilder `stadt/lauf/<figur>_<richtung>_<schritt>`, Richtung 0 rechts unten, 1 links unten, 2 rechts oben, 3 links oben), dazu Arbeit, Hafenleute, Tiere, Vögel; Winterbilder aus `stadt/w/` (`W3`), sonst `WINTER` (nur noch Fachwerkhaus), Baustellen aus `stadt/schnee/bau_*`, sonst Schnee-Ersatz. Treffer nur auf sichtbaren Pixeln (`pickHit`/`alphaAt`), Namen (`.pin`) nur beim Drüberfahren (`hover`), Gebäude mit Fenster leuchten (`.hov`). Kleine Bewegungen per CSS: `.lf`/`.istroll` (Laufbilder), `.sway` (Bäume), `.idle` (Tiere, Arbeiter), `.flap` (Möwen), `.swim`, `.bob` |
 | `js/panels.js` | Blatt: Stadt (Stadt, Markt, Kontor, Werft, Rathaus mit Wahl; keine Reiter: draußen nur der Markt, alles andere nur über das Gebäude in der begehbaren Stadt; `open(t,tab)` mit anderem Reiter betritt sonst die Stadt), Schiff (Ladung, Route), Kontorbuch, `draw()` |
 | `js/battle.js` | Seegefecht zum selbst Steuern `startBattle(kind,s,foe)`, Inseln `isles`, Nebelbänke `fogs` (wer drin ist, ist aus der Ferne unsichtbar: `seen`), Windring um das eigene Schiff `windWord`, Übersicht oben rechts in `wpaint`, Ergebnis über dieselben Regeln wie der Schnellkampf (`pirateWon`, `nestWon`, `townWon`, `rivalWon` …) |
+| `js/net.js` | Mehrspieler (vor `main.js` geladen): Zustand `MP`, Fenster `mpBox` (Eröffnen, Beitreten, Raum-Code), Verbindung `mpOpen`/`mpClose`. Gastgeber rechnet, schickt Änderungen alle 250 ms (`mpDiff`, `mpPush`), alle 5 s alles; Gast wendet an (`mpApply`), schickt Befehle (`mpCmd`). Tempo: Wünsche `MP.wish`, kleinstes gilt (`mpEff`), Wartende `MP.wait`, Leiste `mpBar`, Begegnungen je Besitzer `mpEvents` (Schiff `s.pl`, eingefroren mit `s.fight`), Gefecht beim Gast `mpWar`. Mitspieler `S.players`, Spielerzeichen `mpMark`. Gastgeber speichert unter `kenilzia-mp`, der Gast gar nicht |
 | `js/main.js` | Klicks, Tastatur, Begegnungen (Piraten, Verstecke, Händler unter schwarzer Flagge), Spielschleife, Start |
 
 ## Regeln im Code

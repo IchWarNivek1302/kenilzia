@@ -2,6 +2,20 @@
 
 Stand: 19.12.2026. Noch nichts davon ist gebaut. Diese Datei sammelt, was wir bräuchten und in welcher Reihenfolge es Sinn ergibt.
 
+## Stand (21.12.2026): Koop zu Hause testbar
+
+**So testest du:** Auf dem PC im Projektordner `npm start`. Die Adressen für PC und Handy stehen dann im Fenster. Auf beiden Geräten diese Adresse öffnen (Handy im selben WLAN). Einer: Kontorbuch → Einstellungen → Mehrspieler → „Neues Koop-Spiel“ (oder mit dem eigenen Spielstand). Der Raum-Code erscheint, mit Knopf zum Kopieren. Der andere: Mehrspieler → Name, Raum-Code, Heimat → Beitreten.
+
+Gebaut:
+- Befehle `cmd` für alle Knöpfe (`js/befehle.js`), Vermittler in Node und für Cloudflare, Gastgeber und Gast (`js/net.js`).
+- Koop: eine Kasse; der Mitspieler bekommt beim ersten Beitreten eigene Heimat, Kontor und Schiff (`mitspieler`). Kommt er mit demselben Namen zurück, ist er derselbe Spieler.
+- Neues Koop-Spiel: freies Spiel mit 10.000 Talern, Karriere ohne Lernteil (`carSkip`).
+- Tempo wie besprochen: kleinstes Wunschtempo, „Mitgehen“, 15 Sekunden still = folgt, Schalter „Mitspieler darf mich beschleunigen“, Schnellreise wartet auf alle, Begegnung bremst alle auf 1×, „Bis zum Ereignis“ (50×, endet bei der nächsten Begegnung), Pause von jedem, nach einer Minute aufhebbar.
+- Begegnungen gehen an den, der das Schiff zuletzt losgeschickt hat (`s.pl`). Schiff und Gegner stehen still (`fight`), die Welt läuft mit 1× weiter. Selbst gesteuertes Gefecht läuft beim Spieler, Ergebnis als Befehl `gefechtEnde`.
+- Der Gastgeber speichert das Mehrspieler-Spiel getrennt (`kenilzia-mp`, „Letztes fortsetzen“), sein Einzelspiel bleibt unberührt. Der Gast speichert nichts. Nach dem Ende laden beide ihr Einzelspiel neu.
+
+Noch offen: zwei Familien (getrennte Kasse), Cloudflare einrichten, Kurznachrichten und Zeichen auf der Karte, Aufgaben für zwei.
+
 ## Entscheidungen (21.12.2026)
 
 - **Vier Spielarten** im Startdialog: Einzelspieler Karriere, Einzelspieler freies Spiel, **Koop** (eine Familie, eine Kasse) und **Mehrspieler** (jeder seine eigene Familie mit eigener Kasse, eigenen Schiffen, Kontoren, Ansehen und Rang; Markt, Wetter, Piraten und Städte gemeinsam). Koop ist eine Möglichkeit, aber **zwei Familien sind dem Spieler wichtiger**.

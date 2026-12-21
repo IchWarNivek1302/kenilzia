@@ -6,7 +6,8 @@ let cur=0,target=1,mode="town",tab="markt",q=5,speed=.1,last=.1,dirty=true,saved
 // Gerät: Finger (Handy, Tablet) oder Maus. Texte mit {{Handy|PC}} wählen den passenden Teil
 const TOUCH=matchMedia("(pointer:coarse)").matches,dv=s=>String(s).replace(/\{\{([^|}]*)\|([^}]*)\}\}/g,(_,a,b)=>TOUCH?a:b);
 const ship=()=>S.ships[cur]||S.ships[cur=0];
-const save=()=>{saved=JSON.stringify(S);try{localStorage.setItem("kenilzia",saved)}catch{}};
+// Mehrspieler: der Gastgeber speichert getrennt (kenilzia-mp), der Gast speichert nichts
+const save=()=>{if(typeof MP!=="undefined"&&MP.on&&!MP.host)return;saved=JSON.stringify(S);try{localStorage.setItem(typeof MP!=="undefined"&&MP.on?"kenilzia-mp":"kenilzia",saved)}catch{}};
 // Drei Sicherungsplätze für den Spielstand
 const slotInfo=i=>{try{const x=localStorage.getItem("kenilzia-"+i);if(!x)return"";const o=JSON.parse(x);return`${date(o.t)} ${year(o.t)}, ${Math.round(o.gold).toLocaleString("de-DE")} Taler`}catch{return""}};
 const saveSlot=i=>{try{localStorage.setItem("kenilzia-"+i,JSON.stringify(S));return true}catch{return false}};

@@ -73,9 +73,10 @@ const CMD={
   if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
   if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):rivalLost(sl,foe);
   if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>lose(x));if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
-  if(r)say(r);return r||""},
+  if(r)say(r);for(const m of members(s))delete m.fight;if(foe&&typeof foe==="object")delete foe.fight;return r||""},
  // Begegnung auf See ohne Selbststeuern: typ "p" Pirat, "n" Versteck, "r" Händler; k: auto, flee, yield, sink, leave
  begegnung(sid,typ,fid,k){const s=byId(sid),x=typ==="p"?S.pir.find(p=>p.id===fid):typ==="n"?S.nests.find(n=>n.id===fid):S.riv.find(r=>r.id===fid);
+  if(s)for(const m of members(s))delete m.fight;if(x)delete x.fight;
   if(!s||!x)return"Der Gegner ist nicht mehr da.";if(k==="leave"){x.cool=S.t+3;return""}
   return typ==="p"?(k==="auto"?fight(s,x):k==="flee"?flee(s,x):yieldTo(s,x)):typ==="n"?raid(s,x):board(s,x,k==="auto")},
  // Verfolgung eines fremden Schiffs (k: "p" Pirat, "r" Händler)
@@ -90,6 +91,10 @@ const CMD={
  kapLanden(cid){const c=capById(cid);return!!(c&&landCap(c))},
  kapEntlassen(cid){const c=capById(cid);if(!c)return false;fireCap(c);return true},
  kapLehre(cid,i,t){const c=capById(cid);return!!(c&&train(c,i,t))},
+ // Mehrspieler: neuer Mitspieler im Koop mit eigener Heimat, Kontor und Schiff
+ mitspieler(pl,name,home){S.players??={};if(S.players[pl])return false;home=T[home]?home:HOME;S.players[pl]={name:String(name).slice(0,24),home};
+  const s=newShip(0,home);s.crew=7;s.pl=pl;S.ships.push(s);if(!S.kon[home])S.kon[home]=newKontor(home);see(home);
+  say(`${S.players[pl].name} beginnt in ${T[home][0]} mit der ${s.name}.`);return true},
  // Einstellungen, die im Spielstand liegen
  schwierig(k,v){S.diff[k]=v;return true},
  miete(t,v){if(!S.homes[t])return false;S.rentLv[t]=v;return true},
@@ -109,6 +114,8 @@ const CMD={
 // Verbindung zum Mitspieler, gesetzt von der Mehrspieler-Oberfläche. Ohne NET wird alles hier ausgeführt.
 // NET = {host: true/false, send(name, werte, fertig), did(name, werte, ergebnis, wer)}
 let NET=null,CMDWHO=0;
-function runCmd(n,a,who=0){const c=CMD[n];if(!c)return undefined;CMDWHO=who;try{return c(...a.map(x=>x===null?undefined:x))}finally{CMDWHO=0}}
+// Wer ein Schiff zuletzt losgeschickt hat, dem gehört es auf der Karte (Farbe, Begegnungen gehen an ihn)
+const OWNCMD=new Set(["segeln","routeStart","routeWieder","verfolgen","anhalten"]);
+function runCmd(n,a,who=0){const c=CMD[n];if(!c)return undefined;CMDWHO=who;try{const r=c(...a.map(x=>x===null?undefined:x));if(OWNCMD.has(n)&&S.players){const s=byId(a[0]);if(s)for(const m of members(s))m.pl=who}return r}finally{CMDWHO=0}}
 function cmd(n,a=[],done){if(NET&&!NET.host){NET.send(n,a,done);return undefined}
  const r=runCmd(n,a,0);NET?.did?.(n,a,r,0);done?.(r);return r}

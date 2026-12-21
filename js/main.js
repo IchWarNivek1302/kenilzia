@@ -1,8 +1,8 @@
 // Befehle, Tastatur, Piratenbegegnungen, Spielschleife, Start
 /* Befehle */
-const setSpeed=v=>{speed=v;if(v)last=v;carUI(v===0?"tempo0":v>=.5?"tempo5":v===.1?"tempo1":"tempo");draw()};
+const setSpeed=v=>{if(mpTempo(v))return;speed=v;if(v)last=v;carUI(v===0?"tempo0":v>=.5?"tempo5":v===.1?"tempo1":"tempo");draw()};
 const learned=()=>{try{localStorage.setItem("bk-tipp","1")}catch{}};
-function jump(s){let week=Math.floor(S.t/7);for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p||o.n||o.r);if(Math.floor(S.t/7)>week){week++;weekBackup()}if(e.length){enc.push(...e);break}}speed=.1;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();arrived(s)}
+function jump(s){if(MP.on)return setSpeed(2);let week=Math.floor(S.t/7);for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p||o.n||o.r);if(Math.floor(S.t/7)>week){week++;weekBackup()}if(e.length){enc.push(...e);break}}speed=.1;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();arrived(s)}
 const arrived=s=>{save();capToast(s,"arrive",.35);if(s.at>=0&&cityOn>=0&&cityOn!==s.at){draw(true);return}if(s.at>=0)open(s.at,"markt");else{shut();near(pos(s))}};
 $("body").addEventListener("pointerdown",()=>{down=true;tip(-1)});$("dock").addEventListener("pointerdown",()=>down=true);for(const x of["pointerup","pointercancel"])addEventListener(x,()=>setTimeout(()=>down=false));
 $("speed").onclick=e=>{const b=e.target.closest("[data-s]");if(b)setSpeed(+b.dataset.s)};
@@ -136,7 +136,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="go"&&D)return cmd("routeStart",[s.id,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]}))],r=>{if(r!=="ok"){if(r)toast(r);return}save();shut();setSpeed(speed||last)});
  if(d.df){const[k,v]=d.df.split(":");cmd("schwierig",[k,+v]);carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
  if(d.act==="snd"){carUI("einstellung");try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}
- if(d.act==="new")return pickGame(false);
+ if(d.act==="new")return MP.on?toast("Erst den Mehrspieler beenden."):pickGame(false);if(d.act==="mp")return mpBox();
  if(d.act==="xout")return codeOut();if(d.act==="xin")return codeIn();if(d.act==="xsave")return saveFile().then(()=>draw(true));if(d.act==="xsnap")return snapBox();
  save();draw(true)};
 // Überseekarte: bekannten Ort antippen nimmt ihn in die Route auf oder heraus, aufs Meer tippen setzt einen Wegpunkt, Ziehen verschiebt, Mausrad zoomt
@@ -209,9 +209,9 @@ $("enc").onclick=e=>{const b=e.target.closest("[data-en]");if(!b||!encNow)return
 function showDone(){const a=DONE.splice(0);sfx("build");$("fin").innerHTML=`<h2>Fertig!</h2>${a.map(x=>`<p style="margin-top:8px">${x}</p>`).join("")}<div class="row"><button class="go" id="finok">Schön</button></div>`;$("fin").showModal();$("finok").onclick=()=>$("fin").close();$("finok").focus()}
 let t0=0,painted=0,lastRank=-1;
 function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S.storms&&S.storms.length>(frame.st||0)){sfx("storm",.6);const st=S.storms[S.storms.length-1],v=S.ships.find(s=>s.at<0&&Math.hypot(here(s)[0]-st.x,here(s)[1]-st.y)<st.r+200);if(v)capToast(v,"storm")}frame.st=S.storms?.length||0;
- if(speed&&!enc.length&&!war&&!($("ask").open&&$("ask").querySelector(".hullAlert"))){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length;i++)w.push(...advance(dt*speed/1.5/n));dirty=true;
-  if(w.length){speed=.1;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
-  if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();if(day>0&&day%7===0)weekBackup();draw()}}
+ if(speed&&!mpGuest()&&(MP.on||!enc.length&&!war)&&!($("ask").open&&$("ask").querySelector(".hullAlert"))){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length;i++)w.push(...advance(dt*speed/1.5/n));dirty=true;
+  if(w.length&&MP.on){mark=null;mpEvents(w)}else if(w.length){speed=.1;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
+  if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();if(day>0&&day%7===0&&!MP.on)weekBackup();draw()}}
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
  carTick();yrPop();warnHull();
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("up");toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
@@ -257,7 +257,7 @@ async function snapshot(){try{const db=await idb(),c=await packState(),k=new Dat
 async function snapList(){try{const db=await idb();return await new Promise(r=>{const q=db.transaction("sich").objectStore("sich").getAll();q.onsuccess=()=>r(q.result.sort((a,b)=>a.k<b.k?1:-1));q.onerror=()=>r([])})}catch{return[]}}
 function snapBox(){snapList().then(L=>{const g=$("ask");if(g.open)g.close();g.innerHTML=`<p><b>Kopien im Browser</b><br><small>Jeden Tag, an dem du spielst, legt das Spiel eine Kopie an und behält die letzten sieben. Sie helfen, wenn etwas schiefgeht, aber nicht, wenn die Browserdaten gelöscht werden. Dafür ist die Datei da.</small></p>${L.length?L.map((o,i)=>`<div class="row"><span>${o.k.split("-").reverse().join(".")} · ${date(o.t)} ${year(o.t)} · Vermögen ${f(o.w)}</span><button data-snap="${i}">Laden</button></div>`).join(""):"<p>Noch keine Kopie.</p>"}<div class="row"><button class="go" id="snapok">Schließen</button></div>`;g.showModal();
  $("snapok").onclick=()=>g.close();g.querySelectorAll("[data-snap]").forEach(b=>b.onclick=()=>unpackState(L[+b.dataset.snap].c).then(o=>{if(!o)return toast("Diese Kopie ist beschädigt.");g.close();askBox(`Stand vom <b>${standOf(o)}</b> laden?<br><small>Dein jetziger Stand (${standOf(S)}) wird ersetzt.</small>`,()=>useState(o),"Abbrechen","Laden")}))})}
-function backupCheck(){const now=Date.now();if(now-(+localStorage.getItem("kz-snap")||0)>BKDAY/2){localStorage.setItem("kz-snap",now);snapshot()}
+function backupCheck(){if(MP.on)return;const now=Date.now();if(now-(+localStorage.getItem("kz-snap")||0)>BKDAY/2){localStorage.setItem("kz-snap",now);snapshot()}
  const first=+localStorage.getItem("kz-erst")||(localStorage.setItem("kz-erst",now),now),lf=lastFile();
  if(now-Math.max(lf,first)>7*BKDAY&&!$("ask").open&&!$("fin")?.open&&now-(+localStorage.getItem("kz-frag")||0)>BKDAY){localStorage.setItem("kz-frag",now);
   askBox(`<b>Zeit für eine Sicherung</b><br><small>${lf?`Deine letzte Sicherungsdatei ist ${Math.floor((now-lf)/BKDAY)} Tage alt.`:"Du hast noch keine Sicherungsdatei."} Speichere den Spielstand einmal pro Woche als Datei, am besten zusätzlich in Google Drive oder per Mail an dich. Zurückholen: ⚙ → Sicherung laden → Datei wählen.</small>`,()=>saveFile(),"Später","Datei speichern")}}
