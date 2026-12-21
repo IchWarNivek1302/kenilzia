@@ -904,3 +904,5 @@ dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37
 #hud #wind{position:fixed;right:max(6px,env(safe-area-inset-right));bottom:var(--windB,90px);width:22px;height:22px;min-height:0;border-radius:50%;opacity:.7;z-index:3;pointer-events:none}
 #wind svg{width:15px;height:15px}
 #rcol #zoom{position:static}
+/* PC mit Maus: Platz genug, Bedienelemente wieder in voller Größe */
+@media (min-width:800px) and (pointer:fine){#purse,#tbar #trow,#tbar .citytools,#questToggle,#car,#dock{zoom:1}#speed{zoom:1.1}#tleave{zoom:.7}#tbar #trow,#tbar .citytools{zoom:1.35}#minibox{top:98px}#tbar{top:calc(98px + env(safe-area-inset-top))}}
