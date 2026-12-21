@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · kz-34
+- Immer hell: `<html data-theme="light">` in index.html, der Dunkelmodus des Geräts wird ignoriert (Wunsch: am Handy nie dunkel). Die Dunkel-Regeln in style.css bleiben, greifen aber nicht mehr.
+
 ## 21.12.2026 · kz-33
 - Markt im Dunkelmodus: Preisknöpfe dunkel mit heller Schrift, ausgegraute Preise lesbar (style.css `.mv3 .mr>button`).
 - Aufgabenbilder aus den Bildbögen (`kzBild`) mit `preserveAspectRatio="xMidYMid slice"`: Nachbarbilder schauen nicht mehr links und rechts rein.
