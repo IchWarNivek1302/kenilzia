@@ -220,8 +220,9 @@ function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S
  cityStep(dt);if(cityOn>=0&&innerWidth>=800&&now-CV.drag>220&&now-painted>600){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));
 try{last=+localStorage.getItem("bk-tempo")||.1}catch{}if(last===2)last=5;if(![.1,.5,5].includes(last))last=.1;
-const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch{}try{o=JSON.parse(x)}catch{}
+const start=d=>{let x=d?.s,o;let alt=false;try{x??=localStorage.getItem("kenilzia");if(x==null){x=localStorage.getItem("bernsteinkurs");alt=x!=null}}catch{}try{o=JSON.parse(x)}catch{}
  let reset=false;try{if(o?.v===3&&o.world===2){S=o;upgrade(o)}else{reset=!!o;fresh()}}catch(err){console.error(err);fresh()}
+ if(alt&&!reset)setTimeout(()=>toast("Dein Spielstand aus Bernsteinkurs wurde übernommen. Dort bleibt er unverändert."),400);
  if(reset)setTimeout(()=>toast("Neue Welt mit Flüssen und neuen Städten: Dein Spiel beginnt von vorn."),400);
  // Erster Start: Geld und Wochenbilanz erst nach der Wahl, der Hinweis erst nach dem Dialog
  if(!o){$("purse").style.visibility="hidden";setTimeout(()=>pickGame(true),600)}
@@ -252,7 +253,7 @@ try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
 // ---------- Sicherung: einmal pro Woche als Datei (Erinnerung), dazu jeden Tag eine Kopie im Browser (die letzten 7) ----------
 const fileName=()=>`kenilzia-${new Date().toISOString().slice(0,10)}-jahr${year(S.t)}.txt`,BKDAY=864e5,lastFile=()=>+localStorage.getItem("kz-datei")||0;
 function saveFile(){return packState().then(c=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/plain"}));a.download=fileName();document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);localStorage.setItem("kz-datei",Date.now());toast("Sicherung wird als Datei gespeichert (meist im Ordner Downloads).")})}
-const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("kenilzia",1);r.onupgradeneeded=()=>r.result.createObjectStore("sich",{keyPath:"k"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("kz-mehr",1);r.onupgradeneeded=()=>r.result.createObjectStore("sich",{keyPath:"k"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function snapshot(){try{const db=await idb(),c=await packState(),k=new Date().toISOString().slice(0,10),st=db.transaction("sich","readwrite").objectStore("sich");
  st.put({k,c,t:S.t,w:Math.round(worth())});const keys=await new Promise(r=>{const q=st.getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});keys.sort();for(const x of keys.slice(0,Math.max(0,keys.length-7)))st.delete(x)}catch{}}
 async function snapList(){try{const db=await idb();return await new Promise(r=>{const q=db.transaction("sich").objectStore("sich").getAll();q.onsuccess=()=>r(q.result.sort((a,b)=>a.k<b.k?1:-1));q.onerror=()=>r([])})}catch{return[]}}

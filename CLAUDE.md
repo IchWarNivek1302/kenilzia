@@ -1,6 +1,8 @@
 # Kenilzia
 
-Das Spiel hieß früher Bernsteinkurs. Repo, Adresse und Speicherschlüssel (`bernsteinkurs` in localStorage) heißen weiter so, damit Spielstände und Links erhalten bleiben.
+Dies ist das Repo **kenilzia**: ein Klon von `IchWarNivek1302/bernsteinkurs`, in dem der Mehrspieler gebaut wird (Plan in `werkzeug/mehrspieler.md`). Bernsteinkurs bleibt das stabile Einzelspieler-Spiel. Neue Inhalte von dort holen: `git fetch https://github.com/IchWarNivek1302/bernsteinkurs main && git merge FETCH_HEAD`.
+
+Beide Spiele liegen unter derselben github.io-Adresse und teilen sich darum localStorage, IndexedDB und Cache-Speicher. Deshalb hat der Klon eigene Namen: Spielstand `kenilzia` (Plätze `kenilzia-N`), IndexedDB `kz-mehr`, Offline-Speicher `kz-N` (`VERSION` in `sw.js`, das Aufräumen löscht nur `kz-`-Speicher). Gibt es noch keinen Stand `kenilzia`, übernimmt `start` in `main.js` einmal den Stand `bernsteinkurs` (der bleibt unverändert).
 
 Endloses Handelsspiel im Browser: Segelschiffe, 24 Häfen an Nord- und Ostsee mit Flüssen, 37 Waren mit Warenketten, Kontore, Betriebe, Piraten, Aufträge, Ränge. Zuerst für Handys gebaut.
 Eigenständiges Spiel: Name, Welt, Grafik und Texte sind selbst gemacht. Nichts aus anderen Spielen übernehmen.
@@ -19,7 +21,7 @@ Für neue Sitzungen: zuerst `UEBERGABE.md` lesen (Stand, Wünsche, offene Punkte
 - Neue Dateien für das Spiel auch im Kopierschritt des Workflows und in der Liste `FILES` in `sw.js` eintragen, dann `VERSION` in `sw.js` erhöhen
 - Töne: neue Dateien als `snd/tNN_i.mp3` ablegen, Stille vorne abschneiden, mono 80 kbit/s (Schleifen 64), dann `SNDN` in `texts.js` anpassen. `snd` steht im Kopierschritt des Workflows, wird nicht vorab gespeichert.
 - Bilder liegen als webp in `img/karte`, `img/schiffe`, `img/stadt` (freigestellt mit `werkzeug/ausschneiden.py` oder `ausschneiden_raster.py`), Zeichnen mit `picDraw(ctx,pfad,x,y,breite)` aus `art.js`, sonst Ersatzzeichnung.
-- Sicherung (Ende von `main.js`): wöchentliche Erinnerung `backupCheck` mit Datei `saveFile` (Name `fileName`, ohne Umlaute), Tageskopien in IndexedDB `kenilzia`/`sich` (`snapshot`, `snapList`, `snapBox`, die letzten 7). Einstellungen: Sicherung.
+- Sicherung (Ende von `main.js`): wöchentliche Erinnerung `backupCheck` mit Datei `saveFile` (Name `fileName`, ohne Umlaute), Tageskopien in IndexedDB `kz-mehr`/`sich` (`snapshot`, `snapList`, `snapBox`, die letzten 7). Einstellungen: Sicherung.
 - Installierbar als App: `manifest.webmanifest`, Symbole in `icons/`, Offline-Speicher `sw.js` (erst Netz, dann Speicher)
 
 ## Aufbau
@@ -42,7 +44,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 
 ## Regeln im Code
 - `world.js` und `logic.js` bleiben frei von DOM-Zugriffen, sonst läuft der Test nicht mehr.
-- Spielstand ist `S` (Version `v:3`, Welt `world:2`), gespeichert in localStorage unter `bernsteinkurs`. Stände einer anderen Welt starten in `main.js` neu (mit Hinweis). Neue Felder in `defaults()` mit Vorgabewert ergänzen.
+- Spielstand ist `S` (Version `v:3`, Welt `world:2`), gespeichert in localStorage unter `kenilzia`. Stände einer anderen Welt starten in `main.js` neu (mit Hinweis). Neue Felder in `defaults()` mit Vorgabewert ergänzen.
 - Waren und Städte werden über ihren Index gespeichert. Neue nur hinten anhängen, nie umsortieren. Neue Ware: auch in `ICON` eintragen. Neuere Stände brauchen dann passende Längen in `hold`, `paid`, `stock`, `known`.
 - Ein Schiff ist im Hafen (`at >= 0`), vor Anker (`anchor`) oder unterwegs (`moving(s)`). `s.w` ist ein freier Weg, ohne `w` gilt der feste Weg `from` nach `to`.
 - Gehandelt wird nur mit Schiffen, die in der Stadt liegen (`trade` prüft `x.at`), oder mit dem Kontor `S.kon[t]`. Im Markt bestimmt `deal(t)` den Partner neu bei jedem Zeichnen. Der Markt handelt sofort (`mTrade`), solange der Partner im Hafen liegt, gibt `mUndo` zum selben Preis zurück (`undoTrade` in `logic.js`, Sitzung `sess` in `panels.js`).

@@ -6,11 +6,11 @@ let cur=0,target=1,mode="town",tab="markt",q=5,speed=.1,last=.1,dirty=true,saved
 // Gerät: Finger (Handy, Tablet) oder Maus. Texte mit {{Handy|PC}} wählen den passenden Teil
 const TOUCH=matchMedia("(pointer:coarse)").matches,dv=s=>String(s).replace(/\{\{([^|}]*)\|([^}]*)\}\}/g,(_,a,b)=>TOUCH?a:b);
 const ship=()=>S.ships[cur]||S.ships[cur=0];
-const save=()=>{saved=JSON.stringify(S);try{localStorage.setItem("bernsteinkurs",saved)}catch{}};
+const save=()=>{saved=JSON.stringify(S);try{localStorage.setItem("kenilzia",saved)}catch{}};
 // Drei Sicherungsplätze für den Spielstand
-const slotInfo=i=>{try{const x=localStorage.getItem("bernsteinkurs-"+i);if(!x)return"";const o=JSON.parse(x);return`${date(o.t)} ${year(o.t)}, ${Math.round(o.gold).toLocaleString("de-DE")} Taler`}catch{return""}};
-const saveSlot=i=>{try{localStorage.setItem("bernsteinkurs-"+i,JSON.stringify(S));return true}catch{return false}};
-const loadSlot=i=>{try{const o=JSON.parse(localStorage.getItem("bernsteinkurs-"+i));if(!o)return false;resetDesk();upgrade(o);cur=0;part="";enc=[];draft={};save();return true}catch{return false}};
+const slotInfo=i=>{try{const x=localStorage.getItem("kenilzia-"+i);if(!x)return"";const o=JSON.parse(x);return`${date(o.t)} ${year(o.t)}, ${Math.round(o.gold).toLocaleString("de-DE")} Taler`}catch{return""}};
+const saveSlot=i=>{try{localStorage.setItem("kenilzia-"+i,JSON.stringify(S));return true}catch{return false}};
+const loadSlot=i=>{try{const o=JSON.parse(localStorage.getItem("kenilzia-"+i));if(!o)return false;resetDesk();upgrade(o);cur=0;part="";enc=[];draft={};save();return true}catch{return false}};
 // Spielstand-Code: der Stand gepackt als Text, um auf einem anderen Gerät weiterzuspielen (KZ1 = deflate, KZ0 = ungepackt)
 const b64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 const unb64=t=>Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -28,9 +28,9 @@ const SHIPK=.7;
 
 function weekBackup(){
  try{
-  const prev=localStorage.getItem("bernsteinkurs-4");
+  const prev=localStorage.getItem("kenilzia-4");
   if(prev&&JSON.parse(prev).t===S.t)return;
-  if(prev)localStorage.setItem("bernsteinkurs-5",prev);
+  if(prev)localStorage.setItem("kenilzia-5",prev);
   if(!saveSlot(4))throw Error()
  }catch{toast("Kein Platz für die Wochensicherung. Spielstand als Code sichern.")}
 }
