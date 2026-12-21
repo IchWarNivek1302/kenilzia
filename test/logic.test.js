@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["world.js","welt.js","logic.js","career.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["world.js","welt.js","logic.js","career.js","befehle.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -548,7 +548,7 @@ ok("Älteste Aufgaben rücken nach, ausgeblendete bleiben aktiv und verborgen");
  const panels=fs.readFileSync(path.join(__dirname,"../js/panels.js"),"utf8");
  const box=panels.slice(panels.indexOf("function deliveryBox("),panels.indexOf("function hallTab("));
  new Function("assert",src+"\n"+box+`
- const docked=t=>S.ships.filter(s=>s.at===t),ico=()=>"",due=()=>"",f=String;
+ const ico=()=>"",due=()=>"",f=String;
  freshCareer();carBegin("L22");const s=S.ships[0],t=5;
  assert(deliveryBox(HOME).includes("Nimm zuerst"));assert(carNext("L22")[0].includes("Lieferauftrag"));
  const o={id:999,type:"lief",t:HOME,to:t,g:3,n:10,pay:500,due:S.t+20};
@@ -1156,3 +1156,17 @@ new Function("assert",src+`
  upgrade(JSON.parse(JSON.stringify(S)));assert(S.fam.gen===2&&S.war);
 `)(assert);
 ok("Handelskrieg, Ruf „Gefürchtet“, Erinnerungen und Familie mit Erbe");
+// Befehle: allein sofort ausgeführt, nur einfache Werte, gleiche Wirkung wie der direkte Aufruf
+new Function("assert",src+`
+ fresh();const s=S.ships[0],t=s.at,g=T[t][3][0];
+ const g0=S.gold,r=cmd("kauf",[t,"s"+s.id,g,5]);assert(r.k>0&&r.v>0&&S.gold===g0-r.v&&s.hold[g]===r.k);
+ assert(cmd("zurueck",[t,"s"+s.id,g,r.k,r.v]));assert.equal(S.gold,g0);assert.equal(s.hold[g],0);
+ assert.deepEqual(cmd("kauf",[t,"s999",g,5]),{k:0,v:0});
+ let seen=null;cmd("segeln",[s.id,{t:(t+1)%T.length}],x=>seen=x);assert.equal(seen,"ok");assert(s.at<0&&moving(s));
+ assert(cmd("anhalten",[s.id]));assert(!moving(s));
+ assert.equal(cmd("gibtsnicht",[1]),undefined);
+ const sent=[];NET={host:false,send:(n,a,done)=>sent.push([n,JSON.parse(JSON.stringify(a))])};
+ assert.equal(cmd("merken",[g]),undefined);assert.deepEqual(sent,[["merken",[g]]]);assert(!(S.favs||[]).includes(g));
+ NET=null;assert(runCmd("merken",[g],1)&&S.favs.includes(g));
+`)(assert);
+ok("Befehle: Markt, Segeln, Gast schickt nur weiter");

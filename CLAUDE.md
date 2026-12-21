@@ -32,6 +32,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 | `js/world.js` | Welt ohne DOM: Waren `G`, Städte `T` (mit Einwohnern), Küsten `SHAPES` (Ostsee nach echten Küstenlinien, vereinfacht, Engen wie der Sund freigeschnitten; Flüsse als freigeschnittene Kanäle, Seen als eigene Ringe `LAKES`, eisige Städte `ICY`), Wasserraster, Wegsuche `find`, `way`, `along` |
 | `js/welt.js` | Echte Küsten und Wasserraster für die Überseekarte (`WELT`), erzeugt von `werkzeug/welt.py`, nicht von Hand ändern |
 | `js/logic.js` | Regeln ohne DOM: Schiffstypen `KINDS`, Ränge `RANKS`, Preise, Handel `trade`/`shift`, Kontore und Betriebe `work`, Aufträge, Piraten `fight`, Jahreszeiten, `tick`, `advance` |
+| `js/befehle.js` | Befehle ohne DOM: jede Handlung, die den Spielstand ändert, läuft über `cmd(name,[werte],fertig)` (Liste `CMD`, Ausführen `runCmd`). Allein sofort, im Mehrspieler schickt der Gast an den Gastgeber (`NET`). Werte nur einfach (Schiffe als id). Dazu `docked`, `byId`, `convLead`, `pool`, Handelspartner aus Kürzel `partner(t,p)` |
 | `js/state.js` | Zustand der Oberfläche, `save()` |
 | `js/icons.js`, `js/art.js` | Warensymbole, gezeichnete Figuren |
 | `js/mapview.js` | Kamera `V`, `paint()` zeichnet die Canvas-Karte: Hintergrundbild `img/map.webp` (aus Höhendaten gerechnet), Stadtpunkte, Schiffszähler, Blasen |
@@ -43,6 +44,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 | `js/main.js` | Klicks, Tastatur, Begegnungen (Piraten, Verstecke, Händler unter schwarzer Flagge), Spielschleife, Start |
 
 ## Regeln im Code
+- **Neue Knöpfe, die den Spielstand ändern, nie direkt eine Regel aufrufen**, sondern `cmd("name",[werte],ergebnis=>{Meldung, save(); draw(true)})`. Meldungen und Töne nur im Rückruf, weil die Antwort im Mehrspieler später kommt. Oberflächen-Zustand (`part`, `draft`, `cur`, Zoom) bleibt lokal.
 - `world.js` und `logic.js` bleiben frei von DOM-Zugriffen, sonst läuft der Test nicht mehr.
 - Spielstand ist `S` (Version `v:3`, Welt `world:2`), gespeichert in localStorage unter `kenilzia`. Stände einer anderen Welt starten in `main.js` neu (mit Hinweis). Neue Felder in `defaults()` mit Vorgabewert ergänzen.
 - Waren und Städte werden über ihren Index gespeichert. Neue nur hinten anhängen, nie umsortieren. Neue Ware: auch in `ICON` eintragen. Neuere Stände brauchen dann passende Längen in `hold`, `paid`, `stock`, `known`.

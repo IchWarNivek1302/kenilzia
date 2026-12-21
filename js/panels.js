@@ -4,8 +4,6 @@ const TABS={town:[["markt","Markt"],["kontor","Kontor"],["werft","Werft"],["sche
 let mgrOpen=false;
 const status=s=>s.work?`Werft ${T[s.at][0]} bis ${dstr(s.work.end)}`:s.at>=0?`in ${T[s.at][0]}`:s.anchor?`vor Anker bei ${T[nearest(s.anchor)][0]}`:`${s.to>=0?T[s.to][0]:"offenes Meer"}, ${etaW(wayOf(s),eff(s),s.dist)} T.`;
 const avg=(x,g)=>x.hold[g]?x.paid[g]/x.hold[g]:0;
-const docked=t=>S.ships.filter(s=>s.at===t&&!s.away);
-const byId=id=>S.ships.find(s=>s.id===+id);
 const due=d=>{const n=Math.ceil(d-S.t);return`bis ${date(d)} (${n<=0?"heute":"noch "+tage(n)})`};
 // Ladung als Tabelle: Menge, Anteil am Laderaum, Einkaufspreis im Schnitt, Preis hier
 // Gewicht einer Ware als Kreis in 10-%-Schritten (voll = 2 Platz je Fass, Eisen und Erz)
@@ -18,8 +16,6 @@ function fillBar(x,big){const v=x.conv||[x],cap=Math.max(1,sum(v.map(y=>y.cap)))
 const cargo=x=>{const a=x.hold.map((n,g)=>[n,g]).filter(a=>a[0]),r=Math.max(1,x.kon?x.cap:room(x)),t=x.at>=0?x.at:-1;return`<p class="ph">Laderaum: ${f(load(x))} von ${r} Platz belegt (${Math.round(load(x)/r*100)} %), frei ${f(space(x))}${!x.kon&&armRoom(x)?`. Waffen nehmen ${f(armRoom(x))} von ${f(x.cap)} Platz weg`:""}.</p>${fillBar(x,true)}<p class="ph"><small>Der Kreis an jeder Ware zeigt ihr Gewicht: leer ist federleicht, voll ist sehr schwer. Schwere Ware braucht mehr Platz.</small></p>${a.length?`<table class="cg"><tr><th>Ware</th><th>Fass</th><th>Platz</th><th>Ø Einkauf</th>${t>=0?"<th>Preis hier</th>":""}</tr>${a.map(([n,g])=>`<tr><td>${ico(g)}${G[g][0]}${wIco(g)}</td><td>${f(n)}</td><td>${Math.round(n*BULK[g]/r*100)} %</td><td>${x.paid[g]>0?f(avg(x,g)):"geborgen"}</td>${t>=0?`<td class="${x.paid[g]>0&&sellP(t,g)>avg(x,g)?"up":""}">${f(sellP(t,g))}</td>`:""}</tr>`).join("")}<tr><td><b>Zusammen</b></td><td><b>${f(load(x))}</b></td><td></td><td><b>${f(sum(x.paid))}</b></td>${t>=0?"<td></td>":""}</tr></table>`:"<p>Noch leer.</p>"}`};
 // Mit wem wird im Markt der Stadt t gehandelt? Nur mit Schiffen, die dort im Hafen liegen, oder dem eigenen Kontor.
 // Konvoi im Hafen: alle Schiffe zusammen als ein Lager
-const convLead=s=>s.lead?byId(s.lead)||s:s;
-function pool(L,t){const sh=members(L).filter(v=>v.at===t);if(sh.length<2)return null;return{id:"c"+L.id,name:"Konvoi der "+L.name,conv:sh,get at(){return L.at},cap:sum(sh.map(room)),arms:[],hold:G.map((_,g)=>sum(sh.map(v=>v.hold[g]))),paid:G.map((_,g)=>sum(sh.map(v=>v.paid[g])))}}
 function deal(t){const k=S.kon[t],ds=docked(t),own=id=>ds.find(v=>v.id===+id);
  if(part[0]==="c"){const L=own(part.slice(1)),p=L&&pool(L,t);if(p)return{m:"c",x:p}}
  if(part[0]==="s"&&own(part.slice(1)))return{m:"s",x:own(part.slice(1))};
@@ -34,9 +30,9 @@ function far(t){const s=ship(),k=S.known[t],mine=s.hold.map((n,g)=>g).filter(g=>
 // Markt: Kauf und Verkauf gelten sofort. Solange der Partner in der Stadt liegt, lässt sich alles zum selben Preis zurückgeben.
 let sess={t:-1,id:null,x:null,rows:{}};
 const sessOf=(t,x)=>{const id=x.id??"k";if(sess.t!==t||sess.id!==id)sess={t,id,x,rows:{}};return sess.rows};
-function mTrade(t,g,n){const d=deal(t);if(!d||d.m==="x")return 0;const x=d.x,r=sessOf(t,x),g0=S.gold,[k]=d.m==="c"?tradeConv(x.conv,g,n):trade(x,g,n);if(!k)return 0;const o=r[g]||(r[g]={n:0,v:0});o.n+=(n>0?1:-1)*k;o.v+=g0-S.gold;if(!o.n)delete r[g];return k}
-function mUndo(t,g,q){const d=deal(t);if(!d||d.m==="x")return 0;const x=d.x,r=sessOf(t,x),o=r[g];if(!o)return 0;const m=Math.min(q,Math.abs(o.n))*Math.sign(o.n),money=Math.round(o.v*m/o.n);
- if(!(d.m==="c"?undoConv(x.conv,g,m,Math.abs(money)):undoTrade(x,g,m,Math.abs(money))))return 0;o.n-=m;o.v-=money;if(!o.n)delete r[g];return Math.abs(m)}
+function mTrade(t,g,n,done){const d=deal(t);if(!d||d.m==="x")return done?.(0);const x=d.x;cmd("kauf",[t,part,g,n],({k,v})=>{if(!k)return done?.(0);const r=sessOf(t,x),o=r[g]||(r[g]={n:0,v:0});o.n+=(n>0?1:-1)*k;o.v+=v;if(!o.n)delete r[g];done?.(k)})}
+function mUndo(t,g,q,done){const d=deal(t);if(!d||d.m==="x")return done?.(0);const x=d.x,r=sessOf(t,x),o=r[g];if(!o)return done?.(0);const m=Math.min(q,Math.abs(o.n))*Math.sign(o.n),money=Math.round(o.v*m/o.n);
+ cmd("zurueck",[t,part,g,m,Math.abs(money)],ok=>{if(!ok)return done?.(0);o.n-=m;o.v-=money;if(!o.n)delete r[g];done?.(Math.abs(m))})}
 // Bester bekannter Preis anderswo
 const bestElse=(t,g)=>{let b=0,w=-1;S.known.forEach((k,i)=>{if(i!==t&&k?.p?.[g]>b){b=k.p[g];w=i}});return[b,w]};
 // Preisbuch: zuletzt gesehene Preise aller Städte und der Handelsberater für das gewählte Schiff

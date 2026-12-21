@@ -20,25 +20,25 @@ $("close").onclick=shut;
 $("fleet").onclick=e=>{if(e.target.closest("[data-fl]"))return sheet&&mode==="book"&&tab==="besitz"?shut():book("besitz");const b=e.target.closest("[data-f]");if(!b)return;const i=+b.dataset.f,same=i===cur;cur=i;mark=null;part="";if(flock(ship()).length)open(-1);else if(same||sheet)open(S.ships[i].at);else draw(true);centre(pos(ship()))};
 // Deck: Waffenplatz antippen wählt, zweiter Platz tauscht
 $("body").addEventListener("click",e=>{const b=e.target.closest("[data-slot]");if(!b)return;const[id,k]=b.dataset.slot.split(":"),s=byId(id),q=+k;if(!s)return;
- if(deckSel&&deckSel.id===s.id){if(deckSel.k!==q&&deckSwap(s,deckSel.k,q)){sfx("page",.4);save()}deckSel=null}else if(s.deck?.[q]!=null)deckSel={id:s.id,k:q};draw(true)});
-$("acts").onclick=e=>{const j=e.target.closest("[data-jn]");if(j){const s=ship(),L=byId(j.dataset.jn);if(L&&convWhy(L)){toast(convWhy(L));return}if(L&&joinConv(s,L)){toast(`Die ${s.name} gehört jetzt zum Konvoi der ${L.name}.`);sfx("bell",.4);cur=S.ships.indexOf(L);save()}draw(true);return}const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,s=ship();
+ if(deckSel&&deckSel.id===s.id){if(deckSel.k!==q)cmd("deckTausch",[s.id,deckSel.k,q],ok=>{if(ok){sfx("page",.4);save();draw(true)}});deckSel=null}else if(s.deck?.[q]!=null)deckSel={id:s.id,k:q};draw(true)});
+$("acts").onclick=e=>{const j=e.target.closest("[data-jn]");if(j){const s=ship(),L=byId(j.dataset.jn);if(L)cmd("anschliessen",[s.id,L.id],r=>{if(r&&r!=="ok")return toast(r);if(r){toast(`Die ${s.name} gehört jetzt zum Konvoi der ${L.name}.`);sfx("bell",.4);cur=S.ships.indexOf(L);save()}draw(true)});return}const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,s=ship();
  if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="";return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
- if(a==="stop"&&moving(s)){halt(s);carUI("anhalten");save()}if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
+ if(a==="stop"&&moving(s))return cmd("anhalten",[s.id],()=>{carUI("anhalten");save();draw(true)});if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
 $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];if(d.vol){VOL[d.vol]=v/100;volSave();carUI("einstellung");if(d.vol==="fx")sfx("coin");return}if(el.id==="loanamt"||el.id==="guideSearch")return;
  if(el.id==="tg")target=v;if(el.id==="sailsel")sailPick=v;if(el.id==="travelSpeed"){setTravelSpeed(v);carUI("einstellung");return}if(el.id==="deftempo"){last=v;carUI("einstellung");try{localStorage.setItem("bk-tempo",v)}catch{}}if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
- if(d.rfixt){const x=byId(d.rfixt);if(x){x.fixT=v;save();draw(true)}return}
- if(d.rfix){const x=byId(d.rfix);if(x){x.fixAt=v;save();draw(true)}return}
+ if(d.rfixt){cmd("werftStadt",[+d.rfixt,v],()=>{save();draw(true)});return}
+ if(d.rfix){cmd("werftHalt",[+d.rfix,v],()=>{save();draw(true)});return}
  if(D&&d.limit){const [i,g]=d.limit.split(":"),limits=D[i].limits??={};if(el.value==="")delete limits[g];else limits[g]=Math.max(0,Math.floor(v||0))}
  if(D){if(d.rt)D[d.rt].t=v;if(d.rm)D[d.rm].mode=el.value;if(d.rl){const[i,j]=d.rl.split(":");D[i].load[j]=v}D.forEach(x=>{if(!S.kon[x.t])x.mode="sell"})}
- if(k&&d.mm!=null){const m=k.mgr[d.mm];m[0]=v;if(v&&!m[1]){m[1]=Math.round(G[d.mm][1]*(v===1?1.05:.8));m[2]=v===1?0:40}if(v===3){m[1]=Math.round(G[d.mm][1]*.85);m[2]=70;m[3]=Math.round(G[d.mm][1]*1.15);m[4]=50}}if(k&&d.mq!=null)k.mgr[d.mq][3]=Math.max(0,v||0);if(k&&d.mo!=null)k.mgr[d.mo][4]=Math.max(0,v||0);
- if(k&&d.mp!=null)k.mgr[d.mp][1]=Math.max(0,v||0);if(k&&d.mn!=null)k.mgr[d.mn][2]=Math.max(0,v||0);
+ if(k){const w=Math.max(0,v||0);if(d.mm!=null)cmd("verwalter",[view,+d.mm,0,v]);if(d.mq!=null)cmd("verwalter",[view,+d.mq,3,w]);if(d.mo!=null)cmd("verwalter",[view,+d.mo,4,w]);
+ if(d.mp!=null)cmd("verwalter",[view,+d.mp,1,w]);if(d.mn!=null)cmd("verwalter",[view,+d.mn,2,w])}
  el.blur();save();draw(true)});
 $("ttl").onclick=e=>{const b=e.target.closest(".goin");if(b){shut();enterTown(+b.dataset.to)}};
 $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset,s=ship(),D=draft[s.id],t=view;
  if(d.member){cur=S.ships.indexOf(byId(d.member));part="";return open(-1)}
  if(d.harbor!=null){part="";return open(+d.harbor,"markt")}
  if(d.act==="sail")return sailTo({t:+d.to});
- if(d.act==="jumpto"&&s.lead)return sailTo({t:+d.to},true);if(d.act==="jumpto"&&!s.route){order(s,{t:+d.to});return jump(s)}
+ if(d.act==="jumpto"&&s.lead)return sailTo({t:+d.to},true);if(d.act==="jumpto"&&!s.route)return cmd("segeln",[s.id,{t:+d.to}],r=>r==="ok"||r==="route"?jump(s):toast(r));
  if(d.act==="town"){shut();return enterTown(+d.to)}
  if(d.lookout){toast(askLookouts(t));(S.layers??={}).danger=true}
  if(d.layer){const a=S.layers??={};a[d.layer]=!a[d.layer];dirty=true}
@@ -49,95 +49,92 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  }
  if(d.sendfleet){fleetNote=fleetChosen.size?fleetOrder([...fleetChosen],fleetDest):["Wähle zuerst ein Schiff."];fleetChosen.clear()}
  if(d.filter)tradeFilter=d.filter;
- if(d.fav!=null){const g=+d.fav;S.favs??=[];S.favs=S.favs.includes(g)?S.favs.filter(i=>i!==g):[...S.favs,g]}
+ if(d.fav!=null)cmd("merken",[+d.fav]);
  if(d.gi){const[k,a]=[d.gi[0],d.gi.slice(1)];if(k==="s"){const v=byId(a);if(v)infoBox(gradeInfo(grade(v),v.q||0,v.tr,v.up))}else{const[tt,id]=a.split(":").map(Number),o=(S.yard[tt]||[]).find(x=>x.id===id);if(o)infoBox(gradeInfo(100+o.q,o.q,o.tr,{}))}return}
- if(d.mat){const e=maTake(d.mat);toast(e||"Meisterauftrag angenommen.");if(!e)sfx("page",.6);save();draw(true);return}
- if(d.mag){const e=maGive(d.mag);toast(e||"Das Schiff ist übergeben.");save();draw(true);return}
- if(d.gv){const e=gvTake(d.gv);if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true);return}
- if(d.gvi){const e=gvTip(d.gvi);if(e)toast(e);else{sfx("coin",.6);toast(S.log[0][1])}save();draw(true);return}
- if(d.bit!=null){const e=bitTake(+d.bit);if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true);return}
+ if(d.mat)return cmd("maTake",[d.mat],e=>{toast(e||"Meisterauftrag angenommen.");if(!e)sfx("page",.6);save();draw(true)});
+ if(d.mag)return cmd("maGive",[d.mag],e=>{toast(e||"Das Schiff ist übergeben.");save();draw(true)});
+ if(d.gv)return cmd("gvTake",[d.gv],e=>{if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true)});
+ if(d.gvi)return cmd("gvTip",[d.gvi],e=>{if(e)toast(e);else{sfx("coin",.6);toast(S.log[0][1])}save();draw(true)});
+ if(d.bit!=null)return cmd("bitTake",[+d.bit],e=>{if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true)});
  if(d.office){const ds=docked(t),v=ds.includes(s)?s:ds[0];part=d.office==="x"&&v?"x"+v.id:"k";tradeFilter="all";return open(t,"markt")}
  if(d.pt!=null&&!d.rp){part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}
  if(d.q){q=+d.q;carUI(q>=999?"mengemax":"menge"+q)}
  // Handel nur mit Partnern, die jetzt in dieser Stadt liegen
- if(d.run!=null){if(runFor(+d.run))sfx("coin")}if(d.buyv!=null){const r=buyVotes(+d.buyv);if(r==="caught")sfx("boom");else if(r)sfx("coin")}if(d.skim!=null){const r=skim(+d.skim);if(r==="caught")sfx("boom");else if(r)sfx("coin")}
- if(d.g!=null){if(mTrade(t,+d.g,q>=999?d.d*Math.max(1,maxN(t,+d.g,+d.d,deal(t)?.x||{})):d.d*q))sfx(d.d>0?"sell":"coin")}if(d.refund!=null){if(mUndo(t,+d.refund,q))sfx("coin")}
- if(d.sh!=null){const x=deal(t);if(x&&x.m==="x")shift(x.x,x.k,+d.sh,d.d*(q>=999?Infinity:q))}
- if(d.act==="kontor"&&buildKontor(t))sfx("ach");if(d.act==="store")storeUp(t);if(d.act==="mgr")mgrOpen=!mgrOpen;
- if(d.bz!=null){const up=+d.d>0;if((up?buildBiz:sellBiz)(t,+d.bz)){sfx(up?"build":"coin");if(up)toast(S.log[0][1])}else if(up)toast(whyNot(t,"b",+d.bz)||"Das geht gerade nicht.")}
+ const fine=r=>{if(r==="caught")sfx("boom");else if(r)sfx("coin")};if(d.run!=null)cmd("runFor",[+d.run],r=>r&&sfx("coin"));if(d.buyv!=null)cmd("buyVotes",[+d.buyv],fine);if(d.skim!=null)cmd("skim",[+d.skim],fine);
+ if(d.g!=null)mTrade(t,+d.g,q>=999?d.d*Math.max(1,maxN(t,+d.g,+d.d,deal(t)?.x||{})):d.d*q,k=>{if(k){sfx(d.d>0?"sell":"coin");save();draw(true)}});if(d.refund!=null)mUndo(t,+d.refund,q,k=>{if(k){sfx("coin");save();draw(true)}});
+ if(d.sh!=null){const x=deal(t);if(x&&x.m==="x")cmd("umladen",[t,part,+d.sh,d.d*(q>=999?1e9:q)])}
+ if(d.act==="kontor")cmd("buildKontor",[t],r=>r&&sfx("ach"));if(d.act==="store")cmd("storeUp",[t]);if(d.act==="mgr")mgrOpen=!mgrOpen;
+ if(d.bz!=null){const up=+d.d>0;cmd(up?"buildBiz":"sellBiz",[t,+d.bz],r=>{if(r){sfx(up?"build":"coin");if(up)toast(S.log[0][1])}else if(up)toast(whyNot(t,"b",+d.bz)||"Das geht gerade nicht.");save();draw(true)})}
  const own=byId(d.rp??d.cr??d.gn??d.sl);
- if(d.rp&&own&&!repair(own,+(d.pt||100)))toast(repWhy(own)||"Dafür fehlt das Geld.");if(d.bribe!=null){if(bribe(+d.bribe)){sfx("coin");toast(S.log[0][1])}else toast("Das reicht nicht für die Ratsherren.")}if(d.rumor!=null){const r0=S.rep[t];if(rumor(+d.rumor)){sfx("coin");toast(S.log[0][1])}else toast("Dafür fehlt das Geld.")}if(d.cr&&own)hire(own,+d.n);if(d.kn){const x=byId(d.kn);if(x&&!knives(x,+d.n))toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")}if(d.gn&&own)arm(own,+d.n,+(d.w??1));if(d.sl&&own){sellShip(own);cur=0}
- if(d.of){const n=buyOffer(t,+d.of);if(n){sfx("build");toast(S.log[0][1])}else if(!yardFree(t))toast(`Alle Neubauplätze der Werft sind belegt. Der nächste wird am ${dstr(yardNext(t))} frei.`)}
- if(d.rc){const v=byId(d.rc);if(v&&repairConvoy(v)){sfx("build");toast(S.log[0][1])}else if(v)toast(convRepWhy(v)||"Das geht gerade nicht.")}
+ if(d.rp&&own)cmd("ausbessern",[own.id,+(d.pt||100)],ok=>{if(!ok)toast(repWhy(own)||"Dafür fehlt das Geld.")});if(d.bribe!=null)cmd("bribe",[+d.bribe],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}else toast("Das reicht nicht für die Ratsherren.")});if(d.rumor!=null)cmd("rumor",[+d.rumor],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}else toast("Dafür fehlt das Geld.")});if(d.cr&&own)cmd("heuern",[own.id,+d.n]);if(d.kn)cmd("messer",[+d.kn,+d.n],ok=>{if(!ok)toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")});if(d.gn&&own)cmd("waffen",[own.id,+d.n,+(d.w??1)]);if(d.sl&&own){sellShip(own);cur=0}
+ if(d.of)cmd("buyOffer",[t,+d.of],n=>{if(n){sfx("build");toast(S.log[0][1])}else if(!yardFree(t))toast(`Alle Neubauplätze der Werft sind belegt. Der nächste wird am ${dstr(yardNext(t))} frei.`);save();draw(true)});
+ if(d.rc){const v=byId(d.rc);if(v)cmd("werftZug",[v.id],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(convRepWhy(v)||"Das geht gerade nicht.")})}
  if(d.xr!=null){xToggle(+d.xr)}if(d.xrm!=null)XP.stops.splice(+d.xrm,1);
  if(d.xb){const[i,j,n]=d.xb.split(":").map(Number),st=XP.stops[i];if(st?.p!=null){const X=XPL[st.p],k=[...X[3],...X[4].map(r=>r[0])][j],e=st.buy.find(x=>x[0]===k);if(e)e[1]=Math.max(0,e[1]+n);else if(n>0)st.buy.push([k,n]);st.buy=st.buy.filter(x=>x[1]>0)}}
  if(d.xz){const z=d.xz;if(z==="in")xzoom(1/1.6);else if(z==="out")xzoom(1.6);else if(z==="home")xlook(XSTART,900);else if(z==="fleet"&&xcur())xlook(xcur().pos)}if(d.xsel!=null){S.exp.sel=+d.xsel<0?null:+d.xsel;XP.ships=XP.ships.filter(id=>!S.ships.find(x=>x.id===id)?.away)}if(d.xm!=null)XP.mode=+d.xm;if(d.xp!=null)XP.purse=+d.xp;
  if(d.xs!=null){const id=+d.xs,i=XP.ships.indexOf(id);if(i>=0)XP.ships.splice(i,1);else XP.ships.push(id)}
  if(d.xgo!=null){const w=xStart(XP.ships,XP.stops,XP.mode,XPURSE[XP.purse]);if(w)toast(w);else{sfx("horn",.6);toast(S.log[0][1]);XP.ships=[];XP.stops=[]}}
  if(d.xback!=null&&xcur()){xBack(xcur());xlog(xcur(),"Befehl aus der Heimat: umkehren.");toast("Die Expedition kehrt um.")}
- if(d.xsell!=null){const g=xSellRare();if(g){sfx("coin");toast(`Raritäten verkauft für ${f(g)} Taler.`)}}
- if(d.xpost!=null){const w=xPost(+d.xpost);if(w)toast(w);else{sfx("build");toast(S.log[0][1])}}
- if(d.yu!=null){const w=yardUp(+d.yu);if(w)toast(w);else{sfx("build");toast(S.log[0][1])}}
- if(d.houseSale!=null)sellHouse(t,+d.houseSale);
- if(d.growbiz!=null){if(improveBiz(t,+d.growbiz)){sfx("build");toast(S.log[0][1])}else toast(bizUpgradeBlock(t,S.lots[t][+d.growbiz]))}
- if(d.improve!=null&&!improveHouse(t,+d.improve))toast("Baurecht, Rang oder Geld fehlt.");
- if(d.tear!=null){const lot=+d.tear,old=S.lots[t][lot];return askBox("Gebäude wirklich abreißen? Nur der Bauplatz wird frei, du bekommst kein Geld zurück.",()=>{if(S.lots[t][lot]===old)tearDown(t,lot);save();draw(true)},"Abbrechen","Abreißen")}
- if(d.fd!=null&&found(t,+d.fd))sfx("ach");
- if(d.tw&&buildTower(t))sfx("build");if(d.wd&&requestWall(t))sfx("ach");if(d.fs&&feast(t))sfx("ach");
+ const built=w=>{if(w)toast(w);else{sfx("build");toast(S.log[0][1])}save();draw(true)};
+ if(d.xsell!=null)cmd("xSellRare",[],g=>{if(g){sfx("coin");toast(`Raritäten verkauft für ${f(g)} Taler.`)}});
+ if(d.xpost!=null)cmd("xPost",[+d.xpost],built);
+ if(d.yu!=null)cmd("yardUp",[+d.yu],built);
+ if(d.houseSale!=null)cmd("sellHouse",[t,+d.houseSale]);
+ if(d.growbiz!=null)cmd("improveBiz",[t,+d.growbiz],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(bizUpgradeBlock(t,S.lots[t][+d.growbiz]))});
+ if(d.improve!=null)cmd("improveHouse",[t,+d.improve],ok=>{if(!ok)toast("Baurecht, Rang oder Geld fehlt.")});
+ if(d.tear!=null){const lot=+d.tear,old=S.lots[t][lot];return askBox("Gebäude wirklich abreißen? Nur der Bauplatz wird frei, du bekommst kein Geld zurück.",()=>{if(S.lots[t][lot]===old)cmd("tearDown",[t,lot]);save();draw(true)},"Abbrechen","Abreißen")}
+ if(d.fd!=null)cmd("found",[t,+d.fd],r=>r&&sfx("ach"));
+ if(d.tw)cmd("buildTower",[t],r=>r&&sfx("build"));if(d.wd)cmd("requestWall",[t],r=>r&&sfx("ach"));if(d.fs)cmd("feast",[t],r=>r&&sfx("ach"));
  if(d.rk!=null)fit.r=+d.rk;
  if(d.ys){const ds=docked(t);if(ds.length){const i=ds.indexOf(ship()),n=ds[((i<0?0:i)+ +d.ys+ds.length)%ds.length];cur=S.ships.indexOf(n);part="s"+n.id}}
- if(d.fn)forgeN=+d.fn;if(d.fg!=null){if(forge(t,+d.fg,forgeN)){sfx("build");toast(S.log[0][1])}else toast(forgeWhy(t,+d.fg,forgeN)||"Das geht gerade nicht.")}
- if(d.sp){if(paySuit(+d.sp))sfx("coin");else toast("Dafür fehlt das Geld.")}if(d.sb){const r=bribeJudge(+d.sb);if(r==="ok"){sfx("coin");toast("Der Richter zwinkert. Die Klage ist vom Tisch.")}else if(r==="bad"){sfx("boom",.5);toast("Der Richter ist empört! Die Strafe steigt.")}}
- if(d.rent!=null&&S.homes[t]){S.rentLv[t]=+d.rent;toast(`Miete in ${T[t][0]}: ${RENT[+d.rent][0]}.`)}
- if(d.lend){if(lend(t,+d.lend))sfx("coin")}if(d.sz){const r=seize(+d.sz);if(r){toast(r);sfx("coin")}}if(d.dfr)defer(+d.dfr);
- if(d.ub){const[id,k]=d.ub.split(":"),x=byId(id);if(x&&umbau(x,+k)){sfx("build");toast(S.log[0][1])}}
- if(d.bl){const[w,i]=d.bl.split(":"),L=+d.lot>=0?+d.lot:undefined,ok=w==="h"?buildHouse(t,+i,L??freeLot(t)):w==="b"?buildBiz(t,+i,L??freeLot(t)):found(t,+i,L);
-  if(ok){sfx("build");buildAt=-1;save();if(cityOn===t){shut();cityRefresh(true);return}}else toast(whyNot(t,w,+i,L)||"Das geht gerade nicht.")}
- if(d.ug){const x=byId(d.ug),r=x&&upgradeShip(x,fit.i,fit.r,fit.j);if(r?.text){fit.j=false;toast(r.text);sfx("build")}}
- if(d.jn){const L=byId(d.jn);if(L&&convWhy(L)){toast(convWhy(L));return}if(L&&joinConv(s,L))toast(`Die ${s.name} folgt jetzt der ${L.name}.`)}if(d.lv||d.dis){
+ if(d.fn)forgeN=+d.fn;if(d.fg!=null)cmd("forge",[t,+d.fg,forgeN],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(forgeWhy(t,+d.fg,forgeN)||"Das geht gerade nicht.")});
+ if(d.sp)cmd("paySuit",[+d.sp],ok=>{if(ok)sfx("coin");else toast("Dafür fehlt das Geld.")});if(d.sb)cmd("bribeJudge",[+d.sb],r=>{if(r==="ok"){sfx("coin");toast("Der Richter zwinkert. Die Klage ist vom Tisch.")}else if(r==="bad"){sfx("boom",.5);toast("Der Richter ist empört! Die Strafe steigt.")}});
+ if(d.rent!=null)cmd("miete",[t,+d.rent],ok=>ok&&toast(`Miete in ${T[t][0]}: ${RENT[+d.rent][0]}.`));
+ if(d.lend)cmd("lend",[t,+d.lend],r=>r&&sfx("coin"));if(d.sz)cmd("seize",[+d.sz],r=>{if(r){toast(r);sfx("coin")}});if(d.dfr)cmd("defer",[+d.dfr]);
+ if(d.ub){const[id,k]=d.ub.split(":");cmd("umbauen",[+id,+k],ok=>{if(ok){sfx("build");toast(S.log[0][1])}})}
+ if(d.bl){const[w,i]=d.bl.split(":"),L=+d.lot>=0?+d.lot:undefined;
+  return cmd(w==="h"?"buildHouse":w==="b"?"buildBiz":"found",w==="f"||!(w==="h"||w==="b")?[t,+i,L]:[t,+i,L??freeLot(t)],ok=>{
+  if(ok){sfx("build");buildAt=-1;save();if(cityOn===t){shut();cityRefresh(true);return}}else toast(whyNot(t,w,+i,L)||"Das geht gerade nicht.");save();draw(true)})}
+ if(d.ug)cmd("meisterwerk",[+d.ug,fit.i,fit.r,fit.j],r=>{if(r){fit.j=false;toast(r);sfx("build")}});
+ if(d.jn){const L=byId(d.jn);if(L)cmd("anschliessen",[s.id,L.id],r=>{if(r==="ok")toast(`Die ${s.name} folgt jetzt der ${L.name}.`);else if(r)toast(r)})}if(d.lv||d.dis){
   const x=byId(d.lv||d.dis);if(!x)return;
-  return askBox(d.lv?`${x.name} wirklich aus dem Konvoi lösen?`:`Konvoi der ${x.name} wirklich auflösen?`,()=>{
-   if(d.lv){x.lead=null;ev("trennen")}else dissolve(x);
-   save();draw(true)
-  },"Abbrechen",d.lv?"Ausgliedern":"Auflösen")
+  return askBox(d.lv?`${x.name} wirklich aus dem Konvoi lösen?`:`Konvoi der ${x.name} wirklich auflösen?`,()=>cmd(d.lv?"ausgliedern":"aufloesen",[x.id],()=>{save();draw(true)}),"Abbrechen",d.lv?"Ausgliedern":"Auflösen")
  }
- if(d.dr!=null){const why=drinkWhy(t,+d.dr);if(drink(t,+d.dr)){sfx("coin");toast(["Prost! Das Bier ist kühl.","Der Wein ist gut. Man grüßt dich freundlich.","Die ganze Schenke jubelt dir zu!"][+d.dr]);save();draw(true)}else toast(why||"Das geht gerade nicht.")}
- if(d.tip!=null){const r=buyTip(t,+d.tip);if(/^Ein /.test(r)){sfx("coin");say(r)}toast(r);save();dirty=true}
- if(d.el){if(runElder())sfx("coin");else toast("Das geht noch nicht.")}
- if(d.ch){const c=S.tav.find(x=>x.id===+d.ch),v=ship().at===t?ship():docked(t).find(x=>!x.lead);if(c&&hireCap(c,v)){sfx("coin");{const l=CSAY.hire[c.tr]&&(c.pir?PSAY.hire:CSAY.hire[c.tr]);if(l)setTimeout(()=>toast(`${c.name}: „${l[Math.floor(Math.random()*l.length)]}“`),2500)}toast(`${c.name} ist angeheuert${capOf(v||{})===c?` und führt jetzt die ${v.name}`:` und wartet in ${T[t][0]}`}.`)}}
- if(d.cs){const[a,b]=d.cs.split(":"),c=S.caps.find(x=>x.id===+a),v=byId(b);if(c&&v&&seatCap(c,v))toast(`${c.name} führt jetzt die ${v.name}.`)}
- if(d.cl){const c=S.caps.find(x=>x.id===+d.cl);if(c&&landCap(c))toast(`${c.name} wartet jetzt in ${T[c.t][0]}.`)}
- if(d.cf){const c=S.caps.find(x=>x.id===+d.cf);if(c){fireCap(c);toast(`${c.name} ist entlassen.`)}}
- if(d.tr){const[a,i]=d.tr.split(":"),c=S.caps.find(x=>x.id===+a);if(c&&train(c,+i,t)){sfx("coin");toast(`${c.name} geht 20 Tage in die Lehre.`)}}
+ if(d.dr!=null){const why=drinkWhy(t,+d.dr);cmd("drink",[t,+d.dr],ok=>{if(ok){sfx("coin");toast(["Prost! Das Bier ist kühl.","Der Wein ist gut. Man grüßt dich freundlich.","Die ganze Schenke jubelt dir zu!"][+d.dr]);save();draw(true)}else toast(why||"Das geht gerade nicht.")})}
+ if(d.tip!=null)cmd("buyTip",[t,+d.tip],r=>{if(/^Ein /.test(r)){sfx("coin");say(r)}toast(r);save();dirty=true});
+ if(d.el)cmd("runElder",[],ok=>{if(ok)sfx("coin");else toast("Das geht noch nicht.")});
+ if(d.ch){const c=S.tav.find(x=>x.id===+d.ch),v=ship().at===t?ship():docked(t).find(x=>!x.lead);if(c)cmd("kapHeuern",[c.id,t,v?.id],ok=>{if(!ok)return;sfx("coin");{const l=CSAY.hire[c.tr]&&(c.pir?PSAY.hire:CSAY.hire[c.tr]);if(l)setTimeout(()=>toast(`${c.name}: „${l[Math.floor(Math.random()*l.length)]}“`),2500)}toast(`${c.name} ist angeheuert${v&&capOf(byId(v.id)||{})?.id===c.id?` und führt jetzt die ${v.name}`:` und wartet in ${T[t][0]}`}.`);save();draw(true)})}
+ if(d.cs){const[a,b]=d.cs.split(":"),c=capById(a),v=byId(b);if(c&&v)cmd("kapSetzen",[c.id,v.id],ok=>ok&&toast(`${c.name} führt jetzt die ${v.name}.`))}
+ if(d.cl){const c=capById(d.cl);if(c)cmd("kapLanden",[c.id],ok=>ok&&toast(`${c.name} wartet jetzt in ${T[capById(c.id)?.t??c.t][0]}.`))}
+ if(d.cf){const c=capById(d.cf);if(c)cmd("kapEntlassen",[c.id],ok=>ok&&toast(`${c.name} ist entlassen.`))}
+ if(d.tr){const[a,i]=d.tr.split(":"),c=capById(a);if(c)cmd("kapLehre",[c.id,+i,t],ok=>{if(ok){sfx("coin");toast(`${c.name} geht 20 Tage in die Lehre.`)}})}
  if(d.act==="sailsel")return sailTo({t:sailPick});
  if(d.act==="schenke"){open(+d.to,"schenke");return}
- if(d.act==="resume"&&s.oldRoute&&routeWhy(s)){toast(routeWhy(s));return}
- if(d.act==="resume"&&s.oldRoute){s.route=s.oldRoute;delete s.oldRoute;const nx=s.route.stops[s.route.i].t;if(s.at===nx)doStop(s);else order(s,{t:nx});if(s.route)toast(`Die ${s.name} fährt wieder ihre Route.`);save();shut();if(!speed)setSpeed(last);return}
- if(d.act==="forget")delete s.oldRoute;
- if(d.inf!=null){const r=hireInf(+d.inf);toast(r==="ok"?`Dein Informant in ${T[+d.inf][0]} meldet ab jetzt jeden Tag.`:r==="fire"?"Der Informant ist entlassen.":r);save();draw(true);return}
- if(d.smug){const x=byId(d.smug);if(x){x.smug=!x.smug;for(const m of flock(x))m.smug=x.smug;toast(x.smug?"Am Sund bleibt die Laterne aus.":"Am Sund wird wieder ehrlich gezahlt.");save();draw(true)}return}
- if(d.jl){const x=byId(d.jl);if(x){const why=hoistWhy(x);if(!hoist(x)){toast(why||"Das geht gerade nicht.")}else toast(x.jolly?"Die schwarze Flagge ist gehisst. Händler sind jetzt Beute.":"Die Flagge ist eingeholt.")}}
- if(d.rd){const x=ship().at===t&&ship().guns?ship():docked(t).find(v=>v.guns);if(x&&canRaid(x,t)){if(d.rd==="steer"){shut();return startBattle("stadt",x,t)}toast(assaultTown(x,t));sfx("boom")}}
+ if(d.act==="resume"&&s.oldRoute)return cmd("routeWieder",[s.id],r=>{if(r&&r!=="ok")return toast(r);if(r)toast(`Die ${s.name} fährt wieder ihre Route.`);save();shut();if(!speed)setSpeed(last)});
+ if(d.act==="forget")cmd("routeVergessen",[s.id]);
+ if(d.inf!=null)return cmd("hireInf",[+d.inf],r=>{toast(r==="ok"?`Dein Informant in ${T[+d.inf][0]} meldet ab jetzt jeden Tag.`:r==="fire"?"Der Informant ist entlassen.":r);save();draw(true)});
+ if(d.smug)return cmd("schmuggel",[+d.smug],on=>{if(on==null)return;toast(on?"Am Sund bleibt die Laterne aus.":"Am Sund wird wieder ehrlich gezahlt.");save();draw(true)});
+ if(d.jl)cmd("flagge",[+d.jl],r=>toast(r==="auf"?"Die schwarze Flagge ist gehisst. Händler sind jetzt Beute.":r==="ab"?"Die Flagge ist eingeholt.":r));
+ if(d.rd){const x=ship().at===t&&ship().guns?ship():docked(t).find(v=>v.guns);if(x&&canRaid(x,t)){if(d.rd==="steer"){shut();return startBattle("stadt",x,t)}cmd("ueberfall",[x.id,t],r=>{toast(r);sfx("boom");save();draw(true)})}}
  if(d.sv){const ok=saveSlot(+d.sv);if(ok)carUI("sichern");toast(ok?`Spielstand auf Platz ${d.sv} gesichert.`:"Sichern hat nicht geklappt.")}
  if(d.ld&&loadSlot(+d.ld)){if(cityOn>=0)leaveTown();toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
  if(d.hunt){const j=S.jobs.find(x=>x.id===+d.hunt),p=j&&(j.type==="jagd"?S.pir.find(x=>x.id===j.pid):S.nests.find(x=>x.id===j.nid)),h=j?.type==="jagd"&&p?recentReport(p):p?.found?p:p?.hint;if(!h)toast("Frag in der Schenke nach Sichtungen.");if(h){shut();centre({x:h.x,y:h.y});return}}
- if(d.teach){const v=byId(d.teach);if(v&&foreign(v.k))return askBox(`„Lern das, hier hast du mein Schiff.“ Die ${v.name} bleibt ${KINDS[v.k][12]} Tage in der Werft von ${T[t][0]}. Lohn für den Werftmeister: ${f(KINDS[v.k][13])} Taler.`,()=>{toast(teachYard(v,t)?"Der Werftmeister macht sich an die Arbeit.":"Das geht gerade nicht.");save();draw(true)},"Abbrechen","Lern das")}
- if(d.k){const n=buyShip(t,+d.k);if(n){sfx("build");toast(S.log[0][1])}else if(!yardFree(t))toast(`Alle Neubauplätze der Werft sind belegt. Der nächste wird am ${dstr(yardNext(t))} frei.`)}
- if(d.ac){const o=S.offers.find(x=>x.id===+d.ac);if(o){const err=accept(o,s);if(err)toast(err)}}
- if(d.sponsor){const [port,stage]=d.sponsor.split(":").map(Number);if(port===t)toast(sponsorArc(t,stage))}
- if(d.arc!=null&&+d.arc===t)toast(arcAction(t));
- if(d.lettershow!=null&&S.letters?.[d.lettershow])delete S.letters[d.lettershow].hidden;
- if(d.letter){const [i,leg]=d.letter.split(":").map(Number);if(letterAction(i,leg,t)){sfx("ach");toast("Übergabe bestätigt.")}else toast("Prüfe Waren und Standort.")}
- if(d.trackjob){const j=S.jobs.find(o=>o.id===+d.trackjob);if(j)delete j.hiddenQuest}
- if(d.dl){const j=S.jobs.find(x=>x.id===+d.dl),x=d.src==="k"&&j?S.kon[dest(j)]:byId(d.src);if(j&&(d.src==="all"?deliverTogether(j,dest(j)):x&&deliver(j,x))){sfx("ach");toast("Abgeliefert · "+jobText(j))}else toast("Abgabe nicht möglich. Prüfe Auftrag, Hafen und Warenmenge.")}
- if(d.dn&&donate(t,+d.dn)){sfx("coin");toast(S.log[0][1])}if(d.lo){const v=d.lo==="x"?Math.round(+($("loanamt")?.value||0)/100)*100:+d.lo;if(v>0&&borrow(v))sfx("coin");else toast(`So viel leiht dir niemand. Höchstens ${f(loanMax())} Taler.`)}if(d.rpay){const v=d.rpay==="x"?+($("loanamt")?.value||0):S.gold;repay(v)}
+ if(d.teach){const v=byId(d.teach);if(v&&foreign(v.k))return askBox(`„Lern das, hier hast du mein Schiff.“ Die ${v.name} bleibt ${KINDS[v.k][12]} Tage in der Werft von ${T[t][0]}. Lohn für den Werftmeister: ${f(KINDS[v.k][13])} Taler.`,()=>cmd("lernDas",[v.id,t],ok=>{toast(ok?"Der Werftmeister macht sich an die Arbeit.":"Das geht gerade nicht.");save();draw(true)}),"Abbrechen","Lern das")}
+ if(d.k)cmd("buyShip",[t,+d.k],n=>{if(n){sfx("build");toast(S.log[0][1])}else if(!yardFree(t))toast(`Alle Neubauplätze der Werft sind belegt. Der nächste wird am ${dstr(yardNext(t))} frei.`);save();draw(true)});
+ if(d.ac)cmd("annehmen",[+d.ac,s.id],err=>{if(err)toast(err)});
+ if(d.sponsor){const [port,stage]=d.sponsor.split(":").map(Number);if(port===t)cmd("sponsorArc",[t,stage],toast)}
+ if(d.arc!=null&&+d.arc===t)cmd("arcAction",[t],toast);
+ if(d.lettershow!=null)cmd("brief",[d.lettershow]);
+ if(d.letter){const [i,leg]=d.letter.split(":").map(Number);cmd("letterAction",[i,leg,t],ok=>{if(ok){sfx("ach");toast("Übergabe bestätigt.")}else toast("Prüfe Waren und Standort.")})}
+ if(d.trackjob)cmd("auftragZeigen",[+d.trackjob]);
+ if(d.dl){const j=S.jobs.find(x=>x.id===+d.dl);cmd("abgeben",[+d.dl,d.src],ok=>{if(ok){sfx("ach");toast("Abgeliefert · "+jobText(j))}else toast("Abgabe nicht möglich. Prüfe Auftrag, Hafen und Warenmenge.");save();draw(true)})}
+ if(d.dn)cmd("donate",[t,+d.dn],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}});if(d.lo){const v=d.lo==="x"?Math.round(+($("loanamt")?.value||0)/100)*100:+d.lo;if(v>0)cmd("borrow",[v],ok=>{if(ok)sfx("coin");else toast(`So viel leiht dir niemand. Höchstens ${f(loanMax())} Taler.`)});else toast(`So viel leiht dir niemand. Höchstens ${f(loanMax())} Taler.`)}if(d.rpay){const v=d.rpay==="x"?+($("loanamt")?.value||0):S.gold;cmd("repay",[v])}
  if(d.sel!=null){cur=+d.sel;mark=null;part="";centre(pos(ship()));return open(ship().at)}
  if(d.ko!=null&&+d.ko>=0){if(d.tab==="rathaus"&&cityOn!==+d.ko)enterTown(+d.ko);return open(+d.ko,d.tab||"kontor")}
  if(D){if(d.rx)D.splice(+d.rx,1);if(d.ra)D[+d.ra].load.push(-1);if(d.act==="add")D.push({t:T.findIndex((_,i)=>!D.some(x=>x.t===i)),load:[],mode:"sell"})}
- if(d.act==="end"){s.route=null;delete s.oldRoute;say(`Die ${s.name} hat ihre Route beendet.`)}
- if(d.act==="go"&&D&&routeWhy(s)){toast(routeWhy(s));return}
- if(d.act==="go"&&D){startRoute(s,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]})));if(s.route)say(`Die ${s.name} fährt jetzt eine feste Route.`);save();shut();setSpeed(speed||last);return}
- if(d.df){const[k,v]=d.df.split(":");S.diff[k]=+v;carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
+ if(d.act==="end")cmd("routeAus",[s.id]);
+ if(d.act==="go"&&D)return cmd("routeStart",[s.id,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]}))],r=>{if(r!=="ok"){if(r)toast(r);return}save();shut();setSpeed(speed||last)});
+ if(d.df){const[k,v]=d.df.split(":");cmd("schwierig",[k,+v]);carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
  if(d.act==="snd"){carUI("einstellung");try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}
  if(d.act==="new")return pickGame(false);
  if(d.act==="xout")return codeOut();if(d.act==="xin")return codeIn();if(d.act==="xsave")return saveFile().then(()=>draw(true));if(d.act==="xsnap")return snapBox();
