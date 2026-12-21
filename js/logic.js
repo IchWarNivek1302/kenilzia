@@ -152,9 +152,14 @@ const WANTED=1.15,wanted=(t,g)=>{const u=urgent(t);return!!u&&u.g===g&&u.d>0};
 function quote(x,g,n){const t=x.at,st0=S.stock[t][g];let k=0,tot=0;
  if(n>0)for(;k<n&&st0-k>=1;k++){S.stock[t][g]=st0-k;tot+=Math.round(buyP(t,g)*capDeal(x))}else for(;k<-n&&k<x.hold[g];k++){S.stock[t][g]=st0+k;tot+=sellX(t,g,x)}
  S.stock[t][g]=st0;return[k,tot]}
-const see=t=>{S.known[t]={d:Math.floor(S.t),p:G.map((_,g)=>sellP(t,g)),b:G.map((_,g)=>buyP(t,g)),s:S.stock[t].map(Math.round),u:urgent(t)?.g??-1}};
+const see=t=>{const u=urgent(t);S.known[t]={d:Math.floor(S.t),p:G.map((_,g)=>sellP(t,g)),b:G.map((_,g)=>buyP(t,g)),s:S.stock[t].map(Math.round),u:u?.g??-1,ud:u?.d??0}};
+// Wissen über fremde Städte: live nur mit Informant, Kontor oder eigenem Schiff im Hafen. Sonst gilt der letzte Stand, nach KNOWDAYS Tagen ist er vergessen.
+const KNOWDAYS=60,infoLive=t=>S.inf.includes(t)||!!S.kon[t]||S.ships.some(s=>s.at===t&&!s.away),
+ knownOk=t=>!!S.known[t]&&(infoLive(t)||S.t-S.known[t].d<=KNOWDAYS),
+ knownUrg=t=>infoLive(t)?urgent(t):knownOk(t)&&S.known[t].u>=0?{g:S.known[t].u,d:S.known[t].ud||1}:null;
 // Informanten: in Städten, in denen du schon warst, melden sie jeden Tag Preise und Lager. INFPAY Taler die Woche
-const INFPAY=5,beenAt=t=>{if(!S.been.includes(t))S.been.push(t)};
+// Lohn je Informant: je volle 100.000 Vermögen kommt der Grundlohn noch einmal dazu (5, 10, 15 …)
+const INFPAY=5,infPay=()=>INFPAY*(1+Math.floor(Math.max(0,worth())/1e5)),beenAt=t=>{if(!S.been.includes(t))S.been.push(t)};
 function hireInf(t){if(S.inf.includes(t)){S.inf=S.inf.filter(x=>x!==t);return"fire"}if(!S.been.includes(t))return`In ${T[t][0]} warst du noch nie. Fahr einmal hin, dann findet sich dort jemand.`;S.inf.push(t);see(t);ev("informant",t);return"ok"}
 // Versorgung einer Stadt mit den Waren, die sie braucht (0 bis 1)
 const supply=t=>sum(T[t][4].map(g=>Math.min(1,S.stock[t][g]/(baseT(t,g)*.5))))/T[t][4].length;
@@ -839,7 +844,7 @@ function shadyDay(){const sh=S.shady;if(!sh)return;sh.j=sh.j.filter(j=>{
   if(S.t>j.due){fame(j.t,-6);finMsg(`${shadyName(j)} in ${T[j.t][0]} hat umsonst gewartet und erzählt überall, dass du nicht Wort hältst.`);return false}return true})}
 
 // Handelsberater (Preisbuch): lohnende Fahrten nach den zuletzt gesehenen Preisen, vorsichtig gerechnet
-function bestTrips(s,n=5){const K=S.known.map((k,t)=>k&&!banned(t)?t:-1).filter(t=>t>=0),from=s.at>=0?s.at:nearest(here(s)),cap=Math.max(1,room(s)),c=[];
+function bestTrips(s,n=5){const K=S.known.map((k,t)=>k&&knownOk(t)&&!banned(t)?t:-1).filter(t=>t>=0),from=s.at>=0?s.at:nearest(here(s)),cap=Math.max(1,room(s)),c=[];
  for(const a of K)for(const b of K)if(a!==b)for(let g=0;g<NG;g++){const buy=S.known[a].b?.[g],sell=S.known[b].p[g];if(buy&&sell>buy*1.12)c.push({a,b,g,m:sell-buy})}
  c.sort((x,y)=>y.m*Math.min(cap,G[y.g][2])-x.m*Math.min(cap,G[x.g][2]));
  const r=c.slice(0,40).map(o=>{const d=(from===o.a?0:eta(from,o.a,eff(s)))+eta(o.a,o.b,eff(s)),q=Math.min(cap,Math.round(G[o.g][2]*.6));return{...o,d,q,day:Math.round(o.m*.6*q/Math.max(1,d))}});
@@ -1807,7 +1812,7 @@ const recentReport=p=>p.report&&S.t<p.report.d+7?p.report:null;
 const fixedCosts={crew:"Matrosen",hulls:"Schiffsunterhalt",kon:"Kontore und Betriebe",homes:"Hausunterhalt",caps:"Kapitäne",inf:"Informanten",htag:"Flottenabgabe"};
 const fixedSum=L=>sum(Object.keys(fixedCosts).map(k=>L[k]));
 function costPlan(){
- const L={crew:sum(S.ships.map(s=>s.crew*WAGE)),hulls:sum(S.ships.map(s=>s.cap/120)),kon:sum(kontors().map(kontorCost)),homes:sum(T.map((_,t)=>homeCost(t))),rent:sum(T.map((_,t)=>rentOf(t))),pay:SALARY*S.mayor.length+(S.elder?.me?ELDERPAY:0)+(RANKPAY[S.rank]||0),caps:sum(S.caps.map(c=>c.train?0:capWage(c))),inf:S.inf.length*INFPAY,htag:lawOn("flotte")?FLOTTEPAY*S.ships.length:0,interest:S.debt*.0012};
+ const L={crew:sum(S.ships.map(s=>s.crew*WAGE)),hulls:sum(S.ships.map(s=>s.cap/120)),kon:sum(kontors().map(kontorCost)),homes:sum(T.map((_,t)=>homeCost(t))),rent:sum(T.map((_,t)=>rentOf(t))),pay:SALARY*S.mayor.length+(S.elder?.me?ELDERPAY:0)+(RANKPAY[S.rank]||0),caps:sum(S.caps.map(c=>c.train?0:capWage(c))),inf:S.inf.length*infPay(),htag:lawOn("flotte")?FLOTTEPAY*S.ships.length:0,interest:S.debt*.0012};
  for(const k in L)L[k]=Math.round(L[k]);for(const k of["crew","hulls","kon","homes","caps"])L[k]=Math.round(L[k]*dif("kost"));return L
 }
 function weeklyNet(){const L=costPlan();return (L.rent+L.pay)*7-fixedSum(L)-Math.round(S.debt*(1.0012**7-1))}

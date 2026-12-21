@@ -3,7 +3,12 @@
 const pr=(a,b)=>`aria-pressed="${a===b}"`,tage=n=>`${n} ${n===1?"Tag":"Tage"}`;
 const blow=(w,s,d=0)=>{const k=(w.len-d)/(SPEED*s.spd)/(sailT(w,s.spd,d)||1);return k>1.1?"Rückenwind":k<.9?"Gegenwind":"Seitenwind"};
 const trip=(w,s,d=0)=>`${tage(etaW(w,eff(s),d))}, ${blow(w,s,d)}`;
-const flag=t=>{const u=urgent(t);return u?`<span class="urg ${u.d>0?"want":""}">${ico(u.g)}${u.d>0?"Dringend gesucht: ":"Überschuss: "}${G[u.g][0]}</span>`:'<span class="urg stable">Kein dringender Bedarf oder Überschuss</span>'};
+const flag=t=>{if(!knownOk(t))return'<span class="urg stable">Kein aktueller Bedarf bekannt</span>';const u=knownUrg(t);return u?`<span class="urg ${u.d>0?"want":""}">${ico(u.g)}${u.d>0?"Dringend gesucht: ":"Überschuss: "}${G[u.g][0]}</span>`:'<span class="urg stable">Kein dringender Bedarf oder Überschuss</span>'};
+// Woher das Wissen über eine Stadt kommt, und deutlich, was ohne Informanten fehlt
+function infoNote(t){if(infoLive(t))return`<small class="infn live">${S.inf.includes(t)?"Dein Informant meldet jeden Tag Preise, Lager und Bedarf.":S.kon[t]?"Dein Kontor meldet jeden Tag Preise, Lager und Bedarf.":"Dein Schiff liegt im Hafen: Preise und Bedarf sind aktuell."}</small>`;
+ const k=S.known[t],left=k?KNOWDAYS-Math.floor(S.t-k.d):0,head=`<b>Kein Informant in ${T[t][0]} angeheuert</b>`;
+ return knownOk(t)?`<small class="infn">${head}: Daher keine Live-Infos, was gerade knapp ist oder zu viel da ist. Du kennst nur den Stand vom ${date(k.d)}, in ${left} ${left===1?"Tag":"Tagen"} hast du ihn vergessen.</small>`
+  :`<small class="infn none">${head}: Daher keine Infos über Preise, Lager und Bedarf. Dein letzter Stand ist über ${KNOWDAYS} Tage alt und vergessen. Fahr hin oder heuere dort einen Informanten an.</small>`}
 const rows=(a,p)=>a.map(g=>`<div class="pl"><span>${ico(g)}${G[g][0]}</span><b>${p[g]}</b></div>`).join("");
 const bar=(v,max=100,cls="")=>`<span class="bar ${cls}" role="img" aria-label="${Math.round(v/max*100)} Prozent"><i style="width:${clamp(v/max*100,0,100)}%"></i></span>`;
 const repWord=r=>r<5?"unbekannt":r<15?"bekannt":r<30?"geachtet":r<50?"angesehen":r<70?"geschätzt":r<85?"verehrt":"gefeiert";
@@ -59,9 +64,9 @@ function capToast(s,sit,p=1){if(Math.random()>p)return;const l=capLine(s,sit);if
 
 /* Infokarte nur für die Maus, am Handy öffnet Antippen das Blatt */
 let tipT=-1;
-const townAt=(x,y)=>{let b=-1,d=1e9;T.forEach(([,tx,ty],i)=>{const a=(tx-V.x)*V.z-x,c=(ty-V.y)*V.z-y,up=72*V.z+(urgent(i)?40:0);if(Math.abs(a)<Math.max(34,44*V.z)&&c<up&&c>-26){const n=Math.hypot(a,c-18);if(n<d){d=n;b=i}}});return b};
+const townAt=(x,y)=>{let b=-1,d=1e9;T.forEach(([,tx,ty],i)=>{const a=(tx-V.x)*V.z-x,c=(ty-V.y)*V.z-y,up=72*V.z+(knownUrg(i)?40:0);if(Math.abs(a)<Math.max(34,44*V.z)&&c<up&&c>-26){const n=Math.hypot(a,c-18);if(n<d){d=n;b=i}}});return b};
 // Genauer Treffer zum Einlaufen: nur direkt auf die Stadt, nicht daneben
 const townHit=(x,y)=>{let b=-1,d=1e9;T.forEach(([,tx,ty],i)=>{const a=(tx-V.x)*V.z-x,c=(ty-V.y)*V.z-y;if(Math.abs(a)<Math.max(15,20*V.z)&&c<Math.max(28,40*V.z)&&c>-6){const n=Math.hypot(a,c-18*V.z);if(n<d){d=n;b=i}}});return b};
 function tip(t){tipT=t;const el=$("tip");if(t<0){el.hidden=true;return}const k=S.known[t];
- el.innerHTML=`<h2>${T[t][0]}</h2><small>${f(S.pop[t])} Einwohner, du bist hier ${repWord(S.rep[t])}${S.kon[t]?", eigenes Kontor":""}</small>${flag(t)}<p class="ph">Stellt her, Einkauf für</p>${rows(T[t][3],k.b)}<p class="ph">Braucht, zahlt</p>${rows(T[t][4],k.p)}<small style="margin-top:6px">Preise vom ${date(k.d)}. Rechtsklick: hinsegeln</small>`;el.hidden=false;
+ el.innerHTML=`<h2>${T[t][0]}</h2><small>${f(S.pop[t])} Einwohner, du bist hier ${repWord(S.rep[t])}${S.kon[t]?", eigenes Kontor":""}</small>${knownOk(t)?`${flag(t)}<p class="ph">Stellt her, Einkauf für</p>${rows(T[t][3],k.b)}<p class="ph">Braucht, zahlt</p>${rows(T[t][4],k.p)}`:""}${infoNote(t)}<small style="margin-top:6px">Rechtsklick: hinsegeln</small>`;el.hidden=false;
  const x=(T[t][1]-V.x)*V.z,y=(T[t][2]-V.y)*V.z,w=el.offsetWidth,h=el.offsetHeight,g=Math.max(46,50*V.z),R=V.w-pad()[0];el.style.left=Math.max(8,Math.min(R-w-8,x+g+w<R?x+g:x-g-w))+"px";el.style.top=Math.max(62,Math.min(V.h-h-8,y-h/2))+"px"}

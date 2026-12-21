@@ -920,3 +920,6 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 #laybar{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;max-width:min(92vw,520px);padding:12px 14px;border-radius:12px;background:#10343ef2;color:#fff3ce;border:2px solid #f0b429;box-shadow:0 4px 16px #0008;text-align:center}
 #laybar span{flex:1 1 100%;font-weight:700}
 #laybar button{min-height:40px;padding:0 14px}
+/* Hinweis auf Informanten */
+.infn{display:block;margin-top:6px;padding:5px 8px;border-left:3px solid #f0b429;background:#f0b4291f;border-radius:4px;line-height:1.3}
+.infn.none{border-color:#d8382a;background:#d8382a1f}.infn.live{border-color:#3a9a4a;background:#3a9a4a1a}
