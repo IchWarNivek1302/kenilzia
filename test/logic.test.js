@@ -49,6 +49,15 @@ const run=new Function("assert","ok",src+`
  ok("Verwalter wartet, behält die Reserve und bucht nachvollziehbar")
 }
 {
+ fresh();const s=S.ships[0],t=s.at,g=7;S.rep[t]=10;S.stock[t][g]=0;s.hold[g]=10;s.paid[g]=100;
+ for(let i=0;i<20;i++){const a=S.gold,[k]=trade(s,g,-10);assert(undoTrade(s,g,-k,S.gold-a));assert(Math.abs(s.paid[g]-100)<1e-6)}
+ assert.equal(tot("verkauf"),10);const rep=S.rep[t];trade(s,g,-10);assert.equal(S.rep[t],rep);assert.equal(tot("verkauf"),10);
+ S.kon[t]=null;S.lots[t][0]={w:"b",i:2};assert(tearDown(t,0));
+ s.at=XPORT;s.away=9;S.kon[XPORT]=null;assert(!present(XPORT)&&!atTown(XPORT));delete s.away;
+ S.ships.push(newShip(0,t));const c=capOf(s);s.at=5;lose(s);assert.equal(c.ship,null);assert.equal(c.t,5);
+ ok("Zurückgeben zählt nicht doppelt, Abriss ohne Kontor, Schiffe auf Expedition fehlen, Kapitän rettet sich")
+}
+{
  fresh();const t=HOME,s=S.ships[0];s.crew=0;s.arms[1]=3;assert.equal(strength(s),0);
  const before=room(s);s.crew=10;assert.equal(room(s),before-1);
  S.rank=4;S.gold=1e5;const lot=freeLot(t);assert(buildHouse(t,0,lot));S.t+=10;finishWork();

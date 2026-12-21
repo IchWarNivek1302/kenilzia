@@ -13,7 +13,11 @@ const rows=(a,p)=>a.map(g=>`<div class="pl"><span>${ico(g)}${G[g][0]}</span><b>$
 const bar=(v,max=100,cls="")=>`<span class="bar ${cls}" role="img" aria-label="${Math.round(v/max*100)} Prozent"><i style="width:${clamp(v/max*100,0,100)}%"></i></span>`;
 const repWord=r=>r<5?"unbekannt":r<15?"bekannt":r<30?"geachtet":r<50?"angesehen":r<70?"geschätzt":r<85?"verehrt":"gefeiert";
 const kindOf=s=>KINDS[s.k][0];
-let toastT;const toast=x=>{$("toast").textContent=x;$("toast").classList.remove("off");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.add("off"),5000)};
+// Kurze Meldung: klein und durchscheinend oben zwischen Geld und Tempo (Wunsch 12/2026), nie als großes Feld über der Karte
+let toastT;function toastPos(){const e=$("toast"),H=e.offsetParent?.getBoundingClientRect(),a=$("purse").getBoundingClientRect(),b=$("speed").getBoundingClientRect();if(!H)return;
+ const l=a.width&&a.top<90?a.right-H.left+6:8,r=b.width&&b.top<90?H.right-b.left+6:8,free=H.width-l-r>=130;
+ e.style.left=(free?l:8)+"px";e.style.right=(free?r:8)+"px";e.style.top=(free&&a.width?a.top-H.top:Math.max(a.bottom-H.top+4,8))+"px"}
+const toast=x=>{const e=$("toast");e.innerHTML="";const i=document.createElement("span");i.textContent=x;e.append(i);toastPos();e.classList.remove("off");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add("off"),Math.min(6000,2600+String(x).length*25))};
 
 /* Ton: Klänge aus snd/ (mehrere Varianten je Ton), Umgebung und Musik je nach Ort */
 const SNDN={"01":4,"02":2,"03":2,"04":4,"05":3,"06":3,"07":4,"08":4,"09":4,"10":4,"11":4,"12":2,"13":6,"14":3,"15":3,"16":5,"17":5,"18":2,"19":2,"20":6,"21":4,"22":5};

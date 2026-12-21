@@ -49,6 +49,7 @@ const CMD={
  umbauen(id,k){const x=byId(id);return!!(x&&umbau(x,k))},
  meisterwerk(id,i,r,j){const x=byId(id),r2=x&&upgradeShip(x,i,r,j);return r2?.text||""},
  ueberfall(id,t){const x=byId(id);return x&&canRaid(x,t)?assaultTown(x,t):""},
+ verkaufen(id){const x=byId(id);return!!(x&&sellShip(x))},
  lernDas(id,t){const v=byId(id);return!!(v&&teachYard(v,t))},
  annehmen(oid,id){const o=S.offers.find(x=>x.id===+oid),s=byId(id);return o&&s?accept(o,s)||"":"Das Angebot gibt es nicht mehr."},
  abgeben(jid,src){const j=S.jobs.find(x=>x.id===+jid);if(!j)return false;if(src==="all")return!!deliverTogether(j,dest(j));const x=src==="k"?S.kon[dest(j)]:byId(src);return!!(x&&deliver(j,x))},
@@ -108,7 +109,7 @@ const CMD={
  // Regeln, die schon nur einfache Werte nehmen (Stadt, Nummer, Menge)
  maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,
  xPost,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,found,buildTower,requestWall,feast,forge,paySuit,bribeJudge,
- lend,seize,defer,buildHouse,drink,buyTip,runElder,hireInf,buyShip,sponsorArc,arcAction,letterAction,donate,borrow,repay,
+ lend,seize,defer,buildHouse,drink,buyTip,askLookouts,runElder,hireInf,buyShip,sponsorArc,arcAction,letterAction,donate,borrow,repay,
  carDark,carShelve,quickVoyage,carAcceptAll,give,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
  warStart,warPeace,wed,handOver,gift,allyHouse,makePeace,vote,swapAgenda,shadyNo,shadyTake,
 };

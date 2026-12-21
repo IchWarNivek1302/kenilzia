@@ -44,7 +44,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="sail")return sailTo({t:+d.to});
  if(d.act==="jumpto"&&s.lead)return sailTo({t:+d.to},true);if(d.act==="jumpto"&&!s.route)return cmd("segeln",[s.id,{t:+d.to}],r=>r==="ok"||r==="route"?jump(s):toast(r));
  if(d.act==="town"){shut();return enterTown(+d.to)}
- if(d.lookout){toast(askLookouts(t));(S.layers??={}).danger=true}
+ if(d.lookout){cmd("askLookouts",[t],x=>{toast(x);save();draw(true)});(S.layers??={}).danger=true}
  if(d.layer){const a=S.layers??={};a[d.layer]=!a[d.layer];dirty=true}
  if(d.showmap||d.report){
   const report=S.pir.find(p=>p.id===+d.report);
@@ -70,7 +70,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="kontor")cmd("buildKontor",[t],r=>r&&sfx("ach"));if(d.act==="store")cmd("storeUp",[t]);if(d.act==="mgr")mgrOpen=!mgrOpen;
  if(d.bz!=null){const up=+d.d>0;cmd(up?"buildBiz":"sellBiz",[t,+d.bz],r=>{if(r){sfx(up?"build":"coin");if(up)toast(S.log[0][1])}else if(up)toast(whyNot(t,"b",+d.bz)||"Das geht gerade nicht.");save();draw(true)})}
  const own=byId(d.rp??d.cr??d.gn??d.sl);
- if(d.rp&&own)cmd("ausbessern",[own.id,+(d.pt||100)],ok=>{if(!ok)toast(repWhy(own)||"Dafür fehlt das Geld.")});if(d.bribe!=null)cmd("bribe",[+d.bribe],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}else toast("Das reicht nicht für die Ratsherren.")});if(d.rumor!=null)cmd("rumor",[+d.rumor],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}else toast("Dafür fehlt das Geld.")});if(d.cr&&own)cmd("heuern",[own.id,+d.n]);if(d.kn)cmd("messer",[+d.kn,+d.n],ok=>{if(!ok)toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")});if(d.gn&&own)cmd("waffen",[own.id,+d.n,+(d.w??1)]);if(d.sl&&own){sellShip(own);cur=0}
+ if(d.rp&&own)cmd("ausbessern",[own.id,+(d.pt||100)],ok=>{if(!ok)toast(repWhy(own)||"Dafür fehlt das Geld.")});if(d.bribe!=null)cmd("bribe",[+d.bribe],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}else toast("Das reicht nicht für die Ratsherren.")});if(d.rumor!=null)cmd("rumor",[+d.rumor],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}else toast("Dafür fehlt das Geld.")});if(d.cr&&own)cmd("heuern",[own.id,+d.n]);if(d.kn)cmd("messer",[+d.kn,+d.n],ok=>{if(!ok)toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")});if(d.gn&&own)cmd("waffen",[own.id,+d.n,+(d.w??1)]);if(d.sl&&own)cmd("verkaufen",[own.id],ok=>{if(!ok)return;sfx("coin");cur=0;save();draw(true)});
  if(d.of)cmd("buyOffer",[t,+d.of],n=>{if(n){sfx("build");toast(S.log[0][1])}else if(!yardFree(t))toast(`Alle Neubauplätze der Werft sind belegt. Der nächste wird am ${dstr(yardNext(t))} frei.`);save();draw(true)});
  if(d.rc){const v=byId(d.rc);if(v)cmd("werftZug",[v.id],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(convRepWhy(v)||"Das geht gerade nicht.")})}
  if(d.xr!=null){xToggle(+d.xr)}if(d.xrm!=null)XP.stops.splice(+d.xrm,1);
@@ -222,14 +222,14 @@ $("enc").onclick=e=>{const b=e.target.closest("[data-en]");if(!b||!encNow)return
 // Fenster, wenn etwas fertig gebaut ist
 function showDone(){const a=DONE.splice(0);sfx("build");$("fin").innerHTML=`<h2>Fertig!</h2>${a.map(x=>`<p style="margin-top:8px">${x}</p>`).join("")}<div class="row"><button class="go" id="finok">Schön</button></div>`;$("fin").showModal();$("finok").onclick=()=>$("fin").close();$("finok").focus()}
 let t0=0,painted=0,lastRank=-1;
-function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S.storms&&S.storms.length>(frame.st||0)){sfx("storm",.6);const st=S.storms[S.storms.length-1],v=S.ships.find(s=>s.at<0&&Math.hypot(here(s)[0]-st.x,here(s)[1]-st.y)<st.r+200);if(v)capToast(v,"storm")}frame.st=S.storms?.length||0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S.storms&&S.storms.length>(frame.st||0)){sfx("storm",.6);const st=S.storms[S.storms.length-1],v=S.ships.find(s=>s.at<0&&Math.hypot(here(s)[0]-st.x,here(s)[1]-st.y)<st.r+200);if(v)capToast(v,"storm")}frame.st=S.storms?.length||0;
  if(speed&&!mpGuest()&&(MP.on||!enc.length&&!war)&&!($("ask").open&&$("ask").querySelector(".hullAlert"))){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length;i++)w.push(...advanceAll(dt*speed/1.5/n));dirty=true;
   if(w.length&&MP.on){mark=null;mpEvents(w)}else if(w.length){speed=.1;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
   if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();if(day>0&&day%7===0&&!MP.on)weekBackup();draw()}}
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
  carTick();yrPop();warnHull();
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("up");toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
- cityStep(dt);KZTIERE.step(dt);if(cityOn>=0&&innerWidth>=800&&now-CV.drag>220&&now-painted>600){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}requestAnimationFrame(frame)}
+ cityStep(dt);KZTIERE.step(dt);if(cityOn>=0&&innerWidth>=800&&now-CV.drag>220&&now-painted>600){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));
 try{last=+localStorage.getItem("bk-tempo")||.1}catch{}if(last===2)last=5;if(![.1,.5,5].includes(last))last=.1;
 const start=d=>{let x=d?.s,o;let alt=false;try{const key=gameAct().key;x??=localStorage.getItem(key);if(x==null&&key==="kenilzia"){x=localStorage.getItem("bernsteinkurs");alt=x!=null}}catch{}try{o=JSON.parse(x)}catch{}

@@ -1016,3 +1016,6 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 .bzs{grid-column:1/-1;display:grid;grid-template-columns:auto auto;gap:1px 12px;margin:5px 0 2px;padding:5px 8px;background:#0000000d;border-radius:6px;font-size:13px;max-width:420px}.bzs span{color:var(--soft)}.bzs b{text-align:right;font-weight:600}.bzs i{font-style:normal}.bzs .up{color:#2c7a3b}.bzs .down{color:#a8321f}
 /* Segelfarbe im Mehrspieler */
 .colpick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.colpick label{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:52px}.colpick input{position:absolute;opacity:0;pointer-events:none}.colpick span{width:36px;height:36px;border-radius:50%;border:2px solid #0003;box-shadow:inset 0 0 0 3px #fff6}.colpick input:checked+span{border-color:#3a2414;box-shadow:0 0 0 3px #f0b429}.colpick small{font-size:11px;color:var(--soft)}
+/* Kurze Meldung: dezent zwischen Geld und Tempo, viel Durchsicht (Platz setzt toastPos in texts.js) */
+#toast{top:8px;left:100px;right:52px;width:auto;max-width:none;transform:none;padding:0;background:none;border:0;box-shadow:none;color:#fff;font-size:12px;line-height:1.25;text-align:center}
+#toast span{display:inline-block;max-width:420px;padding:2px 8px;border-radius:8px;background:#10272d59;text-shadow:0 1px 2px #000c,0 0 3px #0008}

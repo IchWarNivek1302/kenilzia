@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · kz-36
+- Kurze Meldungen (`toast` in texts.js) sind klein und durchscheinend und stehen oben zwischen Geld und Tempo (`toastPos`), nicht mehr als großes Feld über der Karte (Wunsch). Segelmeldung kürzer.
+- Zurückgeben im Markt: brachte beliebig oft Ansehen, Verdienste und Aufgabenfortschritt. Jetzt zählt zurückgegebene Ware beim nächsten Handel nicht noch einmal (`S.undo`), der alte Einstand kommt zurück (`x.sl`).
+- Schiffe auf Expedition gelten in Donlon nicht mehr als anwesend (`present`, `atTown`, `buildRight`, Aufträge, Schenke).
+- Abriss nach verlorenem Kontor stürzte ab. Kontor im Handelskrieg verloren: die Bauplätze der Betriebe werden frei.
+- Kapitän eines verlorenen oder verkauften Schiffs wartet im nächsten Hafen (`ashore`). Kopfgeld ohne Pirat verfällt ohne Strafe. Schiff verkaufen und Seeleute fragen laufen über `cmd` (ging beim Gast im Mehrspieler nicht). Ein Fehler in einem Bild hält das Spiel nicht mehr an (`frame`).
+
 ## 21.12.2026 · kz-35
 - Seltene Tiere, nur fürs Auge (`js/tiere.js`, ein Namensraum `KZTIERE`, Daten aus sichtungen.json, wege.json, stadttiere.json als Konstanten). Eigener Zufall je Gerät, nichts in `S`, keine Befehle, keine Töne, bei reduzierter Bewegung ganz aus.
 - Seekarte: Seehund, Kegelrobbe, Buckelwal, Riesenhai (Bögen `img/karte/meerestiere`, 4 Spalten à 192, Anker 96/161). Eigene Uhr nur für aktive Kartenzeit (steht in Stadt, Gefecht, Dialogen, Blatt am Handy, Pause, Hintergrund, Zoom unter 0,65), Versuch alle 480 bis 960 s, Art nach Gewicht über alle vier; nicht verfügbar (Monat, Sperrzeit, keine Strecke der Art im Bild) = Versuch entfällt, nur sichtbare Strecke fehlt = nach 45 s noch einmal. Nur Strecken aus wege.json, die zum Raster passen (frei mit 5 px Puffer, Wal auf offener See, fern von Häfen), 100 px zu Städten, 55 zu sichtbaren Schiffen, 40 zu Treibgut und Kartenschmuck, sichtbar ohne HUD. Gezeichnet in `paint` nach dem Kartenschmuck. Die festen Robben, Walflossen und Wale aus `decorInit` sind raus (gefiltert nach der Erzeugung, übrige Plätze gleich).

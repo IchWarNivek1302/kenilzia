@@ -342,7 +342,7 @@ const starLine=(c,i)=>{
 const capFace=c=>`img/kapitaene/${c.pir?"x"+c.id%48:"p"+c.id%32}.webp`;
 const capCard=(c,btns="")=>`<div class="cap"><img class="face" src="${capFace(c)}" alt=""><b>${c.pir?"☠ ":""}${c.name}</b><small>${capAge(c)} Jahre · ${CTR[c.tr][0]}${c.tr?": "+CTR[c.tr][1]:""} · Heuer ${capWage(c)} Taler pro Woche</small><div class="sk">${CSK.map((n,i)=>`<span title="${CSKT[i]}">${n}</span>${starLine(c,i)}`).join("")}</div>${captainDiary(c)}${btns?`<div class="row">${btns}</div>`:""}</div>`;
 function tavTab(t){const here=S.tav.filter(c=>c.t===t),ds=docked(t),s=ds.includes(ship())?ship():ds[0];
- const mine=S.caps.filter(c=>{const v=byId(c.ship);return v?v.at===t:c.t===t});
+ const mine=S.caps.filter(c=>{const v=byId(c.ship);return v?v.at===t&&!v.away:c.t===t});
  return`<p class="talk"><b>Aus der Schenke:</b> „${gossip(t)}“</p><button data-lookout="1" ${docked(t).length?"":"disabled"}>Seeleute nach Piraten fragen</button>${reportsList()}<h3>Matrosen anheuern <small>${Math.floor(S.sail[t])} warten auf Heuer, ${handMoney()} Taler Handgeld</small></h3>${s?`${ySwitch(s,ds,true)}<p class="ph">Die Matrosen gehen an Bord der <b>${s.name}</b>. Mehr Leute heißt mehr Kraft beim Entern.</p>${crewRows(s,t)}`:"<p class=\"ph\">Dafür muss ein Schiff von dir hier liegen.</p>"}
  <h3>Am Tresen</h3><div class="row">${DRINKS.map(([n,c],i)=>`<button data-dr="${i}">${n} (${patronCost(c)} Taler)</button>`).join("")}</div><small>${drinkWhy(t,0)&&drinkWhy(t,0)!=="Dafür fehlt das Geld."?drinkWhy(t,0):"Ein Getränk am Tag. Wohltaten bringen hier insgesamt höchstens 10 Ansehen."}</small>
 ${shadyBox(t)}
