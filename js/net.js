@@ -132,7 +132,7 @@ function mpClose(){if(!MP.on)return;const ws=MP.ws;MP.ws=null;if(MP.host){for(co
 
 // Leiste unter dem Tempo: was der andere möchte, Pause, Mitgehen
 function mpBar(){let b=$("mpbar");if(!MP.on){if(b)b.hidden=true;return}
- if(!b){b=document.createElement("div");b.id="mpbar";$("speed").after(b);b.onclick=e=>{const x=e.target.closest("[data-mpv]");if(x){const v=+x.dataset.mpv;if(x.dataset.lift){mpSend({typ:"tempo",v:last||.1,lift:1});if(MP.host){MP.wish.set(MP.pause.pl,{...MP.wish.get(MP.pause.pl),v:.1,follow:true});mpTakt()}}else setSpeed(v)}if(e.target.closest("[data-mpx]"))mpBox()}}
+ if(!b){b=document.createElement("div");b.id="mpbar";$("rcol").after(b);b.onclick=e=>{const x=e.target.closest("[data-mpv]");if(x){const v=+x.dataset.mpv;if(x.dataset.lift){mpSend({typ:"tempo",v:last||.1,lift:1});if(MP.host){MP.wish.set(MP.pause.pl,{...MP.wish.get(MP.pause.pl),v:.1,follow:true});mpTakt()}}else setSpeed(v)}if(e.target.closest("[data-mpx]"))mpBox()}}
  b.hidden=false;const nm=v=>v===0?"Pause":v===.1?"1×":v===.5?"5×":v===2?"20×":v===5?"50×":v+"×";
  const others=MP.host?[...MP.wish.entries()].filter(([pl])=>pl!==0).map(([pl,w])=>({pl,v:w.v,wait:MP.wait.get(pl),follow:w.follow||Date.now()-(w.t||0)>=15000})):(MP.others||[]).filter(w=>w.pl!==MP.pl);
  const mine=MP.wish.get(MP.pl)?.v??speed;

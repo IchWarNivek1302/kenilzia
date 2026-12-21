@@ -256,7 +256,14 @@ $("body").addEventListener("click",e=>{
 const questLayout=new ResizeObserver(()=>{
  const town=cityOn>=0,mini=$("minibox").getBoundingClientRect();
  const short=innerHeight<=500;
- const top=Math.ceil(short?64:(town?$("tbar").getBoundingClientRect().bottom:mini.bottom+65)+8);
+ const miniOn=$("mini").offsetWidth>0;
+ let top=Math.ceil((town?$("tbar").getBoundingClientRect().bottom:miniOn&&!short?mini.bottom:$("purse").getBoundingClientRect().bottom)+8);
+ const mb=document.getElementById("mpbar");
+ if(!town&&mb&&!mb.hidden)top=Math.max(top,Math.ceil(mb.getBoundingClientRect().bottom+8));
+ // Wind sitzt rund unten rechts, knapp über Flottenleiste oder Seekarten-Knopf.
+ const dk=$("dock").getBoundingClientRect(),tl=$("tleave").getBoundingClientRect();
+ const low=Math.min(innerHeight,dk.height?dk.top:innerHeight,town&&tl.height?tl.top:innerHeight);
+ document.body.style.setProperty("--windB",Math.max(8,innerHeight-low+6)+"px");
  const end=town&&!short&&mini.width?mini.top:$("dock").getBoundingClientRect().top;
  const box=$("quests");
  box.style.setProperty("--miniRight",mini.right+"px");

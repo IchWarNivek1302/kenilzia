@@ -38,7 +38,7 @@ const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal cr
  "siegel":"schiff muenzen anker klingen fisch fass krone turm kompass totenkopf schnee glocke",
  "dinge":"rolle urkunde kette ring truhe pelz fernrohr kompass glocke schluessel perlen banner kranz feder briefe stempel kriegsbrief kriegsflagge hochzeit wiege krieg_szene hochzeit_szene",
  "stadt/boden":"eis gras pflaster pflaster_w planken schnee wasser"};
-const VERSION="kz-13",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="kz-14",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
  ...["world","welt","logic","career","befehle","state","icons","art","mapview","texts","controls","city","deckprof","panels","battle","carui","net","main"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
