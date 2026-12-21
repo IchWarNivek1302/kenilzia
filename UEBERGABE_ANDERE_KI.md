@@ -1,13 +1,13 @@
 # Übergabe für eine andere KI (ChatGPT, Gemini …)
 
-Stand 21.12.2026: Kenilzia `kz-23`, Bernsteinkurs `bk-170`.
+Stand 21.12.2026: Kenilzia `kz-26`.
 Ausführlich: `UEBERGABE.md` (offene Punkte, Ideen), `CLAUDE.md` (Regeln im Code), `werkzeug/mehrspieler.md` (Mehrspieler).
 
 ## Erste Nachricht an die KI (kopieren)
 > Du hilfst mir beim Browserspiel **Kenilzia** (Handelsspiel mit Segelschiffen an Nord- und Ostsee um 1400, auf Deutsch, zuerst fürs Handy, jetzt auch zu zweit übers Internet).
-> Es gibt jetzt **zwei Repositories**. Das Hauptspiel ist ab jetzt **kenilzia**:
+> Gearbeitet wird nur noch im Repo **kenilzia**:
 > Code https://github.com/IchWarNivek1302/kenilzia · Spiel https://ichwarnivek1302.github.io/kenilzia/
-> Das alte Repo **bernsteinkurs** ist das Einzelspieler-Original und dient nur noch zum Testen.
+> Das alte Repo bernsteinkurs brauchen wir nicht mehr.
 > Lies zuerst diese Übergabe: https://raw.githubusercontent.com/IchWarNivek1302/kenilzia/main/UEBERGABE_ANDERE_KI.md
 > Halte dich genau an „So arbeitest du“. Antworte auf Deutsch, locker und kurz. Frag nach der Datei, die du ändern willst, statt zu raten.
 
@@ -15,17 +15,9 @@ Jede Datei gibt es roh unter `https://raw.githubusercontent.com/IchWarNivek1302/
 
 ## Was sich geändert hat, seit du zuletzt dabei warst
 
-### Zwei Repositories
-| Repo | Wofür | Version | Adresse |
-|---|---|---|---|
-| `kenilzia` | **Hauptspiel**: alles aus Bernsteinkurs plus Mehrspieler | `kz-N` in `sw.js` | ichwarnivek1302.github.io/kenilzia |
-| `bernsteinkurs` | Einzelspieler-Original, Testfeld | `bk-N` in `sw.js` | ichwarnivek1302.github.io/bernsteinkurs |
-
-- Kenilzia ist ein Klon von Bernsteinkurs mit ganzem Verlauf.
-- **Arbeitsweise:** Was beide Spiele betrifft (Regeln, Oberfläche, Bilder, Fehler), wird zuerst in **bernsteinkurs** gebaut und gepusht, dann per Merge in **kenilzia** übernommen. Was nur den Mehrspieler betrifft, kommt nur in kenilzia.
-- Beim Merge gibt es fast immer einen Konflikt in `sw.js`. Dort gilt immer die Kenilzia-Seite, dann `kz-N` um eins erhöhen.
-- Bilder sind in beiden Repos gleich. Eine Bildänderung also in bernsteinkurs machen und nach kenilzia übernehmen, oder in beiden gleich ablegen.
-- Push auf `main` veröffentlicht beide Spiele automatisch über GitHub Pages.
+### Nur noch ein Repository
+- **Gearbeitet wird nur noch in `kenilzia`.** Das alte Repo `bernsteinkurs` (Einzelspieler-Original) wird nicht mehr gebraucht: nichts mehr dort bauen, nichts mehr von dort holen.
+- Version: `kz-N` in `sw.js`, nach jeder Änderung um eins erhöhen. Push auf `main` veröffentlicht automatisch über GitHub Pages.
 
 ### Mehrspieler (nur kenilzia)
 - **Spielarten:** Einzelspieler Karriere, Einzelspieler frei, **Koop** (eine Familie, eine Kasse) und **Zwei Familien** (jeder eigene Kasse, Schiffe, Kontore, Karriere; Welt, Märkte, Piraten und Zeit gemeinsam).
@@ -45,7 +37,7 @@ Jede Datei gibt es roh unter `https://raw.githubusercontent.com/IchWarNivek1302/
   - Zu Hause ohne Internet: `npm start`, dann läuft der Vermittler in Node (`vermittler.js`).
 - **Spielstände:** Es gibt mehrere Spielstände (Liste `kz-spiele` in localStorage, `games()`/`gameAct()` in `state.js`). Mehrspieler-Spiele speichert der Gastgeber.
 
-### Zuletzt in beiden Spielen geändert (bk-157 bis bk-170)
+### Zuletzt geändert
 - Fehler behoben: Kaufen und sofort Zurückverkaufen bringt keinen Gewinn mehr (`demF`, `sellX`, `SELLCAP`).
 - Fremde Konvois zeigen jedes Schiff einzeln. Die Flottenleiste unten lässt sich einklappen.
 - **Oberfläche:**
@@ -66,6 +58,7 @@ Jede Datei gibt es roh unter `https://raw.githubusercontent.com/IchWarNivek1302/
   - Konvois sind erst höchstens 3 Schiffe groß, ab Jahr 3 vier, ab Jahr 10 fünf (`convMax`).
   - Von Anfang an gibt es bis zu 3 vorsichtige Piraten (`p.shy`).
 - **Treibgut** wächst mit dem Vermögen: ab 100.000 etwa 7.500, ab 10 Mio etwa 300.000, ±20 % (`lootWorth`/`lootScale`).
+- Wissen über Städte nur mit Informant, Kontor oder Schiff vor Ort aktuell, sonst nach 60 Tagen vergessen. Informanten kosten je nach Vermögen 5 bis 200 Taler die Woche.
 - Der Jahresrückblick als Fenster ist weg. „Der schwarze Winter“ kommt erst ab dem 3. Jahr.
 
 ## Deine Aufgabe jetzt: Kirche, Markt und Rathaus umfärben
@@ -79,7 +72,7 @@ Diese drei Gebäude wirken in der Stadt dunkler und satter als alle anderen. Sie
 - Am besten nur Farben angleichen (Helligkeit, Sättigung, Farbton), nicht neu malen.
   - Wenn du neu malen musst: Bogen auf reinem Grün `#00FF00`, isometrisch 2:1, Licht von oben links, Stil wie die Vorlage in `UEBERGABE.md`, Abschnitt 7.
   - Danach mit `werkzeug/ausschneiden_raster.py` freistellen.
-- Danach `VERSION` in `sw.js` erhöhen, damit Handys die neuen Bilder laden. Die Bilder in beiden Repos gleich ablegen.
+- Danach `VERSION` in `sw.js` erhöhen, damit Handys die neuen Bilder laden.
 
 ## Technik, die man wissen muss
 - Kein Build, keine Pakete. Klassische Skripte mit **einem gemeinsamen globalen Bereich**.
@@ -95,7 +88,6 @@ Diese drei Gebäude wirken in der Stadt dunkler und satter als alle anderen. Sie
 2. Änderungen als **Suchen und Ersetzen** liefern. Der Suchtext muss genau einmal vorkommen. Keine ganzen Dateien neu schreiben.
 3. Bei neuen Feldern im Spielstand den Zusatz für `defaults()` mitliefern.
 4. Sagen, was der Spieler testen soll.
-5. Zuerst in bernsteinkurs bauen, dann nach kenilzia übernehmen (siehe oben).
 
 ## Feste Regeln des Spielers
 - **Geheime Schiffstypen nie vor dem Fund nennen.** In Texten nur „ein Schiff fremder Bauweise“.

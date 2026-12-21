@@ -1,13 +1,21 @@
-# Übergabe: Kenilzia (Stand bk-149, 21.12.2026)
+# Übergabe: Kenilzia (Stand kz-26, 21.12.2026)
 
-Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder andere). Für eine KI ohne Repo-Zugriff gibt es die kürzere Fassung `UEBERGABE_ANDERE_KI.md` (mit Arbeitsweise Suchen und Ersetzen). Danach `CLAUDE.md` lesen (Aufbau und Regeln im Code), Verlauf steht in `werkzeug/stand.md`.
+**Ab jetzt wird nur noch im Repo `IchWarNivek1302/kenilzia` gearbeitet** (Spiel: https://ichwarnivek1302.github.io/kenilzia/). Das alte Repo `bernsteinkurs` wird nicht mehr gebraucht: nichts mehr dort bauen, nichts mehr von dort holen. Alle Änderungen direkt hier, `VERSION` in `sw.js` als `kz-N` erhöhen, direkt auf `main` pushen.
+
+Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Repo-Zugriff gibt es die kürzere Fassung `UEBERGABE_ANDERE_KI.md`. Danach `CLAUDE.md` lesen (Aufbau und Regeln im Code). Mehrspieler: `werkzeug/mehrspieler.md`. Verlauf: `werkzeug/stand.md`.
 
 **Für ein neues Chatfenster** diesen Satz als erste Nachricht schicken:
-> Wir arbeiten am Browserspiel Kenilzia im Repo IchWarNivek1302/bernsteinkurs. Lies zuerst `UEBERGABE.md` und `CLAUDE.md` und arbeite genau nach Abschnitt 2 der Übergabe. Sag mir dann kurz, wo wir stehen, und frag, womit wir weitermachen.
+> Wir arbeiten am Browserspiel Kenilzia im Repo IchWarNivek1302/kenilzia (nur dort, bernsteinkurs brauchen wir nicht mehr). Lies zuerst `UEBERGABE.md`, `CLAUDE.md` und `werkzeug/mehrspieler.md` und arbeite genau nach Abschnitt 2 der Übergabe. Sag mir dann kurz, wo wir stehen, und frag, womit wir weitermachen.
+
+## 0. Stand 21.12.2026 in Kürze
+- **Mehrspieler läuft übers Internet:** Koop (eine Kasse) und Zwei Familien (eigene Kassen, gemeinsame Welt). Vermittler auf Cloudflare (`werkzeug/cloudflare-worker.js`, fest eingetragen als `MPRELAY` in `js/net.js`), läuft dauerhaft, Spiel-Updates brauchen kein neues Hochladen dorthin.
+- Mehrere Spielstände (Einzel, Koop, Zwei Familien) in `state.js`.
+- Zuletzt: Bedienelemente selbst anordnen (`js/layout.js`), neues HUD (Tempo hochkant rechts), Karte aufgeräumt, Zollturm und Messen antippbar, Treibgut wächst mit dem Vermögen (`lootWorth`), Wissen über Städte nur mit Informant aktuell und nach 60 Tagen vergessen (`infoLive`, `knownOk`, `KNOWDAYS`), Informantenlohn in Stufen (`INFSTEP`), weniger Verschleiß (Sturm/Eis ÷10), weniger Verkehr und kleinere Konvois am Anfang (`trafficGoal`, `convMax`), vorsichtige Piraten von Anfang an (`p.shy`), Jahresrückblick-Fenster weg.
+- **Offen:** Quests besser übers Spiel verteilen (Vorschlag in `UEBERGABE_ANDERE_KI.md`, noch nicht entschieden), Kirche/Markt/Rathaus umfärben (macht ChatGPT), Mehrspieler: Gefecht gegen die andere Familie selbst steuern, Kurznachrichten und Zeichen auf der Karte, Aufgaben für zwei.
 
 ## 1. Worum es geht
 - **Kenilzia** ist ein endloses Handelsspiel im Browser, auf Deutsch, zuerst fürs Handy gebaut, als App installierbar. Früher hieß es Bernsteinkurs: Repo, Adresse und Speicherschlüssel heißen deshalb weiter `bernsteinkurs`.
-- Spiel: https://ichwarnivek1302.github.io/bernsteinkurs/ · Repo: https://github.com/IchWarNivek1302/bernsteinkurs
+- Spiel: https://ichwarnivek1302.github.io/kenilzia/ · Repo: https://github.com/IchWarNivek1302/kenilzia
 - Inhalt: Segelschiffe, 24 Häfen an Nord- und Ostsee (meist verdrehte Städtenamen, Lübeck ist die Karrierestadt), 37 Waren mit Warenketten, Kontore, Betriebe, Wohnhäuser, Stiftungen, Bürgermeister und Eldermann, Hansetag mit Gesetzen, sechs Handelshäuser als Gegenspieler mit eigenen Flotten, Piraten, Seegefechte zum Selbststeuern (mit Geleitzug), Kapitäne mit sechs Fähigkeiten, Expeditionen nach Übersee auf echter Weltkarte mit Nebel, Karriere mit 240 Aufgaben in 22 Kapiteln, 32 Geschichten, Ehrentafel mit 44 Ehren, Jahreszeit-Aufgaben, Bitten der Städte, Messen, Sundzoll, Schmuggel und jetzt **Großvorhaben**.
 - Ränge (Vermögen und Ansehen): Hausierer 0, Krämer 4.000, Händler 12.000, Kaufmann 35.000, Großkaufmann 90.000, Ratsherr 200.000, Ratsältester 400.000, Bundesvogt 800.000.
 - **Eigenständig**: Name, Welt, Bilder und Texte sind selbst gemacht. Aus anderen Spielen nichts übernehmen, nur allgemeine Ideen. Echte Geografie ist erlaubt.
@@ -15,13 +23,13 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 ## 2. Arbeitsweise (bitte genau so)
 - Antworten auf Deutsch, locker und kurz. Fehler offen sagen. Einfache Dinge selbst entscheiden, bei sehr großen Umbauten kurz fragen. Sagt der Spieler „mach alles“, am Stück bauen.
 - Keine persönlichen Daten in Commits oder Anfragen nach außen.
-- In einem eigenen Branch bauen, vor jedem Commit `npm test`, dann Fast-Forward nach `main` und pushen. Push auf `main` testet und veröffentlicht über GitHub Pages (`.github/workflows/pages.yml`). Prüfen: `curl -s "https://api.github.com/repos/IchWarNivek1302/bernsteinkurs/actions/runs?per_page=1"`.
-- Nach jeder Änderung `VERSION` in `sw.js` erhöhen (jetzt `bk-146`, nächste `bk-147`). Neue Spieldateien auch in `FILES`/`PIC` in `sw.js` und in den Kopierschritt des Workflows.
+- Vor jedem Commit `npm test`, dann direkt auf `main` pushen (Wunsch des Spielers). Push auf `main` testet und veröffentlicht über GitHub Pages (`.github/workflows/pages.yml`). Prüfen: `curl -s "https://api.github.com/repos/IchWarNivek1302/bernsteinkurs/actions/runs?per_page=1"`.
+- Nach jeder Änderung `VERSION` in `sw.js` erhöhen (jetzt `kz-26`, nächste `kz-27`). Neue Spieldateien auch in `FILES`/`PIC` in `sw.js` und in den Kopierschritt des Workflows.
 - `werkzeug/stand.md` oben um einen Eintrag ergänzen.
 - Wenig testen (Wunsch des Spielers): `npm test` und höchstens ein kurzer Playwright-Blick bei 390 px. Keine zusätzlichen Testsysteme bauen. Der Test nutzt festen Zufall (gleicher Ablauf bei jedem Lauf); mit `SEED=7 npm test` lässt sich ein anderer Ablauf prüfen. Nach dem Push die Actions prüfen: Meldet GitHub beim Veröffentlichen „try again later“, liegt es an GitHub, dann `gh run rerun <id> --failed`. Lokal: `python3 -m http.server 8765` im Projektordner.
 - Oberfläche auf Deutsch, Knöpfe mindestens 36 px hoch, bei 360 px Breite prüfen. Texte für Handy und PC verschieden: `{{Handy|PC}}`.
 - **Geheime Schiffstypen nie vor dem Fund nennen** (in Oberfläche und Texten): Sturmschwalbe, Eisenkrone, Sonnenfalke, Walrücken, Seegurke, Nachtrochen. In Aufgaben nur „ein Schiff fremder Bauweise“.
-- Neue Häfen nur nach Rückfrage. Balancing ganz am Ende. Eigene Städte gründen und Mehrspieler kommen später.
+- Neue Häfen nur nach Rückfrage. Balancing ganz am Ende. Eigene Städte gründen kommt später.
 
 ## 3. Technik in Kürze
 - Kein Build, keine Pakete. Klassische Skripte mit gemeinsamem globalem Scope, Reihenfolge in `index.html`: world, welt, logic, state, icons, art, mapview, texts, controls, city, panels, battle, main, dazu career, carui, deckprof. Zwei gleiche globale Namen brechen alles (der Test prüft das).
