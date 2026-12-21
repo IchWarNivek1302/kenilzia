@@ -962,26 +962,6 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 .mnone{padding:12px}
 #sheet #body .mr>button{padding:0 2px;min-width:0;font-size:13px;min-height:34px}
 #sheet #body .mr .bord{border:0;box-shadow:none;background:none;height:auto}
-/* Variante 1: Kontorbuch – Pergament, feine Tintenlinien, Preise als helle Pillen */
-.mv1 .mr{border-bottom:1px solid #5a3a1a30;background:none}.mv1 .mr:nth-child(even){background:#7a4a1a0c}
-.mv1 .mhd{font-family:inherit;font-style:italic;border-bottom:2px solid #5a3a1a80}
-#sheet #body .mv1 .mr>button{border-radius:16px;border:1px solid #6b4a2a;background:#fbf1dc;box-shadow:inset 0 -2px 0 #0000001a;border-image:none}
-#sheet #body .mv1 .mr>button:disabled{background:transparent;border-color:#6b4a2a40;color:#6b4a2a80}
-.mv1 .mr.cheap .mn b,.mv1 .mr.cheap2 .mn b{color:#1f6a35}.mv1 .mr.dear .mn b,.mv1 .mr.dear2 .mn b{color:#9a2a1c}
-.mv1 .mr.cheap,.mv1 .mr.cheap2,.mv1 .mr.dear,.mv1 .mr.dear2{background:none}
-.mv1 .mr.want{background:#7a1c1c18;color:inherit}.mv1 .mr.want .mn b{color:#8a1010}
-.mv1 .mgh button:first-child{font-variant:small-caps;letter-spacing:.04em}
-#sheet #body .mv1 .mr .bord.has b{background:#c86414;color:#fff;border-radius:8px;padding:1px 5px}
-/* Variante 2: Holzleiste – dunkle Gruppenbalken, Kauf grünlich, Verkauf rötlich */
-#sheet #body .mv2 .mgh button:first-child{background:linear-gradient(#5a3a20,#3e2614);color:#f6e6c4;border:0;border-radius:6px;padding:0 10px}
-.mv2 .mhd{background:#3e261422;border-radius:4px;border:0}
-.mv2 .mr{background:#fffaf0aa;border:1px solid #6b4a2a26;border-radius:6px;margin:2px 0}.mv2 .mr:nth-child(even){background:#fffaf0aa}
-#sheet #body .mv2 .mr>button[data-d="1"]:not(:disabled){background:#dfeccd;color:#1e4d24;border-image:none;border:1px solid #4a7a3a;border-radius:6px}
-#sheet #body .mv2 .mr>button[data-d="-1"]:not(:disabled){background:#f3d8cc;color:#7a2418;border-image:none;border:1px solid #9a4a3a;border-radius:6px}
-#sheet #body .mv2 .mr>button:disabled{background:#0000000a;border:1px dashed #6b4a2a40;border-image:none;border-radius:6px}
-.mv2 .mr.cheap,.mv2 .mr.cheap2{box-shadow:inset 4px 0 0 #2f8a4b}.mv2 .mr.dear,.mv2 .mr.dear2{box-shadow:inset 4px 0 0 #b8452f}
-.mv2 .mr.want{background:#711c21;color:#fff}
-#sheet #body .mv2 .mr .bord.has b{background:#f0b429;color:#3a2108;border-radius:10px;padding:1px 6px}
 /* Variante 3: Klar – ohne Rahmen, Farbstreifen links, Zahlen groß */
 .mv3 .mhd{border:0;text-transform:uppercase;letter-spacing:.05em;font-size:10px}
 .mv3 .mr{background:none;border:0;border-left:3px solid transparent;border-radius:0;min-height:40px}.mv3 .mr:nth-child(even){background:#00000008}
@@ -992,3 +972,27 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 .mv3 .mn{font-size:15px}.mv3 .mgh button:first-child{border-bottom:0;font-size:15px}
 #sheet #body .mv3 .mr .bord.has b{color:#c86414;font-size:15px}
 #sheet #body .mgh button:first-child{display:flex;align-items:baseline;gap:6px}#sheet #body .mgh button small{display:inline;font-size:12px}
+
+/* an Bord: Zeile leicht dunkler */
+.mv3 .mr.on,.mv3 .mr.on:nth-child(even){background:#5a3a1a1f}
+/* Filterzeile mit Gruppen-Knopf rechts */
+.marketfilters .mge{margin-left:auto}
+.mtools{justify-content:flex-start}
+/* Schiff wählen mit Pfeilen */
+.partners .pick{display:inline-flex;gap:2px;align-items:stretch}.partners .pa{min-width:36px;padding:0 6px;font-size:13px}
+/* Füllstand: am PC lange Leiste, am Handy Fass */
+.fleiste{position:relative;display:block;width:180px;height:16px;border-radius:9px;background:linear-gradient(#fbf3df,#eadcbc);border:2px solid #5a3a1a;box-shadow:inset 0 1px 2px #0003;overflow:hidden}
+.fleiste:before,.fleiste:after{content:"";position:absolute;top:0;bottom:0;width:3px;background:#3a2410aa;z-index:2}.fleiste:before{left:14%}.fleiste:after{right:14%}
+.fleiste i{position:absolute;top:0;bottom:0}.fleiste .fa{left:0;width:calc(var(--a)*1%);background:linear-gradient(#ef4a35,#b3200f)}
+.fleiste .fw{left:calc(var(--a)*1%);width:calc(var(--w)*1%);background:linear-gradient(#ffb14a,#e0700f)}
+.fleiste em{position:absolute;inset:0;z-index:3;text-align:center;font-style:normal;font-size:11px;font-weight:700;line-height:12px;color:#2a1606;text-shadow:0 0 3px #fff}
+.fass.big .fleiste{width:100%;height:22px;border-radius:12px}.fass.big .fleiste em{line-height:18px;font-size:13px}.fass.big{display:flex;flex:1}
+.fbild,.fsk{display:none!important}
+.fbild i{mix-blend-mode:normal}.fbild .fa{background:linear-gradient(90deg,#c41e0ecc,#ff4a30cc 45%,#b01a0bcc)}.fbild .fw{background:linear-gradient(90deg,#d8650acc,#ffad33cc 45%,#cf5f08cc)}
+@media (max-width:799px){.fleiste{display:none}.fass .fbild{display:block!important}.fass.big .fsk{display:block!important}.fass.big{flex:0 0 auto}}
+.fassrow{flex-wrap:wrap}@media(min-width:800px){.fassrow{flex-direction:column;align-items:stretch}.fleg{display:flex;gap:14px}}
+/* Stadt betreten: ruhig, im Stil der Seite */
+#ttl .goin{background:linear-gradient(#fbf3df,#ecdcb8);color:#3a2410;border:1px solid #6b4a2a;border-radius:8px;box-shadow:inset 0 -2px 0 #0000001a,0 1px 2px #0002;min-height:40px;padding:2px 10px;margin-left:6px}
+#ttl .goin b{font-weight:600;font-size:15px}#ttl .goin svg path:first-child{fill:#7a3b1e}#ttl .goin:hover{background:#f3e2bd}
+@media (max-width:799px){.top .fass .fbild{height:44px}}
+@container (max-width:420px){.mr .mn .wt,.mr .mn>.wico{display:none}}
