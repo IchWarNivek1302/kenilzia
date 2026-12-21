@@ -242,6 +242,6 @@ function decorInit(){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/214
  sea("vogelfels",5,46,(x,y)=>coast(x,y));sea("robben",5,46,(x,y)=>coast(x,y));
  sea("walflosse",3,40,(x,y)=>openSea[(y/C|0)*NX+(x/C|0)]===1&&y<1100);sea("wal",1,56,(x,y)=>coast(x,y)&&y<900);
  [9,17,20].forEach(t=>near("ruderboot",t,20,40,75,1));
- near("leuchtfeuer",SUNDT,44,60,120,1);ZOLLP=near("zollturm",SUNDT,34,50,120);
+ ZOLLP=near("zollturm",SUNDT,34,50,120);
  FAIRS.forEach(f=>{const p=near("-",f[0],0,55,110);if(p){out.pop();DECOR_FAIR[f[0]]=p}});
  return out}
