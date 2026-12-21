@@ -893,3 +893,5 @@ dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37
 #questToggle,#car,#dock{zoom:.7}
 #wind,#tleave{zoom:.4}
 #tleave{position:absolute}#tleave::after{content:"";position:absolute;inset:-22px}
+/* Handy: Zoomen mit zwei Fingern, darum keine + und − Knöpfe */
+@media (pointer:coarse){#zoom{display:none}}
