@@ -91,12 +91,12 @@ ok("Sechs Szenen im Vorspann");
  for(const [t,g,inputs] of [[12,31,[30]],[14,32,[31]],[11,34,[33]],[1,36,[35,1]]]){
   const store=newKontor(t);store.biz[g]=1;assert(canBiz(t,g));assert(plantStatus(store,g).includes("fehlt"));
   for(const i of inputs)store.hold[i]=10;
-  work(store);assert(store.hold[g]>0);for(const i of inputs)assert(store.hold[i]<10)
+  for(let d=0;d<4;d++)work(store);assert(store.hold[g]>0);for(const i of inputs)assert(store.hold[i]<10)
  }
  const apiary=newKontor(7);apiary.biz[9]=1;for(let i=0;i<10;i++)work(apiary);
- assert.equal(apiary.hold[33],Math.floor(apiary.hold[9]/10));
+ assert.equal(apiary.hold[33],Math.floor(apiary.hold[9]*BETR[9].n[1]+1e-9));
  assert(!canBiz(7,33));assert(shipMat(1).some(([g])=>g===32));assert(matNeed(10,"h",2).some(([g])=>g===36));
- ok("Leinen, Segeltuch, Kerzen, Glas und Wachs aus Honig");
+ ok("Leinen, Segeltuch, Kerzen, Glas und Wachs als Nebenprodukt der Imkerei");
  fresh();const coins=S.gold;S.gold-=20;S.gold+=12;assert.equal(S.cash[0].income,12);assert.equal(S.cash[0].expense,20);
  upgrade(JSON.parse(JSON.stringify(S)));S.t=30;S.gold-=5;assert.equal(S.cash.length,2);assert.equal(S.gold,coins-13);
  const v=S.ships[0];v.route={source:1};routeEntry(v,42);routeEntry(v,-9);routeArrival(v);assert.equal(v.route.legs[0].net,33);assert.equal(v.route.books[0].net,33);
@@ -468,7 +468,7 @@ ok("Der Vorstoß")
 {fresh();houseInit();const h=S.houses[3],[ht,fav]=HOUSEX[3];assert(h.t===ht&&h.mood===0,"Haus hat Heimat");S.gold=1e6;
  const s=S.ships[0];s.at=ht;S.stock[ht][fav[0]]=400;trade(s,fav[0],100);assert(h.mood<0,"Lieblingsware wegkaufen ärgert "+h.mood);
  h.mood=0;assert(/Geschenk/.test(gift(3))&&h.mood===10,"Geschenk hilft");assert(giftWhy(3)!=="","nur alle 30 Tage");
- h.mood=70;const bp=buyP(ht,0);assert(/Bündnis/.test(allyHouse(3))&&h.ally&&buyP(ht,0)<bp,"Bündnis macht billiger");assert(myVotes().includes(ht),"Verbündete stimmen mit");
+ h.mood=70;S.stock[ht][0]=1;const bp=buyP(ht,0);assert(/Bündnis/.test(allyHouse(3))&&h.ally&&buyP(ht,0)<bp,"Bündnis macht billiger");assert(myVotes().includes(ht),"Verbündete stimmen mit");
  mood(3,-200);assert(h.feud&&!h.ally&&buyP(ht,0)>bp,"Fehde macht teurer");const c=suehne(3);const g=S.gold;makePeace(3);assert(!h.feud&&S.gold===g-c,"Sühne beendet die Fehde");
  S.htag=null;htagDay();const H=S.htag;assert(H&&H.ag.length===3&&H.d>S.t,"Hansetag angesetzt");assert(/Tagesordnung/.test(htagWhy()),"vorher keine Abstimmung");
  S.t=H.d-HTAGSOON+.5;htagDay();assert(H.said,"angekündigt");S.mayor=T.map((_,i)=>i);const k=H.ag[0];assert(vote(k,1)==="","abgestimmt");assert(tally(k)[0]===T.length,"alle Städte folgen dir");

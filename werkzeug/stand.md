@@ -1,6 +1,16 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · kz-31
+- Wirtschaft neu (neues Spiel nötig): Tabelle `BETR` in logic.js je Betrieb mit Menge pro Woche, Arbeitern, Unterhalt, Baukosten, Bautagen, Jahreszeiten und Nebenprodukt. Ersetzt die Formel aus dem Warenpreis. Unterhalt läuft über `kontorCost` (wöchentlich, auch bei Stillstand), Herstellkosten je Stück enthalten Zutaten, Lohn und Unterhalt.
+- Grob abgestimmt mit `node werkzeug/oekonomie.js`: vor Ort mit gekauften Zutaten etwa 15–45 %, im Fernhandel 45–80 %, Amortisation 4–15 Monate. Vorher brachten Rohstoffbetriebe 98 % und zahlten sich in 3 Wochen ab, Leinen/Segeltuch/Kerzen machten Verlust. Zutatenmengen in `NEED` dafür kleiner (gelten nur für eigene Betriebe).
+- Wachs als Nebenprodukt der Imkerei (1 je 4 Honig), Kerzen brauchen 0,3 Wachs.
+- Bonus ab 3/6/9 gleichen Betrieben in einer Stadt (+5/10/15 %), `MAXBIZ` 10.
+- Wirtschaftsblatt unter jedem eigenen Betrieb im Kontor (`bizStats`, `bizSheet`): Menge diese Woche, Auslastung, Arbeiter, Zutaten in Tagen, Kosten, Herstellung je Stück, Verkauf hier, Gewinn pro Woche, Amortisation.
+- Routengewinn getrennt nach Ware und Schiffskosten (`routeEntry(s,betrag,kosten)`).
+- Eigene Segel in Spielerfarbe (`SEGEL`, `plCol`, `shipCol`; Bild über `sailPic` eingefärbt, gezeichnete Rümpfe über `sailPal`). Einzelspiel Taubenblau (`S.col`), im Mehrspieler Farbwahl beim Eröffnen und Beitreten, jede Farbe nur einmal (`mpColor`). Ersetzt `MPCOL`.
+- Händlerhäuser fahren gemischter (`rivKind`): mehr Holk, Ewer, Kraweel schon früh.
+
 ## 21.12.2026 · kz-30
 - Warenbilder: `ico(g)` zeigt jetzt `img/waren/NN.webp` statt SVG (Wappen nutzt weiter `ICON`).
 - Laufende Tiere aus `img/fauna` (`FA` und `faWalk` in city.js): in der Stadt Hund, Katze, Huhn, Hahn, Taube; draußen bei Höfen und Weiden Vieh, im Wald Wild (Bär nur ohne Schnee, Ren nur im Schnee). Kuh, Schaf und Schwein nutzen Vorder- und Rückansicht, alle anderen die gespiegelte Seitenansicht.

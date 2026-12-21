@@ -70,12 +70,53 @@ const RANKS=[["Hausierer",0,0],["Krämer",4000,8],["Händler",12000,15],["Kaufma
 const RANKPAY=[0,0,0,0,0,0,0,0,300,600,1000],rankBriefe=r=>r?.[3]||0;
 const SEASON=["Frühling","Sommer","Herbst","Winter"],FARM=[0,8,9,13,16,21,30];
 // Heimatstadt: im freien Spiel wählbar (S.home), die Karriere startet in CAREER_HOME
-let HOME=CAREER_HOME;const GUN=250,GUNROOM=4,HIRE=15,WAGE=.4,KONTOR=3000,STOREUP=1500,MAXBIZ=8;
+let HOME=CAREER_HOME;const GUN=250,GUNROOM=4,HIRE=15,WAGE=.4,KONTOR=3000,STOREUP=1500,MAXBIZ=10;
 // Angestellte an Land: Lagerknechte im Kontor, Arbeiter in den Betrieben, ein Verwalter. Jeder kostet WORKER pro Woche.
 const WORKER=1.5,BIZSTAFF=6,BIZWAGE=BIZSTAFF*WORKER;
 // Betriebe: Zutaten je hergestelltem Stück
-const NEED={4:[[0,.5],[9,.1]],5:[[20,.8],[1,.3]],6:[[8,.8]],10:[[22,.6],[1,.1]],11:[[18,.3],[3,.1]],12:[[21,.8],[3,.1]],15:[[5,.5],[1,.3]],17:[[1,.6]],23:[[2,.7],[3,.3]],24:[[16,.8]],25:[[6,.5],[16,.2]],26:[[14,.6],[6,.3]],27:[[1,.5],[5,.1]],28:[[7,.4],[5,.1]],29:[[9,.6]],31:[[30,1]],32:[[31,1]],34:[[33,1]],36:[[35,2],[1,1]]};
-const bizOut=g=>Math.round(1100/G[g][1])/10,bizCost=g=>Math.round((900+G[g][1]*35)/100)*100,canBiz=(t,g)=>(g===2||T[t][3].includes(g))&&g!==19&&g!==33;
+const NEED={4:[[0,.4],[9,.1]],5:[[20,.4],[1,.15]],6:[[8,.8]],10:[[22,.55],[1,.1]],11:[[18,.25],[3,.1]],12:[[21,.45],[3,.05]],15:[[5,.5],[1,.3]],17:[[1,.6]],23:[[2,.5],[3,.2]],24:[[16,.45]],25:[[6,.35],[16,.15]],26:[[14,.6],[6,.3]],27:[[1,.4],[5,.1]],28:[[7,.4],[5,.1]],29:[[9,.35]],31:[[30,.55]],32:[[31,.5]],34:[[33,.3]],36:[[35,1.3],[1,.65]]};
+// Betriebe je Ware, eine Stufe: w Stück pro Woche, p Arbeiter, u Unterhalt pro Woche (Werkzeug, Futter, Saatgut, Gebäude),
+// c Baukosten, d Bautage, s Jahreszeiten (Frühling, Sommer, Herbst, Winter), n Nebenprodukt [Ware, je Stück].
+// Grob abgestimmt mit werkzeug/oekonomie.js: vor Ort mit gekauften Zutaten knapp 15 bis 20 % Gewinn, mit eigener Kette und im Fernhandel deutlich mehr.
+// NEED-Mengen gelten nur für eigene Betriebe; die Städte prüfen nur, ob die Zutaten da sind.
+const BETR={0:{w:64,p:5,u:365,c:2100,d:10,s:[0.7,1.2,1.6,0.3]},
+ 1:{w:85,p:6,u:320,c:2600,d:12,s:[1,1,1.1,0.9]},
+ 2:{w:48,p:6,u:480,c:3700,d:12,s:[1,1.2,1.1,0.5]},
+ 3:{w:35,p:6,u:390,c:3100,d:12,s:[1,1.2,1,0.8]},
+ 4:{w:29,p:6,u:60,c:3500,d:16},
+ 5:{w:20,p:6,u:120,c:3400,d:16},
+ 6:{w:15,p:6,u:265,c:3700,d:16},
+ 7:{w:8,p:8,u:475,c:7000,d:20},
+ 8:{w:43,p:5,u:385,c:2200,d:10,s:[1.4,1,1,0.6]},
+ 9:{w:26,p:5,u:385,c:2100,d:10,s:[1.2,1.8,0.7,0.1],n:[33,0.25]},
+ 10:{w:77,p:6,u:80,c:2900,d:16,s:[1,1.2,1.1,0.5]},
+ 11:{w:22,p:6,u:70,c:3400,d:16},
+ 12:{w:32,p:6,u:105,c:3300,d:16},
+ 13:{w:13,p:8,u:395,c:5600,d:20,s:[0.5,1,2,0.2]},
+ 14:{w:10,p:8,u:360,c:5100,d:20,s:[0.8,0.6,1.1,1.5]},
+ 15:{w:12,p:6,u:165,c:3300,d:16},
+ 16:{w:39,p:5,u:360,c:2100,d:10,s:[0.6,1.3,1.6,0.3]},
+ 17:{w:27,p:6,u:235,c:3000,d:16},
+ 18:{w:24,p:6,u:380,c:2900,d:12},
+ 20:{w:39,p:6,u:355,c:2700,d:12},
+ 21:{w:77,p:5,u:335,c:1900,d:10,s:[1.2,1.3,1,0.5]},
+ 22:{w:154,p:6,u:260,c:2100,d:12,s:[1,1.2,1.1,0.4]},
+ 23:{w:18,p:6,u:115,c:3400,d:16},
+ 24:{w:24,p:6,u:100,c:3600,d:16},
+ 25:{w:11,p:6,u:115,c:3800,d:16},
+ 26:{w:4,p:8,u:150,c:4400,d:20},
+ 27:{w:27,p:6,u:75,c:3200,d:16},
+ 28:{w:4,p:8,u:350,c:5800,d:20},
+ 29:{w:17,p:6,u:105,c:3100,d:16},
+ 30:{w:48,p:5,u:360,c:2100,d:10,s:[0.6,1.3,1.6,0.3]},
+ 31:{w:21,p:6,u:120,c:3400,d:16},
+ 32:{w:11,p:6,u:125,c:3700,d:16},
+ 34:{w:13,p:6,u:130,c:3200,d:16},
+ 35:{w:128,p:6,u:305,c:2400,d:12},
+ 36:{w:16,p:6,u:135,c:3400,d:16}};
+const bizInfo=g=>{const b=BETR[g]||{w:7,p:6,u:10,c:2000,d:14};return{...b,lohn:b.p*WORKER,sAvg:b.s?b.s.reduce((a,c)=>a+c)/4:1}},
+ bizOut=g=>Math.round((BETR[g]?.w||7)/.7)/10,bizCost=g=>BETR[g]?.c||2000,bizSeason=g=>BETR[g]?.s?.[season()]??1,
+ bizBonus=n=>n>=9?1.15:n>=6?1.1:n>=3?1.05:1,bizWeek=g=>bizInfo(g).lohn+bizInfo(g).u,canBiz=(t,g)=>(g===2||T[t][3].includes(g))&&g!==19&&g!==33;
 const PIRN=["Einaug-Jörn","Rote Gesche","Hinnerk Schlagetot","Die Nebelkrähe","Mads Messer","Grete Grimm","Sturmbart","Lütte Lorenz","Der Graue Abt","Kalle Klabaster","Wilde Wiebke","Ole Ohnefurcht"];
 const HOUSES=["Haus Vandersee","Familie Grotkop","Witwe Ahlers","Gebrüder Tamm","Haus Brodersen","Familie Quandt"];
 
@@ -401,20 +442,23 @@ function sellBiz(t,g){const k=S.kon[t];if(!k||!k.biz[g])return false;const a=S.l
  if(a[j].lv>1)a[j].lv--;else a[j]=null;
  k.biz[g]--;postGold("Betriebsverkauf",Math.round(bizCost(g)*SELLF));return true}
 const konHands=k=>Math.ceil(load(k)/250),konMgrs=k=>Math.ceil(k.mgr.filter(m=>m[0]).length/6);
-const konStaff=k=>2+konHands(k)+sum(k.biz)*BIZSTAFF+konMgrs(k)*2,kontorCost=k=>konStaff(k)*WORKER;
+const bizStaff=k=>sum(k.biz.map((n,g)=>n*bizInfo(g).p)),bizUp=k=>sum(k.biz.map((n,g)=>n?n*bizInfo(g).u:0));
+const konStaff=k=>2+konHands(k)+bizStaff(k)+konMgrs(k)*2,kontorCost=k=>konStaff(k)*WORKER+bizUp(k);
 const staff=()=>sum(S.ships.map(s=>s.crew))+sum(kontors().map(konStaff));
 // Tagesarbeit eines Kontors: Betriebe herstellen, Verwalter handelt
+// Volle Tagesmenge eines Betriebs: Stufen, Arbeitskräfte, Jahreszeit, Bonus für viele gleiche Betriebe
+const bizFull=(k,g,staffed=townLabor(k.at).rate)=>{const n=k.biz[g]||0;return staffed*n*bizOut(g)*bizSeason(g)*bizBonus(n)*(g===7&&S.car?.tales?.done.S16?.choice===1?2:1)};
 function work(k){const t=k.at,staffed=townLabor(t).rate;
- k.biz.forEach((n,g)=>{if(!n)return;const full=staffed*n*bizOut(g)*(g===7&&S.car?.tales?.done.S16?.choice===1?2:1)*(FARM.includes(g)?prodS(g):1),need=NEED[g]||[];
+ k.biz.forEach((n,g)=>{if(!n)return;const full=bizFull(k,g,staffed),need=NEED[g]||[];
   const out=Math.max(0,Math.min(Math.floor(full+R()),fits(k,g),...need.map(([i,q])=>Math.floor(k.hold[i]/q))));
   if(out<full*.5){if(k.idle!==g){k.idle=g;const miss=need.find(([i,q])=>k.hold[i]<full*q);say(`Betriebe in ${T[t][0]} stocken: ${miss?"es fehlt "+G[miss[0]][0]:"das Lager ist voll"}.`)}}else if(k.idle===g)k.idle=-1;
   if(!out)return;for(const[i,q]of need){const u=Math.min(k.hold[i],Math.floor(out*q+R())),c=k.hold[i]?k.paid[i]/k.hold[i]*u:0;k.hold[i]-=u;k.paid[i]-=c;k.paid[g]+=c}
-  k.paid[g]+=n*BIZWAGE*Math.min(1,out/full);k.hold[g]+=out;
-  if(g===9){
-   k.honey=(k.honey||0)+out;
-   const wax=Math.min(Math.floor(k.honey/10),fits(k,33));
-   k.honey%=10;
-   if(wax){k.hold[33]+=wax;ev("produziert",t,33,wax)}
+  k.paid[g]+=n*bizWeek(g)/7;k.hold[g]+=out;
+  const by=BETR[g]?.n;
+  if(by){
+   const acc=k.byp??={};acc[g]=(acc[g]||0)+out*by[1];
+   const x=Math.min(Math.floor(acc[g]),fits(k,by[0]));acc[g]-=Math.floor(acc[g]);
+   if(x){k.hold[by[0]]+=x;ev("produziert",t,by[0],x)}
   }
   const arc=S.arcs?.[t];if(arc?.i===2&&CITY_ARCS[t][6]===g)arc.n+=out;
   ev("produziert",t,g,out)});
@@ -435,7 +479,7 @@ const plots=t=>Math.min(30,6+Math.floor(S.pop[t]/1200)+4*(S.wide[t]||0)),usedPlo
 const freeLot=t=>{const a=S.lots[t];for(let j=0;j<plots(t);j++)if(!a[j]&&!lotTaken(t,j))return j;return -1};
 // Bauen: Bauzeit in Tagen und Baustoffe [Holz, Ziegel]. Fehlendes kauft der Baumeister auf dem Markt.
 const BAUREP=10,BUILD={h:[[8,8,4],[16,16,14],[26,26,28]],b:[12,14,8],f:[[15,4,14],[20,22,6],[35,10,36],[20,18,26],[40,10,70]]};
-const bplan=(w,i)=>w==="b"?BUILD.b:BUILD[w][i];
+const bplan=(w,i)=>w==="b"?[bizInfo(i).d,BUILD.b[1],BUILD.b[2]]:BUILD[w][i];
 const matNeed=(t,w,i)=>{const[,h,z]=bplan(w,i),k=S.kon[t];return[[1,h],[10,z],...(w==="h"&&i===2?[[36,6]]:[])].map(([g,n])=>[g,n,Math.min(n,k?k.hold[g]:0)])};
 const matCost=(t,w,i)=>Math.round(sum(matNeed(t,w,i).map(([g,n,o])=>(n-o)*price(t,g)*1.15)));
 function useMat(t,w,i){const k=S.kon[t];for(const[g,n,o]of matNeed(t,w,i)){if(k&&o){k.paid[g]*=1-o/k.hold[g];k.hold[g]-=o}S.stock[t][g]=Math.max(0,S.stock[t][g]-(n-o))}}
@@ -492,7 +536,7 @@ function skim(t){if(!mayor(t)||(S.skim[t]||0)>S.t)return false;postGold("Stadtka
 // Öffentliche Stellen binden zunächst die örtlichen Arbeitskräfte. Wohnungen ziehen Fachkräfte an.
 function townLabor(t,lv=rentLv(t)){
  const k=S.kon[t],militia=8+4*(S.tow[t]?.lv||0),smiths=4+(k?.forge?4:0);
- const fish=(k?.biz[2]||0)*BIZSTAFF,shops=k?konStaff(k)-fish:0;
+ const fish=(k?.biz[2]||0)*bizInfo(2).p,shops=k?konStaff(k)-fish:0;
  const jobs=militia+smiths+fish+shops,beds=sum(S.homes[t].map((n,i)=>n*HOUSE[i][2]));
  const locals=Math.round(S.pop[t]/150),need=Math.max(0,jobs-locals);
  const potential=clamp(.65+.4*supply(t)+RENT[lv][2],0,1);
@@ -849,7 +893,7 @@ const FIXDEF=60,FIXDAY=10,fixAtOf=s=>s.fixAt??FIXDEF;
 const fixPerAt=(s,t)=>KINDS[s.k][3]/260*(has(t,1)?.7:1)*yardF(t);
 function fixPorts(s,stops=s.route.stops){const ts=[...new Set(stops.map(x=>x.t))];if(s.fixT>=0&&ts.includes(s.fixT))return[s.fixT];if(ts.includes(HOME))return[HOME];const k=ts.filter(t=>S.kon[t]);return k.length?k:ts}
 function routeFix(s,to,thr){const r=s.route,at=thr||fixAtOf(s);if(!r||!at||s.at<0)return false;const here=thr?true:fixPorts(s).includes(s.at),ms=members(s).filter(m=>m.hp<at&&(here||m.hp<25));if(!ms.length)return false;
- let most=0,cost=0;for(const m of ms){const h=m.hp,g0=S.gold;if(repair(m,100,true)){most=Math.max(most,repairDays(m,m.hp-h));cost+=g0-S.gold}}if(!most)return false;r.earn-=cost;routeEntry(s,-cost);r.fixC=(r.fixC||0)+cost;
+ let most=0,cost=0;for(const m of ms){const h=m.hp,g0=S.gold;if(repair(m,100,true)){most=Math.max(most,repairDays(m,m.hp-h));cost+=g0-S.gold}}if(!most)return false;r.earn-=cost;routeEntry(s,-cost,1);r.fixC=(r.fixC||0)+cost;
  const days=Math.max(1,most),end=Math.floor(S.t)+days;s.work={w:"f",to,b:Math.floor(S.t),end};ev("routenwerft",s.at);
  say(`Die ${s.name} geht in ${T[s.at][0]} für ${days} Tag${days>1?"e":""} in die Werft (${cost} Taler). Danach fährt sie ihre Route weiter.`);return true}
 // Runden zählen: nach so vielen Halten, wie die Route hat, ist eine Runde um. Gewinn je Runde für Anzeige und Aufgaben.
@@ -1160,7 +1204,7 @@ function houseGoals(){const H=S.houses||[];if(!H.length)return[];const ws=sum(H.
 // Wohlhabende Städte ziehen mehr Schiffe an
 function richTown(not=-1){let tot=0;const w=S.pop.map((p,t)=>t===not?0:Math.pow(p,1.4));tot=sum(w);let x=R()*tot;for(let t=0;t<w.length;t++){x-=w[t];if(x<=0)return t}return 0}
 const townGap=(a,b)=>Math.hypot(T[a][1]-T[b][1],T[a][2]-T[b][2]);
-function rivKind(h,rich){if(rich)return pick([4,7,3]);const w=h?.w||5000;return pick(w>120000?[2,3,7,7,1]:w>40000?[1,2,5,7,2]:w>12000?[0,1,1,2,5]:[0,0,1,5])}
+function rivKind(h,rich){if(rich)return pick([4,7,3]);const w=h?.w||5000;return pick(w>120000?[2,3,3,4,7,1,5]:w>40000?[1,2,2,3,5,7,0]:w>12000?[0,1,2,5,3,0]:[0,0,1,5,2,5])}
 const rivCost=k=>Math.round(shipPrice(k)*.8);
 // Verband: weitere Frachter (fliehen im Gefecht) und bewaffnete Wachen
 function rivConvoy(h,rich){const e=[],w=h?.w||5000,size=rich?1:R()<.55?0:R()<.6?1:R()<.7?2:3;
@@ -1287,7 +1331,7 @@ function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:neare
    const portion=(total,weight)=>total*sum(group.map(weight))/(sum(S.ships.map(weight))||1);
    const wages=x=>capOf(x)?capWage(capOf(x)):0;
    const cost=portion(L.crew,x=>x.crew)+portion(L.hulls,x=>x.cap)+portion(L.htag,()=>1)+sum(group.map(wages))*L.caps/(sum(S.caps.map(c=>c.train?0:capWage(c)))||1);
-   routeEntry(s,-cost*(S.cost?paid/S.cost:0))
+   routeEntry(s,-cost*(S.cost?paid/S.cost:0),1)
   }
   if(paid<S.cost)S.shortPay=true
  }
@@ -1727,10 +1771,10 @@ const zollF=()=>(S.gv?.crown?0:1)*(1-.1*Math.max(0,S.rank-7))*(S.mayor.includes(
 function sund(s){if(taleDone("S10"))return;if(S.car&&!S.car.sund&&!S.car.pir)return;const v=cargoV(s),fee=Math.round(v*ZOLL*zollF());if(fee<5)return;
  if(s.smug){const risk=Math.max(.08,SMUGP-.06*(sk(s,4)-1)-.03*(sk(s,0)-1));
   if(R()<risk){let n=0;for(const m of members(s))m.hold.forEach((h,g)=>{const k=Math.floor(h/2);if(k){m.paid[g]-=m.paid[g]/h*k;m.hold[g]-=k;n+=k}});
-   const fine=Math.min(S.gold,fee*3);postGold("Schmuggelstrafe",-fine);flow(s,-fine);routeEntry(s,-fine);fame(SUNDT,-5);ev("erwischt",SUNDT,null,1);
+   const fine=Math.min(S.gold,fee*3);postGold("Schmuggelstrafe",-fine);flow(s,-fine);routeEntry(s,-fine,1);fame(SUNDT,-5);ev("erwischt",SUNDT,null,1);
    say(`Die Zöllner am Sund erwischen die ${s.name} beim Schmuggeln! ${n} Fass beschlagnahmt, ${fine} Taler Strafe. Kobenhavn ist verärgert.`);return}
   ev("schmuggel",SUNDT,null,1);ev("sundzoll",SUNDT,null,1);ev("zollgespart",SUNDT,null,fee);say(`Die ${s.name} schlüpft im Dunkeln am Sund vorbei. Gespart: ${fee} Taler Zoll.`);return}
- const pay=Math.min(S.gold,fee);postGold("Sundzoll",-pay);flow(s,-pay);routeEntry(s,-pay);S.zollSum=(S.zollSum||0)+pay;ev("sundzoll",SUNDT,null,1);ev("zoll",SUNDT,null,pay);
+ const pay=Math.min(S.gold,fee);postGold("Sundzoll",-pay);flow(s,-pay);routeEntry(s,-pay,1);S.zollSum=(S.zollSum||0)+pay;ev("sundzoll",SUNDT,null,1);ev("zoll",SUNDT,null,pay);
  say(`Die ${s.name} zahlt am Sund ${pay} Taler Zoll (${Math.round(ZOLL*zollF()*100)} % der Ladung).`)}
 
 // ---------- Monopol: eine Ware in einer Stadt beherrschen (S.mono={t,g,n,d,best}) ----------
@@ -1799,22 +1843,32 @@ function cashBook(o){
   book[delta>0?"income":"expense"]+=Math.abs(delta)
  }})
 }
-function routeEntry(s,amount){
+// Routenbuch: net ist alles zusammen, cost nur Schiffskosten (Mannschaft, Rumpf, Reparatur, Zoll); Ware = net - cost
+function routeEntry(s,amount,cost){
  const r=s.route;if(!r||!amount)return;
  const rows=r.books??=[],month=Math.floor(S.t/30);
- if(rows[0]?.month!==month){rows.unshift({month,net:0});rows.length=Math.min(12,rows.length)}
- rows[0].net+=amount;r.leg=(r.leg||0)+amount
+ if(rows[0]?.month!==month){rows.unshift({month,net:0,cost:0});rows.length=Math.min(12,rows.length)}
+ rows[0].net+=amount;r.leg=(r.leg||0)+amount;if(cost){rows[0].cost=(rows[0].cost||0)+amount;r.legC=(r.legC||0)+amount}
 }
 function routeArrival(s){
  const r=s.route;
  if(r.source!=null){
-  const list=r.legs??=[];list.unshift({from:r.source,to:s.at,day:Math.floor(S.t),net:r.leg||0});if(list.length>12)list.pop()
+  const list=r.legs??=[];list.unshift({from:r.source,to:s.at,day:Math.floor(S.t),net:r.leg||0,cost:r.legC||0});if(list.length>12)list.pop()
  }
- r.source=s.at;r.leg=0
+ r.source=s.at;r.leg=0;r.legC=0
+}
+// Wirtschaftsblatt eines Betriebs für die Anzeige: Menge pro Woche, Kosten, Gewinn, Amortisation
+function bizStats(k,g){
+ const t=k.at,n=k.biz[g]||0,b=bizInfo(g),need=NEED[g]||[],full=bizFull(k,g),max=bizFull(k,g,1)*7;
+ const days=need.length?Math.min(...need.map(([i,q])=>full?k.hold[i]/(q*full):0)):Infinity;
+ const now=n?Math.max(0,Math.min(full*7,fits(k,g)+full,...need.map(([i,q])=>k.hold[i]/q))):0;
+ const inUnit=need.reduce((a,[i,q])=>a+q*(k.hold[i]>0?k.paid[i]/k.hold[i]:buyP(t,i)),0);
+ const week=n*bizWeek(g),unit=now>0?inUnit+week/now:null,mp=sellP(t,g),prof=now>0?now*(mp-unit):-week;
+ return{n,b,max,now,use:max?now/max:0,days,unit,mp,prof,week,amort:prof>0?n*bizCost(g)/prof*7/30:null,bonus:bizBonus(n),season:bizSeason(g),staff:n*b.p}
 }
 function plantStatus(k,g){
  const n=k.biz[g];if(!n)return "";
- const out=n*bizOut(g)*(FARM.includes(g)?prodS(g):1);
+ const out=bizFull(k,g,1);
  const missing=(NEED[g]||[]).filter(([i,q])=>k.hold[i]<q).map(([i])=>G[i][0]);
  if(!fits(k,g))return "Stillstand · Lager voll";
  if(missing.length)return "Stillstand · es fehlt "+missing.join(", ");
@@ -2527,6 +2581,8 @@ function famNew(name,home){const old=S,h0=HOME;fresh(home);const fam={};for(cons
  fam.gold=10000;fam.cash=[];fam.offers=undefined;delete fam.offers;fam.famName=name;fam.hrel=null;fam.erel={me:false};return fam}
 function famInit(){if(S.fams)return;S.fams=[null];S.fi=0;S.fmode="zwei"}
 function famAdd(name,home){famInit();const fam=famNew(name,T[home]?home:HOME),i=S.fams.length;for(const s of fam.ships)s.pl=i;S.fams.push(fam);return i}
+// Segelfarbe: Einzelspiel S.col (Start Taubenblau), im Mehrspieler die gewählte Farbe des Spielers
+const plCol=pl=>{const c=S.players?.[pl]?.col??(pl==null||pl===0?S.col??0:pl);return SEGEL[c%SEGEL.length][1]},shipCol=v=>plCol(S.fams?S.fi:S.players?v.pl??0:null);
 const famShips=()=>S.fams?S.fams.flatMap((f,i)=>i===S.fi||!f?[]:f.ships.map(s=>Object.assign(s,{pl:s.pl??i}))):[];
 function advanceAll(d){if(!S.fams||S.fams.length<2)return advance(d);const me=S.fi,t0=S.t,out=[];
  try{for(let i=1;i<S.fams.length;i++){famUse(i);FAMX=true;S.t=t0;out.push(...advance(d).map(e=>({...e,f:i})))}}finally{FAMX=false;S.t=t0}

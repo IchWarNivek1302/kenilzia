@@ -25,7 +25,16 @@ const picOk=p=>{const i=pic(p);return i.complete&&i.naturalWidth>0};
 // Aus dem Kurswinkel (Bildschirm, y nach unten) wird Ansicht, Spiegeln und der Rest-Winkel für sanftes Drehen.
 const SVIEW=[[0,0],[1,0],[2,0],[1,1],[0,1],[3,1],[4,0],[3,0]];
 const shipView=a=>{const t=((a%6.2832)+6.2832)%6.2832/(Math.PI/4),s=Math.round(t)%8;return[...SVIEW[s],(t-Math.round(t))*Math.PI/4]};
-function picDraw(c,p,x,y,w,ax=.5,ay=1){const i=pic(p);if(!i.complete||!i.naturalWidth)return false;const h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w*ax,y-h*ay,w,h);return true}
+// Schiffsbild mit gefärbtem Segel: helles, kaum buntes Tuch wird in der Spielerfarbe eingefärbt (Kreuz und Holz bleiben)
+const tintCache=new Map();
+function sailPic(p,hex){const i=pic(p);if(!i.complete||!i.naturalWidth)return null;const key=p+hex;let c=tintCache.get(key);if(c)return c;
+ c=document.createElement("canvas");c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,0);
+ try{const d=x.getImageData(0,0,c.width,c.height),a=d.data,[R,G,B]=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16));
+  for(let k=0;k<a.length;k+=4){if(a[k+3]<20)continue;const r=a[k],g=a[k+1],b=a[k+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<150||mx-mn>48)continue;
+   const l=(r+g+b)/3/235,t=Math.min(1,(mx-150)/40);a[k]=r*(1-t)+Math.min(255,R*l)*t;a[k+1]=g*(1-t)+Math.min(255,G*l)*t;a[k+2]=b*(1-t)+Math.min(255,B*l)*t}
+  x.putImageData(d,0,0)}catch{}
+ if(tintCache.size>200)tintCache.delete(tintCache.keys().next().value);tintCache.set(key,c);return c}
+function picDraw(c,p,x,y,w,ax=.5,ay=1,sail=null){const t=sail&&sailPic(p,sail);if(t){const h=w*t.height/t.width;c.drawImage(t,x-w*ax,y-h*ay,w,h);return true}const i=pic(p);if(!i.complete||!i.naturalWidth)return false;const h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w*ax,y-h*ay,w,h);return true}
 // Schiffsbilder je Typ (Reihenfolge wie KINDS)
 const SHIPIMG=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","hulk","orlog","windlaeufer","kriegsholk","sturmschwalbe","eisenkrone","sonnenfalke","walruecken","seegurke","nachtrochen"];
 const MAPSHIP=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","hulk","orlog","windlaeufer","kriegsholk","sturmschwalbe","eisenkrone","sonnenfalke","walruecken","seegurke","nachtrochen"];
@@ -43,7 +52,10 @@ const HULL_MODELS={
  kriegsholk:[3,"red",0,0,14,18,8],pirat:[3,"black",0,0,14,17,6]
 };
 
-function projectHull(c,name,angle,tier=0){
+// Segelfarben der Spieler: Pastell und gräulich, damit sie zum Kartenbild passen
+const SEGEL=[["Taubenblau","#8fa9c4"],["Salbei","#a3bd97"],["Altrosa","#cf9f9f"],["Lavendel","#ab9fcb"],["Sand","#d6c393"],["Schiefer","#97a1a9"],["Petrol","#86b2b0"],["Ocker","#cba873"]];
+const sailPal=h=>[blend(h,"#2a2018",.4),h,blend(h,"#ffffff",.5)];
+function projectHull(c,name,angle,tier=0,sail=null){
  if(RARE_MODELS[name])return projectRareHull(c,name,angle,tier);
  const [masts,cloth,cross,lateen,castle,beam,guns]=HULL_MODELS[name]||HULL_MODELS.kogge;
  const tilt=.54,a=Math.atan2(Math.sin(angle)/tilt,Math.cos(angle)),co=Math.cos(a),si=Math.sin(a);
@@ -51,6 +63,7 @@ function projectHull(c,name,angle,tier=0){
  const outline="#402918",rope="#483221",gold=tier>=3?"#ffdb65":"#dbad60",black=cloth==="black",red=cloth==="red";
  let palette={linen:["#c4ac87","#ebddbc","#fff3d4"],red:["#712720","#a43c30","#cc6040"],black:["#1b2024","#373938","#50514c"],tan:["#865032","#ad7446","#ca9260"]}[cloth];
  if(tier>=2||vessel>=17)palette=rich(palette);
+ if(sail)palette=sailPal(sail);
  c.lineJoin="round";c.lineCap="round";
  function path(points,fill=null,ink=outline,w=.85){
   c.beginPath();points.forEach((v,i)=>{const [x,y]=project(v);if(i)c.lineTo(x,y);else c.moveTo(x,y)});
@@ -382,15 +395,15 @@ function shipBanner(g,x,y,w){
  const lv=shipTier(g);if(!lv)return "";
  return `<g transform="translate(${x} ${y}) scale(${w/20})"><path d="M0 0H20V25L10 19 0 25Z" fill="${lv===4?"#842923":"#154457"}" stroke="#ffce65" stroke-width="1.5"/>${Array.from({length:lv},(_,i)=>`<path d="M4 ${6+i*4}l6 -3 6 3" fill="none" stroke="#ffdf82" stroke-width="2"/>`).join("")}</g>`
 }
-function drawHullView(ctx,name,angle,width,tier=0){
+function drawHullView(ctx,name,angle,width,tier=0,sail=null){
  const id=KZ147.models.indexOf(name),v=id<0?11+rareNames.indexOf(name):id;
  KZ147.select(v);
- const index=(Math.round(angle*36/Math.PI)%72+72)%72,scale=width>85?2:1,key=name+"/"+tier+"/"+index+"/"+scale;
+ const index=(Math.round(angle*36/Math.PI)%72+72)%72,scale=width>85?2:1,key=name+"/"+tier+"/"+index+"/"+scale+"/"+(sail||"");
  let img=hullImages.get(key);
  if(!img){
   img=document.createElement("canvas");img.width=160*scale;img.height=176*scale;
   const c=img.getContext("2d");c.scale(scale,scale);c.translate(78,128);
-  projectHull(c,name,index*Math.PI/36,tier);
+  projectHull(c,name,index*Math.PI/36,tier,sail);
   if(hullImages.size>=160)hullImages.delete(hullImages.keys().next().value);
  }else hullImages.delete(key);
  hullImages.set(key,img);

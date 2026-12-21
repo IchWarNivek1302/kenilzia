@@ -104,7 +104,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  const hat=(x,y,r)=>{cx.fillStyle="#f0b429";cx.strokeStyle="#10272d";cx.lineWidth=1.2;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();cx.fillStyle="#10272d";cx.beginPath();cx.ellipse(x,y+r*.28,r*.72,r*.2,0,0,7);cx.fill();cx.beginPath();cx.moveTo(x-r*.42,y+r*.25);cx.quadraticCurveTo(x-r*.45,y-r*.5,x,y-r*.5);cx.quadraticCurveTo(x+r*.45,y-r*.5,x+r*.42,y+r*.25);cx.fill()};
  const capHat=(v,p,k)=>{if(members(v).some(capOf))hat(p.x-15*k,p.y-44*k,6)};
  const badge=(p,n,k)=>{if(n<2)return;const x=p.x+14*k,y=p.y-44*k;cx.fillStyle="#10272d";cx.strokeStyle="#f0b429";cx.lineWidth=1.2;cx.beginPath();cx.roundRect(x-6,y-6,12,12,3);cx.fill();cx.stroke();cx.fillStyle="#fff";cx.font='700 9px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";cx.fillText(n,x,y+.5);cx.textBaseline="alphabetic"};
- const boat=(o,p,k,i,img,owner,mine=false)=>{
+ const boat=(o,p,k,i,img,owner,mine=false,sail=null)=>{
   k*=SHIPK;cx.save();cx.translate(p.x,p.y+bob(i*1.7)*1.2);
   if(owner.silver)img="silberflotte";
  if(img==="pirat"){const j=["Die Rabenkrone","Der Eiserne Hai","Schwarzes Segel","Die Witwenmacherin"].indexOf(owner.name);img=KZ147.models[j<0?22+Math.abs(owner.id||i)%8:18+j]}
@@ -112,11 +112,11 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  const fine=!mine&&grade(owner)>=PRACHT;
  if(!S.layers?.classicShips||special||fine||mine&&(foreign(owner.k)||grade(owner)>=150)){
    const angle=easedCourse(owner,p.ang||0,now,still);
-   cx.scale(k,k);cx.rotate(bob(i)*.026);drawHullView(cx,img,angle,63,mine||fine?shipTier(grade(owner)):0)
+   cx.scale(k,k);cx.rotate(bob(i)*.026);drawHullView(cx,img,angle,63,mine||fine?shipTier(grade(owner)):0,img==="silberflotte"||special?null:sail)
   }else{
    const[sv,sf]=shipView(p.ang||0),rp="karte/schiffe/r/"+img+"_"+sv,ok=img&&picOk(rp);
    cx.scale((ok?sf:Math.cos(p.ang)<-.01)?-k:k,k);cx.rotate(bob(i)*.05);
-   if(!img||!picDraw(cx,ok?rp:"karte/schiffe/"+img,0,10,ok?60:52))stamp(o,0,0)
+   if(!img||!picDraw(cx,ok?rp:"karte/schiffe/"+img,0,10,ok?60:52,.5,1,img==="pirat"?null:sail))stamp(o,0,0)
   }
   if(mine){cx.fillStyle="#f0b429";cx.strokeStyle="#5b3a12";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-2,-41);cx.lineTo(10,-38);cx.lineTo(-2,-35);cx.closePath();cx.fill();cx.stroke()}cx.restore()};
  const jolly=S.ships.filter(v=>v.jolly&&!v.lead);
@@ -138,9 +138,9 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  if(seeShow&&seeShow.until>now){const p=S.pir.find(q=>q.id===seeShow.id),ring=(x,y,r,c,t)=>{cx.fillStyle=c+"18";cx.strokeStyle=c;cx.lineWidth=2.5/V.z;cx.setLineDash([8/V.z,6/V.z]);cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();cx.setLineDash([]);cx.font=`700 ${13/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#10272d";cx.lineWidth=3.5/V.z;cx.strokeText(t,x,y-r-6/V.z);cx.fillText(t,x,y-r-6/V.z)};
   if(p){ring(p.x,p.y,PIRSEE,"#d8382a","Sicht von "+p.name);for(const v of S.ships){if(v.at>=0||v.lead)continue;const q=here(v);if(Math.hypot(q[0]-p.x,q[1]-p.y)<1200)ring(q[0],q[1],seeR(v),"#2a62c9",`Sicht der ${v.name} (${watchStars(v)}★)`)}}}else seeShow=null;
  const bubbles=t=>{const st=infoLive(t)?S.stock[t]:knownOk(t)?S.known[t].s:null;if(!st)return[];const prev=marketSignals.get(st)?.raw||[],had=(g,d)=>prev.some(x=>x[0]===g&&x[1]===d),need=T[t][4].map(g=>[g,st[g]/baseT(t,g)]).filter(x=>x[1]<(had(x[0],1)?.2:.16)).sort((a,b)=>a[1]-b[1]).map(x=>[x[0],1]),cheap=T[t][3].map(g=>[g,st[g]/baseT(t,g)]).filter(x=>x[1]>(had(x[0],-1)?2:2.1)).sort((a,b)=>b[1]-a[1]).map(x=>[x[0],-1]);const u=knownUrg(t);if(u&&!need.concat(cheap).some(x=>x[0]===u.g))(u.d>0?need:cheap).unshift([u.g,u.d]);return stableMarketBubbles(st,[...need,...cheap],[...need.slice(0,2),...cheap.slice(0,2),...need.slice(2),...cheap.slice(2)].slice(0,4),performance.now())};
- const P=spots();S.ships.forEach((v,i)=>{if(v.at>=0)return;if(v.lead!=null&&S.ships.some(o=>o.id===v.lead))return;aura(v,P[i],BS[v.k]);if(i===cur){cx.strokeStyle="#f0b429";cx.lineWidth=3;cx.beginPath();cx.ellipse(P[i].x,P[i].y+10,38*BS[v.k],13*BS[v.k],0,0,7);cx.stroke()}boat(boats[v.k],P[i],BS[v.k],i+9,v.jolly&&!foreign(v.k)?"pirat":MAPSHIP[v.k],v,true);mpMark(cx,v,P[i]);badge(P[i],1+flock(v).length,BS[v.k]);capHat(v,P[i],BS[v.k])});
+ const P=spots();S.ships.forEach((v,i)=>{if(v.at>=0)return;if(v.lead!=null&&S.ships.some(o=>o.id===v.lead))return;aura(v,P[i],BS[v.k]);if(i===cur){cx.strokeStyle="#f0b429";cx.lineWidth=3;cx.beginPath();cx.ellipse(P[i].x,P[i].y+10,38*BS[v.k],13*BS[v.k],0,0,7);cx.stroke()}boat(boats[v.k],P[i],BS[v.k],i+9,v.jolly&&!foreign(v.k)?"pirat":MAPSHIP[v.k],v,true,v.jolly?null:shipCol(v));mpMark(cx,v,P[i]);badge(P[i],1+flock(v).length,BS[v.k]);capHat(v,P[i],BS[v.k])});
  // Schiffe der anderen Familien (Mehrspieler mit zwei Familien): sehen aus wie fremde Händler
- for(const v of famShips()){if(v.at>=0||v.away||v.lead!=null)continue;const p=pos(v);if(!on(p.x,p.y))continue;boat(foe,p,.8,v.id,MAPSHIP[v.k],v);famMark(cx,v,p);const n=famShips().filter(o=>o.lead===v.id).length;if(n)badge(p,1+n,.8)}
+ for(const v of famShips()){if(v.at>=0||v.away||v.lead!=null)continue;const p=pos(v);if(!on(p.x,p.y))continue;boat(foe,p,.8,v.id,MAPSHIP[v.k],v,false,plCol(v.pl));famMark(cx,v,p);const n=famShips().filter(o=>o.lead===v.id).length;if(n)badge(p,1+n,.8)}
  mini();cx.setTransform(r,0,0,r,0,0);
  if(mark){const x=(mark[0]-V.x)*V.z,y=(mark[1]-V.y)*V.z;cx.strokeStyle="#ffe08a";cx.lineWidth=3;cx.beginPath();cx.arc(x,y,11,0,7);cx.moveTo(x-4,y-4);cx.lineTo(x+4,y+4);cx.moveTo(x+4,y-4);cx.lineTo(x-4,y+4);cx.stroke()}
  // Ortsschilder in fester Größe, Überlappungen fallen weg
@@ -162,10 +162,10 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
   // Deine Schiffe im Hafen neben dem Punkt, ab sechs nur die Zahl
   const hb=S.ships.filter(v=>v.at===i&&!v.away),n=hb.length;if(n&&n<6)hb.forEach((v,k)=>{const bx=a+21+k*21,by=b-4,j=S.ships.indexOf(v);cx.fillStyle="#10272dd0";cx.beginPath();cx.arc(bx,by,10,0,7);cx.fill();if(j===cur){cx.strokeStyle="#f0b429";cx.lineWidth=2.5;cx.stroke()}if(foreign(v.k)){cx.save();cx.translate(bx,by+6);drawHullView(cx,MAPSHIP[v.k],.27,19,shipTier(grade(v)));cx.restore()}else if(!picDraw(cx,"karte/schiffe/"+(v.jolly?"pirat":MAPSHIP[v.k]),bx,by+7,19))stamp(boats[0],bx-6,by-6,.17);if(capOf(v))hat(bx-7,by-8,4.5);portHits.push([bx,by,j])});
   // Schiffe der anderen Familien im Hafen: links vom Punkt, Ring in ihrer Farbe; Heimat eines Partners mit Ring
-  if(S.fams){const fb=famShips().filter(v=>v.at===i&&!v.away);(fb.length<5?fb:fb.slice(0,1)).forEach((v,k)=>{const bx=a-21-k*21,by=b-4;cx.fillStyle="#10272dd0";cx.strokeStyle=MPCOL[v.pl%4]+"c0";cx.lineWidth=2;cx.beginPath();cx.arc(bx,by,10,0,7);cx.fill();cx.stroke();
+  if(S.fams){const fb=famShips().filter(v=>v.at===i&&!v.away);(fb.length<5?fb:fb.slice(0,1)).forEach((v,k)=>{const bx=a-21-k*21,by=b-4;cx.fillStyle="#10272dd0";cx.strokeStyle=plCol(v.pl)+"c0";cx.lineWidth=2;cx.beginPath();cx.arc(bx,by,10,0,7);cx.fill();cx.stroke();
     if(foreign(v.k)){cx.save();cx.translate(bx,by+6);drawHullView(cx,MAPSHIP[v.k],.27,19,shipTier(grade(v)));cx.restore()}else if(!picDraw(cx,"karte/schiffe/"+MAPSHIP[v.k],bx,by+7,19))stamp(boats[0],bx-6,by-6,.17);famHits.push([bx,by,v])});
    if(fb.length>=5){cx.fillStyle="#fff";cx.font='700 11px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.fillText(fb.length,a-21,b+14)}
-   S.fams.forEach((f,fi)=>{if(f&&fi!==S.fi&&f.home===i&&pactOf(fi).st==="partner"){cx.strokeStyle=MPCOL[fi%4]+"b0";cx.lineWidth=2;cx.setLineDash([4,3]);cx.beginPath();cx.arc(a,b,19,0,7);cx.stroke();cx.setLineDash([])}})}
+   S.fams.forEach((f,fi)=>{if(f&&fi!==S.fi&&f.home===i&&pactOf(fi).st==="partner"){cx.strokeStyle=plCol(fi)+"b0";cx.lineWidth=2;cx.setLineDash([4,3]);cx.beginPath();cx.arc(a,b,19,0,7);cx.stroke();cx.setLineDash([])}})}
   if(n>=6){const bx=a+11,by=b-3;cx.fillStyle="#10272d";cx.beginPath();cx.roundRect(bx,by-9,34,18,9);cx.fill();stamp(boats[0],bx+10,by+5,.17);cx.fillStyle="#fff";cx.font='700 12px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.fillText(n,bx+26,by+1);portHits.push([bx+17,by,S.ships.indexOf(hb.find(v=>S.ships.indexOf(v)===cur)||hb[0]),i])}}
  cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";
  for(const i of order){const[n0,x,y]=T[i],n=(i===HOME?"🏠 ":"")+n0+(ICY.includes(i)?" ❄":""),w=cx.measureText(n).width+12,a=(x-V.x)*V.z-w/2,b=(y-V.y)*V.z+11;if(a+w<0||b<-25||a>V.w||b>V.h||used.some(u=>a<u[0]+u[2]+3&&u[0]<a+w+3&&Math.abs(u[1]-b)<22))continue;used.push([a,b,w]);labHits.push([a,b,w,i]);

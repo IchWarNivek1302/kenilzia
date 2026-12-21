@@ -4,7 +4,6 @@
 //  Gast → Gastgeber: cmd {n,a,k}, tempo {v}, aktiv, kampf {sid,on}, voll, komme {name,home}
 //  Gastgeber → Gast: willkommen {pl,s}, stand {d,full}, antw {k,r}, takt {eff,w,pause}, enc {list}, ankunft {sid}, meld {text}
 const MP={on:false,host:false,ws:null,id:0,room:"",name:"",pl:0,peers:new Map(),wish:new Map(),wait:new Map(),k:0,snap:{},hold:false,full:0,tick:0,eff:.1,act:0,pause:null,note:"",mode:"koop"};
-const MPCOL=["#f0b429","#4fc3f7","#9ccc65","#ef6c9a"];
 // Fester Vermittler auf Cloudflare (werkzeug/cloudflare-worker.js)
 const MPRELAY="wss://kenilzia-mp.kevin-friebel.workers.dev/mp";
 const mpUrl=()=>{try{const u=localStorage.getItem("kz-mp-url");if(u)return u}catch{}return location.protocol==="http:"?"ws://"+location.host+"/mp":MPRELAY};
@@ -80,18 +79,21 @@ function mpPump(){if(!MP.on||!MP.host||MP.ws?.readyState!==1)return;const now=Da
 setInterval(mpPump,250);
 
 function mpMsg(o){
- if(o.typ==="hallo"){MP.id=o.id;if(MP.host){mpStatus("Raum offen. Warte auf Mitspieler …")}else{if(!o.leute.length){mpStatus("Kein Gastgeber in diesem Raum. Code prüfen.");return mpClose(true)}mpSend({typ:"komme",name:MP.name,home:MP.home});mpStatus("Verbunden. Warte auf den Spielstand …")}return}
+ if(o.typ==="hallo"){MP.id=o.id;if(MP.host){mpStatus("Raum offen. Warte auf Mitspieler …")}else{if(!o.leute.length){mpStatus("Kein Gastgeber in diesem Raum. Code prüfen.");return mpClose(true)}mpSend({typ:"komme",name:MP.name,home:MP.home,col:MP.col});mpStatus("Verbunden. Warte auf den Spielstand …")}return}
  if(o.typ==="da"){if(MP.host)mpStatus(`${o.name} ist da.`);return}
  if(o.typ==="weg"){const p=MP.peers.get(o.id);
   if(MP.host&&p){MP.peers.delete(o.id);MP.wish.delete(p.pl);MP.wait.delete(p.pl);mpRun(p.pl,()=>{for(const s of S.ships)if(mpOwner(s)===p.pl)delete s.fight});toast(`${p.name} hat das Spiel verlassen. Du spielst allein weiter, ${p.name} kann mit demselben Code zurückkommen.`);setSpeed(0);mpBar()}
   else if(!MP.host&&o.id===MP.hostId){toast("Der Gastgeber hat das Spiel verlassen.");mpClose(true)}return}
  if(MP.host)return mpHostMsg(o);mpGuestMsg(o)}
 
+// Jede Segelfarbe gibt es nur einmal. Wer eine vergebene wählt, bekommt die nächste freie; wer zurückkommt, behält seine.
+function mpColor(pl,want){const me=S.players?.[pl];if(!me||me.col!=null)return;const used=new Set(Object.entries(S.players).filter(([k])=>+k!==pl).map(([,x])=>x.col).filter(x=>x!=null));
+ let c=SEGEL[want]&&!used.has(+want)?+want:0;while(used.has(c)&&c<SEGEL.length)c++;me.col=c%SEGEL.length}
 function mpHostMsg(o){const p=MP.peers.get(o.von);
  if(o.typ==="komme"){let pl;
-  if(S.fams){pl=S.fams.findIndex((f,i)=>i&&f?.famName===o.name);if(pl<0){pl=famAdd(o.name,o.home??HOME);mpRun(pl,()=>{carJoin();carSkip()})}S.players??={};S.players[pl]={name:o.name,home:S.fams[pl].home}}
+  if(S.fams){pl=S.fams.findIndex((f,i)=>i&&f?.famName===o.name);if(pl<0){pl=famAdd(o.name,o.home??HOME);mpRun(pl,()=>{carJoin();carSkip()})}S.players??={};S.players[pl]={name:o.name,home:S.fams[pl].home,col:S.players[pl]?.col}}
   else{pl=Object.entries(S.players||{}).find(([,x])=>x.name===o.name)?.[0];pl=pl!=null?+pl:Math.max(0,...Object.keys(S.players||{}).map(Number),...[...MP.peers.values()].map(x=>x.pl))+1;if(!S.players?.[pl])runCmd("mitspieler",[pl,o.name,o.home??HOME],0)}
-  const p={name:o.name,pl,snap:{}};MP.peers.set(o.von,p);const gm=games().find(x=>x.key===MP.key);if(gm){const m=new Set((gm.mit||"").split(", ").filter(Boolean));m.add(o.name);gm.mit=[...m].join(", ");gamesSet()}
+  mpColor(pl,o.col);const p={name:o.name,pl,snap:{}};MP.peers.set(o.von,p);const gm=games().find(x=>x.key===MP.key);if(gm){const m=new Set((gm.mit||"").split(", ").filter(Boolean));m.add(o.name);gm.mit=[...m].join(", ");gamesSet()}
   MP.wish.set(pl,{v:.1,t:Date.now()});mpAs(pl,()=>{mpDiff(true,p.snap);mpSend({an:o.von,typ:"willkommen",pl,mode:MP.mode,s:S})});save();draw(true);
   toast(`${o.name} spielt mit.`);sfx("bell",.5);mpTakt();return}
  if(!p)return;
@@ -103,7 +105,7 @@ function mpHostMsg(o){const p=MP.peers.get(o.von);
 
 function mpGuestMsg(o){
  if(o.typ==="willkommen"){MP.pl=o.pl;MP.mode=o.mode||"koop";MP.hostId=o.von;S=o.s;resetDesk();enc=[];draft={};part="";const mine=S.ships.findIndex(s=>mpOwner(s)===MP.pl);cur=Math.max(0,mine);
-  if(cityOn>=0)leaveTown();shut();centre(pos(ship()));mpStatus("");$("mpd")?.open&&$("mpd").close();toast(`Du spielst mit ${S.players?.[0]?.name||"dem Gastgeber"}.`);sfx("bell",.5);draw(true);mpBar();return}
+  if(cityOn>=0)leaveTown();shut();centre(pos(ship()));mpStatus("");$("mpd")?.open&&$("mpd").close();{const gc=S.players?.[MP.pl]?.col;toast(`Du spielst mit ${S.players?.[0]?.name||"dem Gastgeber"}.${gc!=null&&gc!==MP.col?` ${SEGEL[MP.col]?.[0]||"Deine Farbe"} war schon vergeben, deine Segel sind ${SEGEL[gc][0]}.`:""}`)}sfx("bell",.5);draw(true);mpBar();return}
  if(o.typ==="stand"){if(MP.hold)return;if(o.full)S=o.d;else mpApply(o.d);if(o.full)mpApply({});draw();return}
  if(o.typ==="antw"){const f=MP.wait.get("k"+o.k);MP.wait.delete("k"+o.k);f?.(o.r??undefined);return}
  if(o.typ==="takt"){MP.eff=o.eff;speed=o.eff;MP.pause=o.pause;MP.note=o.note||"";MP.others=o.w;draw();mpBar();return}
@@ -117,12 +119,12 @@ function mpCmd(n,a,done){const k=++MP.k;if(done)MP.wait.set("k"+k,done);mpSend({
 // Gast im Gefecht: Stand anhalten, damit die Schiffe im Gefecht dieselben bleiben; danach alles neu holen
 function mpWar(on,s){if(!mpGuest()){if(MP.on&&s)for(const m of members(s))m.fight=on;return}MP.hold=on;mpSend({typ:"kampf",sid:s?.id,on});if(!on)mpSend({typ:"voll"})}
 
-function mpOpen(host,url,room,name,home){
+function mpOpen(host,url,room,name,home,col=0){
  if(!url)return mpStatus("Keine Vermittler-Adresse. Spiel über „npm start“ öffnen oder die Cloudflare-Adresse eintragen.");
  try{localStorage.setItem("kz-mp-name",name);if(!/^wss?:\/\/(localhost|127\.|\d+\.\d+\.\d+\.\d+)/.test(url)||location.protocol!=="http:")localStorage.setItem("kz-mp-url",url)}catch{}
  let ws;try{ws=new WebSocket(url+(url.includes("?")?"&":"?")+"raum="+encodeURIComponent(room)+"&name="+encodeURIComponent(name))}catch{return mpStatus("Diese Adresse geht nicht.")}
- Object.assign(MP,{ws,host,room,name,home,on:true,pl:0,peers:new Map(),wish:new Map(),wait:new Map(),snap:{},full:0,hold:false,pause:null,note:""});
- if(host){S.players??={};S.players[0]={name,home:S.players[0]?.home??HOME};if(S.fams)S.famName=name;for(const s of S.ships){delete s.fight;s.pl??=0}MP.wish.set(0,{v:speed||.1,t:Date.now()});
+ Object.assign(MP,{ws,host,room,name,home,col,on:true,pl:0,peers:new Map(),wish:new Map(),wait:new Map(),snap:{},full:0,hold:false,pause:null,note:""});
+ if(host){S.players??={};S.players[0]={name,home:S.players[0]?.home??HOME,col:S.players[0]?.col??col};if(S.fams)S.famName=name;for(const s of S.ships){delete s.fight;s.pl??=0}MP.wish.set(0,{v:speed||.1,t:Date.now()});
   NET={host:true,did:()=>{}}}
  else NET={host:false,send:mpCmd};
  ws.onmessage=e=>{let o;try{o=JSON.parse(e.data)}catch{return}mpMsg(o)};
@@ -140,17 +142,17 @@ function mpBar(){let b=$("mpbar");if(!MP.on){if(b)b.hidden=true;return}
  const mine=MP.wish.get(MP.pl)?.v??speed;
  const ask=others.filter(w=>w.v>mine&&!w.follow&&!w.wait);
  const pz=MP.pause,pzOther=pz&&pz.pl!==MP.pl,long=pz&&Date.now()-pz.since>60000;
- b.innerHTML=`<span class="mpdot" style="background:${MPCOL[MP.pl%4]}"></span><b>${MP.host?"Gastgeber":"Gast"}</b> · ${others.length?others.map(w=>`${mpName(w.pl)}: ${w.wait?"wartet":w.follow?"folgt":nm(w.v)}`).join(", "):"allein"}
+ b.innerHTML=`<span class="mpdot" style="background:${plCol(MP.pl)}"></span><b>${MP.host?"Gastgeber":"Gast"}</b> · ${others.length?others.map(w=>`${mpName(w.pl)}: ${w.wait?"wartet":w.follow?"folgt":nm(w.v)}`).join(", "):"allein"}
  ${pzOther?` · <b>Pause von ${mpName(pz.pl)}</b>${long?` <button data-mpv="0" data-lift="1">Weiter</button>`:""}`:""}
  ${ask.map(w=>` · ${mpName(w.pl)} möchte ${nm(w.v)} <button data-mpv="${w.v}">Mitgehen</button>`).join("")}
  <button data-mpv="5" title="Schnell, bis irgendwo etwas passiert">Bis zum Ereignis</button><button data-mpx aria-label="Mehrspieler">☰</button>`}
 
 // Spielerzeichen auf der Karte (mapview.js ruft das für eigene Schiffe auf)
-function mpMark(cx,v,p){if(!MP.on||v.pl==null||!S.players)return;const c=MPCOL[v.pl%4];cx.save();cx.fillStyle=c;cx.strokeStyle="#0008";cx.lineWidth=3;cx.font="bold 13px sans-serif";cx.textAlign="center";
+function mpMark(cx,v,p){if(!MP.on||v.pl==null||!S.players)return;const c=plCol(v.pl);cx.save();cx.fillStyle=c;cx.strokeStyle="#0008";cx.lineWidth=3;cx.font="bold 13px sans-serif";cx.textAlign="center";
  const t=v.pl===MP.pl?"":S.players[v.pl]?.name||"";cx.beginPath();cx.arc(p.x,p.y-30,4,0,7);cx.fill();if(t){cx.strokeText(t,p.x,p.y-38);cx.fillText(t,p.x,p.y-38)}cx.restore()}
 
 // Schiffe anderer Familien: kleiner, halb durchsichtiger Punkt in ihrer Farbe; bei Partnern dazu klein der Name
-function famMark(cx,v,p){const c=MPCOL[v.pl%4];cx.save();cx.globalAlpha=.8;cx.fillStyle=c;cx.strokeStyle="#0009";cx.lineWidth=1.5;cx.beginPath();cx.arc(p.x,p.y-28,3.5,0,7);cx.fill();cx.stroke();
+function famMark(cx,v,p){const c=plCol(v.pl);cx.save();cx.globalAlpha=.8;cx.fillStyle=c;cx.strokeStyle="#0009";cx.lineWidth=1.5;cx.beginPath();cx.arc(p.x,p.y-28,3.5,0,7);cx.fill();cx.stroke();
  if(pactOf(v.pl).st==="partner"){const t=S.fams?.[v.pl]?.famName||"";cx.font="600 11px sans-serif";cx.textAlign="center";cx.lineWidth=3;cx.strokeStyle="#0008";cx.strokeText(t,p.x,p.y-35);cx.fillStyle="#fff";cx.fillText(t,p.x,p.y-35)}cx.restore()}
 function mpStatus(t){const e=$("mpst");if(e)e.textContent=t;else if(t)toast(t)}
 // Fenster: eröffnen oder beitreten
@@ -161,7 +163,7 @@ function famPactHtml(){if(!S.fams)return"";const me=S.fi||0;return S.fams.map((f
   :p.st==="partner"?b("loesen","Partnerschaft lösen"):ask==="frieden"?b("frieden","Frieden annehmen","go"):mine?"<small>Frieden angeboten</small>":b("frieden","Frieden anbieten");
  return`<h3>${f.famName||"Andere Familie"}</h3><p>${st}</p><div class="row">${btn}</div>`}).join("")}
 function mpBox(){let d=$("mpd");if(!d){d=document.createElement("dialog");d.id="mpd";document.body.append(d)}
- let nm="";try{nm=localStorage.getItem("kz-mp-name")||""}catch{}
+ let nm="",mcol=0;try{nm=localStorage.getItem("kz-mp-name")||"";mcol=+(localStorage.getItem("kz-mp-col")||0)}catch{}
  const homes=T.map(([n],i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([n,i])=>`<option value="${i}" ${i===HOME?"selected":""}>${n}</option>`).join("");
  const mpGames=games().filter(g=>g.art!=="allein");
  d.innerHTML=MP.on?`<h2>Mehrspieler</h2><p>Raum <b class="mpcode">${MP.room}</b> · ${MP.host?"Du bist Gastgeber.":"Du bist Gast."}</p><p>${[...(MP.host?MP.peers.values():[])].map(p=>p.name).join(", ")||""}</p>
@@ -170,6 +172,7 @@ ${famPactHtml()}
   <p id="mpst"></p><div class="row"><button class="danger" id="mpend">Mehrspieler beenden</button><button id="mpok">Schließen</button></div>`
  :`<h2>Mehrspieler</h2><p>Zu zweit in derselben Welt. Einer ist Gastgeber und rechnet die Welt, der andere tritt mit dem Raum-Code bei.</p>
   <label class="ph">Dein Name <input id="mpname" maxlength="24" value="${nm}" style="width:100%"></label>
+  <p class="ph">Deine Segelfarbe <small>(jede Farbe gibt es nur einmal im Spiel)</small></p><div class="colpick">${SEGEL.map(([n,c],i)=>`<label title="${n}"><input type="radio" name="mpcol" value="${i}" ${i===mcol?"checked":""}><span style="background:${c}"></span><small>${n}</small></label>`).join("")}</div>
   <details><summary>Technik</summary><label class="ph">Vermittler <input id="mpurl" value="${mpUrl()}" placeholder="wss://…/mp" style="width:100%"></label></details>
   <h3>Eröffnen</h3><label class="ph">Spielart <select id="mpmode"><option value="zwei">Zwei Familien: jeder mit eigener Kasse</option><option value="koop">Koop: eine Familie, eine Kasse</option></select></label>
   <p><small>Dein Mitspieler bekommt eine eigene Heimat mit Kontor und Schiff. Bei zwei Familien hat er dazu eigene 10.000 Taler, eigene Aufgaben und eigenen Ruf. Lernaufgaben gibt es im Mehrspieler nicht.</small></p>
@@ -182,15 +185,15 @@ ${famPactHtml()}
  if(!d.open)d.showModal();
  $("mpok").onclick=()=>d.close();
  if(MP.on){d.querySelectorAll("[data-pakt]").forEach(x=>x.onclick=()=>{const[f,act]=x.dataset.pakt.split(":");const go=()=>cmd("pakt",[+f,act],r=>{toast(r);save();draw(true);mpBox()});act==="krieg"?askBox("Wirklich Krieg erklären? Dann dürft ihr euch unter Piratenflagge überfallen.",go):go()});$("mpfollow").onchange=e=>{try{localStorage.setItem("kz-mitgehen",e.target.checked?"1":"0")}catch{}mpSend({typ:"aktiv",follow:e.target.checked})};$("mpend").onclick=()=>{d.close();if(MP.host)toast("Mehrspieler beendet. Das Spiel liegt unter „Letztes fortsetzen“.");mpClose()};return}
- const who=()=>($("mpname").value.trim()||"Spieler").slice(0,24),url=()=>$("mpurl").value.trim();
- const host=(prep,mode,g)=>{const code=mpCode();MP.on=true;MP.host=true;MP.key=g.key;prep();MP.mode=mode??S.fmode??"koop";if(MP.mode==="zwei")famInit();mpOpen(true,url(),code,who());save();draw(true);
+ const who=()=>($("mpname").value.trim()||"Spieler").slice(0,24),url=()=>$("mpurl").value.trim(),col=()=>{const v=+(d.querySelector("[name=mpcol]:checked")?.value||0);try{localStorage.setItem("kz-mp-col",v)}catch{}return v};
+ const host=(prep,mode,g)=>{const code=mpCode();MP.on=true;MP.host=true;MP.key=g.key;prep();MP.mode=mode??S.fmode??"koop";if(MP.mode==="zwei")famInit();mpOpen(true,url(),code,who(),undefined,col());save();draw(true);
   d.innerHTML=`<h2>Raum-Code</h2><p class="mpcode">${code}</p><div class="row"><button id="mpcopy">Code kopieren</button></div><p>Sag deinem Mitspieler diesen Code. Er öffnet Kenilzia, wählt Mehrspieler → Beitreten und gibt ihn ein.</p><p id="mpst">Verbinde …</p><div class="row"><button id="mpok">Schließen</button></div>`;$("mpok").onclick=()=>d.close();$("mpcopy").onclick=()=>navigator.clipboard?.writeText(code).then(()=>toast("Code kopiert."),()=>toast("Bitte den Code markieren und kopieren."))};
  const md=()=>$("mpmode").value,gname=m=>$("mpgname").value.trim()||`${m==="zwei"?"Zwei Familien":"Koop"} ${games().filter(g=>g.art!=="allein").length+1}`;
  $("mphnew").onclick=()=>host(()=>{const h=+($("mphhome").value||HOME);resetDesk();if(cityOn>=0)leaveTown();fresh(h);S.gold=10000;S.cash=[];carJoin();carSkip();cur=0;enc=[];draft={};part=""},md(),gameNew(md(),gname(md())));
  d.querySelectorAll("[data-mpg]").forEach(b=>b.onclick=()=>{const g=games().find(x=>x.id===+b.dataset.mpg);let o=null;try{o=JSON.parse(localStorage.getItem(g.key))}catch{}if(!o)return mpStatus("Dieses Spiel ist leer oder kaputt.");
   host(()=>{resetDesk();if(cityOn>=0)leaveTown();S=o;upgrade(o);cur=0;enc=[];draft={};part=""},o.fmode??g.art,g)});
  $("mphcur").onclick=()=>{const m=S.fams?"zwei":md();host(()=>{S=JSON.parse(JSON.stringify(S))},m,gameNew(m,gname(m)))};
- $("mpjoin").onclick=()=>{const r=$("mproom").value.trim().toUpperCase();if(!r)return mpStatus("Bitte den Raum-Code eingeben.");mpOpen(false,url(),r,who(),+$("mphome").value)}}
+ $("mpjoin").onclick=()=>{const r=$("mproom").value.trim().toUpperCase();if(!r)return mpStatus("Bitte den Raum-Code eingeben.");mpOpen(false,url(),r,who(),+$("mphome").value,col())}}
 
 // Aktivität melden (wer 15 Sekunden nichts tut, folgt dem Tempo der anderen)
 addEventListener("pointerdown",()=>{if(!MP.on)return;const now=Date.now();if(MP.host){const w=MP.wish.get(0);if(w)w.t=now}else if(now-MP.act>5000)mpSend({typ:"aktiv",follow:mpFollow()});MP.act=now},true);

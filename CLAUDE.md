@@ -98,7 +98,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Preise: `price()`, Marktgröße `baseT()` (Einwohner), Erholung der Lager: Faktor `.08` in `tick()`, Ereignisse: `R()<.24` in `tick()`
 - Jahreszeiten: `prodS`, `demS`, Eis `iceF`; Piraten: Anzahl und Pause in `tick()` (`S.calm`), Stärke `spawnPirate` (am besten Schiff gemessen), Kampf `winChance`
 - Seegefecht: Windfaktor `wf`, Zoom in `wsize`, Waffenwerte `WPN`; Türme `TOWER`, Bauzeit `TOWERDAYS`; Bauen `BUILD`, `BAUREP`, Bauplätze `plots`; Meisterwerk `REFIT`, `RISK`
-- Betriebe: `bizOut`, `bizCost`, Zutaten `NEED`; Ränge: `RANKS`, Grenzen `maxShips`, `maxKontor`
+- Betriebe: Tabelle `BETR` (Menge pro Woche, Arbeiter, Unterhalt, Baukosten, Bautage, Jahreszeiten, Nebenprodukt), Zutaten `NEED` (Mengen nur für eigene Betriebe), Wirtschaftsblatt `bizStats`. Abstimmen mit `node werkzeug/oekonomie.js`. Ränge: `RANKS`, Grenzen `maxShips`, `maxKontor`
 
 ## Ideen
 Kapitäne mit Erfahrung, Belagerungen über mehrere Tage, Seeschlachten mit mehreren Gegnern, Handelsbündnisse mit den Familien.
