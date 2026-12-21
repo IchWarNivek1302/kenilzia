@@ -975,10 +975,10 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 .partners .pick{display:inline-flex;gap:2px;align-items:stretch}.partners .pa{min-width:36px;padding:0 6px;font-size:13px}
 /* Füllstand als Schiffsrumpf: Farben liegen im Laderaum, das Holz scheint durch */
 .rumpf{position:relative;display:block;width:270px;aspect-ratio:640/126;background:url(img/dinge/rumpf.webp) center/100% 100% no-repeat}
-.rin{position:absolute;inset:0;clip-path:polygon(5.5% 41%,95% 40.5%,94.2% 60%,91.4% 81.6%,8.3% 81.6%,6.2% 60%)}
+.rin{position:absolute;inset:0;clip-path:polygon(5.6% 44%,94.3% 44%,94.1% 47.6%,93.3% 54%,92.2% 60.3%,90.9% 66.7%,89.5% 72.2%,88.3% 76.2%,86.7% 78.6%,11.9% 78.6%,10.3% 75.4%,8.9% 69.8%,7.8% 63.5%,6.7% 55.6%,5.9% 47.6%)}
 .rin i{position:absolute;inset:0;background:url(img/dinge/rumpf.webp) center/100% 100% no-repeat}
-.rin .fa{clip-path:inset(0 calc(94.5% - var(--a)*.895%) 0 5.5%);filter:brightness(1.15) sepia(1) saturate(14) hue-rotate(-28deg) contrast(1.1)}
-.rin .fw{clip-path:inset(0 calc(94.5% - (var(--a) + var(--w))*.895%) 0 calc(5.5% + var(--a)*.895%));filter:brightness(2.3) sepia(1) saturate(4.5) hue-rotate(-8deg)}
+.rin .fa{clip-path:inset(0 calc(94.8% - var(--a)*.893%) 0 5.2%);filter:brightness(1.15) sepia(1) saturate(14) hue-rotate(-28deg) contrast(1.1)}
+.rin .fw{clip-path:inset(0 calc(94.8% - (var(--a) + var(--w))*.893%) 0 calc(5.2% + var(--a)*.893%));filter:brightness(2.3) sepia(1) saturate(4.5) hue-rotate(-8deg)}
 .fass.big{display:block;width:100%}.fass.big .rumpf{width:100%}
 @media (max-width:799px){.mhead .top{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;align-items:center;gap:6px}.mhead .top .rumpf{width:100%}.mhead .top .fass{display:block}.mhead .top .q{display:flex;gap:3px;flex-wrap:nowrap}.mhead .top button{min-width:34px;padding:0 6px}}
 .fassrow{flex-wrap:wrap}
