@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · kz-28
+- Routenfenster: Haken „Übrige Ware mit Gewinn verkaufen“ mittig neben „+ Ware“, Felder Menge/Preis breiter.
+
 ## 21.12.2026 · kz-27
 - Preise flacher (`price`, `PMIN`/`PAMP`/`PK`/`PNOT`): Herstellerstadt etwa 70 %, neutral 100 %, Bedarfsstadt etwa 140 %, leer bis gut 220 % des Grundpreises (vorher 3- bis 10-fache Spannen). Handel bringt spürbar weniger.
 - Wichtigkeit der Waren `WICHT` (Gewicht in `supply`), Grundbedarf `GRUND` (Getreide, Fisch, Bier, Holz) zählt in jeder Stadt; Anzeige `wichtBox` unter Versorgung.
