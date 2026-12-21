@@ -4,6 +4,8 @@ Stand: 19.12.2026. Noch nichts davon ist gebaut. Diese Datei sammelt, was wir br
 
 ## Entscheidungen (21.12.2026)
 
+- **Vier Spielarten** im Startdialog: Einzelspieler Karriere, Einzelspieler freies Spiel, **Koop** (eine Familie, eine Kasse) und **Mehrspieler** (jeder seine eigene Familie mit eigener Kasse, eigenen Schiffen, Kontoren, Ansehen und Rang; Markt, Wetter, Piraten und Städte gemeinsam). Koop ist eine Möglichkeit, aber **zwei Familien sind dem Spieler wichtiger**.
+- **Folge für den Bau:** Jeder Befehl trägt von Anfang an mit, welcher Spieler ihn schickt und für welche Familie er gilt. Koop heißt dann nur: beide Spieler gehören zur selben Familie. So muss die Befehlsliste für zwei Familien nicht noch einmal umgebaut werden. Die Familien-Felder kommen nicht nach `S.fam` (das ist schon Heirat und Kinder), sondern bekommen einen eigenen Namen.
 - **Eigenes Repo `kenilzia`** ist angelegt (Klon mit ganzem Verlauf). Der Mehrspieler und die Befehlsliste werden nur hier gebaut. Klappt es, wird künftig nur noch Kenilzia gespielt, auch allein.
 - **Server:** Erst ein kleiner Vermittler in Node zum Testen zu Hause (zwei Fenster oder Handy und PC im selben WLAN). Cloudflare kommt später, das Konto legt der Spieler an, wenn es so weit ist.
 - **Zwei Spieler**, aber die Verbindung kennt eine Spielerliste statt fest „ich und du“. Drei oder vier wären technisch möglich, werden aber nicht gebaut oder getestet.
@@ -14,8 +16,8 @@ Stand: 19.12.2026. Noch nichts davon ist gebaut. Diese Datei sammelt, was wir br
   - Tempostufe „Bis zum nächsten Ereignis“: einmal zustimmen, dann läuft es schnell, bis irgendwo etwas passiert.
   - Pause darf jeder drücken („Pause von …“, Knopf „Weiter?“). Nach einer Minute darf der andere sie aufheben.
 - **Seegefecht zum Selbststeuern:** Der Kämpfer spielt es bei sich. Für den anderen läuft die Welt mit ×1 weiter. Das Schiff im Gefecht und sein Gegner stehen still, tragen ein Zeichen „im Gefecht“ und lassen sich nicht anfassen. Das Ergebnis geht als ein Befehl an den Gastgeber. Später vielleicht: „Zu Hilfe eilen“.
-- **Heimatstädte (Vorschlag, noch zu bestätigen):** Im Koop eine Kasse und eine Familie, aber jeder Spieler wählt einen eigenen Heimathafen mit Kontor und Startschiff. Bei zwei Familien sowieso eigene Heimat. Was es nur einmal gibt (Informanten am Ecktisch), gibt es in jeder Heimat.
-- **Tutorial (Vorschlag, noch zu bestätigen):** Im Mehrspieler keine Lernaufgaben, die Karriere beginnt bei den fortgeschrittenen Aufgaben. Geschichten, Großvorhaben, Bitten, Jahreszeit-Aufgaben und Meisteraufträge bleiben. Später eigene Aufgaben für zwei.
+- **Heimatstädte (bestätigt):** Im Koop eine Kasse und eine Familie, aber jeder Spieler wählt einen eigenen Heimathafen mit Kontor und Startschiff. Bei zwei Familien sowieso eigene Heimat. Was es nur einmal gibt (Informanten am Ecktisch), gibt es in jeder Heimat.
+- **Tutorial (bestätigt):** Im Mehrspieler keine Lernaufgaben, die Karriere beginnt bei den fortgeschrittenen Aufgaben. Geschichten, Großvorhaben, Bitten, Jahreszeit-Aufgaben und Meisteraufträge bleiben. Später eigene Aufgaben für zwei.
 
 ## Entscheidung (19.12.2026)
 
