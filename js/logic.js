@@ -1201,12 +1201,13 @@ function renewLoot(){
  // Ein abgelaufener Fund darf umziehen, aber auch dabei gilt der globale Cooldown.
  for(const l of expired)if(driftReady(l.rich))drift(l.rich)
 }
-function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)};const day=Math.floor(S.t);finishWork();wallDay();shadyDay();jollyDay();suitsDue();wrecks();shortCrew();forgeDay();if(day%7===0)wRestock();rentMood();yardWork();elections();elderDay();S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id&&!n.found));loansDue();renewLoot();taverns();capDay();if(driftReady(true)&&R()<.012)drift(true);if(driftReady(false)&&R()<.1)drift();S.wind+=(R()-.5)*.25;
+function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)};const day=Math.floor(S.t);finishWork();wallDay();shadyDay();jollyDay();suitsDue();if(!FAMX)wrecks();shortCrew();forgeDay();if(day%7===0&&!FAMX)wRestock();rentMood();yardWork();elections();elderDay();S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id&&!n.found));loansDue();capDay();
+ if(!FAMX){renewLoot();taverns();if(driftReady(true)&&R()<.012)drift(true);if(driftReady(false)&&R()<.1)drift();S.wind+=(R()-.5)*.25;
  // Andere bauen auch Schiffe: das zieht Holz, Pech, Seile und Segeltuch aus den Städten
  if(R()<.15)useUp(Math.floor(R()*T.length),shipMat(pick([0,1,2])));S.ev=S.ev.filter(e=>e.end>S.t);
  S.storms=S.storms.filter(o=>o.end>S.t);if(R()<.07&&S.storms.length<2)storm();
  // Kirchenfenster, Beleuchtung der Kirche und Feste
- if(day%30===0)T.forEach((_,t)=>useUp(t,[[36,S.pop[t]>=5000?3:1],[34,season()===3?4:2]]));
+ if(day%30===0)T.forEach((_,t)=>useUp(t,[[36,S.pop[t]>=5000?3:1],[34,season()===3?4:2]]))}
  // Kosten
  const L=S.led=costPlan();S.cost=fixedSum(L);
  // Löhne und Unterhalt werden einmal pro Woche fällig (Zahltag), Miete und Gehalt kommen täglich
@@ -1231,30 +1232,30 @@ function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:neare
  if(S.shortPay||S.gold<0){delete S.shortPay;S.gold=0;S.unpaid=(S.unpaid||0)+1;fame(HOME,-1);let gone=0;for(const s of S.ships)if(s.crew>0&&R()<.5){s.crew--;gone++}
   if(S.unpaid===1||S.unpaid%5===0)say(`Die Kasse ist leer, die Löhne bleiben aus!${gone?` ${gone} Matrosen laufen davon.`:""} Leih dir Geld im Pfandhaus oder verkaufe etwas.`)}else S.unpaid=0
  // Städte
- T.forEach((_,t)=>{G.forEach((_,g)=>{const s=S.stock[t][g];S.stock[t][g]=Math.max(0,s+(natural(t,g)-s)*.08+(R()-.5)*.02*baseT(t,g))});
-  for(const e of S.ev)if(e.t===t){const ratio=S.stock[t][e.g]/baseT(t,e.g);e.signal=e.k<1?ratio<(e.signal?.55:.5):ratio>(e.signal?1.22:1.3)}
-  settleHomes(t);if(S.arcs?.[t]?.guild)guildDay(t);const k=S.kon[t];S.pop[t]=clamp(S.pop[t]*(1+.0015*Math.max(has(t,3)?-.08:-1,supply(t)-.55)+(k?sum(k.biz)*.00008:0)+(has(t,0)?.0004:0)),1500,25000);S.sail[t]=Math.min(30,S.sail[t]+(has(t,1)?.9:.4));fame(t,S.rep[t]>0?-.004:0)});
+ T.forEach((_,t)=>{if(!FAMX){G.forEach((_,g)=>{const s=S.stock[t][g];S.stock[t][g]=Math.max(0,s+(natural(t,g)-s)*.08+(R()-.5)*.02*baseT(t,g))});
+  for(const e of S.ev)if(e.t===t){const ratio=S.stock[t][e.g]/baseT(t,e.g);e.signal=e.k<1?ratio<(e.signal?.55:.5):ratio>(e.signal?1.22:1.3)}}
+  settleHomes(t);if(S.arcs?.[t]?.guild)guildDay(t);const k=S.kon[t];if(!FAMX){S.pop[t]=clamp(S.pop[t]*(1+.0015*Math.max(has(t,3)?-.08:-1,supply(t)-.55)+(k?sum(k.biz)*.00008:0)+(has(t,0)?.0004:0)),1500,25000);S.sail[t]=Math.min(30,S.sail[t]+(has(t,1)?.9:.4))}else if(k)S.pop[t]=Math.min(25000,S.pop[t]*(1+sum(k.biz)*.00008));fame(t,S.rep[t]>0?-.004:0)});
  for(const k of kontors()){work(k);see(k.at)}for(const t of S.inf)see(t);
- if(day%30===0||S.yard.some(a=>!a.length))T.forEach((_,t)=>{if(day%30===0||!S.yard[t].length)stockYard(t)});
+ if(!FAMX&&(day%30===0||S.yard.some(a=>!a.length)))T.forEach((_,t)=>{if(day%30===0||!S.yard[t].length)stockYard(t)});
  // Türme: fertig werden, Bürgermeister der anderen Städte bauen im Spätspiel
- T.forEach((_,t)=>{const w=S.tow[t];if(w.b&&day>=w.b){w.lv=Math.max(w.lv,w.bl);w.b=0;w.bl=0;(mayor(t)?finMsg:say)(`${T[t][0]} hat einen neuen ${TOWER[w.lv][0]}.`)}
+ if(!FAMX)T.forEach((_,t)=>{const w=S.tow[t];if(w.b&&day>=w.b){w.lv=Math.max(w.lv,w.bl);w.b=0;w.bl=0;(mayor(t)?finMsg:say)(`${T[t][0]} hat einen neuen ${TOWER[w.lv][0]}.`)}
   if(!mayor(t)&&!w.b&&w.lv<Math.min(4,Math.floor((S.t-360)/360))&&R()<.004){w.b=day+AITOWER;w.bl=w.lv+1}
   if((S.fest[t]||0)>S.t)S.pop[t]=Math.min(25000,S.pop[t]*1.001)});
- if(S.t>540&&S.pir.length&&R()<.012){const p=pick(S.pir),t=nearest([p.x,p.y]);if(Math.hypot(T[t][1]-p.x,T[t][2]-p.y)<700)assault(t,p)}
+ if(!FAMX&&S.t>540&&S.pir.length&&R()<.012){const p=pick(S.pir),t=nearest([p.x,p.y]);if(Math.hypot(T[t][1]-p.x,T[t][2]-p.y)<700)assault(t,p)}
  S.ships.forEach(s=>s.at>=0&&see(s.at));
- if(R()<.24)event();
+ if(!FAMX&&R()<.24)event();
  // Aufträge
- S.offers=S.offers.filter(o=>o.end>S.t&&(o.type!=="jagd"||S.pir.some(p=>p.id===o.pid))&&(o.type!=="nest"||S.nests.some(n=>n.id===o.nid)));
+ if(!FAMX)S.offers=S.offers.filter(o=>o.end>S.t&&(o.type!=="jagd"||S.pir.some(p=>p.id===o.pid))&&(o.type!=="nest"||S.nests.some(n=>n.id===o.nid)));
  grandOrder(day);
- if(R()<.5){const t=Math.floor(R()*T.length);if(S.offers.filter(o=>o.t===t).length<2){const o=newOffer(t);if(o)S.offers.push(o)}}
+ if(!FAMX&&R()<.5){const t=Math.floor(R()*T.length);if(S.offers.filter(o=>o.t===t).length<2){const o=newOffer(t);if(o)S.offers.push(o)}}
  for(const j of[...S.jobs])if(j.due<S.t){S.jobs=S.jobs.filter(x=>x!==j);fame(j.t,-5);say(`Auftrag verfehlt: ${jobText(j)}. Dein Ansehen in ${T[j.t][0]} leidet.`)}
  // Piraten kommen erst ab dem vierten Monat und wenn du Krämer bist. In der Karriere erst ab der Übungsaufgabe in Kapitel 6 (S.car.pir = Starttag)
  const p0=S.car?S.car.pir:S.t>90&&S.rank>=1?90:0;
- if(p0){if(S.nests.filter(n=>!n.gv).length<nestWant()&&R()<.05)newNest();
+ if(p0&&!FAMX){if(S.nests.filter(n=>!n.gv).length<nestWant()&&R()<.05)newNest();
   const most=Math.min(3,1+Math.floor((S.t-p0)/360)+Math.floor(S.rank/4));if(S.pir.length<most&&S.t>=(S.calm||0)&&R()<.015*dif("pir")*(lawOn("flotte")?.5:1))spawnPirate()}
- if(day%4===0){for(const n of S.nests)if(!n.found)n.hint=hintOf(n)}
- S.houses.forEach(h=>h.w=Math.round(h.w*(1.0022+(houseRep(h)-50)*.000025+(R()-.5)*.008)));
- S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();checkRank();yearDay();honDay();bitDay();gvDay();maDay();legendDay();houseUpDay();warDay();echoDay();famDay();if(S.fear)S.fear=Math.max(0,S.fear-.03);unsealLetters(S);taleDay();fairDay();monoDay();blockDay();hungerDay();pestDay();houseDay();htagDay();trafficDay();xDay();xPostDay()}
+ if(day%4===0&&!FAMX){for(const n of S.nests)if(!n.found)n.hint=hintOf(n)}
+ if(!FAMX)S.houses.forEach(h=>h.w=Math.round(h.w*(1.0022+(houseRep(h)-50)*.000025+(R()-.5)*.008)));
+ S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();checkRank();yearDay();honDay();bitDay();gvDay();maDay();if(!FAMX){legendDay();houseUpDay()}warDay();echoDay();famDay();if(S.fear)S.fear=Math.max(0,S.fear-.03);unsealLetters(S);taleDay();if(!FAMX)fairDay();monoDay();blockDay();if(!FAMX)hungerDay();pestDay();if(!FAMX){houseDay();htagDay();trafficDay()}xDay();xPostDay()}
 // Zeit vorrücken; liefert Meldungen, auf die der Spieler reagieren muss: {s} wartet auf Befehl, {s,p} Piratenbegegnung
 function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
  for(const s of[...S.ships])if(moving(s)&&!s.fight&&!(s.lead&&S.ships.some(x=>x.id===s.lead))){const end=move(s,d),got=end&&s.at<0&&salvage(s);if(!end)continue;if(s.at<0){if(s.chase)continue;findLogbook(s);if(!got)say(`Die ${s.name} liegt auf See vor Anker.`);out.push({s});continue}
@@ -1263,10 +1264,10 @@ function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
   if(s.route&&s.route.stops[s.route.i].t===s.at)doStop(s);else if(s.route)depart(s,s.route.stops[s.route.i].t);else{say(`Die ${s.name} ist in ${T[s.at][0]} angekommen.`);out.push({s})}}
  // Geleitzug: Folgeschiffe übernehmen Lage und Kurs des Führungsschiffs
  for(const f of S.ships)if(f.lead){const L=S.ships.find(x=>x.id===f.lead);if(!L){f.lead=null;continue}if(moving(L))f.hp=Math.max(1,f.hp-SEA_WEAR*d);Object.assign(f,{at:L.at,from:L.from,to:L.to,w:L.w,anchor:L.anchor,dist:L.dist})}
- for(const r of S.riv)if(!r.fight&&(r.at>=0||move(r,d*.6)))rival(r);
- for(const o of S.storms){o.x+=Math.cos(S.wind)*25*d;o.y+=Math.sin(S.wind)*25*d}
- for(const p of[...S.pir]){if(p.fight)continue;pirMove(p,d);if(p.cool>S.t)continue;
-  for(const r of S.riv)if(r.at<0&&r.n&&rstr(r)<pstr(p)*1.2){const q=here(r);if(Math.hypot(q[0]-p.x,q[1]-p.y)<45){r.n=0;p.cool=S.t+2;const h=S.houses[r.house||0]||pick(S.houses);h.w=Math.round(h.w*.97);if(R()<.3){sinkRival(r);if(R()<.5)say(`${p.name} hat ein Schiff von ${h.n} versenkt.`)}else{hurtRival(r,20+R()*40);if(R()<.4)say(`${p.name} hat ein Schiff von ${h.n} geplündert.`)}break}}
+ if(!FAMX){for(const r of S.riv)if(!r.fight&&(r.at>=0||move(r,d*.6)))rival(r);
+ for(const o of S.storms){o.x+=Math.cos(S.wind)*25*d;o.y+=Math.sin(S.wind)*25*d}}
+ for(const p of[...S.pir]){if(p.fight)continue;if(!FAMX){pirMove(p,d);if(p.cool>S.t)continue;
+  for(const r of S.riv)if(r.at<0&&r.n&&rstr(r)<pstr(p)*1.2){const q=here(r);if(Math.hypot(q[0]-p.x,q[1]-p.y)<45){r.n=0;p.cool=S.t+2;const h=S.houses[r.house||0]||pick(S.houses);h.w=Math.round(h.w*.97);if(R()<.3){sinkRival(r);if(R()<.5)say(`${p.name} hat ein Schiff von ${h.n} versenkt.`)}else{hurtRival(r,20+R()*40);if(R()<.4)say(`${p.name} hat ein Schiff von ${h.n} geplündert.`)}break}}}
   if(p.cool>S.t)continue;for(const s of S.ships){if(s.at>=0||s.lead||s.fight||!S.pir.includes(p))continue;const q=here(s);if(Math.hypot(q[0]-p.x,q[1]-p.y)<30){const val=sum(members(s).map(m=>sum(m.hold.map((h,g)=>h*G[g][1]))));if(p.mend||val<1500&&!p.war||!p.war&&(S.fear||0)>=60&&R()<.5||nearPort(...q,260)||strength(s)>pstr(p)*1.3||R()>(.2+.4*Math.min(1,val/8000))*dif("pir")*(safe(...q)?.5:1)){p.cool=S.t+8;break}p.cool=S.t+6;ev("ueberfall");if(s.route)autoFight(s,p);else out.push({s,p});break}}}
  for(const s of S.ships){if(!s.jolly||s.lead||s.fight||s.at>=0)continue;const q=here(s);for(const r of S.riv){if(r.at>=0||(r.cool||0)>S.t)continue;const o=here(r);if(Math.hypot(o[0]-q[0],o[1]-q[1])<34){r.cool=S.t+2;out.push({s,r});break}}}
  for(const n of S.nests)for(const s of S.ships){if(s.at>=0||s.lead||s.fight)continue;const q=here(s),l=Math.hypot(q[0]-n.x,q[1]-n.y);
@@ -2411,3 +2412,21 @@ const heir=()=>(S.fam?.kids||[]).filter(k=>kidAge(k)>=18).sort((a,b)=>a.b-b.b)[0
 function handWhy(){if(myAge()<55)return`Erst mit 55 Jahren (jetzt ${myAge()}).`;if(!heir())return"Dafür braucht es ein Kind von mindestens 18 Jahren.";return""}
 function handOver(){const w=handWhy();if(w)return w;const k=heir(),F=S.fam;F.gen=(F.gen||1)+1;F.head=k.n;F.ageOff=(F.ageOff||0)+(myAge()-kidAge(k));F.kids=F.kids.filter(x=>x!==k);const c=(S.caps||[]).find(x=>x.kin&&x.name===k.n);if(c){if(c.ship!=null)landCap?.(c);S.caps=S.caps.filter(x=>x!==c)}
  S.jokers=(S.jokers||0)+3;ev("erbe");remember("gewaehlt",HOME);return`${k.n} übernimmt das Handelshaus. Du ziehst dich aufs Altenteil zurück und gibst Rat. Die Hanse schickt 3 Meisterbriefe zur Übergabe.`}
+
+// ---------- Zwei Familien (Mehrspieler) ----------
+// Alles im Spielstand gehört einer Familie, außer der Welt (FAMW). Die gerade aktive Familie liegt direkt in S,
+// die anderen in S.fams[i]. famUse(i) tauscht. advanceAll rechnet die Welt einmal (Familie 0) und jede weitere Familie ohne Welt (FAMX).
+const FAMW=new Set(["v","world","t","nid","stock","loot","storms","pir","nests","ev","yard","tow","wide","fest","pop","sail","wind","houses","riv","laws","offers","hanse","elder","tav","tav3","capInit","trf","pirNerf","lootNext","wallInit","ylv","yup","hbuild","leg","htag","map","diff","calm","players","fams","fi","fmode","careerCityName","hunger","wst","rigs"]);
+let FAMX=false;
+function famUse(i){if(!S.fams||i==null||i===S.fi||!S.fams[i])return;const keep={};for(const k of Object.keys(S))if(!FAMW.has(k)){keep[k]=S[k];delete S[k]}
+ S.fams[S.fi]=keep;Object.assign(S,S.fams[i]);S.fams[i]=null;S.fi=i;HOME=S.home}
+// Neue Familie mit eigener Heimat, Kontor, Schiff und 10.000 Talern. Ihre Schiffe bekommen neue ids aus der gemeinsamen Zählung.
+function famNew(name,home){const old=S,h0=HOME;fresh(home);const fam={};for(const k of Object.keys(S))if(!FAMW.has(k))fam[k]=S[k];S=old;HOME=h0;
+ const ids={};for(const s of fam.ships){ids[s.id]=S.nid;s.id=S.nid++}for(const c of fam.caps||[])if(c.ship!=null)c.ship=ids[c.ship]??c.ship;
+ fam.gold=10000;fam.cash=[];fam.offers=undefined;delete fam.offers;fam.famName=name;return fam}
+function famInit(){if(S.fams)return;S.fams=[null];S.fi=0;S.fmode="zwei"}
+function famAdd(name,home){famInit();const fam=famNew(name,T[home]?home:HOME),i=S.fams.length;for(const s of fam.ships)s.pl=i;S.fams.push(fam);return i}
+const famShips=()=>S.fams?S.fams.flatMap((f,i)=>i===S.fi||!f?[]:f.ships.map(s=>Object.assign(s,{pl:s.pl??i}))):[];
+function advanceAll(d){if(!S.fams||S.fams.length<2)return advance(d);const me=S.fi,t0=S.t,out=[];
+ try{for(let i=1;i<S.fams.length;i++){famUse(i);FAMX=true;S.t=t0;out.push(...advance(d).map(e=>({...e,f:i})))}}finally{FAMX=false;S.t=t0}
+ famUse(0);out.push(...advance(d).map(e=>({...e,f:0})));famUse(me);return out}

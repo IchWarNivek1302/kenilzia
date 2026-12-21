@@ -2,9 +2,9 @@
 
 Stand: 19.12.2026. Noch nichts davon ist gebaut. Diese Datei sammelt, was wir bräuchten und in welcher Reihenfolge es Sinn ergibt.
 
-## Stand (21.12.2026): Koop zu Hause testbar
+## Stand (21.12.2026): Koop und zwei Familien zu Hause testbar
 
-**So testest du:** Auf dem PC im Projektordner `npm start`. Die Adressen für PC und Handy stehen dann im Fenster. Auf beiden Geräten diese Adresse öffnen (Handy im selben WLAN). Einer: Kontorbuch → Einstellungen → Mehrspieler → „Neues Koop-Spiel“ (oder mit dem eigenen Spielstand). Der Raum-Code erscheint, mit Knopf zum Kopieren. Der andere: Mehrspieler → Name, Raum-Code, Heimat → Beitreten.
+**So testest du:** Auf dem PC im Projektordner `npm start`. Die Adressen für PC und Handy stehen dann im Fenster. Auf beiden Geräten diese Adresse öffnen (Handy im selben WLAN). Einer: Kontorbuch → Einstellungen → Mehrspieler → Spielart wählen (zwei Familien oder Koop) → „Neues Spiel“ (oder mit dem eigenen Spielstand). Der Raum-Code erscheint, mit Knopf zum Kopieren. Der andere: Mehrspieler → Name, Raum-Code, Heimat → Beitreten.
 
 Gebaut:
 - Befehle `cmd` für alle Knöpfe (`js/befehle.js`), Vermittler in Node und für Cloudflare, Gastgeber und Gast (`js/net.js`).
@@ -14,7 +14,10 @@ Gebaut:
 - Begegnungen gehen an den, der das Schiff zuletzt losgeschickt hat (`s.pl`). Schiff und Gegner stehen still (`fight`), die Welt läuft mit 1× weiter. Selbst gesteuertes Gefecht läuft beim Spieler, Ergebnis als Befehl `gefechtEnde`.
 - Der Gastgeber speichert das Mehrspieler-Spiel getrennt (`kenilzia-mp`, „Letztes fortsetzen“), sein Einzelspiel bleibt unberührt. Der Gast speichert nichts. Nach dem Ende laden beide ihr Einzelspiel neu.
 
-Noch offen: zwei Familien (getrennte Kasse), Cloudflare einrichten, Kurznachrichten und Zeichen auf der Karte, Aufgaben für zwei.
+- Zwei Familien (`S.fmode="zwei"`): jede hat eigene Kasse (10.000 Taler), Schiffe, Kontore, Kapitäne, Karriere, Ruf und Ränge. Welt, Märkte, Piraten, Händler, Häuser und Zeit sind gemeinsam (Liste `FAMW` in `logic.js`). Die aktive Familie steht in `S`, die anderen in `S.fams[i]`; `famUse(i)` tauscht, `advanceAll` lässt jede Familie einmal am Tag rechnen, die Welt nur einmal (`FAMX`). Der Gastgeber führt Befehle des Gastes in dessen Familie aus (`mpRun`) und schickt jedem seine eigene Sicht (`mpAs`, von den anderen nur Schiffe, Name, Heimat, Kasse). Fremde Familienschiffe stehen mit Farbpunkt und Name auf der Karte. Kommt der Gast mit demselben Namen wieder, bekommt er seine Familie zurück.
+- Grenzen der zwei Familien (vorerst): Stimmung der Häuser, Bauplätze, Bürgermeister und Eldermann sind gemeinsame Welt, gelten also für beide. Fremde Familienschiffe im Hafen werden noch nicht gezeigt, nur auf See.
+
+Noch offen: Cloudflare einrichten, Kurznachrichten und Zeichen auf der Karte, Aufgaben für zwei.
 
 ## Entscheidungen (21.12.2026)
 

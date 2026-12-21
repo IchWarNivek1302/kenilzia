@@ -1170,3 +1170,17 @@ new Function("assert",src+`
  NET=null;assert(runCmd("merken",[g],1)&&S.favs.includes(g));
 `)(assert);
 ok("Befehle: Markt, Segeln, Gast schickt nur weiter");
+// Zwei Familien: eigene Kasse, Schiffe und Heimat, Welt läuft nur einmal
+new Function("assert",src+`
+ fresh(10);const g0=S.gold;const i=famAdd("Anna",3);assert.equal(i,1);assert.equal(S.fi,0);assert.equal(HOME,10);
+ const mine=S.ships[0];famUse(1);assert.equal(HOME,3);assert.equal(S.gold,10000);const her=S.ships[0];assert(her.id!==mine.id);assert(S.kon[3]&&her.at===3);
+ const t=her.at,g=T[t][3][0],st=S.stock[t][g];assert(trade(her,g,5)[0]===5);assert(S.stock[t][g]<st);const herGold=S.gold;
+ order(her,{t:(t+1)%T.length});famUse(0);assert.equal(S.gold,g0);assert(!S.ships.includes(her));
+ assert(S.stock[t][g]<st);
+ const t0=S.t;for(let k=0;k<100;k++)advanceAll(.1);assert(Math.abs(S.t-(t0+10))<1e-6);
+ assert(famShips().some(s=>s.id===her.id&&s.pl===1));
+ famUse(1);assert(S.ships[0].at>=0||moving(S.ships[0]));assert(S.gold!==herGold||S.cost===0);famUse(0);
+ const saved=JSON.parse(JSON.stringify(S));upgrade(saved);assert(S.fams[1].gold!=null&&S.fi===0);
+ assert(runCmd("kauf",[10,"s"+S.ships[0].id,T[10][3][0],3]).k===3);
+`)(assert);
+ok("Zwei Familien: eigene Kasse, Schiffe und Heimat, gemeinsame Welt und Märkte");
