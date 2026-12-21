@@ -960,8 +960,8 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 .mv3 .mr{background:none;border:0;border-left:3px solid transparent;border-radius:0;min-height:40px}.mv3 .mr:nth-child(even){background:#00000008}
 .mv3 .mr.cheap,.mv3 .mr.cheap2{background:none;border-left-color:#2f8a4b}.mv3 .mr.dear,.mv3 .mr.dear2{background:none;border-left-color:#b8452f}
 .mv3 .mr.want{background:#711c2114;color:inherit;border-left-color:#711c21}
-#sheet #body .mv3 .mr>button{border:0;border-image:none;border-radius:4px;background:#ead7b3;font-size:14px;font-weight:700}
-#sheet #body .mv3 .mr>button:disabled{background:none;color:#6b4a2a70;font-weight:400}
+#sheet #body .mv3 .mr>button{border:0;border-image:none;border-radius:4px;background:light-dark(#ead7b3,#5b4129);color:light-dark(#3a2410,#fff2d6);font-size:14px;font-weight:700;box-shadow:inset 0 0 0 1px light-dark(transparent,#a88a5c80)}
+#sheet #body .mv3 .mr>button:disabled{background:none;box-shadow:none;color:light-dark(#6b4a2a80,#f3dfb880);font-weight:400}
 .mv3 .mn{font-size:15px}.mv3 .mgh button:first-child{border-bottom:0;font-size:15px}
 #sheet #body .mv3 .mr .bord.has b{color:#c86414;font-size:15px}
 #sheet #body .mgh button:first-child{display:flex;align-items:baseline;gap:6px}#sheet #body .mgh button small{display:inline;font-size:12px}

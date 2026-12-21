@@ -76,11 +76,11 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  const bob=i=>still?0:Math.sin(now/600+i*2);
  for(const l of S.loot)if(on(l.x,l.y)&&lootSeen(l)){cx.beginPath();cx.arc(l.x,l.y,Math.max(23,13/V.z),0,7);cx.lineWidth=4/V.z;cx.strokeStyle="#422c19";cx.stroke();cx.lineWidth=2/V.z;cx.strokeStyle="#ffda54";cx.stroke();if(!picDraw(cx,"karte/meer/"+lootImg(l),l.x,l.y+10+bob(l.x)*2,l.rich?46:38))stamp(crate,l.x,l.y+bob(l.x)*2,1)}
  // Eisberge treiben auf der Stelle
- for(const[x,y,k,big]of BERGS)if(on(x,y)){const b=bob(x)*2;if(!picDraw(cx,"karte/meer/"+(k<3?"eisberg"+(k+1):"schollen"),x+b,y+(big?22:14)+b,big?66:40)){cx.fillStyle="#eef8fb";cx.beginPath();cx.arc(x,y,16,0,7);cx.fill()}}
+ for(const[x,y,k,big]of BERGS)if(on(x,y)){const b=still?0:Math.sin(now/1400+x)*.6;if(!picDraw(cx,"karte/meer/"+(k<3?"eisberg"+(k+1):"schollen"),x,y+(big?22:14)+b,big?66:40)){cx.fillStyle="#eef8fb";cx.beginPath();cx.arc(x,y,16,0,7);cx.fill()}}
  // Kartenschmuck: Robben, Vogelfelsen, Wale, Tonnen, Wracks, Fischerdörfer … (feste Plätze, nur nah)
- if(V.z>.32){DECOR??=decorInit();for(const[k,x,y,w,sea]of DECOR)if(on(x,y)){cx.globalAlpha=k==="zollturm"?.7:1;picDraw(cx,(sea?"karte/meer/":"karte/orte/")+k,x,y+(sea?bob(x)*1.5:0),w)}cx.globalAlpha=1}
+ if(V.z>.32){DECOR??=decorInit();for(const[k,x,y,w,sea]of DECOR)if(on(x,y)){cx.globalAlpha=k==="zollturm"?.7:1;picDraw(cx,(sea?"karte/meer/":"karte/orte/")+k,x,y+(sea&&!/fels|robben/.test(k)?bob(x)*1.5:0),w)}cx.globalAlpha=1}
  // Messen: bunte Zelte neben der Stadt, solange die Messe läuft
- if(V.z>.32)FAIRS.forEach((m,i)=>{if(!fairLive(i))return;const p=DECOR_FAIR[m[0]];if(p&&on(p[0],p[1]))picDraw(cx,"karte/orte/markt",p[0],p[1],52)});
+ 
  // Orte als Bild unter dem Stadtpunkt
  if(V.z>.32)T.forEach(([,x,y],i)=>{if(on(x,y))picDraw(cx,"karte/orte/"+townImg(i),x,y+12,i===HOME||T[i][5]>=6000?56:46)});
  // Wegweiser: Städte mit Aufgabenziel
@@ -242,6 +242,4 @@ function decorInit(){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/214
  sea("vogelfels",5,46,(x,y)=>coast(x,y));sea("robben",5,46,(x,y)=>coast(x,y));
  sea("walflosse",3,40,(x,y)=>openSea[(y/C|0)*NX+(x/C|0)]===1&&y<1100);sea("wal",1,56,(x,y)=>coast(x,y)&&y<900);
  [9,17,20].forEach(t=>near("ruderboot",t,20,40,75,1));
- ZOLLP=near("zollturm",SUNDT,34,50,120);
- FAIRS.forEach(f=>{const p=near("-",f[0],0,55,110);if(p){out.pop();DECOR_FAIR[f[0]]=p}});
  return out}

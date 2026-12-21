@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · kz-33
+- Markt im Dunkelmodus: Preisknöpfe dunkel mit heller Schrift, ausgegraute Preise lesbar (style.css `.mv3 .mr>button`).
+- Aufgabenbilder aus den Bildbögen (`kzBild`) mit `preserveAspectRatio="xMidYMid slice"`: Nachbarbilder schauen nicht mehr links und rechts rein.
+- Stadt: auf der Kaizeile außerhalb der Stadt keine Bäume, Felder oder Höfe mehr. Winzige Standbilder auf Höfen (Pferdewagen, Esel …) raus, nur grasende Kuh/Schaf bleiben. Laufendes Vieh bleibt im eigenen Feld (kein Verschwinden unter Nachbarfeldern). Am Kai weniger stehende Leute, zufällig gespiegelt, dazu bis zu 5 Leute, die den Kai entlanglaufen.
+- Karte: Vogelfelsen und Robbenfelsen stehen still, Eisberge wippen nur noch leicht. Zollturm am Sund und Messestand neben den Messestädten (sahen aus wie Fake-Städte) entfernt; Messen stehen weiter in Stadt und Lage.
+
 ## 21.12.2026 · kz-32
 - Seewege aus der gemalten Karte: `python3 werkzeug/wasser.py` liest `img/karte/k`, schreibt `js/wasser.js` (Wasserraster `free`, Hafenzellen `port`, Flusswege `riv`). world.js nimmt das Raster statt der SHAPES-Polygone. Städte am Fluss (St. Pauli, Remen, Kölle, Nishni, Linigarad, Dansk …) werden über den gemalten Fluss angefahren (`withRiver`), Schiffe auf dem Fluss fahren erst zurück zum Meer (`riverAt` in `plan`).
 - Schmale Durchfahrten per `KANAL` in wasser.py freigegeben: Kalmarsund.

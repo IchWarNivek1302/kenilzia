@@ -73,7 +73,7 @@ function cityPlan(t){const ck=t+"_"+(S.wide[t]||0);if(CP.has(ck))return CP.get(c
  put(a+1,WT+1,{img:"gasse/ruderboot",w:.8});
  // Umland ringsum: Felder, Wälder, Höfe; außen weiter Wiese und Meer
  P.out=[];const E=9,land2=["land/weizen","land/hof","land/schafe","land/kuehe","land/obst","land/gemuese","land/birken","land/fels","land/teich","land/holz","haus/muehle","land/hanf","land/wein","land/birken"];
- for(let i=-E;i<n+E;i++)for(let j=-E;j<WT;j++){if(i>=0&&i<n&&j>=0)continue;const q=r();if(q<.34)P.out.push([i,j,q<.2?(r()<.8?ctree(r):"land/birken"):pick2(r,land2)])}
+ for(let i=-E;i<n+E;i++)for(let j=-E;j<WT;j++){if(i>=0&&i<n&&j>=0)continue;const q=r();if(q<.34&&j!==Q)P.out.push([i,j,q<.2?(r()<.8?ctree(r):"land/birken"):pick2(r,land2)])}
  P.W=n*TW;P.H=n*TH+TOP+60;P.E=E;P.bx=[isoX(P,0,n)-TW*1.5,isoX(P,n,0)+TW*1.5];P.by=[isoY(P,0,0)-TW*1.6,isoY(P,n,n)+TH];CP.set(ck,P);return P}
 const pick2=(r,a)=>a[Math.floor(r()*a.length)];
 
@@ -200,9 +200,15 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
   add(i,j,`<g class="istroll" style="--d:${3+r()*2}s;--dx:${dx}px;--dy:${dy}px"><g class="fw">${one(d)}</g><g class="bw">${one(3-d)}</g></g>`,dir>0?.6:-.4)}
  // Leute bei der Arbeit: am Markt und am Kai, dazu Tiere
  for(let k=0;k<Math.min(8,pav.length/6);k++){const[i,j]=pk(pav),x=X(i,j)+(r()-.5)*30,y=Y(i,j)+TH*.3;add(i,j,idle(im("arbeit/"+pk(["stand","prediger","laute","handschlag","besen","reifen","trinker","wache","bank","waesche"]),x,y,40,62)),.25)}
- for(let k=0;k<Math.min(9,kai.length/2);k++){const[i,j]=pk(kai),x=X(i,j)+(r()-.5)*30,y=Y(i,j)+TH*.3;add(i,j,idle(im(pk(["hafen/kapitaen","hafen/steuermann","hafen/schiffsjunge","hafen/koch","hafen/seebaer","hafen/schreiber","hafen/traeger","hafen/fischfrau","hafen/winker","hafen/hafenmeister","hafen/truhe","arbeit/fass","arbeit/kiste","arbeit/netz","arbeit/seil","arbeit/fisch","arbeit/karre"]),x,y,40,62)),.25)}
+ // am Kai: einige stehen (in beide Richtungen gedreht), andere laufen den Kai entlang
+ const flip=(h,x)=>r()<.5?`<g transform="translate(${2*x} 0) scale(-1 1)">${h}</g>`:h;
+ for(let k=0;k<Math.min(6,kai.length/3);k++){const[i,j]=pk(kai),x=X(i,j)+(r()-.5)*30,y=Y(i,j)+TH*.3;add(i,j,idle(flip(im(pk(["hafen/kapitaen","hafen/steuermann","hafen/schiffsjunge","hafen/koch","hafen/seebaer","hafen/schreiber","hafen/traeger","hafen/fischfrau","hafen/winker","hafen/hafenmeister","hafen/truhe","arbeit/fass","arbeit/kiste","arbeit/netz","arbeit/seil","arbeit/fisch","arbeit/karre"]),x,y,40,62),x)),.25)}
+ const onKai=(i,j)=>{const c=g[i]?.[j];return c&&!c.o&&c.k==="kai"},kways=[];for(const[i,j]of kai)for(const dir of[1,-1])if(onKai(i+dir,j)&&onKai(i+2*dir,j))kways.push([i,j,dir]);
+ for(let k=0;k<Math.min(5,kways.length/3);k++){const[i,j,dir]=pk(kways),x=X(i,j),y=Y(i,j)+TH*.2,dx=dir*TW/2*(1+r()),dy=dir*TH/2*(1+r()),f=pk(WALKERS),d=dx>0?0:3,T0=r()*.9,
+   one=q=>[0,1,2,3].map(s=>im(`lauf/${f}_${q}_${s}`,x,y,30,58,` class="lf" style="animation-delay:-${((4-s)*.225+T0).toFixed(3)}s"`)).join("");
+  add(i,j,`<g class="istroll" style="--d:${4+r()*3}s;--dx:${dx}px;--dy:${dy}px"><g class="fw">${one(d)}</g><g class="bw">${one(3-d)}</g></g>`,dir>0?.6:-.4)}
  for(let k=0;k<Math.min(6,pav.length/8);k++){const[i,j]=pk(pav),x=X(i,j)+(r()-.5)*40,y=Y(i,j)+TH*.35;add(i,j,idle(im(pk(["tiere/hund","tiere/hund_sitz","tiere/katze","tiere/katze_sitz","tiere/huhn","tiere/hahn","voegel/taube","voegel/taube_pick"]),x,y,22,22)),.2)}
- for(const[i,j,img]of P.out)if(/schafe|kuehe|hof|weizen|gemuese/.test(img)&&r()<.6){const x=X(i,j)+(r()-.5)*TW*.8,y=Y(i,j)+TH*(.7+r()*.3);add(i,j+.6,idle(im(pk(img.includes("schafe")?["tiere/schaf","tiere/schaf_grast"]:img.includes("kuehe")?["tiere/kuh","tiere/kuh_grast"]:["tiere/pferd","tiere/schwein","tiere/ziege","tiere/huhn","tiere/esel","tiere/pferdewagen","tiere/hund"]),x,y,30,30)),.6)}
+ for(const[i,j,img]of P.out)if(/schafe|kuehe/.test(img)&&r()<.5){const x=X(i,j)+(r()-.5)*TW*.4,y=Y(i,j)+TH*(.25+r()*.2);add(i,j,idle(im(pk(img.includes("schafe")?["tiere/schaf_grast"]:["tiere/kuh_grast"]),x,y,30,30)),.9)}
  // Möwen ziehen übers Wasser, Schwäne und Enten schwimmen, Möwen sitzen am Kai
  for(let k=0;k<5;k++){const x=r()*P.W,y=Y(0,P.WT)+r()*220-60;L.push([999,`<g class="gull" style="--d:${10+r()*8}s;animation-delay:${-r()*10}s"><g class="flap" style="animation-delay:-${r().toFixed(2)}s"><g class="f1">${im("voegel/m1",x,y,34,26)}</g><g class="f2">${im("voegel/m3",x,y,34,26)}</g></g></g>`])}
  for(let k=0;k<3;k++){const i=P.a+r()*(P.b-P.a),j=P.WT+2.6+r(),x=X(i,j),y=Y(i,j);L.push([0,`<g class="swim">${im(r()<.5?"voegel/schwan":"voegel/ente",x,y,r()<.5?30:22,26)}</g>`])}
@@ -215,7 +221,7 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  const wild=snowy()?["elch","ren","wolf","hirsch","reh","fuchs","hase","keiler"]:["elch","wolf","keiler","hirsch","reh","reh","fuchs","fuchs","hase","hase","baer"];let nw=0;
  for(const[i,j,img]of P.out){const farm=/schafe|kuehe|hof|weizen|gemuese/.test(img),wood=/^baum\/|birken|holz|fels/.test(img);if(!(farm&&r()<.45)&&!(wood&&nw<6&&r()<.12))continue;
   const a=farm?(img.includes("schafe")?"schaf":img.includes("kuehe")?"kuh":pk(["pferd","esel","ziege","schwein","schwein","huhn","hahn","kuh","schaf"])):wild[Math.floor(r()*wild.length)];if(!farm)nw++;
-  const dir=r()<.5?1:-1,ax=r()<.5,f=farm?.3+r()*.2:.6+r()*.6,x=X(i,j)+(r()-.5)*TW*.5,y=Y(i,j)+TH*(.65+r()*.3);add(i,j+.6,faWalk(a,x,y,dir*(ax?TW:-TW)/2*f,dir*TH/2*f,farm?4+r()*4:3+r()*3),.6)}
+  const dir=r()<.5?1:-1,ax=r()<.5,f=farm?.15+r()*.1:.6+r()*.6,x=X(i,j)+(r()-.5)*TW*(farm?.25:.5),y=Y(i,j)+TH*(farm?.1+r()*.15:.65+r()*.3);add(i,j+(farm?.3:.6),faWalk(a,x,y,dir*(ax?TW:-TW)/2*f,dir*TH/2*f,farm?4+r()*4:3+r()*3),.6)}
  L.sort((p,q)=>p[0]-q[0]);s+=L.map(x=>x[1]).join("");
  if(banned(t))s+=`<rect x="-2000" y="-2000" width="${P.W+4000}" height="${P.H+4000}" fill="#3a0a0a55"/>`+pin(P.W/2,TOP,"Du bist hier geächtet!","site");
  s+=pinLayer;pinLayer=null;return s}
