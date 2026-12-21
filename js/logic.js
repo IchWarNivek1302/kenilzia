@@ -918,10 +918,18 @@ function addDrift(l,quest=false){
  if(!quest)S.lootNext=S.t+DRIFT_WAIT;
  return true
 }
-function drift(rich=false,quest=false){if(!quest&&!driftReady(rich))return false;if(rich&&S.nests.length&&(R()<.5||!BERGS.length)){for(let k=0;k<60;k++){const n=pick(S.nests),a=R()*6.283,d=80+R()*150,x=n.x+Math.cos(a)*d,y=n.y+Math.sin(a)*d;if(!isFree([x,y])||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);return addDrift({x,y,g,n:Math.max(1,Math.round((1500+R()*2500)/G[g][1])),rich:true,nest:true},quest)}return}
- if(rich&&BERGS.length){for(let k=0;k<60;k++){const b=pick(BERGS),a=R()*6.283,d=60+R()*90,x=b[0]+Math.cos(a)*d,y=b[1]+Math.sin(a)*d;if(!isFree([x,y])||!openSea[(y/C|0)*NX+(x/C|0)]||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);return addDrift({x,y,g,n:Math.max(1,Math.round((2000+R()*3000)/G[g][1])),rich:true},quest)}return}
+function drift(rich=false,quest=false){if(!quest&&!driftReady(rich))return false;if(rich&&S.nests.length&&(R()<.5||!BERGS.length)){for(let k=0;k<60;k++){const n=pick(S.nests),a=R()*6.283,d=80+R()*150,x=n.x+Math.cos(a)*d,y=n.y+Math.sin(a)*d;if(!isFree([x,y])||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);return addDrift(lootScale({x,y,g,n:Math.max(1,Math.round((1500+R()*2500)/G[g][1])),rich:true,nest:true}),quest)}return}
+ if(rich&&BERGS.length){for(let k=0;k<60;k++){const b=pick(BERGS),a=R()*6.283,d=60+R()*90,x=b[0]+Math.cos(a)*d,y=b[1]+Math.sin(a)*d;if(!isFree([x,y])||!openSea[(y/C|0)*NX+(x/C|0)]||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);return addDrift(lootScale({x,y,g,n:Math.max(1,Math.round((2000+R()*3000)/G[g][1])),rich:true}),quest)}return}
  const spot=driftSpot(R()<.8);if(!spot)return;
- const [x,y]=spot;const g=pick(G.map((o,i)=>o[1]>=40?i:-1).filter(i=>i>=0));return addDrift({x,y,g,n:Math.max(2,Math.round((900+R()*2200)/G[g][1]))},quest)}
+ const [x,y]=spot;const g=pick(G.map((o,i)=>o[1]>=40?i:-1).filter(i=>i>=0));return addDrift(lootScale({x,y,g,n:Math.max(2,Math.round((900+R()*2200)/G[g][1]))}),quest)}
+// Treibgut wächst mit dem Vermögen: bis 100.000 bleibt es klein, dann etwa 7.500, ab 500.000 etwa 50.000,
+// ab 1 Mio etwa 80.000, ab 5 Mio etwa 150.000, ab 10 Mio etwa 300.000 (Schatz das Anderthalbfache), jeweils ±20 %.
+const LOOTV=[[1e5,7500],[5e5,5e4],[1e6,8e4],[5e6,15e4],[1e7,3e5]];
+function lootWorth(w=worth()){if(w<LOOTV[0][0])return 0;if(w>=1e7)return 3e5;const i=LOOTV.findIndex(p=>p[0]>w)-1,[a,va]=LOOTV[i],[b,vb]=LOOTV[i+1];return va+(vb-va)*Math.log(w/a)/Math.log(b/a)}
+function lootScale(l){const v=lootWorth();if(!v)return l;const want=v*(l.rich?1.5:1)*(.8+R()*.4);
+ // teure Ware, damit es nicht tausende Fässer werden
+ const ok=G.map((o,i)=>i).filter(i=>want/G[i][1]<=120),g=ok.length?pick(ok):G.map((o,i)=>i).sort((a,b)=>G[b][1]-G[a][1])[0];
+ return{...l,g,n:Math.max(1,Math.round(want/G[g][1]))}}
 // Nachbarhäfen liefern typische Fahrwasser, auch bevor die ersten Händler ablegen.
 let lootLanes;
 function driftSpot(hidden){
