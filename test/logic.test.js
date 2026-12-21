@@ -762,7 +762,7 @@ ok("Verborgene Geschichten, Fortschritt, Einmalzahlung und Reiseplanung");
  fresh();let sheet=false,dirty=false,mark=null,cur=0,speed=0,mode="",view=-1,tab="";
  let stored=null;const localStorage={getItem:()=>stored,setItem:(key,v)=>{assert.equal(key,"bk-schnellreise");stored=v}};
  let timer,entered=-1;const setTimeout=fn=>timer=fn,clearTimeout=()=>{},enterTown=t=>entered=t;
- const ship=()=>S.ships[cur],V={x:0,y:0,w:360,h:760,z:1},cv={addEventListener(){},setPointerCapture(){}},$=()=>({}),tip=()=>{},draw=()=>{},save=()=>{},learned=()=>{},toast=()=>{},sfx=()=>{},setSpeed=v=>speed=v,trip=()=>"",portHits=[],labHits=[],townHit=()=>-1,spots=()=>[],seaAt=(x,y)=>world(x,y);
+ const ship=()=>S.ships[cur],V={x:0,y:0,w:360,h:760,z:1},cv={addEventListener(){},setPointerCapture(){}},$=()=>({}),tip=()=>{},draw=()=>{},save=()=>{},learned=()=>{},toast=()=>{},sfx=()=>{},setSpeed=v=>speed=v,trip=()=>"",portHits=[],famHits=[],labHits=[],townHit=()=>-1,spots=()=>[],seaAt=(x,y)=>world(x,y);
  S.pir=[];S.riv=[];
  `+map.slice(map.indexOf("const wide="),map.indexOf("// Liegt ein Schiff"))+
  ctl.slice(ctl.indexOf("const HOLD="),ctl.indexOf("const rivName="))+
@@ -1214,3 +1214,14 @@ new Function("assert",src+`
  for(let i=0;i<200;i++)advanceAll(.5);famUse(1);famUse(0);
 `)(assert);
 ok("Zwei Familien: eigene Stimmung der Häuser, belegte Bauplätze, Ämter nur einmal, Hansetag zählt beide");
+// Zwei Familien: Partnerschaft und Frieden brauchen beide, Überfall nur im Krieg und unter Piratenflagge
+new Function("assert",src+`
+ fresh(10);S.famName="Kevin";famAdd("Anna",3);assert.equal(pactOf(1).st,"neutral");
+ assert(/geschickt/.test(pactAct(1,"partner")));assert.equal(pactOf(1).st,"neutral");famUse(1);assert(/geschlossen/.test(pactAct(0,"partner")));famUse(0);assert.equal(pactOf(1).st,"partner");
+ assert(/lösen/.test(pactAct(1,"krieg")));pactAct(1,"loesen");assert(/Krieg/.test(pactAct(1,"krieg")));
+ const s=S.ships[0],t=famTarget(1,S.fams[1].ships[0].id);s.at=-1;s.from=s.to=0;s.dist=0;s.anchor=[T[5][1],T[5][2]];t.at=-1;t.anchor=[T[5][1]+5,T[5][2]];
+ assert(/Piratenflagge/.test(famAttackWhy(s,1,t)));s.jolly=true;s.arms[0]=Math.max(s.arms[0],4);s.guns=sum(s.arms);t.hold[0]=50;t.paid[0]=500;
+ assert.equal(famAttackWhy(s,1,t),"");const r=famAttack(s.id,1,t.id);assert(/überfällt|wehrt/.test(r));assert(S.fnote.some(n=>n.f===1));
+ famUse(1);assert(S.log.some(l=>/Überfall|überfällt/.test(l[1])));pactAct(0,"frieden");famUse(0);pactAct(1,"frieden");assert.equal(pactOf(1).st,"neutral");
+`)(assert);
+ok("Zwei Familien: Partnerschaft, Krieg, Frieden und Überfall unter Piratenflagge");

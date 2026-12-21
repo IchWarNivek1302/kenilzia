@@ -2426,7 +2426,7 @@ function handOver(){const w=handWhy();if(w)return w;const k=heir(),F=S.fam;F.gen
 // ---------- Zwei Familien (Mehrspieler) ----------
 // Alles im Spielstand gehört einer Familie, außer der Welt (FAMW). Die gerade aktive Familie liegt direkt in S,
 // die anderen in S.fams[i]. famUse(i) tauscht. advanceAll rechnet die Welt einmal (Familie 0) und jede weitere Familie ohne Welt (FAMX).
-const FAMW=new Set(["v","world","t","nid","stock","loot","storms","pir","nests","ev","yard","tow","wide","fest","pop","sail","wind","houses","riv","laws","offers","hanse","elder","tav","tav3","capInit","trf","pirNerf","lootNext","wallInit","ylv","yup","hbuild","leg","htag","map","diff","calm","players","fams","fi","fmode","careerCityName","hunger","wst","rigs"]);
+const FAMW=new Set(["v","world","t","nid","stock","loot","storms","pir","nests","ev","yard","tow","wide","fest","pop","sail","wind","houses","riv","laws","offers","hanse","elder","tav","tav3","capInit","trf","pirNerf","lootNext","wallInit","ylv","yup","hbuild","leg","htag","map","diff","calm","players","fams","fi","fmode","careerCityName","hunger","wst","rigs","pact","fnote"]);
 let FAMX=false;
 // In der Welt liegen auch Teile, die je Familie verschieden sind: Stimmung der Häuser (HREL), Eldermann (me, vote, since), eigene Stimmen am Hansetag.
 const HREL=["mood","ally","feud","gift"];
@@ -2439,6 +2439,31 @@ function famUse(i){if(!S.fams||i==null||i===S.fi||!S.fams[i]||S.fams[i].lite)ret
 // Die anderen Familien (vollständig, nur beim Gastgeber; beim Gast nur Schiffe, Bauplätze und Ämter: lite)
 const famOthers=()=>S.fams?S.fams.filter((f,i)=>f&&i!==S.fi):[];
 function famEach(fn){if(!S.fams)return;const me=S.fi;for(let i=0;i<S.fams.length;i++){if(i===me||!S.fams[i]||S.fams[i].lite)continue;famUse(i);try{fn(i)}finally{famUse(me)}}}
+// Beziehung zwischen Familien (S.pact, Schlüssel "0-1"): neutral, partner, krieg. Angebote (Partnerschaft, Frieden) braucht beide Seiten.
+const pk=(a,b)=>Math.min(a,b)+"-"+Math.max(a,b),pactOf=f=>S.pact?.[pk(S.fi||0,f)]||{st:"neutral"};
+const famNameOf=f=>f===(S.fi||0)?S.famName:S.fams?.[f]?.famName||"andere Familie";
+// Meldung an eine andere Familie (der Gastgeber verteilt S.fnote, net.js)
+function famNote(f,text){(S.fnote??=[]).push({f,text})}
+function pactAct(f,act){const me=S.fi||0;if(!S.fams?.[f]||f===me)return"Diese Familie gibt es nicht.";S.pact??={};const p=S.pact[pk(me,f)]??={st:"neutral"},them=famNameOf(f),us=S.famName||"Eine Familie";
+ if(act==="partner"){if(p.st!=="neutral")return"Nur, solange ihr weder Partner noch im Krieg seid.";if(p.ask?.k==="partner"&&p.ask.from===f){p.st="partner";delete p.ask;say(`Partnerschaft mit ${them} geschlossen.`);famNote(f,`${us} nimmt die Partnerschaft an.`);return"Partnerschaft geschlossen."}
+  p.ask={k:"partner",from:me};famNote(f,`${us} bietet dir eine Partnerschaft an. Annehmen im Mehrspieler-Fenster.`);return`Angebot an ${them} geschickt.`}
+ if(act==="loesen"){if(p.st!=="partner")return"Ihr seid keine Partner.";p.st="neutral";delete p.ask;famNote(f,`${us} löst die Partnerschaft.`);return"Partnerschaft gelöst."}
+ if(act==="krieg"){if(p.st!=="neutral")return p.st==="partner"?"Erst die Partnerschaft lösen.":"Ihr seid schon im Krieg.";p.st="krieg";p.since=S.t;delete p.ask;say(`Krieg mit ${them}.`);famNote(f,`${us} erklärt dir den Krieg! Unter Piratenflagge dürfen sich eure Schiffe jetzt angreifen.`);return`Krieg mit ${them}. Angreifen geht unter Piratenflagge.`}
+ if(act==="frieden"){if(p.st!=="krieg")return"Ihr seid nicht im Krieg.";if(p.ask?.k==="frieden"&&p.ask.from===f){p.st="neutral";delete p.ask;say(`Frieden mit ${them}.`);famNote(f,`${us} nimmt den Frieden an.`);return"Frieden geschlossen."}
+  p.ask={k:"frieden",from:me};famNote(f,`${us} bietet Frieden an. Annehmen im Mehrspieler-Fenster.`);return`Friedensangebot an ${them} geschickt.`}
+ return"Geht nicht."}
+// Überfall auf ein Schiff einer anderen Familie: nur im Krieg, unter Piratenflagge, in Sichtweite, auf See. Schnellkampf.
+const famTarget=(f,id)=>S.fams?.[f]?.ships?.find(v=>v.id===id);
+function famAttackWhy(s,f,t){if(!s||!t)return"Kein Schiff.";if(pactOf(f).st!=="krieg")return"Angreifen nur im Krieg mit dieser Familie.";if(s.at>=0||t.at>=0||t.away)return"Nur auf See.";if(t.fight)return"Das Schiff ist schon in einem Gefecht.";
+ if(!s.jolly)return"Nur unter Piratenflagge (Schiffsblatt).";if(!(s.guns||s.arms?.some(x=>x)))return`Die ${s.name} hat keine Geschütze.`;const a=here(s),b=here(t);if(Math.hypot(a[0]-b[0],a[1]-b[1])>seeR(s))return"Zu weit weg: fahr in Sichtweite heran.";return""}
+function famAttack(sid,f,tid){const s=shipOfId(sid),t=famTarget(f,tid),w=famAttackWhy(s,f,t);if(w)return w;const me=S.fi,us=S.famName||"Eine Familie",a=fleetStr(s);let b=0,take=[],tn=t.name;
+ famUse(f);try{b=fleetStr(t)}finally{famUse(me)}const win=R()<winChance(a,b);
+ famUse(f);try{const ms=members(t);if(win){for(const m of ms){m.hp=Math.max(5,m.hp-(10+R()*15));m.hold.forEach((n,g)=>{const k=Math.floor(n*.4);if(!k)return;m.paid[g]-=m.paid[g]*k/n;m.hold[g]-=k;take.push([g,k])})}
+   say(`Die ${s.name} von ${us} überfällt deine ${tn} und raubt Ladung.`)}else{for(const m of ms)m.hp=Math.max(5,m.hp-(3+R()*5));say(`Deine ${tn} wehrt einen Überfall der ${s.name} von ${us} ab.`)}}finally{famUse(me)}
+ const mine=members(s);let got=0;for(const[g,k]of take){let n=k;for(const m of mine){const x=Math.min(n,fits(m,g));m.hold[g]+=x;n-=x;got+=x}}
+ for(const m of mine)m.hp=Math.max(5,m.hp-(win?5+R()*7:15+R()*15));
+ const txt=win?`Die ${s.name} überfällt die ${tn}${got?` und erbeutet ${got} Fass`:""}.`:`Die ${tn} wehrt sich, die ${s.name} muss abdrehen.`;say(txt);
+ famNote(f,win?`Überfall! Die ${s.name} von ${us} hat deine ${tn} geplündert.`:`Deine ${tn} hat einen Überfall von ${us} abgewehrt.`);return txt}
 const otherMayor=t=>famOthers().find(f=>f.mayor?.includes(t)),lotTaken=(t,j)=>famOthers().some(f=>f.lots?.[t]?.[j]);
 // Neue Familie mit eigener Heimat, Kontor, Schiff und 10.000 Talern. Ihre Schiffe bekommen neue ids aus der gemeinsamen Zählung.
 function famNew(name,home){const old=S,h0=HOME;fresh(home);const fam={};for(const k of Object.keys(S))if(!FAMW.has(k))fam[k]=S[k];S=old;HOME=h0;

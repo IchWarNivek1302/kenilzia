@@ -72,6 +72,7 @@ const mpPeer=pl=>[...MP.peers.entries()].find(([,p])=>p.pl===pl)?.[0];
 
 // Gastgeber: jede Viertelsekunde Änderungen schicken, alle 5 Sekunden alles
 function mpPump(){if(!MP.on||!MP.host||MP.ws?.readyState!==1)return;const now=Date.now();
+ if(S.fnote?.length){for(const n of S.fnote){if(n.f===MP.pl)toast(n.text);else{const id=mpPeer(n.f);if(id)mpSend({an:id,typ:"meld",text:n.text})}}S.fnote=[]}
  if(MP.peers.size){const full=now-MP.full>5000;if(full)MP.full=now;for(const[id,p]of MP.peers)mpTo(id,p,full)}
  if(now-MP.tick>1000){MP.tick=now;mpTakt()}}
 setInterval(mpPump,250);
@@ -146,14 +147,24 @@ function mpBar(){let b=$("mpbar");if(!MP.on){if(b)b.hidden=true;return}
 function mpMark(cx,v,p){if(!MP.on||v.pl==null||!S.players)return;const c=MPCOL[v.pl%4];cx.save();cx.fillStyle=c;cx.strokeStyle="#0008";cx.lineWidth=3;cx.font="bold 13px sans-serif";cx.textAlign="center";
  const t=v.pl===MP.pl?"":S.players[v.pl]?.name||"";cx.beginPath();cx.arc(p.x,p.y-30,4,0,7);cx.fill();if(t){cx.strokeText(t,p.x,p.y-38);cx.fillText(t,p.x,p.y-38)}cx.restore()}
 
+// Schiffe anderer Familien: kleiner, halb durchsichtiger Punkt in ihrer Farbe; bei Partnern dazu klein der Name
+function famMark(cx,v,p){const c=MPCOL[v.pl%4];cx.save();cx.globalAlpha=.8;cx.fillStyle=c;cx.strokeStyle="#0009";cx.lineWidth=1.5;cx.beginPath();cx.arc(p.x,p.y-28,3.5,0,7);cx.fill();cx.stroke();
+ if(pactOf(v.pl).st==="partner"){const t=S.fams?.[v.pl]?.famName||"";cx.font="600 11px sans-serif";cx.textAlign="center";cx.lineWidth=3;cx.strokeStyle="#0008";cx.strokeText(t,p.x,p.y-35);cx.fillStyle="#fff";cx.fillText(t,p.x,p.y-35)}cx.restore()}
 function mpStatus(t){const e=$("mpst");if(e)e.textContent=t;else if(t)toast(t)}
 // Fenster: eröffnen oder beitreten
+// Beziehung zu den anderen Familien: Partnerschaft (sieht Namen und Heimat), Krieg (Überfall unter Piratenflagge), Frieden
+function famPactHtml(){if(!S.fams)return"";const me=S.fi||0;return S.fams.map((f,i)=>{if(!f||i===me)return"";const p=pactOf(i),ask=p.ask&&p.ask.from!==me?p.ask.k:null,mine=p.ask&&p.ask.from===me,b=(act,t,cls="")=>`<button class="${cls}" data-pakt="${i}:${act}">${t}</button>`;
+ const st=p.st==="partner"?`Partner · Heimat ${T[f.home]?.[0]||"?"}`:p.st==="krieg"?"Krieg":"Neutral";
+ const btn=p.st==="neutral"?(ask==="partner"?b("partner","Partnerschaft annehmen","go"):mine?"<small>Angebot gemacht</small>":b("partner","Partnerschaft anbieten"))+b("krieg","Krieg erklären","danger")
+  :p.st==="partner"?b("loesen","Partnerschaft lösen"):ask==="frieden"?b("frieden","Frieden annehmen","go"):mine?"<small>Frieden angeboten</small>":b("frieden","Frieden anbieten");
+ return`<h3>${f.famName||"Andere Familie"}</h3><p>${st}</p><div class="row">${btn}</div>`}).join("")}
 function mpBox(){let d=$("mpd");if(!d){d=document.createElement("dialog");d.id="mpd";document.body.append(d)}
  let nm="";try{nm=localStorage.getItem("kz-mp-name")||""}catch{}
  const homes=T.map(([n],i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([n,i])=>`<option value="${i}" ${i===HOME?"selected":""}>${n}</option>`).join("");
  let hasMp=false;try{hasMp=!!localStorage.getItem("kenilzia-mp")}catch{}
  d.innerHTML=MP.on?`<h2>Mehrspieler</h2><p>Raum <b class="mpcode">${MP.room}</b> · ${MP.host?"Du bist Gastgeber.":"Du bist Gast."}</p><p>${[...(MP.host?MP.peers.values():[])].map(p=>p.name).join(", ")||""}</p>
-  <label class="ph"><input type="checkbox" id="mpfollow" ${mpFollow()?"checked":""}> Mitspieler darf mich beschleunigen</label>
+${famPactHtml()}
+  <label class="ph" style="display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="mpfollow" ${mpFollow()?"checked":""}> Mitspieler darf mich beschleunigen</label>
   <p id="mpst"></p><div class="row"><button class="danger" id="mpend">Mehrspieler beenden</button><button id="mpok">Schließen</button></div>`
  :`<h2>Mehrspieler</h2><p>Zu zweit in derselben Welt. Einer ist Gastgeber und rechnet die Welt, der andere tritt mit dem Raum-Code bei.</p>
   <label class="ph">Dein Name <input id="mpname" maxlength="24" value="${nm}" style="width:100%"></label>
@@ -166,7 +177,7 @@ function mpBox(){let d=$("mpd");if(!d){d=document.createElement("dialog");d.id="
   <label class="homepick">Deine Heimat <select id="mphome">${homes}</select></label><div class="row"><button class="go" id="mpjoin">Beitreten</button><button id="mpok">Abbrechen</button></div><p id="mpst"></p>`;
  if(!d.open)d.showModal();
  $("mpok").onclick=()=>d.close();
- if(MP.on){$("mpfollow").onchange=e=>{try{localStorage.setItem("kz-mitgehen",e.target.checked?"1":"0")}catch{}mpSend({typ:"aktiv",follow:e.target.checked})};$("mpend").onclick=()=>{d.close();if(MP.host)toast("Mehrspieler beendet. Das Spiel liegt unter „Letztes fortsetzen“.");mpClose()};return}
+ if(MP.on){d.querySelectorAll("[data-pakt]").forEach(x=>x.onclick=()=>{const[f,act]=x.dataset.pakt.split(":");const go=()=>cmd("pakt",[+f,act],r=>{toast(r);save();draw(true);mpBox()});act==="krieg"?askBox("Wirklich Krieg erklären? Dann dürft ihr euch unter Piratenflagge überfallen.",go):go()});$("mpfollow").onchange=e=>{try{localStorage.setItem("kz-mitgehen",e.target.checked?"1":"0")}catch{}mpSend({typ:"aktiv",follow:e.target.checked})};$("mpend").onclick=()=>{d.close();if(MP.host)toast("Mehrspieler beendet. Das Spiel liegt unter „Letztes fortsetzen“.");mpClose()};return}
  const who=()=>($("mpname").value.trim()||"Spieler").slice(0,24),url=()=>$("mpurl").value.trim();
  const host=(prep,mode)=>{const code=mpCode();MP.on=true;MP.host=true;prep();MP.mode=mode??S.fmode??"koop";if(MP.mode==="zwei")famInit();mpOpen(true,url(),code,who());save();draw(true);
   d.innerHTML=`<h2>Raum-Code</h2><p class="mpcode">${code}</p><div class="row"><button id="mpcopy">Code kopieren</button></div><p>Sag deinem Mitspieler diesen Code. Er öffnet Kenilzia, wählt Mehrspieler → Beitreten und gibt ihn ein.</p><p id="mpst">Verbinde …</p><div class="row"><button id="mpok">Schließen</button></div>`;$("mpok").onclick=()=>d.close();$("mpcopy").onclick=()=>navigator.clipboard?.writeText(code).then(()=>toast("Code kopiert."),()=>toast("Bitte den Code markieren und kopieren."))};

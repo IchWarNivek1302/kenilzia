@@ -92,6 +92,8 @@ const CMD={
  kapEntlassen(cid){const c=capById(cid);if(!c)return false;fireCap(c);return true},
  kapLehre(cid,i,t){const c=capById(cid);return!!(c&&train(c,i,t))},
  // Mehrspieler: neuer Mitspieler im Koop mit eigener Heimat, Kontor und Schiff
+ pakt(f,act){return pactAct(f,act)},
+ famAngriff(sid,f,tid){return famAttack(sid,f,tid)},
  mitspieler(pl,name,home){S.players??={};if(S.players[pl])return false;home=T[home]?home:HOME;S.players[pl]={name:String(name).slice(0,24),home};
   const s=newShip(0,home);s.crew=7;s.pl=pl;S.ships.push(s);if(!S.kon[home])S.kon[home]=newKontor(home);see(home);
   say(`${S.players[pl].name} beginnt in ${T[home][0]} mit der ${s.name}.`);return true},

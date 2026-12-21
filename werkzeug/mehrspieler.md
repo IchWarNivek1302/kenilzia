@@ -16,7 +16,9 @@ Gebaut:
 
 - Zwei Familien (`S.fmode="zwei"`): jede hat eigene Kasse (10.000 Taler), Schiffe, Kontore, Kapitäne, Karriere, Ruf und Ränge. Welt, Märkte, Piraten, Händler, Häuser und Zeit sind gemeinsam (Liste `FAMW` in `logic.js`). Die aktive Familie steht in `S`, die anderen in `S.fams[i]`; `famUse(i)` tauscht, `advanceAll` lässt jede Familie einmal am Tag rechnen, die Welt nur einmal (`FAMX`). Der Gastgeber führt Befehle des Gastes in dessen Familie aus (`mpRun`) und schickt jedem seine eigene Sicht (`mpAs`, von den anderen nur Schiffe, Name, Heimat, Kasse). Fremde Familienschiffe stehen mit Farbpunkt und Name auf der Karte. Kommt der Gast mit demselben Namen wieder, bekommt er seine Familie zurück.
 - Die andere Familie ist für dich ein Handelshaus wie die NPC-Häuser: ihre Schiffe sehen aus wie fremde Händler (`famShipBox`, ohne Angriff), ihre Kasse siehst du nicht. Stimmung der Häuser, Bündnis und Fehde gelten je Familie (`HREL`, getauscht in `famUse`). Bauplätze der anderen sind belegt (`lotTaken`), Bürgermeister nur einer je Stadt (`otherMayor`), Eldermann nur einer (`S.elder.who`), am Hansetag zählen die Stimmen aller Familien (`famVotes`/`tally`, bei Streit um eine Stadt stimmt sie selbst).
-- Offen: Angriff auf Schiffe der anderen Familie (Spieler gegen Spieler), Schiffe der anderen im Hafen zeigen.
+- Kennzeichen: Schiffe anderer Familien sehen aus wie fremde Händler, mit kleinem halb durchsichtigem Punkt in ihrer Farbe (`famMark`); im Hafen links vom Punkt mit Ring in ihrer Farbe (`famHits`).
+- Beziehung `S.pact` (`pactOf`, `pactAct`, Befehl `pakt`, Knöpfe im Mehrspieler-Fenster): neutral, Partner (beide müssen zustimmen; dann Name am Schiff, Heimat im Kasten und gestrichelter Ring um ihre Heimat), Krieg (einseitig erklärt; Frieden braucht beide). Überfall `famAttack` (Befehl `famAngriff`): nur im Krieg, unter Piratenflagge, auf See, in Sichtweite; Schnellkampf, Sieger raubt 40 % der Ladung. Meldungen an die andere Familie über `famNote`/`S.fnote`.
+- Offen: Überfall als selbst gesteuertes Seegefecht.
 
 Noch offen: Cloudflare einrichten, Kurznachrichten und Zeichen auf der Karte, Aufgaben für zwei.
 
