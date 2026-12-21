@@ -89,7 +89,7 @@ function mpHostMsg(o){const p=MP.peers.get(o.von);
  if(o.typ==="komme"){let pl;
   if(S.fams){pl=S.fams.findIndex((f,i)=>i&&f?.famName===o.name);if(pl<0){pl=famAdd(o.name,o.home??HOME);mpRun(pl,()=>{carJoin();carSkip()})}S.players??={};S.players[pl]={name:o.name,home:S.fams[pl].home}}
   else{pl=Object.entries(S.players||{}).find(([,x])=>x.name===o.name)?.[0];pl=pl!=null?+pl:Math.max(0,...Object.keys(S.players||{}).map(Number),...[...MP.peers.values()].map(x=>x.pl))+1;if(!S.players?.[pl])runCmd("mitspieler",[pl,o.name,o.home??HOME],0)}
-  const p={name:o.name,pl,snap:{}};MP.peers.set(o.von,p);
+  const p={name:o.name,pl,snap:{}};MP.peers.set(o.von,p);const gm=games().find(x=>x.key===MP.key);if(gm){const m=new Set((gm.mit||"").split(", ").filter(Boolean));m.add(o.name);gm.mit=[...m].join(", ");gamesSet()}
   MP.wish.set(pl,{v:.1,t:Date.now()});mpAs(pl,()=>{mpDiff(true,p.snap);mpSend({an:o.von,typ:"willkommen",pl,mode:MP.mode,s:S})});save();draw(true);
   toast(`${o.name} spielt mit.`);sfx("bell",.5);mpTakt();return}
  if(!p)return;
@@ -127,7 +127,7 @@ function mpOpen(host,url,room,name,home){
  ws.onclose=()=>{if(MP.ws!==ws)return;toast("Die Verbindung ist weg.");mpClose(!MP.host)};
  ws.onerror=()=>mpStatus("Keine Verbindung zum Vermittler.");
  mpStatus("Verbinde …");mpBar()}
-// Ende: der Gastgeber sichert sein Mehrspieler-Spiel (kenilzia-mp), dann laden beide ihr Einzelspiel neu
+// Ende: der Gastgeber sichert sein Mehrspieler-Spiel (MP.key, Liste in state.js), dann laden beide ihr Einzelspiel neu
 function mpClose(){if(!MP.on)return;const ws=MP.ws;MP.ws=null;if(MP.host){for(const s of [...S.ships,...famShips()])delete s.fight;save()}MP.on=false;NET=null;try{ws?.close()}catch{}mpBar();setTimeout(()=>location.reload(),2500)}
 
 // Leiste unter dem Tempo: was der andere möchte, Pause, Mitgehen
@@ -161,7 +161,7 @@ function famPactHtml(){if(!S.fams)return"";const me=S.fi||0;return S.fams.map((f
 function mpBox(){let d=$("mpd");if(!d){d=document.createElement("dialog");d.id="mpd";document.body.append(d)}
  let nm="";try{nm=localStorage.getItem("kz-mp-name")||""}catch{}
  const homes=T.map(([n],i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([n,i])=>`<option value="${i}" ${i===HOME?"selected":""}>${n}</option>`).join("");
- let hasMp=false;try{hasMp=!!localStorage.getItem("kenilzia-mp")}catch{}
+ const mpGames=games().filter(g=>g.art!=="allein");
  d.innerHTML=MP.on?`<h2>Mehrspieler</h2><p>Raum <b class="mpcode">${MP.room}</b> · ${MP.host?"Du bist Gastgeber.":"Du bist Gast."}</p><p>${[...(MP.host?MP.peers.values():[])].map(p=>p.name).join(", ")||""}</p>
 ${famPactHtml()}
   <label class="ph" style="display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="mpfollow" ${mpFollow()?"checked":""}> Mitspieler darf mich beschleunigen</label>
@@ -172,19 +172,22 @@ ${famPactHtml()}
   <h3>Eröffnen</h3><label class="ph">Spielart <select id="mpmode"><option value="zwei">Zwei Familien: jeder mit eigener Kasse</option><option value="koop">Koop: eine Familie, eine Kasse</option></select></label>
   <p><small>Dein Mitspieler bekommt eine eigene Heimat mit Kontor und Schiff. Bei zwei Familien hat er dazu eigene 10.000 Taler, eigene Aufgaben und eigenen Ruf. Lernaufgaben gibt es im Mehrspieler nicht.</small></p>
   <label class="homepick">Deine Heimat (neues Spiel) <select id="mphhome">${homes}</select></label>
-  <div class="row"><button class="go" id="mphnew">Neues Spiel</button>${hasMp?`<button id="mphold">Letztes fortsetzen</button>`:""}<button id="mphcur">Mit meinem Spielstand</button></div>
+  <label class="ph">Name des Spiels <input id="mpgname" maxlength="30" placeholder="z. B. Mit Tom" style="width:100%"></label>
+  <div class="row"><button class="go" id="mphnew">Neues Spiel</button><button id="mphcur">Mit meinem Spielstand</button></div>
+  ${mpGames.length?`<h3>Fortsetzen</h3>${mpGames.map(g=>`<div class="biz"><div><b>${esc(g.name)}</b><small>${g.art==="zwei"?"Zwei Familien":"Koop"}${g.mit?" mit "+esc(g.mit):""}${g.info?" · "+g.info:""}</small></div><button class="go" data-mpg="${g.id}">Fortsetzen</button></div>`).join("")}`:""}
   <h3>Beitreten</h3><label class="ph">Raum-Code <input id="mproom" maxlength="12" style="width:100%;text-transform:uppercase"></label>
   <label class="homepick">Deine Heimat <select id="mphome">${homes}</select></label><div class="row"><button class="go" id="mpjoin">Beitreten</button><button id="mpok">Abbrechen</button></div><p id="mpst"></p>`;
  if(!d.open)d.showModal();
  $("mpok").onclick=()=>d.close();
  if(MP.on){d.querySelectorAll("[data-pakt]").forEach(x=>x.onclick=()=>{const[f,act]=x.dataset.pakt.split(":");const go=()=>cmd("pakt",[+f,act],r=>{toast(r);save();draw(true);mpBox()});act==="krieg"?askBox("Wirklich Krieg erklären? Dann dürft ihr euch unter Piratenflagge überfallen.",go):go()});$("mpfollow").onchange=e=>{try{localStorage.setItem("kz-mitgehen",e.target.checked?"1":"0")}catch{}mpSend({typ:"aktiv",follow:e.target.checked})};$("mpend").onclick=()=>{d.close();if(MP.host)toast("Mehrspieler beendet. Das Spiel liegt unter „Letztes fortsetzen“.");mpClose()};return}
  const who=()=>($("mpname").value.trim()||"Spieler").slice(0,24),url=()=>$("mpurl").value.trim();
- const host=(prep,mode)=>{const code=mpCode();MP.on=true;MP.host=true;prep();MP.mode=mode??S.fmode??"koop";if(MP.mode==="zwei")famInit();mpOpen(true,url(),code,who());save();draw(true);
+ const host=(prep,mode,g)=>{const code=mpCode();MP.on=true;MP.host=true;MP.key=g.key;prep();MP.mode=mode??S.fmode??"koop";if(MP.mode==="zwei")famInit();mpOpen(true,url(),code,who());save();draw(true);
   d.innerHTML=`<h2>Raum-Code</h2><p class="mpcode">${code}</p><div class="row"><button id="mpcopy">Code kopieren</button></div><p>Sag deinem Mitspieler diesen Code. Er öffnet Kenilzia, wählt Mehrspieler → Beitreten und gibt ihn ein.</p><p id="mpst">Verbinde …</p><div class="row"><button id="mpok">Schließen</button></div>`;$("mpok").onclick=()=>d.close();$("mpcopy").onclick=()=>navigator.clipboard?.writeText(code).then(()=>toast("Code kopiert."),()=>toast("Bitte den Code markieren und kopieren."))};
- const md=()=>$("mpmode").value;
- $("mphnew").onclick=()=>host(()=>{const h=+($("mphhome").value||HOME);resetDesk();if(cityOn>=0)leaveTown();fresh(h);S.gold=10000;S.cash=[];carJoin();carSkip();cur=0;enc=[];draft={};part=""},md());
- if($("mphold"))$("mphold").onclick=()=>host(()=>{const o=JSON.parse(localStorage.getItem("kenilzia-mp"));resetDesk();if(cityOn>=0)leaveTown();S=o;upgrade(o);cur=0;enc=[];draft={};part=""});
- $("mphcur").onclick=()=>host(()=>{S=JSON.parse(JSON.stringify(S))},S.fams?"zwei":md());
+ const md=()=>$("mpmode").value,gname=m=>$("mpgname").value.trim()||`${m==="zwei"?"Zwei Familien":"Koop"} ${games().filter(g=>g.art!=="allein").length+1}`;
+ $("mphnew").onclick=()=>host(()=>{const h=+($("mphhome").value||HOME);resetDesk();if(cityOn>=0)leaveTown();fresh(h);S.gold=10000;S.cash=[];carJoin();carSkip();cur=0;enc=[];draft={};part=""},md(),gameNew(md(),gname(md())));
+ d.querySelectorAll("[data-mpg]").forEach(b=>b.onclick=()=>{const g=games().find(x=>x.id===+b.dataset.mpg);let o=null;try{o=JSON.parse(localStorage.getItem(g.key))}catch{}if(!o)return mpStatus("Dieses Spiel ist leer oder kaputt.");
+  host(()=>{resetDesk();if(cityOn>=0)leaveTown();S=o;upgrade(o);cur=0;enc=[];draft={};part=""},o.fmode??g.art,g)});
+ $("mphcur").onclick=()=>{const m=S.fams?"zwei":md();host(()=>{S=JSON.parse(JSON.stringify(S))},m,gameNew(m,gname(m)))};
  $("mpjoin").onclick=()=>{const r=$("mproom").value.trim().toUpperCase();if(!r)return mpStatus("Bitte den Raum-Code eingeben.");mpOpen(false,url(),r,who(),+$("mphome").value)}}
 
 // Aktivität melden (wer 15 Sekunden nichts tut, folgt dem Tempo der anderen)

@@ -887,3 +887,4 @@ dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37
 
 #fleet [data-flz]{min-width:36px;min-height:36px;justify-content:center;padding:0 6px;font-size:18px}#dock.zu #acts,#dock.zu #fleet>button:not([data-flz],[data-fl]){display:none}#dock.zu #fleet{opacity:.85}#dock.zu{justify-items:start}
 #fleet.two [data-flz]{grid-row:span 2}
+.gbtn{display:flex;gap:6px;flex:none}.gbtn button{min-width:40px}

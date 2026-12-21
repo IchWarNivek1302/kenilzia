@@ -116,6 +116,10 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.smug)return cmd("schmuggel",[+d.smug],on=>{if(on==null)return;toast(on?"Am Sund bleibt die Laterne aus.":"Am Sund wird wieder ehrlich gezahlt.");save();draw(true)});
  if(d.jl)cmd("flagge",[+d.jl],r=>toast(r==="auf"?"Die schwarze Flagge ist gehisst. Händler sind jetzt Beute.":r==="ab"?"Die Flagge ist eingeholt.":r));
  if(d.rd){const x=ship().at===t&&ship().guns?ship():docked(t).find(v=>v.guns);if(x&&canRaid(x,t)){if(d.rd==="steer"){shut();return startBattle("stadt",x,t)}cmd("ueberfall",[x.id,t],r=>{toast(r);sfx("boom");save();draw(true)})}}
+ if(d.gplay!=null){if(MP.on)return toast("Erst den Mehrspieler beenden.");save();try{localStorage.setItem("kz-aktiv",d.gplay)}catch{}location.reload();return}
+ if(d.gnew!=null){if(MP.on)return toast("Erst den Mehrspieler beenden.");save();const g=gameNew("allein","Spiel "+(games().filter(x=>x.art==="allein").length+1));try{localStorage.setItem("kz-aktiv",g.id)}catch{}location.reload();return}
+ if(d.gren!=null){const g=games().find(x=>x.id===+d.gren),n=g&&prompt("Neuer Name für das Spiel:",g.name);if(n&&n.trim()){g.name=n.trim().slice(0,30);gamesSet();draw(true)}return}
+ if(d.gdel!=null){const g=games().find(x=>x.id===+d.gdel);if(g)askBox(`„${g.name}“ wirklich löschen? Das Spiel ist dann weg.`,()=>{gameDel(g.id);draw(true);toast("Spiel gelöscht.")});return}
  if(d.sv){const ok=saveSlot(+d.sv);if(ok)carUI("sichern");toast(ok?`Spielstand auf Platz ${d.sv} gesichert.`:"Sichern hat nicht geklappt.")}
  if(d.ld&&loadSlot(+d.ld)){if(cityOn>=0)leaveTown();toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
  if(d.hunt){const j=S.jobs.find(x=>x.id===+d.hunt),p=j&&(j.type==="jagd"?S.pir.find(x=>x.id===j.pid):S.nests.find(x=>x.id===j.nid)),h=j?.type==="jagd"&&p?recentReport(p):p?.found?p:p?.hint;if(!h)toast("Frag in der Schenke nach Sichtungen.");if(h){shut();centre({x:h.x,y:h.y});return}}
@@ -218,7 +222,7 @@ function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S
  cityStep(dt);if(cityOn>=0&&innerWidth>=800&&now-CV.drag>220&&now-painted>600){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));
 try{last=+localStorage.getItem("bk-tempo")||.1}catch{}if(last===2)last=5;if(![.1,.5,5].includes(last))last=.1;
-const start=d=>{let x=d?.s,o;let alt=false;try{x??=localStorage.getItem("kenilzia");if(x==null){x=localStorage.getItem("bernsteinkurs");alt=x!=null}}catch{}try{o=JSON.parse(x)}catch{}
+const start=d=>{let x=d?.s,o;let alt=false;try{const key=gameAct().key;x??=localStorage.getItem(key);if(x==null&&key==="kenilzia"){x=localStorage.getItem("bernsteinkurs");alt=x!=null}}catch{}try{o=JSON.parse(x)}catch{}
  let reset=false;try{if(o?.v===3&&o.world===2){S=o;upgrade(o)}else{reset=!!o;fresh()}}catch(err){console.error(err);fresh()}
  if(alt&&!reset)setTimeout(()=>toast("Dein Spielstand aus Bernsteinkurs wurde übernommen. Dort bleibt er unverändert."),400);
  if(reset)setTimeout(()=>toast("Neue Welt mit Flüssen und neuen Städten: Dein Spiel beginnt von vorn."),400);

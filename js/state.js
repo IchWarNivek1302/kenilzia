@@ -6,8 +6,22 @@ let cur=0,target=1,mode="town",tab="markt",q=5,speed=.1,last=.1,dirty=true,saved
 // Gerät: Finger (Handy, Tablet) oder Maus. Texte mit {{Handy|PC}} wählen den passenden Teil
 const TOUCH=matchMedia("(pointer:coarse)").matches,dv=s=>String(s).replace(/\{\{([^|}]*)\|([^}]*)\}\}/g,(_,a,b)=>TOUCH?a:b);
 const ship=()=>S.ships[cur]||S.ships[cur=0];
-// Mehrspieler: der Gastgeber speichert getrennt (kenilzia-mp), der Gast speichert nichts
-const save=()=>{if(typeof MP!=="undefined"&&MP.on&&!MP.host)return;saved=JSON.stringify(S);try{localStorage.setItem(typeof MP!=="undefined"&&MP.on?"kenilzia-mp":"kenilzia",saved)}catch{}};
+// Mehrere Spiele: Liste in localStorage kz-spiele [{id,key,art,name,mit,info}], art "allein", "koop" oder "zwei".
+// Das erste Einzelspiel liegt wie früher unter "kenilzia", das erste Mehrspieler-Spiel unter "kenilzia-mp", neue unter "kenilzia-g<id>".
+// Welches Einzelspiel läuft: kz-aktiv. Im Mehrspieler speichert der Gastgeber unter MP.key, der Gast speichert nichts.
+let GL=null;
+function games(){if(GL)return GL;let a;try{a=JSON.parse(localStorage.getItem("kz-spiele"))}catch{}
+ if(!Array.isArray(a)){a=[{id:1,key:"kenilzia",art:"allein",name:"Mein Spiel"}];try{const m=localStorage.getItem("kenilzia-mp");if(m)a.push({id:2,key:"kenilzia-mp",art:JSON.parse(m).fams?"zwei":"koop",name:"Mehrspieler"})}catch{}}
+ GL=a;gamesSet();return a}
+const gamesSet=()=>{try{localStorage.setItem("kz-spiele",JSON.stringify(GL))}catch{}};
+const gameAct=()=>{let id=0;try{id=+(localStorage.getItem("kz-aktiv")||0)}catch{}const a=games();return a.find(g=>g.id===id&&g.art==="allein")||a.find(g=>g.art==="allein")||{key:"kenilzia"}};
+function gameNew(art,name){const a=games(),id=Math.max(0,...a.map(g=>g.id))+1,g={id,key:"kenilzia-g"+id,art,name:String(name||"Spiel "+id).slice(0,30)};a.push(g);gamesSet();return g}
+function gameDel(id){const a=games(),g=a.find(x=>x.id===id);if(!g)return;try{localStorage.removeItem(g.key)}catch{}GL=a.filter(x=>x!==g);if(!GL.some(x=>x.art==="allein"))GL.push({id:Math.max(0,...a.map(x=>x.id))+1,key:"kenilzia-g"+(Math.max(0,...a.map(x=>x.id))+1),art:"allein",name:"Mein Spiel"});gamesSet()}
+const gameInfo=o=>o?`${date(o.t)} ${year(o.t)}, ${Math.round(o.gold).toLocaleString("de-DE")} Taler`:"";
+let saveWarn=0;
+const save=()=>{const mp=typeof MP!=="undefined"&&MP.on;if(mp&&!MP.host)return;saved=JSON.stringify(S);const key=mp?MP.key||"kenilzia-mp":gameAct().key;
+ try{localStorage.setItem(key,saved)}catch{if(Date.now()-saveWarn>6e4){saveWarn=Date.now();toast("Der Speicher ist voll: Lösch ein altes Spiel (Einstellungen → Deine Spiele).")}return}
+ const g=games().find(x=>x.key===key),i=gameInfo(S);if(g&&g.info!==i){g.info=i;gamesSet()}};
 // Drei Sicherungsplätze für den Spielstand
 const slotInfo=i=>{try{const x=localStorage.getItem("kenilzia-"+i);if(!x)return"";const o=JSON.parse(x);return`${date(o.t)} ${year(o.t)}, ${Math.round(o.gold).toLocaleString("de-DE")} Taler`}catch{return""}};
 const saveSlot=i=>{try{localStorage.setItem("kenilzia-"+i,JSON.stringify(S));return true}catch{return false}};
