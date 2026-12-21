@@ -48,15 +48,23 @@ const isLand=(x,y)=>LAND.reduce((o,p,n)=>{const z=BOX[n];if(x<z[0]||y<z[1]||x>z[
 // Wasserraster für die Wegsuche
 const W=2560,H=2060,C=20,NX=W/C,NY=H/C,free=new Uint8Array(NX*NY);
 for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){const a=x*C+10,b=y*C+10;free[y*NX+x]=[-10,0,10].every(i=>[-10,0,10].every(j=>!isLand(a+i,b+j)))?1:0}
+// Wasser aus der gemalten Karte (js/wasser.js, erzeugt von werkzeug/wasser.py) ersetzt das Raster aus den Küstenringen
+if(typeof WASSER!=="undefined"){let i=0,v=0;for(const r of WASSER.free.split(",")){const n=parseInt(r,36);free.fill(v,i,i+n);i+=n;v^=1}}
 const DIR=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 {const q=[62*NX+81],seen=new Uint8Array(NX*NY);seen[q[0]]=1;while(q.length){const c=q.pop(),x=c%NX,y=c/NX|0;for(const[a,b]of DIR){const u=x+a,v=y+b,k=v*NX+u;if(u>=0&&v>=0&&u<NX&&v<NY&&free[k]&&!seen[k]&&(!a||!b||free[y*NX+u]&&free[v*NX+x])){seen[k]=1;q.push(k)}}}free.forEach((_,i)=>free[i]=seen[i])}
 // Offene See: Zelle und alles im Umkreis von 2 Zellen frei (keine Flusskanäle). Für Treibgut, Stürme, Wellen.
 const openSea=new Uint8Array(NX*NY);for(let y=2;y<NY-2;y++)for(let x=2;x<NX-2;x++){let ok=1;for(let j=-2;j<=2&&ok;j++)for(let i=-2;i<=2;i++)if(!free[(y+j)*NX+x+i]){ok=0;break}openSea[y*NX+x]=ok}
-const PORT=T.map(([,x,y])=>{let b=1e9,r;free.forEach((f,i)=>{if(f){const d=(i%NX*C+10-x)**2+((i/NX|0)*C+10-y)**2;if(d<b){b=d;r=i}}});return r});
+const RIV=typeof WASSER!=="undefined"?WASSER.riv:{};
+const PORT=T.map(([,x,y],t)=>{if(typeof WASSER!=="undefined"&&WASSER.port[t]!=null)return WASSER.port[t];let b=1e9,r;free.forEach((f,i)=>{if(f){const d=(i%NX*C+10-x)**2+((i/NX|0)*C+10-y)**2;if(d<b){b=d;r=i}}});return r});
 const xy=i=>[i%NX*C+10,(i/NX|0)*C+10];
 const clear=(p,q)=>{const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/6);for(let i=0;i<=n;i++)if(!free[((p[1]+(q[1]-p[1])*i/n)/C|0)*NX+((p[0]+(q[0]-p[0])*i/n)/C|0)])return false;return true};
 const cache={};
-function way(a,b){const key=a+"-"+b;if(cache[key])return cache[key];if(a>b)return cache[key]=measure([...way(b,a).p].reverse());return cache[key]=find(PORT[a],PORT[b],xy(PORT[a]),xy(PORT[b]))}
+function way(a,b){const key=a+"-"+b;if(cache[key])return cache[key];if(a>b)return cache[key]=measure([...way(b,a).p].reverse());return cache[key]=withRiver(a,find(PORT[a],PORT[b],xy(PORT[a]),xy(PORT[b])),b)}
+// Liegt ein Punkt auf einem Fluss? Dann Stadt und Abschnitt (Schiff auf dem Fluss angehalten)
+const segD=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,u=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l));return Math.hypot(p[0]-a[0]-u*dx,p[1]-a[1]-u*dy)};
+const riverAt=p=>{if(isFree(p))return null;for(const k in RIV){const r=RIV[k];for(let i=1;i<r.length;i++)if(segD(p,r[i-1],r[i])<3)return{t:+k,i}}return null};
+// Flussstädte: Weg über den gemalten Fluss vom Meer bis vor die Stadt (a: Start, b: Ziel, -1 für keinen)
+function withRiver(a,w,b){const ra=RIV[a],rb=RIV[b];if(!ra&&!rb)return w;const p=[...(ra?[...ra].reverse():[]),...w.p,...(rb||[])].filter((q,i,l)=>!i||q[0]!==l[i-1][0]||q[1]!==l[i-1][1]);return measure(p)}
 const isFree=p=>p[0]>=0&&p[1]>=0&&p[0]<W&&p[1]<H&&free[(p[1]/C|0)*NX+(p[0]/C|0)]===1;
 const nearFree=p=>{if(isFree(p))return(p[1]/C|0)*NX+(p[0]/C|0);let b=1e9,r=0;free.forEach((f,i)=>{if(f){const d=(i%NX*C+10-p[0])**2+((i/NX|0)*C+10-p[1])**2;if(d<b){b=d;r=i}}});return r};
 // Weg zwischen zwei Wasserzellen mit genauen Anfangs- und Endpunkten

@@ -523,7 +523,7 @@ const put=(el,h)=>{if(el._h===h)return;const a=document.activeElement,id=el.cont
 function acts(s){if(mark&&pv)return`<button class="go" data-a="mark">Hierher segeln: ${trip(pv,s)}</button><button data-a="clear" aria-label="Markierung entfernen">×</button>`;
  if(s.route)return"";if(s.at>=0)return`<button data-a="open">Handeln in ${T[s.at][0]}</button>`;
  const nb=s.lead||flock(s).length?null:S.ships.find(L=>L!==s&&!L.lead&&!convWhy(L)&&closeTo(s,L));if(nb)return`<button class="go" data-jn="${nb.id}">Zum Konvoi der ${nb.name} hinzufügen</button>`+(s.anchor?"":`<button data-a="stop">Anhalten</button>`);
- if(s.anchor)return"<small>Zum Weitersegeln Hafenpunkt oder Meer wählen</small>";
+ if(s.anchor)return"";
  return`<button data-a="back">Umkehren</button><button data-a="stop">Anhalten</button><button data-a="jump">Sofort da</button>`}
 let shown="";
 // Schiffsleiste unten einklappen (gemerkt in localStorage bk-flottezu), damit sie die Karte nicht verdeckt

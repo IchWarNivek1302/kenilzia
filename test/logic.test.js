@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["world.js","welt.js","logic.js","career.js","befehle.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","logic.js","career.js","befehle.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -108,7 +108,9 @@ ok("Sechs Szenen im Vorspann");
  fleetOrder([first.id,second.id],13);assert.equal(first.to,13);assert.equal(second.at,HOME);
  ok("Sichtungen veralten, Sammelbefehl lässt Werftschiffe in Ruhe");
 }
-const dry=w=>{for(let d=0;d<w.len;d+=5){const p=along(w,d);if(isLand(p.x,p.y))return false}return true};
+// Trocken heißt: jeder Punkt liegt im Meerraster aus der gemalten Karte oder auf einem gemalten Fluss (RIV)
+const onRiver=p=>Object.values(RIV).some(r=>r.some((q,i)=>i&&segD(p,r[i-1],q)<2));
+const dry=w=>{for(let d=0;d<w.len;d+=5){const p=along(w,d);if(![[0,0],[2,2],[-2,-2],[2,-2],[-2,2]].some(([a,b])=>isFree([p.x+a,p.y+b]))&&!onRiver([p.x,p.y]))return false}return true};
 T.forEach((a,i)=>T.forEach((b,j)=>{if(i!==j)assert(dry(way(i,j)),a[0]+" - "+b[0]+" führt über Land")}));
 ok("alle Hafenwege liegen im Wasser");
 

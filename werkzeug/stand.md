@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · kz-32
+- Seewege aus der gemalten Karte: `python3 werkzeug/wasser.py` liest `img/karte/k`, schreibt `js/wasser.js` (Wasserraster `free`, Hafenzellen `port`, Flusswege `riv`). world.js nimmt das Raster statt der SHAPES-Polygone. Städte am Fluss (St. Pauli, Remen, Kölle, Nishni, Linigarad, Dansk …) werden über den gemalten Fluss angefahren (`withRiver`), Schiffe auf dem Fluss fahren erst zurück zum Meer (`riverAt` in `plan`).
+- Schmale Durchfahrten per `KANAL` in wasser.py freigegeben: Kalmarsund.
+- Hinweis „Zum Weitersegeln Hafenpunkt oder Meer wählen“ entfernt.
+- Kurische Nehrung ist dünner als eine Zelle, Schiffe nach Melem/Linigarad können sie streifen.
+
 ## 21.12.2026 · kz-31
 - Wirtschaft neu (neues Spiel nötig): Tabelle `BETR` in logic.js je Betrieb mit Menge pro Woche, Arbeitern, Unterhalt, Baukosten, Bautagen, Jahreszeiten und Nebenprodukt. Ersetzt die Formel aus dem Warenpreis. Unterhalt läuft über `kontorCost` (wöchentlich, auch bei Stillstand), Herstellkosten je Stück enthalten Zutaten, Lohn und Unterhalt.
 - Grob abgestimmt mit `node werkzeug/oekonomie.js`: vor Ort mit gekauften Zutaten etwa 15–45 %, im Fernhandel 45–80 %, Amortisation 4–15 Monate. Vorher brachten Rohstoffbetriebe 98 % und zahlten sich in 3 Wochen ab, Leinen/Segeltuch/Kerzen machten Verlust. Zutatenmengen in `NEED` dafür kleiner (gelten nur für eigene Betriebe).
