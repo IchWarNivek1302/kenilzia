@@ -980,19 +980,19 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 .mtools{justify-content:flex-start}
 /* Schiff wählen mit Pfeilen */
 .partners .pick{display:inline-flex;gap:2px;align-items:stretch}.partners .pa{min-width:36px;padding:0 6px;font-size:13px}
-/* Füllstand: am PC lange Leiste, am Handy Fass */
-.fleiste{position:relative;display:block;width:180px;height:16px;border-radius:9px;background:linear-gradient(#fbf3df,#eadcbc);border:2px solid #5a3a1a;box-shadow:inset 0 1px 2px #0003;overflow:hidden}
-.fleiste:before,.fleiste:after{content:"";position:absolute;top:0;bottom:0;width:3px;background:#3a2410aa;z-index:2}.fleiste:before{left:14%}.fleiste:after{right:14%}
-.fleiste i{position:absolute;top:0;bottom:0}.fleiste .fa{left:0;width:calc(var(--a)*1%);background:linear-gradient(#ef4a35,#b3200f)}
-.fleiste .fw{left:calc(var(--a)*1%);width:calc(var(--w)*1%);background:linear-gradient(#ffb14a,#e0700f)}
-.fleiste em{position:absolute;inset:0;z-index:3;text-align:center;font-style:normal;font-size:11px;font-weight:700;line-height:12px;color:#2a1606;text-shadow:0 0 3px #fff}
-.fass.big .fleiste{width:100%;height:22px;border-radius:12px}.fass.big .fleiste em{line-height:18px;font-size:13px}.fass.big{display:flex;flex:1}
-.fbild,.fsk{display:none!important}
+/* Füllstand: am PC zehn Fässer in einer Reihe, am Handy ein großes Fass */
+.freihe{display:inline-flex;gap:1px;align-items:flex-end}.freihe .fbild{height:26px}
+.fass .fbild.eins,.fsk{display:none!important}
 .fbild i{mix-blend-mode:normal}.fbild .fa{background:linear-gradient(90deg,#c41e0ecc,#ff4a30cc 45%,#b01a0bcc)}.fbild .fw{background:linear-gradient(90deg,#d8650acc,#ffad33cc 45%,#cf5f08cc)}
-@media (max-width:799px){.fleiste{display:none}.fass .fbild{display:block!important}.fass.big .fsk{display:block!important}.fass.big{flex:0 0 auto}}
-.fassrow{flex-wrap:wrap}@media(min-width:800px){.fassrow{flex-direction:column;align-items:stretch}.fleg{display:flex;gap:14px}}
+.fass.big .freihe .fbild{height:40px}
+@media (max-width:799px){.freihe{display:none}.fass .fbild.eins{display:block!important}.fass.big .fsk{display:block!important}}
+.fassrow{flex-wrap:wrap}
+/* Kopf des Markts: Partner und Laderaum am PC in einer Zeile */
+.lr b{white-space:nowrap}
+@media(min-width:800px){.mhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mhead .chips{flex:0 0 auto;margin:0}.mhead .top{flex:1;margin:0;gap:8px}.mhead .lr{display:flex;flex-direction:column;line-height:1.1;font-size:13px}}
+@media (max-width:799px){.lr{display:flex;flex-direction:column;line-height:1.15}}
 /* Stadt betreten: ruhig, im Stil der Seite */
 #ttl .goin{background:linear-gradient(#fbf3df,#ecdcb8);color:#3a2410;border:1px solid #6b4a2a;border-radius:8px;box-shadow:inset 0 -2px 0 #0000001a,0 1px 2px #0002;min-height:40px;padding:2px 10px;margin-left:6px}
 #ttl .goin b{font-weight:600;font-size:15px}#ttl .goin svg path:first-child{fill:#7a3b1e}#ttl .goin:hover{background:#f3e2bd}
-@media (max-width:799px){.top .fass .fbild{height:44px}}
+@media (max-width:799px){.top .fass .fbild.eins{height:44px}}
 @container (max-width:420px){.mr .mn .wt,.mr .mn>.wico{display:none}}
