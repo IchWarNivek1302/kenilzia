@@ -120,7 +120,8 @@ const shipWage=(k,q=0)=>Math.round(Math.max(shipPrice(k,q)*.4,shipPrice(k,q)-sum
 const buildCost=(t,k,q=0)=>shipWage(k,q)+matBuy(t,shipMat(k));
 function buildWhy(t,k,q=0){const K=KINDS[k];if(foreign(k)){if(!trained(k))return"Diese Bauweise kennt die Werft nicht.";if(yardLv(t)<3)return"Fremde Bauweisen baut nur eine Werft der Stufe 3.";if((S.orders||[]).some(o=>o.t===t&&foreign(o.s.k)))return"Diese Werft baut schon ein Schiff fremder Bauweise.";if((S.jokers||0)<foreignBriefs(k))return`Der Bau braucht ${foreignBriefs(k)} Meisterbrief${foreignBriefs(k)>1?"e":""}.`}if(S.rank<K[8])return`Erst ab Rang ${RANKS[K[8]][0]}.`;if(fleetFull())return"Deine Flotte ist voll.";
  if(!yardFree(t))return`Alle Neubauplätze sind belegt.${isFinite(yardNext(t))?` Der nächste wird am ${dstr(yardNext(t))} frei.`:""}`;const m=matText(t,shipMat(k));if(m)return`Es fehlen Baustoffe: ${m}. Bring sie mit dem Schiff oder ins Kontor.`;if(S.gold<buildCost(t,k,q))return"Zu wenig Geld.";return""}
-const price=(t,g,s=S.stock[t][g])=>G[g][1]*(2.08*Math.exp(-.78*Math.max(0,s)/baseT(t,g))+1.85*Math.max(0,1-s/25)**1.5);
+// Preis nach Vorrat: r = Lager im Verhältnis zum üblichen Bestand. Herstellerstadt (r≈1,7) etwa 70 %, neutral (r≈0,85) 100 %, Bedarfsstadt (r≈0,3) etwa 140 %, leer bis gut 220 % des Grundpreises; nie unter PMIN.
+const PMIN=.475,PAMP=1.23,PK=1,PNOT=.5,price=(t,g,s=S.stock[t][g])=>G[g][1]*(PMIN+PAMP*Math.exp(-PK*Math.max(0,s)/baseT(t,g))+PNOT*Math.max(0,1-s/25)**1.5);
 // Eisige Städte: eigene Ware billiger, alles andere bringt dort mehr
 const icy=t=>ICY.includes(t),ICYBUY=.85,ICYSELL=1.3;
 function storyPrice(t,g){
@@ -163,7 +164,11 @@ const INFSTEP=[[0,5],[1e5,10],[2e5,20],[4e5,30],[1e6,50],[5e6,80],[2e7,100],[6e7
 const INFPAY=5,infPay=()=>{const w=worth();let p=INFPAY;for(const[a,v]of INFSTEP)if(w>=a)p=v;return p},beenAt=t=>{if(!S.been.includes(t))S.been.push(t)};
 function hireInf(t){if(S.inf.includes(t)){S.inf=S.inf.filter(x=>x!==t);return"fire"}if(!S.been.includes(t))return`In ${T[t][0]} warst du noch nie. Fahr einmal hin, dann findet sich dort jemand.`;S.inf.push(t);see(t);ev("informant",t);return"ok"}
 // Versorgung einer Stadt mit den Waren, die sie braucht (0 bis 1)
-const supply=t=>sum(T[t][4].map(g=>Math.min(1,S.stock[t][g]/(baseT(t,g)*.5))))/T[t][4].length;
+// Wichtigkeit der Waren für die Leute (Gewicht in der Versorgung): Grundbedarf zählt am meisten, dann Alltagsware, dann Feines, Rohstoffe wenig.
+// Getreide, Fisch, Bier und Holz braucht jede Stadt (GRUND), dazu ihre eigenen Bedarfswaren T[t][4].
+const WICHT=[16,10,12,7,12,3,6,3,6,4,2,6,7,5,4,4,2,2,8,4,1,7,1,8,3,6,3,4,3,4,2,5,2,3,5,1,3],GRUND=[0,2,4,1],
+ needs=t=>[...new Set([...GRUND,...T[t][4]])],
+ supply=t=>{const n=needs(t),w=sum(n.map(g=>WICHT[g]));return sum(n.map(g=>WICHT[g]*Math.min(1,S.stock[t][g]/(baseT(t,g)*.5))))/w};
 
 /* Schiffe */
 const room=s=>Math.round((s.cap-armRoom(s))*10-(s.crew||0))/10,space=x=>(x.kon?x.cap:room(x))-load(x);const fits=(x,g)=>Math.max(0,Math.floor((space(x)+1e-6)/BULK[g]));

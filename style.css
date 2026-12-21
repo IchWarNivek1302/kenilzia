@@ -923,3 +923,72 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 /* Hinweis auf Informanten */
 .infn{display:block;margin-top:6px;padding:5px 8px;border-left:3px solid #f0b429;background:#f0b4291f;border-radius:4px;line-height:1.3}
 .infn.none{border-color:#d8382a;background:#d8382a1f}.infn.live{border-color:#3a9a4a;background:#3a9a4a1a}
+/* Wichtigkeit der Waren in der Stadt */
+.wicht{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px}
+.wicht span{position:relative;display:inline-flex;align-items:center;gap:3px;padding:3px 6px 5px;border:1px solid rgba(90,60,30,.35);border-radius:6px;font-size:13px;background:rgba(255,250,235,.5)}
+.wicht span i{position:absolute;left:0;bottom:0;height:3px;background:#5a8f3a;border-radius:0 0 0 6px}
+/* Füllstand als Fass */
+.fass{display:inline-flex;align-items:stretch;gap:4px;vertical-align:middle}
+.fbild{position:relative;display:block;height:34px;aspect-ratio:211/320;background:url(img/dinge/fass.webp) center/100% 100% no-repeat;-webkit-mask:url(img/dinge/fass.webp) center/100% 100% no-repeat;mask:url(img/dinge/fass.webp) center/100% 100% no-repeat}
+.fass.big .fbild{height:110px}
+.fbild i{position:absolute;left:0;right:0;mix-blend-mode:multiply}
+.fbild .fa{bottom:5%;height:calc(var(--a)*.84%);background:#c8231a}
+.fbild .fw{bottom:calc(5% + var(--a)*.84%);height:calc(var(--w)*.84%);background:#c86414}
+.fsk{position:relative;width:34px;font-size:12px}.fsk b{position:absolute;left:0;line-height:1}.fsk b:first-child{top:12%}.fsk .fr{color:#a3221a}
+.fassrow{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.fleg p{margin:2px 0;font-size:14px}
+.fdot{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1px solid #0004;background:#e8d9b8}.fdot.fw{background:#c86414}.fdot.fa{background:#c8231a}
+.top .fass{margin-left:6px}
+/* Markt als Liste in Gruppen, zwei Spalten ab 700 px */
+.mtools{display:flex;gap:6px;justify-content:flex-end;margin:4px 0}.mtools button{min-height:36px;font-size:13px}
+.mlist{display:grid;grid-template-columns:1fr;gap:0 14px;margin-top:2px}
+.mwrap{container-type:inline-size}@container (min-width:560px){.mlist{grid-template-columns:1fr 1fr}}
+@media(min-width:800px){#sheet:has(.mlist){width:min(880px,70vw)}}
+.mcol{min-width:0}
+.mhd,.mr{display:grid;grid-template-columns:minmax(74px,1fr) 30px 52px 52px 28px 34px;align-items:center;gap:3px}
+.mhd{font-size:11px;font-weight:700;opacity:.75;padding:2px 4px;border-bottom:1px solid var(--line)}.mhd span:not(:first-child){text-align:center}
+@container (max-width:559px){.mcol+.mcol .mhd{display:none}}
+.mr{padding:1px 4px;border-bottom:1px solid #6b4a2a22;min-height:38px}
+.mr:nth-child(even){background:#8a5a2a0d}
+.mr>select{grid-column:1/-1;min-height:32px}
+.mn{display:flex;align-items:center;gap:3px;min-width:0;font-size:14px;overflow:hidden;white-space:nowrap}.mn b{overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.mn small{margin-left:auto;font-size:10px;opacity:.8}.mn small i{font-style:normal;font-weight:700;color:light-dark(#1d7a3a,#7fe09a)}
+.ms,.mp{text-align:center;font-size:13px}.mp{font-size:12px;opacity:.85}
+.mr>button{min-height:36px;padding:0 2px;font-size:14px;border-radius:12px;min-width:0}
+.mr .bord{height:auto;display:block;text-align:center;font-size:14px}
+.mr.cheap,.mr.cheap2{background:light-dark(#e2edca,#223421)}.mr.dear,.mr.dear2{background:light-dark(#f6dcd2,#3a211d)}
+.mr.want{background:#711c21;color:#fff}
+.mgh{display:flex;gap:4px;margin-top:6px}.mgh button{min-height:36px;font-size:14px;font-weight:700}.mgh button:first-child{flex:1;text-align:left;background:transparent;border:0;border-bottom:2px solid var(--line);border-radius:0}
+.mgh small{opacity:.6;font-weight:400}
+.mnone{padding:12px}
+#sheet #body .mr>button{padding:0 2px;min-width:0;font-size:13px;min-height:34px}
+#sheet #body .mr .bord{border:0;box-shadow:none;background:none;height:auto}
+/* Variante 1: Kontorbuch – Pergament, feine Tintenlinien, Preise als helle Pillen */
+.mv1 .mr{border-bottom:1px solid #5a3a1a30;background:none}.mv1 .mr:nth-child(even){background:#7a4a1a0c}
+.mv1 .mhd{font-family:inherit;font-style:italic;border-bottom:2px solid #5a3a1a80}
+#sheet #body .mv1 .mr>button{border-radius:16px;border:1px solid #6b4a2a;background:#fbf1dc;box-shadow:inset 0 -2px 0 #0000001a;border-image:none}
+#sheet #body .mv1 .mr>button:disabled{background:transparent;border-color:#6b4a2a40;color:#6b4a2a80}
+.mv1 .mr.cheap .mn b,.mv1 .mr.cheap2 .mn b{color:#1f6a35}.mv1 .mr.dear .mn b,.mv1 .mr.dear2 .mn b{color:#9a2a1c}
+.mv1 .mr.cheap,.mv1 .mr.cheap2,.mv1 .mr.dear,.mv1 .mr.dear2{background:none}
+.mv1 .mr.want{background:#7a1c1c18;color:inherit}.mv1 .mr.want .mn b{color:#8a1010}
+.mv1 .mgh button:first-child{font-variant:small-caps;letter-spacing:.04em}
+#sheet #body .mv1 .mr .bord.has b{background:#c86414;color:#fff;border-radius:8px;padding:1px 5px}
+/* Variante 2: Holzleiste – dunkle Gruppenbalken, Kauf grünlich, Verkauf rötlich */
+#sheet #body .mv2 .mgh button:first-child{background:linear-gradient(#5a3a20,#3e2614);color:#f6e6c4;border:0;border-radius:6px;padding:0 10px}
+.mv2 .mhd{background:#3e261422;border-radius:4px;border:0}
+.mv2 .mr{background:#fffaf0aa;border:1px solid #6b4a2a26;border-radius:6px;margin:2px 0}.mv2 .mr:nth-child(even){background:#fffaf0aa}
+#sheet #body .mv2 .mr>button[data-d="1"]:not(:disabled){background:#dfeccd;color:#1e4d24;border-image:none;border:1px solid #4a7a3a;border-radius:6px}
+#sheet #body .mv2 .mr>button[data-d="-1"]:not(:disabled){background:#f3d8cc;color:#7a2418;border-image:none;border:1px solid #9a4a3a;border-radius:6px}
+#sheet #body .mv2 .mr>button:disabled{background:#0000000a;border:1px dashed #6b4a2a40;border-image:none;border-radius:6px}
+.mv2 .mr.cheap,.mv2 .mr.cheap2{box-shadow:inset 4px 0 0 #2f8a4b}.mv2 .mr.dear,.mv2 .mr.dear2{box-shadow:inset 4px 0 0 #b8452f}
+.mv2 .mr.want{background:#711c21;color:#fff}
+#sheet #body .mv2 .mr .bord.has b{background:#f0b429;color:#3a2108;border-radius:10px;padding:1px 6px}
+/* Variante 3: Klar – ohne Rahmen, Farbstreifen links, Zahlen groß */
+.mv3 .mhd{border:0;text-transform:uppercase;letter-spacing:.05em;font-size:10px}
+.mv3 .mr{background:none;border:0;border-left:3px solid transparent;border-radius:0;min-height:40px}.mv3 .mr:nth-child(even){background:#00000008}
+.mv3 .mr.cheap,.mv3 .mr.cheap2{background:none;border-left-color:#2f8a4b}.mv3 .mr.dear,.mv3 .mr.dear2{background:none;border-left-color:#b8452f}
+.mv3 .mr.want{background:#711c2114;color:inherit;border-left-color:#711c21}
+#sheet #body .mv3 .mr>button{border:0;border-image:none;border-radius:4px;background:#ead7b3;font-size:14px;font-weight:700}
+#sheet #body .mv3 .mr>button:disabled{background:none;color:#6b4a2a70;font-weight:400}
+.mv3 .mn{font-size:15px}.mv3 .mgh button:first-child{border-bottom:0;font-size:15px}
+#sheet #body .mv3 .mr .bord.has b{color:#c86414;font-size:15px}
+#sheet #body .mgh button:first-child{display:flex;align-items:baseline;gap:6px}#sheet #body .mgh button small{display:inline;font-size:12px}
