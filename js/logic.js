@@ -586,7 +586,7 @@ function bribeJudge(id){const c=S.suits?.find(x=>x.id===id);if(!c||!judgeCap(c.t
 function suitsDue(){for(const c of[...(S.suits||[])])if(c.due<=S.t){S.suits=S.suits.filter(x=>x!==c);S.ban[c.t]=Math.max(S.ban[c.t]||0,S.t+120);fame(c.t,-15);T.forEach((_,i)=>fame(i,-3));finMsg(`Du hast die Strafe in ${T[c.t][0]} nicht bezahlt. Die Stadt ächtet dich für vier Monate, überall spricht man schlecht über dich.`)}}
 function prize(s,foe,roll=R()){if(fleetFull())return null;const found=grade(foe)>=PRACHT?-1:rarePrize(roll),n=found>=0?newShip(found,-1):newShip(foe.k??1,-1,foe.q||0,foe.tr||"cap");if(found<0&&foe.up)n.up={...foe.up};if(foe.legend)n.name=foe.legend;if(grade(foe)>=PRACHT){S.leg??={};S.leg.fine=(S.leg.fine||0)+1}
  if(found>=0)finMsg(`Deine Mannschaft hat eine ${KINDS[found][0]} erbeutet! Bring sie in eine Werft, um ihre Bauweise zu erlernen.`);n.at=-1;n.anchor=here(s);n.from=nearest(n.anchor);n.hp=30;const c=Math.max(0,Math.min(KINDS[n.k][5],s.crew-1,Math.max(1,Math.floor(s.crew*.35))));n.crew=c;s.crew-=c;n.arms=WPN.map((_,i)=>Math.floor((foe.arms?.[i]||0)/2));while(slotsUsed(n)>KINDS[n.k][7]||armRoom(n)+n.crew/10+1>n.cap){const i=n.arms.findIndex(x=>x>0);n.arms[i]--}n.guns=sum(n.arms);refit(n);n.lead=s.id;Object.assign(n,{at:s.at,from:s.from,to:s.to,w:s.w,anchor:s.anchor,dist:s.dist});S.ships.push(n);return n}
-const rstr=r=>(armPow(r)+r.crew)*Math.sqrt(npcTough(r))+sum((r.esc||[]).map(e=>armPow(e)+e.crew));
+const escStr=e=>(armPow(e)+e.crew)*Math.sqrt(npcTough(e)),rstr=r=>escStr(r)+sum((r.esc||[]).map(escStr));
 // Händler werfen manchmal Ladung über Bord, um schneller zu sein: sie treibt als Treibgut
 function jettison(r,x,y){if(!(r.n>1))return 0;const m=Math.ceil(r.n/2);r.n-=m;addDrift({x,y,g:r.g,n:m,dropped:true});return m}
 function rivalWon(s,r,take){const wr=warOn(r.house||0);if(!wr)T.forEach((_,i)=>fame(i,-.5));fear(wr?2:4);remember(take?"kapern":"versenkt",nearest(here(s)),r.house||0);if(wr){warAdd(take?4:3);S.houses[r.house||0].w=Math.round(S.houses[r.house||0].w*.97)}ev("kapern");gvRival(r,take);if(S.shady){const h=r.house||0;S.shady.k[h]=(S.shady.k[h]||0)+1}learn(s,4,.3);learn(s,2,.1);let p=null;if(take)p=prize(s,r);if(!take)r.n=Math.floor((r.n||0)*.6);const g=r.g,into=p||s,n=Math.min(r.n||0,fits(into,g));if(n>0)into.hold[g]+=n;let extra=0;for(let i=0;i<(take?3:1);i++){const h=Math.floor(R()*NG),m=Math.min(fits(into,h),Math.round(60/G[h][1]*(1+R()*3)));if(m>0){into.hold[h]+=m;extra+=m}}
@@ -1112,13 +1112,15 @@ function rivKind(h,rich){if(rich)return pick([4,7,3]);const w=h?.w||5000;return 
 const rivCost=k=>Math.round(shipPrice(k)*.8);
 // Verband: weitere Frachter (fliehen im Gefecht) und bewaffnete Wachen
 function rivConvoy(h,rich){const e=[],w=h?.w||5000,size=rich?1:R()<.55?0:R()<.6?1:R()<.7?2:3;
- for(let k=0;k<size;k++)e.push({k:pick([0,1,1,5,2]),arms:kit(R()*4,3),crew:6+Math.floor(R()*6),cargo:1,dmg:0});
+ for(let k=0;k<size;k++)e.push({k:pick([0,1,1,5,2]),arms:kit(R()*4,3),crew:6+Math.floor(R()*6),cargo:1,dmg:0,...escQ()});
  const guards=rich?3+(R()<.5?1:0):R()<.25+(w>60000?.15:0)?(R()<.3?2:1):0;
- for(let k=0;k<guards;k++)e.push({k:rich?pick([2,10,8]):pick([1,6]),arms:kit(rich?14+R()*14:4+R()*10,rich?10:6),crew:rich?18+Math.floor(R()*12):8+Math.floor(R()*10),dmg:0});
+ for(let k=0;k<guards;k++)e.push({k:rich?pick([2,10,8]):pick([1,6]),arms:kit(rich?14+R()*14:4+R()*10,rich?10:6),crew:rich?18+Math.floor(R()*12):8+Math.floor(R()*10),dmg:0,...escQ(rich)});
  return e}
+// Güte der Begleitschiffe: wie bei Händlern, reiche Verbände besser
+const escQ=rich=>({q:rich?Math.round(10+R()*20):R()<.35?-Math.round(35*R()):rollQ(),tr:rollTr()});
 // Händler fahren immer mit genug Leuten, sonst liegen sie fest
 const rivCrew=(k,rich)=>{const K=KINDS[k];return Math.min(K[6],K[5]+Math.floor(R()*(K[6]-K[5])*(rich?.8:.4)))};
-const rivHold=r=>Math.round(KINDS[r.k??1][1]*npcCapF(r))+sum((r.esc||[]).filter(e=>e.cargo).map(e=>KINDS[e.k][1]));
+const escHold=e=>Math.round(KINDS[e.k??1][1]*npcCapF(e)),rivHold=r=>escHold(r)+sum((r.esc||[]).filter(e=>e.cargo).map(escHold));
 function newRival(i,t,rich=false,k=null){const h=S.houses[i];k??=rivKind(h,rich);
  const r={id:S.nid++,at:t,from:t,to:t,dist:0,n:0,g:0,spd:.9,house:i,k,q:rich?Math.round(10+R()*20):R()<.4?-Math.round(40*R()):rollQ(),tr:rollTr(),crew:rivCrew(k,rich),arms:kit(rich?12+R()*16:R()*14,rich?10:4),cool:S.t+2,esc:rivConvoy(h,rich),dmg:0,dock:1,stay:S.t+R()*2};
  if(rich){r.rich=1;r.until=S.t+150+R()*90;r.chest=Math.round((3000+R()*7000)/100)*100}
