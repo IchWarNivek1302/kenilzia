@@ -55,7 +55,7 @@ const press=(x,y)=>{const d0=dotAt(x,y),t=d0>=0?d0:townHit(x,y);if(t>=0)return s
 const drop=()=>{if(hold){clearTimeout(hold.id);hold=null;dirty=true}};
 cv.onpointerdown=e=>{mouse=e.pointerType==="mouse";if(e.button)return;cv.setPointerCapture(e.pointerId);if(!pts.size)moved=0;else{drop();clearTownTap();moved=99}pts.set(e.pointerId,[e.offsetX,e.offsetY]);
  if(pts.size===1){const x=e.offsetX,y=e.offsetY;if(!mouse&&touchTown){const t=townTarget(x,y);clearTimeout(touchTown.timer);if(touchTown.t!==t)clearTownTap()}hold={x,y,t:performance.now(),id:setTimeout(()=>{hold=null;moved=99;try{navigator.vibrate?.(25)}catch{}if(!mouse){const t=townTarget(x,y);if(t>=0){clearTownTap();if(sheet)shut();enterTown(t);return}}press(x,y)},HOLD)}}};
-cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o){if(e.pointerType==="mouse"){const t=townAt(e.offsetX,e.offsetY);cv.style.cursor=t>=0?"pointer":"";if(t!==tipT)tip(t)}return}const n=[e.offsetX,e.offsetY];
+cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o){if(e.pointerType==="mouse"){const t=townAt(e.offsetX,e.offsetY);cv.style.cursor=townHit(e.offsetX,e.offsetY)>=0||dotAt(e.offsetX,e.offsetY)>=0?"pointer":"";if(t!==tipT)tip(t)}return}const n=[e.offsetX,e.offsetY];
  if(pts.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>9){drop();clearTownTap();tip(-1);carUI("ziehen");V.x-=(n[0]-o[0])/V.z;V.y-=(n[1]-o[1])/V.z;limit()}}
  else{tip(-1);const m=[...pts].find(p=>p[0]!==e.pointerId)[1];zoom(Math.hypot(n[0]-m[0],n[1]-m[1])/(Math.hypot(o[0]-m[0],o[1]-m[1])||1),(n[0]+m[0])/2,(n[1]+m[1])/2)}pts.set(e.pointerId,n)};
 cv.onpointerleave=()=>{if(mouse)tip(-1)};cv.onpointercancel=e=>{clearTownTap();drop();pts.delete(e.pointerId)};

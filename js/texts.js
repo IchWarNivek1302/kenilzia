@@ -61,7 +61,7 @@ function capToast(s,sit,p=1){if(Math.random()>p)return;const l=capLine(s,sit);if
 let tipT=-1;
 const townAt=(x,y)=>{let b=-1,d=1e9;T.forEach(([,tx,ty],i)=>{const a=(tx-V.x)*V.z-x,c=(ty-V.y)*V.z-y,up=72*V.z+(urgent(i)?40:0);if(Math.abs(a)<Math.max(34,44*V.z)&&c<up&&c>-26){const n=Math.hypot(a,c-18);if(n<d){d=n;b=i}}});return b};
 // Genauer Treffer zum Einlaufen: nur direkt auf die Stadt, nicht daneben
-const townHit=(x,y)=>{let b=-1,d=1e9;T.forEach(([,tx,ty],i)=>{const a=(tx-V.x)*V.z-x,c=(ty-V.y)*V.z-y;if(Math.abs(a)<Math.max(22,29*V.z)&&c<Math.max(38,54*V.z)&&c>-10){const n=Math.hypot(a,c-18*V.z);if(n<d){d=n;b=i}}});return b};
+const townHit=(x,y)=>{let b=-1,d=1e9;T.forEach(([,tx,ty],i)=>{const a=(tx-V.x)*V.z-x,c=(ty-V.y)*V.z-y;if(Math.abs(a)<Math.max(15,20*V.z)&&c<Math.max(28,40*V.z)&&c>-6){const n=Math.hypot(a,c-18*V.z);if(n<d){d=n;b=i}}});return b};
 function tip(t){tipT=t;const el=$("tip");if(t<0){el.hidden=true;return}const k=S.known[t];
  el.innerHTML=`<h2>${T[t][0]}</h2><small>${f(S.pop[t])} Einwohner, du bist hier ${repWord(S.rep[t])}${S.kon[t]?", eigenes Kontor":""}</small>${flag(t)}<p class="ph">Stellt her, Einkauf für</p>${rows(T[t][3],k.b)}<p class="ph">Braucht, zahlt</p>${rows(T[t][4],k.p)}<small style="margin-top:6px">Preise vom ${date(k.d)}. Rechtsklick: hinsegeln</small>`;el.hidden=false;
  const x=(T[t][1]-V.x)*V.z,y=(T[t][2]-V.y)*V.z,w=el.offsetWidth,h=el.offsetHeight,g=Math.max(46,50*V.z),R=V.w-pad()[0];el.style.left=Math.max(8,Math.min(R-w-8,x+g+w<R?x+g:x-g-w))+"px";el.style.top=Math.max(62,Math.min(V.h-h-8,y-h/2))+"px"}
