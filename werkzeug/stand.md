@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · kz-39
+- Neue Datei `js/linien.js` (ohne DOM): Nachbarschaftsbonus (`nbBonus`, 6 % je Zulieferer, 3 % je gleichem Betrieb nebenan, höchstens 15 %), Routen auf einen Blick (`routeState`, Anzeige `routeDesk` unter Flotte), Routenvorschlag nur mit Einstellung „Handel: Leicht“ (`routeTips`, `tipBox`), Lieferverträge (`S.vtr`, Rathaus und Lage), Wettstreit „Linie gegen Linie“ (`S.linie`, 90 Tage, Sieg macht die Stadt zum Stammkunden `S.cust`, +3 % beim Verkauf), blinder Passagier (`S.stow`, vier Leute mit je drei Entscheidungen, Folgen nach 2 bis 4 Jahren, Fenster `linPop`).
+- Ehrenaufgaben zahlen die Hälfte.
 ## 21.12.2026 · kz-38
 - Großaufträge etwa dreimal im Jahr (`BULKGAP` 120 Tage) statt alle 30 Tage, Lohn unverändert. 60 Tage zum Annehmen, 180 zum Liefern (Wunsch).
 - Mittleres Spiel etwas leichter, Ziel automatische Routen: mehr Kapitäne in den Schenken (höchstens 4 statt 3, ein gutes Drittel in der Heimat, bleiben 45 bis 75 Tage), mehr davon mit 2 Handelssternen. Eigener Handel mit knapper Ware bringt unter 50 Ansehen doppelt so viel Ansehen.

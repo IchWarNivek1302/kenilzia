@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","logic.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","logic.js","linien.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -1266,3 +1266,25 @@ new Function("assert",src+`
  famUse(1);assert(S.log.some(l=>/Überfall|überfällt/.test(l[1])));pactAct(0,"frieden");famUse(0);pactAct(1,"frieden");assert.equal(pactOf(1).st,"neutral");
 `)(assert);
 ok("Zwei Familien: Partnerschaft, Krieg, Frieden und Überfall unter Piratenflagge");
+// Feste Linien: Nachbarschaft, Verträge, Wettstreit, blinder Passagier, Vorschlag nur auf Leicht
+new Function("assert",src+`
+ fresh(10);const t=10;S.rank=5;S.gold=1e6;
+ // Nachbarn: Zutat neben Verarbeitung bringt 6 %
+ const P=cityPlan(t),L=P.lots,a=L[0],b=L.find(o=>o!==a&&Math.abs(o.i-a.i)<2&&Math.abs(o.j-a.j)<2),c=L.find(o=>Math.abs(o.i-a.i)>4);assert(b&&c);
+ const g=G.findIndex((_,i)=>NEED[i]?.length),h=NEED[g][0][0],k=S.kon[t];S.lots[t][a.lot]={w:"b",i:g,lv:1};S.lots[t][b.lot]={w:"b",i:h,lv:1};
+ assert(Math.abs(nbBonus(t,g)-1.06)<1e-9);S.lots[t][c.lot]=S.lots[t][b.lot];S.lots[t][b.lot]=null;assert.equal(nbBonus(t,g),1);S.lots[t]=S.lots[t].map(()=>null);
+ // Vertrag: zwölf erfüllte Monate zahlen, drei Fehlmonate kündigen
+ S.vtr.off[t]=vtMake(t);const v0=S.vtr.off[t];assert.equal(vtTake(t),"");let v=S.vtr.act[0];S.t=v.b;const j0=S.jokers,g0=S.gold;
+ for(let i=0;i<12;i++){S.stock[t][v.g]=0;k.hold[v.g]=v.n;trade(k,v.g,-v.n);S.undo={};S.t+=30;vtDay()}assert(!S.vtr.act.length);assert.equal(S.jokers,j0+1);assert(S.gold-g0>v.pay);
+ S.vtr.off[t]=vtMake(t);vtTake(t);for(let i=0;i<3;i++){S.t+=30;vtDay()}assert(!S.vtr.act.length&&S.jokers===j0+1);
+ // Linie gegen Linie: gewonnen macht zum Stammkunden mit Aufschlag
+ S.linie={id:1,h:0,t:14,o:10,rid:S.riv.find(r=>r.house===0)?.id,goal:50,me:0,you:0,st:"neu",end:S.t+14};linieDo(1);S.linie.me=999;S.t+=91;linieDay();assert.equal(S.cust[14],1);assert(!S.linie&&!S.riv.some(r=>r.line));
+ const g1=S.gold;custPay(14,{kon:1,at:14},1000);assert.equal(S.gold-g1,30);
+ // Blinder Passagier: jede Wahl hat eine spätere Folge
+ STOW.forEach((x,w)=>x[2].forEach((_,i)=>{S.stow.cur={w,s:S.ships[0].id,h:1};assert(stowDo(i));const d=S.stow.done.at(-1);S.t=d.due+1;const n=DONE.length;stowDay();assert(d.ok&&DONE.length===n+1&&!/undefined|NaN/.test(DONE.at(-1)))}));
+ // Vorschlag nur auf Leicht
+ T.forEach((_,i)=>see(i));assert.equal(routeTips(S.ships[0]).length,0);S.diff.handel=.7;const tips=routeTips(S.ships[0]);assert(tips.length&&tipStops(tips[0]).length===2);
+ startRoute(S.ships[0],tipStops(tips[0]));assert(!S.ships[0].route||routeState(S.ships[0]).k);
+ upgrade(JSON.parse(JSON.stringify(S)));assert(S.vtr&&S.cust[14]);
+`)(assert);
+ok("Feste Linien: Nachbarschaft, Liefervertrag, Wettstreit, blinder Passagier, Routenvorschlag nur auf Leicht");

@@ -58,6 +58,9 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.mat)return cmd("maTake",[d.mat],e=>{toast(e||"Meisterauftrag angenommen.");if(!e)sfx("page",.6);save();draw(true)});
  if(d.mag)return cmd("maGive",[d.mag],e=>{toast(e||"Das Schiff ist übergeben.");save();draw(true)});
  if(d.gv)return cmd("gvTake",[d.gv],e=>{if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true)});
+ if(d.vt!=null)return cmd("vtTake",[+d.vt],e=>{if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true)});
+ if(d.rgo!=null){cur=+d.rgo;mode="ship";tab="route";return draw(true)}
+ if(d.rtip!=null){const p=routeTips(s)[+d.rtip];if(p)draft[s.id]=tipStops(p);return draw(true)}
  if(d.gvi)return cmd("gvTip",[d.gvi],e=>{if(e)toast(e);else{sfx("coin",.6);toast(S.log[0][1])}save();draw(true)});
  if(d.bit!=null)return cmd("bitTake",[+d.bit],e=>{if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true)});
  if(d.office){const ds=docked(t),v=ds.includes(s)?s:ds[0];part=d.office==="x"&&v?"x"+v.id:"k";tradeFilter="all";return open(t,"markt")}
@@ -227,7 +230,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-t0)/1
   if(w.length&&MP.on){mark=null;mpEvents(w)}else if(w.length){speed=.1;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
   if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();if(day>0&&day%7===0&&!MP.on)weekBackup();draw()}}
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
- carTick();yrPop();warnHull();
+ carTick();yrPop();linPop();warnHull();
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("up");toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
  cityStep(dt);KZTIERE.step(dt);if(cityOn>=0&&innerWidth>=800&&now-CV.drag>220&&now-painted>600){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));

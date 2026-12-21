@@ -110,7 +110,7 @@ const CMD={
  brief(i){if(S.letters?.[i])delete S.letters[i].hidden;return true},
  auftragZeigen(id){const j=S.jobs.find(o=>o.id===+id);if(j)delete j.hiddenQuest;return true},
  // Regeln, die schon nur einfache Werte nehmen (Stadt, Nummer, Menge)
- maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,
+ vtTake,linieDo,stowDo,maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,
  xPost,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,found,buildTower,requestWall,feast,forge,paySuit,bribeJudge,
  lend,seize,defer,buildHouse,drink,buyTip,askLookouts,runElder,hireInf,buyShip,sponsorArc,arcAction,letterAction,donate,borrow,repay,
  carDark,carShelve,quickVoyage,carAcceptAll,give,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carAccept,carDrop,carTake,carPin,taleStart,taleAct,

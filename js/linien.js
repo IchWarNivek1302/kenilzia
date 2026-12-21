@@ -1,0 +1,101 @@
+// Feste Linien ohne DOM: Nachbarschaft der Betriebe, Zustand der Routen, Routenvorschlag (nur auf Leicht),
+// Lieferverträge S.vtr, Wettstreit mit einem Handelshaus S.linie, Stammkunden S.cust, blinde Passagiere S.stow.
+
+/* Nachbarschaft: Betriebe, die sich zuarbeiten (Zutat neben Verarbeitung), bringen je Nachbar 6 % mehr, gleiche 3 %, höchstens NBMAX.
+   Nachbar ist jedes der acht Felder ringsum im Stadtplan. Verschieben im Umbau-Modus zählt sofort. */
+const NBMAX=.15,nbFit=(a,b)=>a===b?.03:(NEED[a]||[]).some(x=>x[0]===b)||(NEED[b]||[]).some(x=>x[0]===a)||BETR[a]?.n?.[0]===b||BETR[b]?.n?.[0]===a?.06:0;
+function nbLots(t){const L=S.lots?.[t]||[],a=[];if(L.filter(l=>l?.w==="b").length<2)return a;
+ for(const o of cityPlan(t).lots){const l=L[o.lot];if(l?.w==="b"&&!(l.end&&!(l.lv>1)))a.push({g:l.i,lv:l.end?l.lv-1:l.lv||1,i:o.i,j:o.j,lot:o.lot})}
+ for(const x of a){x.with=a.filter(y=>y!==x&&Math.abs(y.i-x.i)<2&&Math.abs(y.j-x.j)<2&&nbFit(x.g,y.g));x.plus=Math.min(NBMAX,sum(x.with.map(y=>nbFit(x.g,y.g))))}
+ return a}
+// Bonus einer Ware in einer Stadt, nach Ausbaustufen gewichtet
+function nbBonus(t,g,a=nbLots(t)){const m=a.filter(x=>x.g===g),n=sum(m.map(x=>x.lv));return n?1+sum(m.map(x=>x.plus*x.lv))/n:1}
+
+/* Routen auf einen Blick: k "gut", "neu", "warn", dazu die Gründe */
+function routeState(s){const r=s.route;if(!r)return s.oldRoute?{k:"warn",why:["Die Route pausiert."],day:0}:null;
+ const m=Math.floor(S.t/30),b=k=>r.books?.find(x=>x.month===k)?.net||0,days=Math.max(1,S.t-r.since),fl=members(s),why=[],now=b(m),prev=b(m-1),legs=(r.legs||[]).slice(0,3);
+ if(days>=60&&prev<0&&now<=0)why.push("Zwei Monate in Folge ohne Gewinn: Waren oder Häfen tauschen.");
+ else if(days>=45&&legs.length>2&&sum(legs.map(l=>l.net))<=0)why.push("Die letzten drei Fahrten brachten nichts ein.");
+ if(fl.some(v=>!capOf(v))&&!capOf(s))why.push("Ohne Kapitän kann die Route jederzeit enden.");
+ const low=fl.filter(v=>v.hp<45);if(low.length)why.push(`${low[0].name} ist nur noch in ${Math.round(low[0].hp)} % Zustand.`);
+ if(fl.some(v=>short(v)))why.push("Es fehlt Mannschaft.");
+ for(const t of new Set(r.stops.map(x=>x.t)))if(banned(t))why.push(`In ${T[t][0]} bist du geächtet.`);
+ return{k:why.length?"warn":days<45?"neu":"gut",why,day:r.earn/days,now,prev,days}}
+
+/* Routenvorschlag: nur mit „Handel: Leicht“. Rechnet mit bekannten Preisen und rechnet ein, dass der Preis beim Verkaufen fällt. */
+const tipOn=()=>dif("handel")<1;
+function routeTips(s){if(!tipOn())return[];const cap=sum(members(s).map(room)),fr=s.at>=0?s.at:s.to>=0?s.to:HOME,ok=t=>!banned(t)&&!ICY.includes(t)&&(infoLive(t)||knownOk(t));
+ const ts=T.map((_,t)=>t).filter(ok).sort((a,b)=>townGap(fr,a)-townGap(fr,b)).slice(0,12),out=[];
+ const best=(a,b,d)=>{const rec=1-.92**d;let left=cap*.95,win=0;const go=[];for(const[m,g]of G.map((_,g)=>[(S.known[b].p[g]*.86-S.known[a].b[g]*1.07)/BULK[g],g]).filter(x=>x[0]>1).sort((x,y)=>y[0]-x[0])){
+   const n=Math.floor(Math.min(left/BULK[g],(S.known[a].s?.[g]||0)*.7*rec,baseT(b,g)*.7*rec));if(n<3)continue;go.push([g,n]);win+=n*m*BULK[g];left-=n*BULK[g];if(go.length>2||left<5)break}return{go,win}};
+ for(const a of ts)for(const b of ts)if(a<b){const w=way(a,b);if(!w)continue;const d=2*w.len/(SPEED*Math.max(.3,eff(s)))+2,x=best(a,b,d),y=best(b,a,d);if(!x.go.length||!y.go.length)continue;out.push({a,b,x:x.go,y:y.go,win:(x.win+y.win)*.5,d,day:(x.win+y.win)*.5/d})}
+ out.sort((p,q)=>q.day-p.day);return out.slice(0,3)}
+// Die Hälfte des Rechenwerts: So viel blieb in Probeläufen über ein halbes Jahr wirklich übrig.
+// Vorschlag als Halte für die Oberfläche: im einen Hafen laden, im anderen verkaufen und zurück
+const tipStops=p=>[[p.a,p.y,p.x],[p.b,p.x,p.y]].map(([t,sell,buy])=>({t,items:[...sell.map(([g])=>({g,a:"verk",n:-1,p:0})),...buy.map(([g,n])=>({g,a:"kauf",n,p:0}))],halt:"normal",rest:true,load:[],mode:"sell"}));
+
+/* Lieferverträge: Eine Stadt will ein Jahr lang jeden Monat Ware. Jeder Verkauf am Markt zählt, auch durch Routen und Verwalter.
+   Überschuss zählt für den nächsten Monat. Zwei Fehlmonate sind erlaubt. S.vtr={off:{Stadt:Angebot},act:[…],nx} */
+const VTMAX=2,VTMON=12,VTMISS=2;
+const vtPay=v=>Math.round((v.n*VTMON*G[v.g][1]*.35+lohn(1500,3))/100)*100;
+function vtMake(t){const c=T[t][4].filter(g=>baseT(t,g)>=25);if(!c.length)return null;const g=pick(c);
+ return{id:S.nid++,t,g,n:Math.max(15,Math.round(Math.min(baseT(t,g)*.6,20+15*S.rank)/5)*5),end:S.t+45}}
+function vtTake(t){const V=S.vtr,v=V?.off[t];if(!v)return"Hier gibt es gerade keinen Vertrag.";if(!present(t))return`Verträge unterschreibst du persönlich: Leg in ${T[t][0]} an oder eröffne ein Kontor.`;if(V.act.length>=VTMAX)return`Mehr als ${VTMAX} Verträge auf einmal vertraut man dir nicht an.`;
+ delete V.off[t];V.act.push({id:v.id,t,g:v.g,n:v.n,pay:vtPay(v),b:Math.floor(S.t),m:0,c:0,miss:0});ev("vertrag",t);say(`Liefervertrag mit ${T[t][0]}: ${VTMON} Monate lang je ${v.n} ${G[v.g][0]}.`);return""}
+function vtDay(){const V=S.vtr;for(const t in V.off)if(V.off[t].end<S.t)delete V.off[t];
+ if(S.rank>=1&&S.t>=V.nx&&Object.keys(V.off).length<3){V.nx=S.t+20+R()*20;const c=T.map((_,t)=>t).filter(t=>!V.off[t]&&!V.act.some(v=>v.t===t)&&S.rep[t]>=15&&!banned(t)&&!ICY.includes(t)&&!isOwn(t));if(c.length){const t=pick(c),v=vtMake(t);if(v)V.off[t]=v}}
+ for(const v of[...V.act]){if(S.t<v.b+(v.m+1)*30)continue;v.m++;
+  if(v.c>=v.n){v.c=Math.min(v.c-v.n,v.n);fame(v.t,.5)}else{v.c=0;v.miss++;if(v.miss<=VTMISS)say(`Liefervertrag: In ${T[v.t][0]} fehlten diesen Monat ${G[v.g][0]}. ${v.miss===VTMISS?"Noch ein Fehlmonat, und der Vertrag ist geplatzt.":"Einmal sieht der Rat noch darüber hinweg."}`)}
+  if(v.miss>VTMISS){V.act=V.act.filter(x=>x!==v);fame(v.t,-8);finMsg(`${T[v.t][0]} kündigt den Liefervertrag über ${G[v.g][0]}: zu oft kam nichts. Dein Ansehen leidet.`)}
+  else if(v.m>=VTMON){V.act=V.act.filter(x=>x!==v);const g=Math.round(v.pay*(1-.15*v.miss)/100)*100;postGold("Lieferverträge",g);S.jokers=(S.jokers||0)+1;fame(v.t,8);merit(v.t,20);ev("vertragfertig",v.t);finMsg(`Ein Jahr lang verlässlich geliefert! ${T[v.t][0]} zahlt die Prämie von ${f0(g)} Talern, dazu gibt es einen Meisterbrief und 8 Ansehen.`)}}}
+
+/* Linie gegen Linie: Ein Haus fährt dieselbe Strecke. Wer in LIND Tagen mehr in den Hafen liefert, bekommt ihn als Stammkunden (CUSTP mehr beim Verkauf) */
+const LIND=90,CUSTP=.03;
+const lineShip=W=>S.riv.find(r=>r.id===W.rid);
+function linieNew(){const c=S.ships.filter(s=>s.route&&!s.lead&&(s.route.laps||0)>=3),s=c.length?pick(c):null;if(!s)return;const r=s.route,ts=[...new Set(r.stops.filter(x=>x.halt!=="aus"&&x.halt!=="werft").map(x=>x.t))],av=ts.filter(t=>!S.cust[t]&&!isOwn(t)&&t!==HOME);if(!av.length||ts.length<2)return;
+ const hs=S.houses.map((_,i)=>i).filter(i=>!S.houses[i].ally&&S.riv.some(x=>x.house===i&&!x.rich&&!x.silver&&!x.esc?.length));if(!hs.length)return;const h=pick(hs),t=pick(av),x=pick(S.riv.filter(x=>x.house===h&&!x.rich&&!x.silver&&!x.esc?.length)),laps=LIND/Math.max(8,(S.t-r.since)/r.laps);
+ S.linie={id:S.nid++,h,t,o:ts.find(q=>q!==t),rid:x.id,goal:Math.max(40,Math.round(sum(members(s).map(room))*laps/Math.max(1,ts.length-1)*(.45+.4*R()))),me:0,you:0,st:"neu",end:S.t+14}}
+function linieDo(yes){const W=S.linie;if(!W||W.st!=="neu")return"";if(!yes){fame(W.t,-1);S.linT=S.t+150;S.linie=null;return"Du lässt sie fahren. In den Schenken wird ein wenig gelacht."}
+ W.st="an";W.b=Math.floor(S.t);W.end=S.t+LIND;const r=lineShip(W);if(r)r.line=[W.t,W.o];ev("linie",W.t);say(`Linie gegen Linie: ${LIND} Tage lang zählt jedes Fass nach ${T[W.t][0]}.`);return`Der Wettstreit läuft bis ${dstr(W.end)}.`}
+function linieDay(){const W=S.linie;if(!W){if(S.t>=(S.linT??=S.t+60)&&S.rank>=1&&R()<.04)linieNew();return}
+ if(W.st==="neu"){if(S.t>W.end)linieDo(false);return}
+ let r=lineShip(W);if(!r&&S.t>=(W.gap??=S.t+20)){r=S.riv.find(x=>x.house===W.h&&!x.rich&&!x.silver&&!x.esc?.length);if(r){W.rid=r.id;r.line=[W.t,W.o];delete W.gap}}
+ if(r&&!r.work)W.you+=W.goal/LIND*(.6+.8*R());
+ if(S.t<W.end)return;if(r)delete r.line;S.linie=null;S.linT=S.t+240;const h=S.houses[W.h],a=Math.round(W.me),b=Math.round(W.you);
+ if(a>=b){S.cust[W.t]=1;fame(W.t,6);h.mood=clamp((h.mood||0)-6,-100,100);ev("liniesieg",W.t);finMsg(`${T[W.t][0]} gehört dir: ${a} Fass gegen ${b} von ${h.n}. Die Stadt ist jetzt Stammkunde und zahlt dir beim Verkauf für immer ${CUSTP*100} % mehr.`)}
+ else{fame(W.t,-4);finMsg(`${h.n} hat mehr nach ${T[W.t][0]} geliefert: ${b} Fass gegen deine ${a}. Die Stadt bleibt vorerst bei ihnen.`)}}
+// Aufschlag der Stammkunden auf den Erlös (aus trade)
+function custPay(t,x,gold){if(!S.cust?.[t]||gold<=0)return;const p=Math.round(gold*CUSTP);if(p){postGold(tradeSource(x),p);if(!x.kon)flow(x,p)}}
+
+/* Der blinde Passagier: [Name, Text, [[Knopf, Folge jetzt (Text), Wirkung jetzt, Tage bis später, Wirkung später (Text)]]] */
+const stowGold=(n,why)=>{const g=lohn(n,1);postGold("Geschenke",g);return`${f0(g)} Taler${why||""}`};
+const STOW=[
+ ["Jöns","Zwischen den Tauen hockt ein Junge, elf Jahre alt, mager, mit hellwachen Augen. „Ich kann klettern“, sagt er. „Und ich esse nicht viel.“",[
+  ["An Bord behalten","Jöns schläft jetzt in der Kombüse und fragt der Mannschaft Löcher in den Bauch.",null,1200,()=>{const c=newCap(HOME,false);c.name="Jöns Taunest";c.age=16;c.sk=c.sk.map(v=>Math.max(v,2.2));c.sk[1]=4.3;c.sk[3]=3.2;delete c.until;S.caps.push(c);return`Der Junge aus den Tauen ist erwachsen: Jöns wartet in ${T[HOME][0]} als Kapitän auf dein Schiff und nimmt nur die übliche Heuer.`}],
+  ["Mit etwas Geld an Land setzen","Du drückst ihm 50 Taler in die Hand. Er schaut dir lange nach.",()=>postGold("Geschenke",-Math.min(50,S.gold)),1000,()=>`Erinnerst du dich an Jöns? Er führt jetzt einen Krämerladen und schickt dir deine 50 Taler zurück, mit Zinsen: ${stowGold(2000)}.`],
+  ["Der Hafenwache übergeben","Die Wache nimmt ihn mit. Ordnung muss sein.",()=>fame(HOME,1),1100,()=>{const p=spawnPirate();if(p)p.name="Jöns der Vergessene";return"Ein neuer Pirat kreuzt vor der Küste: Jöns der Vergessene. Er fragt in jedem Hafen nach deinen Schiffen."}]]],
+ ["Katharina","Hinter den Tuchballen sitzt eine junge Frau in teurem Kleid. Sie ist vor ihrer eigenen Hochzeit davongelaufen. {haus} sucht sie schon.",[
+  ["Verstecken und weiterfahren","Sie lernt an Bord das Rechnen mit Frachtbriefen. Ihr Haus sucht sie überall.",w=>stowMood(w,-12),1300,w=>{stowMood(w,60);return`Katharina ist zurückgekehrt und führt jetzt ${S.houses[w.h].n}. Sie hat nicht vergessen, wer ihr geholfen hat: Das Haus ist dir sehr gewogen.`}],
+  ["Nach Hause bringen","Ihr Vater dankt dir überschwänglich. Sie sagt kein Wort.",w=>{stowMood(w,12);stowGold(800)},1200,w=>{stowMood(w,-30);return`Katharina führt jetzt ${S.houses[w.h].n}. Sie hat dir die Rückfahrt nie verziehen.`}],
+  ["Im nächsten Hafen gehen lassen","Sie verschwindet in der Menge.",null,900,()=>{const t=Math.floor(R()*24);fame(t,10);return`In ${T[t][0]} spricht eine angesehene Tuchhändlerin gut über dich. Sie heißt Katharina. Dein Ansehen dort steigt um 10.`}]]],
+ ["Veit","In einem leeren Fass steckt ein Mann mit einem sehr vollen Beutel Silber. „Nicht gestohlen“, sagt Veit. „Umverteilt.“",[
+  ["Anteil nehmen und schweigen","Der Beutel wird leichter, deine Kasse schwerer.",()=>stowGold(900),700,()=>{fame(HOME,-6);return`Veit wurde gefasst und hat geredet, auch über dich. In ${T[HOME][0]} sinkt dein Ansehen um 6.`}],
+  ["Der Hafenwache übergeben","Der Rat nickt anerkennend.",()=>fame(HOME,3),800,()=>{S.jokers=(S.jokers||0)+1;return"Der bestohlene Zunftmeister hat erfahren, wer Veit gestellt hat, und schickt dir einen Meisterbrief."}],
+  ["Nachts von Bord lassen","Am Morgen ist das Fass leer. Auf dem Deckel steht mit Kreide: Danke.",null,1000,()=>`Ein Bote ohne Namen bringt ein Fass. Darin liegt Silber, ${stowGold(2500)}, und ein Zettel: Jetzt sind wir quitt.`]]],
+ ["Meister Ansgar","Im Kartenschrank findet ihr einen alten Kartenzeichner. Seine Gläubiger stehen noch am Kai.",[
+  ["Seine Schulden zahlen","Er weint vor Erleichterung und beginnt noch am selben Abend zu zeichnen.",()=>postGold("Geschenke",-Math.min(S.gold,500*(S.rank+1))),900,()=>{const n=stowChart(2);S.jokers=(S.jokers||0)+1;return`Meister Ansgar hat sein Lebenswerk vollendet und schenkt es dir: ${n?`eine Seekarte, auf der ${n} ferne Orte verzeichnet sind, dazu`:"eine Seekarte und"} einen Meisterbrief.`}],
+  ["An Bord arbeiten lassen","Der Kapitän sitzt jeden Abend bei ihm und lernt, Küsten zu lesen.",w=>{const c=capOf(byShip(w.s)||{});if(c)c.sk[5]=Math.min(5.4,(c.sk[5]||0)+.7)},900,()=>{const n=stowChart(1);return n?"Ein Paket von Meister Ansgar: die Karte eines fernen Hafens, den noch keiner deiner Leute gesehen hat.":`Ein Paket von Meister Ansgar: Er hat endlich verkauft und teilt mit dir, ${stowGold(1500)}.`}],
+  ["Seinen Gläubigern übergeben","Sie zahlen dir eine kleine Belohnung.",()=>stowGold(500),900,()=>{const h=pick(S.houses);h.w=Math.round(h.w*1.08);return`Meister Ansgar zeichnet jetzt für ${h.n}. Deren Schiffe finden seitdem die besseren Wege.`}]]]];
+const stowMood=(w,d)=>{const h=S.houses[w.h];if(h)h.mood=clamp((h.mood||0)+d,-100,100)};
+const byShip=id=>S.ships.find(s=>s.id===id);
+// Ferne Orte auf der Überseekarte eintragen, die noch niemand gesehen hat
+function stowChart(n){const c=XPL.map((_,i)=>i).filter(i=>!S.exp.known.includes(i));let k=0;while(k<n&&c.length){const i=c.splice(Math.floor(R()*c.length),1)[0];S.exp.known.push(i);k++}return k}
+const stowText=w=>STOW[w.w][1].replace("{haus}",S.houses[w.h]?.n||"");
+function stowDo(k){const w=S.stow?.cur,W=w&&STOW[w.w][2][k];if(!W)return"";W[2]?.(w);S.stow.done.push({w:w.w,c:k,h:w.h,s:w.s,due:S.t+W[3]*(.85+.3*R())});S.stow.cur=null;S.stow.nx=S.t+500+R()*400;ev("passagier");say(`Der blinde Passagier: ${W[1]}`);return W[1]}
+function stowDay(){const X=S.stow;for(const w of X.done)if(!w.ok&&S.t>=w.due){w.ok=1;finMsg(STOW[w.w][2][w.c][4](w));return}
+ if(X.cur||S.t<X.nx||S.rank<1||R()>.03)return;const c=STOW.map((_,i)=>i).filter(i=>!X.done.some(w=>w.w===i)),v=S.ships.filter(s=>s.at<0&&!s.lead&&!s.away&&!s.fight&&!s.work);if(!c.length||!v.length)return;
+ X.cur={w:pick(c),s:pick(v).id,h:Math.floor(R()*S.houses.length)}}
+
+function linInit(){S.vtr??={off:{},act:[],nx:S.t+20};S.cust??={};S.linie??=null;S.stow??={cur:null,done:[],nx:S.t+150+R()*150};S.diff.handel??=1}
+function linEv(k,t,g,n){if(k!=="verkauf"||!S.vtr)return;for(const v of S.vtr.act)if(v.t===t&&v.g===g)v.c+=n;if(S.linie?.st==="an"&&S.linie.t===t)S.linie.me+=n}
+function linDay(){vtDay();linieDay();stowDay()}

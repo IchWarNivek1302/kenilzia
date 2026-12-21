@@ -1,4 +1,4 @@
-# Übergabe: Kenilzia (Stand kz-38, 21.12.2026)
+# Übergabe: Kenilzia (Stand kz-39, 21.12.2026)
 
 **Ab jetzt wird nur noch im Repo `IchWarNivek1302/kenilzia` gearbeitet** (Spiel: https://ichwarnivek1302.github.io/kenilzia/). Das alte Repo `bernsteinkurs` wird nicht mehr gebraucht: nichts mehr dort bauen, nichts mehr von dort holen. Alle Änderungen direkt hier, `VERSION` in `sw.js` als `kz-N` erhöhen, direkt auf `main` pushen.
 
@@ -25,7 +25,7 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Re
 - Antworten auf Deutsch, locker und kurz. Fehler offen sagen. Einfache Dinge selbst entscheiden, bei sehr großen Umbauten kurz fragen. Sagt der Spieler „mach alles“, am Stück bauen.
 - Keine persönlichen Daten in Commits oder Anfragen nach außen.
 - Vor jedem Commit `npm test`, dann direkt auf `main` pushen (Wunsch des Spielers). Push auf `main` testet und veröffentlicht über GitHub Pages (`.github/workflows/pages.yml`). Prüfen: `curl -s "https://api.github.com/repos/IchWarNivek1302/kenilzia/actions/runs?per_page=1"`.
-- Nach jeder Änderung `VERSION` in `sw.js` erhöhen (jetzt `kz-38`, nächste `kz-39`). Neue Spieldateien auch in `FILES`/`PIC` in `sw.js` und in den Kopierschritt des Workflows.
+- Nach jeder Änderung `VERSION` in `sw.js` erhöhen (jetzt `kz-39`, nächste `kz-40`). Neue Spieldateien auch in `FILES`/`PIC` in `sw.js` und in den Kopierschritt des Workflows.
 - `werkzeug/stand.md` oben um einen Eintrag ergänzen.
 - Wenig testen (Wunsch des Spielers): `npm test` und höchstens ein kurzer Playwright-Blick bei 390 px. Keine zusätzlichen Testsysteme bauen. Der Test nutzt festen Zufall (gleicher Ablauf bei jedem Lauf); mit `SEED=7 npm test` lässt sich ein anderer Ablauf prüfen. Nach dem Push die Actions prüfen: Meldet GitHub beim Veröffentlichen „try again later“, liegt es an GitHub, dann `gh run rerun <id> --failed`. Lokal: `python3 -m http.server 8765` im Projektordner.
 - Oberfläche auf Deutsch, Knöpfe mindestens 36 px hoch, bei 360 px Breite prüfen. Texte für Handy und PC verschieden: `{{Handy|PC}}`.
@@ -33,7 +33,7 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Re
 - Neue Häfen nur nach Rückfrage. Balancing ganz am Ende. Eigene Städte gründen kommt später.
 
 ## 3. Technik in Kürze
-- Kein Build, keine Pakete. Klassische Skripte mit gemeinsamem globalem Scope, Reihenfolge in `index.html`: world, welt, logic, state, icons, art, mapview, texts, controls, city, panels, battle, main, dazu career, carui, deckprof. Zwei gleiche globale Namen brechen alles (der Test prüft das).
+- Kein Build, keine Pakete. Klassische Skripte mit gemeinsamem globalem Scope, Reihenfolge in `index.html`: world, welt, logic, state, icons, art, mapview, texts, controls, city, panels, battle, main, dazu linien, career, carui, deckprof. Zwei gleiche globale Namen brechen alles (der Test prüft das).
 - `js/world.js`, `js/welt.js`, `js/logic.js`, `js/career.js` sind **ohne DOM**, der Test lädt sie mit `new Function`. Dort kein `$()`, `f()`, `toast()`.
 - Spielstand `S` (Version `v:3`, Welt `world:2`) in localStorage `bernsteinkurs`. Neue Felder in `defaults()` (logic.js) mit Vorgabewert. Waren, Städte, Schiffstypen, Waffen nur hinten anhängen.
 - Ereignisse: `ev(name, stadt, ware, menge)` in logic.js füttert Karriere, Jahreszähler, Bitten und Großvorhaben. Neue Aufgabe braucht oft einen neuen `ev`-Aufruf.

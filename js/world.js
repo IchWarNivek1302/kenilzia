@@ -54,6 +54,8 @@ const DIR=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 {const q=[62*NX+81],seen=new Uint8Array(NX*NY);seen[q[0]]=1;while(q.length){const c=q.pop(),x=c%NX,y=c/NX|0;for(const[a,b]of DIR){const u=x+a,v=y+b,k=v*NX+u;if(u>=0&&v>=0&&u<NX&&v<NY&&free[k]&&!seen[k]&&(!a||!b||free[y*NX+u]&&free[v*NX+x])){seen[k]=1;q.push(k)}}}free.forEach((_,i)=>free[i]=seen[i])}
 // Offene See: Zelle und alles im Umkreis von 2 Zellen frei (keine Flusskanäle). Für Treibgut, Stürme, Wellen.
 const openSea=new Uint8Array(NX*NY);for(let y=2;y<NY-2;y++)for(let x=2;x<NX-2;x++){let ok=1;for(let j=-2;j<=2&&ok;j++)for(let i=-2;i<=2;i++)if(!free[(y+j)*NX+x+i]){ok=0;break}openSea[y*NX+x]=ok}
+// Die 24 festen Städte. Ab T0 stehen selbst gegründete Städte (eigen.js)
+const T0=T.length,isOwn=t=>t>=T0;
 const RIV=typeof WASSER!=="undefined"?WASSER.riv:{};
 const PORT=T.map(([,x,y],t)=>{if(typeof WASSER!=="undefined"&&WASSER.port[t]!=null)return WASSER.port[t];let b=1e9,r;free.forEach((f,i)=>{if(f){const d=(i%NX*C+10-x)**2+((i/NX|0)*C+10-y)**2;if(d<b){b=d;r=i}}});return r});
 const xy=i=>[i%NX*C+10,(i/NX|0)*C+10];

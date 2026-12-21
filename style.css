@@ -1023,3 +1023,7 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 #tsv.picking .things{opacity:.5}#tsv .mvmap{pointer-events:none}#tsv .mvsel image{filter:drop-shadow(0 0 5px #ffe08a)}
 #tsv [data-mv]{cursor:pointer}#tsv [data-mv].hov image{filter:drop-shadow(0 0 3px #ffe08a) drop-shadow(0 0 9px #f0b429cc) brightness(1.08)}
 #tedit[aria-pressed=true]{background:#2f8a4b}
+
+/* Routen auf einen Blick, Entscheidungen */
+.rtl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;margin:6px 0;padding:8px 10px;border-left:5px solid #7a8b8e}.rtl.gut{border-left-color:#3f8f4f}.rtl.warn{border-left-color:#c0392b}.rtl small{display:block}.rtl .rn{text-align:right}.rtl .rw{color:light-dark(#a02614,#ffb3a6)}
+.lpb{display:grid;gap:8px;margin:10px 0}.lpb button{min-height:44px}
