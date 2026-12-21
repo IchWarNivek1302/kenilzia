@@ -1,0 +1,433 @@
+# Stand der Nachtarbeit (Kenilzia)
+
+Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · bk-156
+- Bilder für Handelskrieg und Familie eingebaut: Kopfbilder `krieg_szene`/`hochzeit_szene` in `warBox`/`famBox`, Symbole `kriegsflagge`, `kriegsbrief`, `hochzeit`, `wiege` (Klassen `kzscene`, `kzico`). Kinder heißen nie wie der Ehepartner.
+
+## 21.12.2026 · bk-155
+- Handelskrieg und Familie haben in `img/dinge/` vier transparente Symbole (kriegsbrief, kriegsflagge, hochzeit, wiege) und zwei Kopfbilder (krieg_szene, hochzeit_szene). Alle sechs WebP stehen in `PIC` im Offline-Cache. Offen bleibt die Anzeige in `warBox` und `famBox` in `js/panels.js`.
+
+## 21.12.2026 · bk-154
+- Güte fremder Schiffe: Antippen sagt „aus Verbesserungen“ statt „aus Meisterwerken“ (`gradeInfo(...,npc)`). Prachtschiffe und Legenden auf der Karte mit Rumpfbild und Glanz nach Stufe (`fine` in `boat`).
+- Handelskrieg (`S.war`, `warWhy`, `warStart`, `warDay`, `warEnd`, `warPeace`, Kaperer `warRaider` mit `p.war`): ab 1 Mio, du erklärst ihn bei Fehde oder Sympathie unter −30, das Haus erklärt ihn dir bei Fehde und Sympathie ab −85. Kapern seiner Schiffe ohne Flagge und Klage, Kriegspreise in seiner Heimat (+25 %/−20 %), Überfälle aufs Kontor. Punkte: Prise +4, versenkt +3, Kaperer +5, Blockade +0,3 am Tag, Lieblingswaren kaufen; Minus: verlorene Gefechte −4, Kontor geplündert −1. Ab +40 Friedensangebot (15 % Tribut, 2 Meisterbriefe, ein Jahr Vorrecht 10 %, bei Untergang 2 Schiffe günstig in der Werft), ab −25 Entschädigung 5 % (sonst Kontor weg), Freikauf `warPrice`, nach 360 Tagen erzwingt der Hansetag Frieden, dann 360 Tage Pause. Anzeige `warBox` unter Lage. Ehre h53.
+- Ruf „Gefürchtet“ `S.fear` (0 bis 100, `fear`, `fearWord`, sinkt 0,03 am Tag): Kapern +4, Krieg +8, Flagge +1. Ab 40 Waffen 15 % billiger (`fearArm`) und Entern leichter (`fearBoard`), ab 60 meiden dich Piraten und kein Eldermann, ab 80 kein Bürgermeister, Wahlchance sinkt (`fearVote`). Anzeige `rufBox`.
+- Erinnerungen `S.mem` (`remember`, `MEMK`, `ECHO`, `echoDay`): Kapern, Wahlen, Bündnisse, Blockaden, Stiftungen, Krieg, Klagen kommen nach einem Jahr oder später zurück (Witwe, Rächer „Der Sohn des Kapitäns“, Geschenke, Ehrungen).
+- Familie `S.fam` (`wed`, `famDay`, `handOver`, `famBox`): Heirat ab Rang 5 mit Bündnis oder Sympathie 60 (Fest 2 % Vermögen), Haus bleibt Freund (Sympathie mindestens 40, kein Krieg). Bis 4 Kinder, mit 16 Kapitän (`c.kin`), mit 55 Übergabe an ein Kind ab 18 (3 Meisterbriefe, Ehre h55). Ehre h54 für die Heirat.
+
+## 21.12.2026 · bk-150
+- Güte fremder Schiffe wirkt wie bei eigenen: Tempo (`npcSpdF`, in `foeSpd`, `pirMove`, Händler `r.spd`, Gefecht), Rumpf (`npcTough` in `rstr`/`pstr`), Laderaum (`npcCapF` in `rivHold`). Güte im Feindfenster (`foeBox`) antippbar, Karte leuchtet ab 125, dunkler Schatten ab 85. Prisen behalten die Veredelungen.
+- Prachtschiffe (Güte 140 bis 170, `makeFine`, `fineOk`): ab 500.000 Vermögen, höchstens 2 (`PRACHTMAX`), meist reiche Kauffahrer (1/20 der reichen, 1/120 der anderen, dann reich mit großem Verband), Piraten 1/150. Gerüchte in der Schenke. Ehre h51 „Prachtprise“.
+- Legenden (Güte 175 bis 200, `spawnLegend`, `legendDay`, Zustand `S.leg`): ab 1,5 Mio, höchstens eine, etwa einmal im Jahr (1/150 am Tag, danach `LEGGAP` 300 bis 420 Tage Pause), 60 bis 120 Tage auf See, Tempo +12 % extra, doppelte Wachen, eigener Name (`LEGN`, Piraten `LEGP`), goldener Ring auf der Karte, Gerücht in der Schenke. Nur durch Entern zu gewinnen, versenkt ist sie verloren. Ehre h52 „Legende gekapert“.
+- Reiche Häuser bessern ihre Schiffe nach (`rivUp`, `houseQ`, alle 30 Tage `houseUpDay`): ab 30.000 bis 400.000 Hausvermögen Güte 110 bis 135, nie Pracht.
+
+## 21.12.2026 · bk-149
+- Güte antippen (Werftangebot, Werft, Schiff): Fenster zeigt, woher die Punkte kommen, je Wert von der Werft oder aus Meisterwerken, und welche Werte gewöhnlich sind (`gradeParts`, `gradeInfo`, `infoBox`, Knopf `data-gi` in `gradeTag(g,src)`). Karriere-Aufgabe „Güte“ erklärt das.
+
+## 21.12.2026 · bk-148
+- Mehrere Expeditionen gleichzeitig (`S.exp.runs`, Anzeige `S.exp.sel`, Reiter `xRunTabs`): Rang Ratsältester 2, Bundesvogt 3, ab Herr der Ostsee 4. Alte Stände mit `exp.cur` werden in `xinit` umgezogen.
+- Fremde Bauweisen: Lernen nur auf Auftrag („Lern das“), das Schiff bleibt 90 bis 120 Tage in der Werft (`s.work.w:"lern"`, `KINDS[k][12]`). Neubau 300 bis 540 Tage (`[14]`), nur Werftstufe 3, je Werft ein fremder Neubau, Meisterbriefe je Bau 1/2/5 (`[15]`, `foreignBriefs`).
+- Lohnregel `lohn(pay,a)`: max(Grundlohn × F, Anteil × Rechenwert), Aufwand A1 bis A5 (`AUFWAND`), über 2 Mio zählt das Vermögen nur zu einem Viertel (`rechenwert`), kein Deckel. A4 1 Meisterbrief, A5 2 bis 3 (`lohnBriefe`). Gilt für Karriere (`carTier`, `CARTIER`, Briefe in `S.car.briefe`), Geschichten (`taleLohn`), Stadtgeschichte Stufe 3 (`arcPay`, 1 Meisterbrief), Ehrenaufgaben (je 1 Meisterbrief). Lieferaufträge: Warenwert ohne F (`o.ware`), höchstens einer je 30 Tage (`S.liefT`, `LIEFGAP`). Bitten ebenso (`b.ware`, `bitReward`).
+- Ränge 8 bis 10: Herr der Ostsee, Fürst der Kaufleute, Erster der Hanse (1,5/3/6 Mio, Ansehen 85/90/95, Meisterbriefe 3/5/8 in `RANKS[i][3]`). Rangsold `RANKPAY`, Sundzoll je Rang 10 % billiger. Neue Ehren h45 bis h50. Werftstufe 4 und 5 mit Meisterbriefen (`YARDBRIEF`, `YARDMAX`).
+- 15 Meisteraufträge `MA` (Ende von `logic.js`): Brett im Rathaus der Hansehauptstadt ab 1 Mio (`maBoard`), höchstens 2 (`MAMAX`), Wiederholung nach 180 Tagen +15 % schwerer, nach Scheitern 60 Tage Pause. Lohn `lohn(MAG,4)` plus 1 oder 2 Meisterbriefe. 7 mit Expedition (Haken `maXEnd`, `maArrive`), Festung `maFort`, Kopfgeld `maHunter`, Hansetag `maLaw`, Prachtschiff `maGive`. Laufende unter Lage (`maList`).
+- Fehler: Versiegelte Briefe kommen nach Vermögen (täglich `unsealLetters`), Jahresbilanz verlangt +20 %, höchstens +max(100.000, 5 %), Text „Die Flotte des Königs“ sagt jetzt, dass der Lohn der Kaufpreis ist, Startbildschirm zeigt Geld und Hinweis erst nach der Wahl.
+- Güte: Werftangebote, Händler, Piraten und Funde höchstens 130 % (`QMAX`, `rollQ`), mehr nur über das Meisterwerk mit Risiko. Werftangebote über 105 % steil teurer (`QPRICE`/`qPrem`: 110 % = 1,4-fach, 115 % = 3-fach, 130 % = 12-fach), manchmal mit Nachlass (`o.f`, `offerCost`/`offerWhy`), ab 125 % zusätzlich ein Meisterbrief (`QBRIEF`). Höchste Güte im Angebot nach Werftstufe (`YARDQ`, `yardQ`): Stufe 1 bis 115 %, 2 bis 120 %, 3 und 4 bis 125 %, voll ausgebaut bis 130 %. Belohnungsschiffe höchstens 160 % (`QREWARD`, Schwarze Armada jetzt 160 statt 200). Alte Stände: zu gute Angebote, Händler und Piraten werden auf 130 % gekappt, eigene Schiffe behalten ihre Güte.
+- Neu: `werkzeug/aufgaben.js` schreibt das Aufgabenbuch aus dem Spielcode (Lohn bei drei Vermögen).
+
+## 21.12.2026 · bk-147
+- Neue Schiffsporträts, Gütestufen, animierte Aura und besondere Flotten auf der Karte. Szenen für Karriere, Stadtgeschichten, Geschichten und Großvorhaben, Werftbilder und Wracks. Keine Änderung der Spielwerte.
+
+## 20.12.2026 · bk-146
+- Test mit festem Zufall: `Math.random` bekommt im Test einen Startwert (Vorgabe 20261220, anders mit `SEED=…`), jeder Lauf ist gleich. Damit gefunden und behoben: Kontor-Test kaufte bei teurem Salz nur 10 statt 20 Fass (jetzt genug Geld und Ware), Expeditions-Test „fährt weiter“ scheiterte, wenn Korsaren die Flotte versenkten (zählt jetzt auch als unterwegs gewesen), Treibgut-Test scheiterte, wenn ein abgelaufener Fund zufällig wieder am selben Ort landete (prüft jetzt die alte Frist). 140 Startwerte geprüft. Der einmalige Ausfall beim Hansetag ließ sich in über 100 Läufen nicht nachstellen.
+- Ideen in UEBERGABE.md: Handelskrieg gegen ein Handelshaus ab 1 Mio Vermögen, Anteile und Übernahme, Kartell, Söldner, Zollkrieg, Lösegeld, Gerüchte, Sturmflut, Heringszüge, Privilegien, Wrackbergung.
+
+## 20.12.2026 · bk-145
+- Preisaufzeichnung `S.ph` gestrichen (kannte auch Städte, in denen man nie war), alte Stände räumen sie in `defaults()` weg. Idee für später in UEBERGABE.md.
+
+## 20.12.2026 · bk-144
+- Sicherung: Einmal pro Woche fragt das Spiel, ob der Stand als Datei gespeichert werden soll (`saveFile`, `backupCheck`, gemerkt in localStorage `kz-datei`/`kz-frag`/`kz-erst`). Zurückholen: Einstellungen → Sicherung laden → Datei wählen. Dazu jeden Tag eine Kopie im Browser (IndexedDB `kenilzia`, Speicher `sich`, die letzten 7, `snapshot`/`snapList`/`snapBox`). Dateiname ohne Umlaute (`fileName`).
+- Überseekarte: Zoomen mit zwei Fingern (`XPT`/`XPIN` in main.js).
+- Großvorhaben mit Gefahren: etwa alle 40 Tage schlägt die Gegenseite zurück (`gvRisk`, je Gruppe anders, härter mit der Stufe `gvTier`): Überfälle auf Schiffe bis zum Untergang (`gvShipHit`), geplünderte oder abgebrannte Kontore, verdorbene Ladung, Kopfgeldjäger (`gvHunter`, `p.gvh`), Spitzel, Sabotage, Fieber. Scheitern kostet: Hanse und Zünfte 2 % der Schwelle und überall Ansehen, Piraten schicken „Gretes Rächer“, Übersee 1 %. Gefahr steht auf jeder Karte.
+- Meisterbriefe: jedes Großvorhaben 1 bis 10 (Schwarze Armada 10), schwere Karriere-Aufgaben 1 bis 3 (u. a. Kutte im Nebel, Nebelschlund, Kriegsholk, Eldermann, Kein Versteck mehr, Prachtflotte, Bundesvogt), schwere Geschichten 1 bis 3 (`j` in `TALES`).
+- 95 Tests (neuer Teil: Gefahren, Vertragsstrafe, Meisterbriefe).
+
+## 20.12.2026 · bk-143
+- Großvorhaben gestaffelt: 200.000 (Rabenflotte, Route eines Hauses, neu Heringskönig), 500.000 (Stadt zum Blühen, Blockade, Gold der Fieberküste), 1 Mio (Schwarzer Admiral, Silberflotte, Weiße Flecken, neu Tuchstraße), 1,5 Mio (Krone der See, Fall eines Hauses, bis zum fernsten Ort), 2 Mio (Hansebund, Kaufmannsrepublik, neu Bruderschaft, neu Messe der Welt), 5 Mio (neu Große Armada, Welt in einer Truhe, Bank der Hanse), 10 Mio (neu Schwarze Armada: 4 Festungen, 4 Flaggschiffe, Sperre vor der Heimat, monatliche Plünderung, Lohn 5 Mio, Kriegsholk Güte 200, Titel und zollfrei am Sund). Neue offene Gruppe „Die Zünfte“.
+- Wegweiser (goldene Ringe um Zielstädte), Gewinnvorschau im Markt, Silberflotte auf der Karte markiert, Festungen heißen überall Festung und haben ein Burgbild.
+- Bilder eingebaut: Siegel in der Ehrentafel, Gegenstände als Zeichen der Großvorhaben und der Rangkarte, Orte (Festung, Messezelte, Zollturm, Walfang, Fischerdorf, Kapelle) und Seezeichen (Robben, Vogelfelsen, Wale, Wrack, Tonne, Leuchtfeuer, Ruderboot) als Kartenschmuck.
+- Chrome: Spielstand wird als dauerhaft angemeldet (`navigator.storage.persist`).
+
+## 20.12.2026 · bk-142
+- Vermögen statt Kasse: `worth()` zählt Schiffe, Kontore, Betriebe, Häuser, Waren und Waffen zum Marktwert, ein Kauf ändert das Vermögen kaum. Verkauf immer 30 % unter Marktwert (`SELLF`, `shipMarket`, `shipSale`). Geschichten mit Vermögensschwelle (`wealth`) prüfen jetzt das Vermögen statt der Kasse.
+- Großvorhaben (`GV`): Hanse offen (200.000 Rabenflotte, 400.000 Stadt zum Blühen, 600.000 Schwarzer Admiral, 1 Mio Krone der See, 1,5 Mio Hansebund), Piraten geheim (Route eines Hauses, Blockade einer Stadt, Silberflotte, Fall eines Hauses), Übersee geheim (Gold der Fieberküste, Weiße Flecken, bis zum fernsten Ort, Kaufmannsrepublik). Lohn 40 bis 55 % der Schwelle plus Meisterbriefe, Ansehen, Schiff. Je Gruppe eins, Frist, nach Scheitern 120 Tage Pause.
+- Informanten am Ecktisch der Heimat-Schenke (Einäugige Grete, Steuermann Okke) verraten geheime Vorhaben gegen Geld, sobald Vermögen und Rang reichen.
+- Piratenverstecke nur noch, wenn eine Aufgabe sie braucht (`nestWant`, ab Rang Kaufmann), 1,5 bis 2 mal so stark wie das beste Schiff. Festungen der Großvorhaben 2,2 bis 4 mal stärker. Piraten auf See kommen auch ohne Versteck. Stadtbitte „Das Nest vor der Tür“ erst ab Rang 3.
+- Hilfe ergänzt (Vermögen, Großvorhaben, Verstecke). README und CLAUDE.md nachgezogen.
+- Werkzeug aufgeräumt: alte Ausschneide-Skripte, Kartenvorlagen und alle alten Prompt- und Entwurfsdateien gelöscht (stehen in der Git-Geschichte). Neue, vollständige Übergabe in `UEBERGABE.md`.
+- 95 Tests.
+
+## 20.12.2026 · bk-141
+- Expeditionen schneller und nach Lage: `XSLOW` 2,4 (etwa 38 km am Tag), dazu Wind und Strömung je Zelle (`xwf`/`xwindInit`: offene See schneller, Küsten, Kalmen am Äquator und Gegenwind im Indischen Ozean langsamer). Gemessen mit drei Schiffen: Ulisbo etwa 6 Monate hin und zurück, Mayaküste 13, Goldküste etwa 1,5 Jahre, Indien (Kalikut) 1,8, Malak knapp 2 Jahre.
+- Je weiter weg, desto mehr Ertrag (`xfar`): billigerer Einkauf, höhere Verkaufspreise daheim, mehr und wertvollere Raritäten. Reingewinn bei 100.000 Einsatz etwa: Ulisbo 23.000, Mayaküste 110.000, Goldküste 135.000, Kalikut 200.000, Malak 460.000.
+- Ohne Sterne sieht die Flotte immer mindestens 20 km.
+- Kapitänsfähigkeiten erklärt: „Was bringen die Sterne?“ in der Schenke und am Kapitän (`CHELP`/`capHelp`), Hilfe im Kontorbuch ergänzt.
+- Gesamtprüfung (Bericht `werkzeug/PRUEFUNG-bk-141.md`, in bk-142 in `UEBERGABE.md` aufgegangen): Fehler behoben (fremde Händler zählten als eigene Ankünfte, Preisbuch-Mission nicht lösbar), Questtexte korrigiert (Kanonen statt Bomben, sechs Fähigkeiten, Bedienung, Ränge), Empfehlungen und Erweiterungsideen.
+- Aufgeräumt: 335 ungenutzte Bilder (3,3 MB), 10 tote Funktionen, alte Deck-, Geh- und Winterbildlogik, zwei alte Übergabedateien. Preisbuch jetzt im Kontorbuch unter Karte.
+- 94 Tests. Browser: alle 24 Städte in 12 Monaten ohne fehlende Bilder, alle Reiter und Gebäude bei 390 px ohne Fehler.
+
+## 20.12.2026 · bk-140
+- Expeditionen 5-mal langsamer (`XSLOW`, etwa 18 km am Tag): Ulisbo hin und zurück rund 7 Monate, Goldküste etwa 2½ Jahre, Indien 5 bis 6 Jahre. Mindestens 3 Monate (`XMINDAYS`). Ereignisse auf See je Tag seltener (`XEVT` 0,4), Fieber halbiert, Skorbut erst nach 120 Tagen ohne Landgang.
+- Aufdecken kreisförmig entlang der Fahrspur (`S.exp.sight`) statt in Kästchen. Sichtweite = Weitsicht + Erkundung, je 1 Stern 50 km bis 5 Sterne 150 km, höchstens 300 km. Nur noch feine Küsten.
+- Neue Kapitänsfähigkeit Erkundung (`CSK[5]`), lernt in unbekannten Gewässern, auch per Lehre. Alle Fähigkeiten können 0 Sterne haben (Weitsicht auf der Hauptkarte zählt mindestens wie 1 Stern).
+- Laufende Expeditionen aus bk-138 fahren nach den neuen Karten weiter. Stände aus bk-139 (Kästchen-Nebel) werden übernommen.
+
+## 20.12.2026 · bk-139
+- Expeditionen neu auf echter Weltkarte: `js/welt.js` aus Natural Earth (gemeinfrei) über `werkzeug/welt.py` (braucht shapely, numpy). Ausschnitt 100° W bis 125° O, 45° S bis 75° N. Pazifik, Schwarzes Meer und Suez sind nicht erreichbar. Engen von Hand offen (Gibraltar, Dover, Bab al-Mandab, Hormus, Malakka, Sund).
+- Nebel: alles grau ohne Küsten, bis die Flotte nah war (etwa 110 km genau, 320 km grob, mehr mit Weitsicht und bei Erkundungsfahrten). Bleibt für immer. Bekannt zu Beginn: Nordsee, Ostsee, Biskaya, grob Iberien und Island.
+- 33 Orte mit verdrehten Namen (`XPL`), Waren, Raritäten, Wasser, Niederlassungen. Halte mit Einkaufsliste (Waren und Raritäten erst nach dem ersten Besuch bekannt) oder freie Wegpunkte auf dem Meer.
+- Kapitän segelt selbst (A* über Wasserraster), Tempo wie Hauptkarte (`XKMDAY` = SPEED/1,2 ≈ 90 km am Tag). Donlon bis Lissabon-Ersatz etwa 21 Tage, Goldküste 78, Indien etwa 217 Tage einfach. Umkehr, wenn der Proviant nur noch für den Heimweg reicht, Wasser fassen an bekannten Orten unterwegs, Skorbut nach 90 Tagen ohne Landgang. Planung zeigt Umkehrgrenze als Kreis.
+- Karte: Mercator, Ziehen, Mausrad, Knöpfe für Zoom, Heimat und Flotte. Fahrspuren der letzten Reisen.
+- Alte Stände (bk-138): Gebiete werden auf Orte umgelegt, laufende Expedition kehrt sofort heim.
+- Offen: Balancing der Preise und Prämien, Pinch-Zoom.
+
+## 20.12.2026 · bk-138
+- Schiffbau braucht Baustoffe (`shipMat`: Holz, Pech, Seile, Segeltuch). Erst aus eigenen Schiffen im Hafen und Kontor, Rest vom Markt mit 15 % Aufschlag (`matPlan`, `matTake`, `buildCost`, `buildWhy`). Fehlt es auf dem Markt, geht kein Neubau. Werftlohn `shipWage` = Preis ohne Baustoffe, Gesamtkosten ähnlich wie vorher. Umbau braucht Baustoffe für den zusätzlichen Laderaum (`umbauMat`).
+- Häuser kaufen Baustoffe am Werftort, den Rest bringen ihre Händler (`hbStock`, Vorrang in `rival`). Bauzeit läuft erst, wenn alles da ist, nach 120 Tagen ohne Baustoffe geben sie auf.
+- Expeditionen (`xStart`, `xDay`, `xEnd`): Überseekarte mit 11 Gebieten (`XREG`, `XLINK`), bereiste bleiben aufgedeckt (`S.exp.seen`/`visited`). Route aus bis zu 6 Zielen, vier Arten (Misch, Erkundung, Handel, Kapern), Reisekasse. Schiffe gesperrt (`s.away`, `s.work.w:"x"`). Essen und Bier je Mann und Tag (`XEAT`, `XSIP`), frisches Wasser an Rastorten, Ersatzsegel, Holz und Pech. Ereignisse: Sturm, Eis, Fieber, Korsaren mit Prisen, Flaute, Wracks, Schatzkarten, Schiffbrüchige, Meuterei. Handel in Übersee mit Reserve für die Heimfahrt (`xspare`), Raritäten (`S.exp.rare`, Verkauf `xSellRare`), Niederlassungen (`xPost`, alle 90 Tage Ertrag). Geheime Bauweisen je Gebiet (`XRARE`, 20 % je Prise, beim Kapern 30 %). Tagebuch je Reise, frühere Reisen im Rathaus. Anzeige im Rathaus Donlon und im Kontorbuch (Lage).
+- Simuliert: 60 Reisen mit zwei unbewaffneten Schiffen und vollem Proviant, Ø 9–10 Monate, etwa jede vierte verliert ein Schiff. Mit halbem Proviant deutlich mehr Verluste. Balancing offen.
+- 93 Tests, achtmal hintereinander grün. Browsertest 390 px ohne Fehler, keine geheimen Schiffsnamen in der Oberfläche vor dem Fund.
+
+## 20.12.2026 · bk-137
+- Schiffsverkehr: Handelshäuser betreiben eigene Flotten. Anfangs 20 Händler, nach einem Jahr 30, nach drei 45, nach fünf 60, langfristig bis 80 (`trafficGoal`). Jedes Haus strebt außerdem etwa die Hälfte deiner Flotte an (Geschick `HOUSESK`, Vermögen), höchstens 16 je Haus (`houseGoals`).
+- Häuser bauen verlorene Schiffe nach (`houseBuild`, `S.hbuild`): kostet Geld, dauert die normale Bauzeit, belegt einen Werftplatz, nie in deiner Heimatstadt. Piraten versenken oder beschädigen Händler, beschädigte Verbände bessern im Hafen ganz aus (ohne Werftplatz).
+- Werften mit Stufe 1 bis 3 (`S.ylv`, `yardLv`): so viele Neubauten gleichzeitig, deine und die der Häuser. Ausbau im Werftbereich (25.000 / 70.000 Taler, 60 / 120 Tage), reiche Häuser bauen ihre Heimatwerft selbst aus. Ganzer Geleitzug geht auf einmal in die Werft, Dauer nach Gesamtschaden (`repairConvoy`).
+- Verbände unterschiedlich groß (Frachter fliehen im Gefecht, Wachen kämpfen), mehr Verkehr um wohlhabende Städte, Händler rechnen ein, was andere schon zum Ziel bringen. Gelegentlich reiche, schwer bewachte Kauffahrer (goldener Ring auf der Karte, Truhe beim Entern).
+- Behoben: Händler mit zu wenig Mannschaft lagen dauerhaft im Hafen fest und handelten dort im Kreis. Flieht der Händler im Gefecht, zählt das nicht mehr als Sieg, nur weil eine Wache sank. Verfolgung und Gegnerfenster nutzen feste Kennungen statt Listenplätze.
+- Gemessen: 6,5 Spieljahre in Node in 4,4 s, Desktop-Browser (headless) 60 Bilder/s mit 46 Händlern. Handy-Bildrate offen. 91 Tests.
+
+## 20.12.2026 · bk-136
+- Vergleichstest: Stadtanimationen laufen beim Ziehen, Zoomen und Verschieben per Tastatur weiter. Vier Zoomstufen, Kameratechnik und reduzierte Bewegung unverändert. Vergleich mit bk-135 auf dem Endgerät offen.
+- Testfahrt zum Logbuch mit stabilem Ansehen im Bürgermeisteramt, damit eine Abwahl nicht zufällig den Zugangstest verändert. Spielregel unverändert.
+
+## 20.12.2026 · bk-135
+- Aufgabenliste liegt bei geöffnetem Fenster dahinter. Doppeltipp-Schnellreise im Zahnrad auf 20× oder 50× einstellbar, Standard 20×, pro Gerät gespeichert. 90 Tests inklusive beider Geschwindigkeiten.
+- Rückmeldung: Performance und Zoom gut. Beim Bewegen Animationen weiterhin kurz pausieren. Später messen, ob durchlaufende Animationen flüssig bleiben.
+- Für später: Anschluss der Stadtmauer an die Ecktürme schließen. Alte Lernmission P01 nach Entfernen des Preisreiters überarbeiten.
+- Externe Prüfung und Projektübersicht damals in werkzeug/PRUEFUNG-bk-135.md (in bk-141 durch PRUEFUNG-bk-141.md ersetzt).
+
+## 20.12.2026 · bk-134
+- Stadt mit fester SVG-Fläche und CSS-Transformation, pausierten Animationen während der Bewegung und vier geräteabhängigen Zoomstufen. Kameratest 360/1920 px, 500 Bewegungen ohne ViewBox-Wechsel. FPS auf echten Geräten noch prüfen.
+- Gerenderte Natursteinmauern und Rundtürme im Sommer und Winter. Freie Eckfelder, Werft und zusätzliche Wehrtürme eingerückt. Bisherige Tore bleiben. 32 alte Mauermotive und sechs ungenutzte Screenshots entfernt.
+- Touch am Stadtbild, Namen oder Hafenpunkt: Doppeltipp 20×, Halten öffnet die Stadt ohne Fahrt. Einzelaktion nach 320 ms. Kleine Karte mobil und Kartensymbol allgemein entfernt. Aufgaben mobil kleiner, transparent und anfangs eingeklappt. Preisreiter entfernt. Waffen im Kontor sichtbar.
+- Geldspenden wirken höchstens alle 90 Tage. Spenden, Stiftung, Hungerhilfe und Tresen zusammen höchstens +10 je Stadt. Kosten abhängig vom Vermögen. Gerüchte senken das Ansehen des reichsten nicht verbündeten Hauses und bremsen dessen Wachstum. Normale Fahrten erhöhen Weitsicht, Handel und Segeln erst nach jeweils 500 Ankünften um einen halben Stern. Lehrgänge separat.
+- Meerenge bei Donlon mit Amtsprüfung, Rang allein reicht nicht. Fernreisen weiterhin nur Planung nach dem geheimen Fund. Schiffsporträts entsprechen dem Entwurf, Drehmodelle bleiben vereinfacht.
+- 90 Tests. Keine neuen Häfen. Kein Endbalancing.
+
+## 20.12.2026 · bk-133
+- Sechs verborgene, eigenständige Schiffstypen mit unterschiedlichen Rümpfen, Segeln, Kapazitäten und Waffenplätzen. Freigestellte gemalte Porträts nach dem bisherigen Entwurf für Werft, Flotte und Stadthafen; jeweils 72 aus räumlicher Geometrie projizierte Ansichten auf der Seekarte und im Gefecht, auch im klassischen Kartenmodus. Keine Einzelbilder pro Winkel oder Sammlung im UI. 
+- Bei einer gelungenen Kaperung mit Platz in der Flotte insgesamt höchstens 1 % Chance auf einen dieser Typen, gleichmäßig auf die Typen verteilt. Auch ohne aktive Reise möglich. Typ und Bauweise werden nur bei tatsächlichem Fund sichtbar; unbekannte Typen fehlen in der Werftliste.
+- Vermessung in einer Werft mit dem eigenen erbeuteten Schiff im Hafen: 120.000 bis 600.000 Taler, je Typ 180–360 Tage. Danach ist die Bauweise in allen Werften bekannt; das vermessene Schiff bleibt während der Forschung verfügbar. Exotische Bauweisen brauchen vorher doppelte Reparaturzeit, danach normale. Neubau dauerhaft doppelte Bauzeit gegenüber der jeweils gewählten normalen Vergleichsbauweise. 
+- Desktop-Browsertest zu bk-132: Hafen per Linksklick mit 1× angefahren; Stadt geöffnet, verschoben und verlassen. Automatisierte Steuerungstests bei 360/1920 px. Noch keine Messung der tatsächlichen Bildrate auf dem Endgerät.
+- 88 Prüfungen: u. a. Fundwahrscheinlichkeit, Schiffskapazität, 72 Ansichten, Forschungsdauer, Reparaturzeit, Spielstand und Geheimhaltung der Werftliste. Als Nächstes: eigentliche Weltreise/Expeditionen. Keine neuen Häfen und kein Endbalancing.
+
+## 20.12.2026 · bk-132
+- Weltweit 42 Spieltage Mindestabstand zwischen neuen gewöhnlichen Treibgut-Funden, auch bei Gerüchten, Wracks, abgeworfener Ladung, Schätzen und beim Ortswechsel. Maximal zwei gewöhnliche und ein besonderer Nicht-Quest-Fund gleichzeitig. Questfunde einschließlich des Lernauftrags L44 sind ausgenommen. Der Cooldown bleibt im Spielstand erhalten.
+- Sichtweite bei 2,5 Sternen Weitsicht: 115 statt rund 178 Karten-Einheiten für Schiffe, 54 statt 126 für Treibgut (ohne Glückspilz). Halbe Sterne wirken mit, Sichtkreise nutzen dieselben Radien. Bereits sichtbare Funde bleiben wie zuvor markiert.
+- Doppelte Kameraaktualisierung in der Stadt pro Animationsbild entfernt. Automatisierte Steuerungstests für 360 und 1920 px weiterhin grün. Reale Bildrate noch offen: lokaler Browser konnte nicht gestartet werden.
+- 86 Prüfungen bestanden. Vorhandene lokale Arbeiten an seltenen Schiffstypen separat gesichert; noch nicht veröffentlicht. Keine neuen Häfen oder Endbalancing.
+
+## 20.12.2026 · bk-131
+- Klick oder Tipp aufs Wasser startet direkt mit 1×. Hafenpunkte haben Vorrang bei überlappenden Schiffen. Rechtsklick und Halten bleiben Zeitraffer.
+- Seekarte bis 6×, Mausrad normalisiert und Zoomtasten zentrieren auf der freien Fläche.
+- Stadt bündelt Kamera und Mausabfragen pro Bild. Transparenzmasken und Mauerbilder werden wiederverwendet, weniger Bäume bewegen sich gleichzeitig.
+- Steuerung bei 360 und 1920 Pixeln im automatisierten Test. Bildrate auf Endgeräten noch offen.
+
+## 20.12.2026 · bk-130
+- Zwei verdeckte Geschichten mit eigenen Etappen, Teillieferungen und fester Einmalzahlung in Karriere und freiem Spiel. Keine normalen Auftragsplätze belegt. Fortschritt und ausgeblendete Briefe bleiben gespeichert.
+- Verborgene Reiseplanung mit Vergleich von Fahrtzeiten, Vorräten und Risiken. Nur Vorschau, noch keine Abfahrt. Keine unbekannten Inhalte in Hilfe, Statistik, Listen oder Vorschau verraten.
+- Tests prüfen Freischaltung, Geldbewegung, Lagerbuchung, Ladefortschritt, Flottenprüfung und Erreichbarkeit auf dem echten Wasserraster. Weiterentwicklung und Balancing offen.
+
+## 20.12.2026 · bk-129
+- Stadtmauer als SVG auf dem 2:1-Raster mit graubeigem Naturstein, Torbögen, Zinnen, Rundtürmen und Winterauflagen. Stadtbild und Name öffnen die Stadt, Zielpunkt segelt. Beschrifteter Zugang aus dem Markt.
+- Werft-Meisterwerke kosten 2.000 / 5.000 / 12.000 / 30.000 / 75.000 Taler pro Versuch. Nur Erfolge erhöhen die Preisstufe, je Schiff und Eigenschaft. Deck und Verbreiterung teilen sie. Alte Schiffe ohne mastery werden anhand vorhandener Punkte eingestuft, je vier angefangene Punkte ein Erfolg. Teurere Kanone, Bombarde, Langrohr und Donnerbüchse. Güteobergrenze bleibt 200.
+- Alle 30 Tage höchstens ein Großauftrag im Heimatrathaus. Ab 200.000 / 500.000 / 1 Mio. Vermögen 500 / 1.000 / 1.500 Einheiten für 100.000 / 200.000 / 300.000 Taler Festlohn. Im Zielrathaus Teillieferungen aus Schiffen und Kontor, Restmenge gespeichert, Lohn einmal bei Abschluss. Frist 120 Tage ab Aushang.
+- Tests für Preisstaffel, alte Schiffe, Teillieferung, Laden, Einmalzahlung und Maueranschlüsse. Endgültiges Balancing offen.
+
+## 19.12.2026 · bk-128
+- Betriebe im Kontor und in der Bauplatzliste bis Stufe 3 verdichten. Pro Stufe gelten Kosten, Bauzeit, Personal, Ertrag und Stadtlimit wie beim Neubau. Vorhandene Stufen arbeiten weiter. Verkauf entfernt eine fertige Stufe, Abriss den ganzen Standort. Alter Spielstand ohne lv gilt als Stufe 1.
+- Vorschau für die drei Hausstufen, Betriebe, fünf Turmstufen und fünf Kontoransichten bei 300, 500, 1500, 3100 und 5100 Lagerplätzen. 24 Lagererweiterungen unverändert.
+- Schiffsstufen anhand der bestehenden Güte ab 101, 125, 150 und 175. Wappen in Werft, Flotte und Hafen, Details an 3D-Modellen auf Karte und im Gefecht. Klassische Sprites unverändert.
+- Tests für Ausbau, Speichern, Verkauf, Abriss und 72 Richtungen in allen fünf Schiffsstufen.
+
+## 19.12.2026 · bk-127
+
+- Stadtansicht: feste Giebelrichtung statt zufälliger Spiegelung, Korrekturen am Fußpunkt für Sommer- und Wintergebäude, Werkstätten und Wohnhäuser. Kräftige Ziegeltöne angeglichen. Straßenraster, Klickflächen und Kontorausbau bleiben unverändert.
+
+## 19.12.2026 · bk-126
+
+- Alle Stadtgeschichten sind auch ohne eigenes Kontor erreichbar. Im Rathaus Gemeindehaus stiften und Zunft mit realem Rohstoffverbrauch beauftragen. Keine Miete für öffentliche Wohnungen. Kurzstart auch bei laufendem Einstieg im Karrierebuch. Ereignisdialog, Kartenausschnitt mit abnehmender Unschärfe, eigene Falkenschäre für E1, Handels- und Heuervorteile aus Geschichten.
+- Simulierte Fortschrittsprüfung für einen Weg durch alle 36 Geschichten. Keine vollständige Browserprüfung. Besondere Gegner, manche Folgen und Belohnungen sowie die Story-Bilder bleiben ausstehend.
+
+## 19.12.2026 · bk-125
+
+- Drehbare Schiffe auf Karte und im Gefecht. 72 aus räumlicher Geometrie gezeichnete Perspektiven je Modell, begrenzter Zwischenspeicher und weiche Kurswechsel. Alte Bilder über Kontorbuch → Karte wählbar. Fußgänger bremsen vor dem Wenden ab.
+
+## 19.12.2026 · bk-124
+
+- Jedes Rathaus hat drei zusammenhängende Aufgaben zu Lieferung, Vermietung und eigener Produktion. Mieter verändern Einwohnerzahl, Wochenbedarf und verfügbare Kräfte. Freie Kräfte erhöhen den lokalen Ausstoß bei guter Versorgung. Baumenü zeigt Auswirkungen, Stadtbild reagiert auf Belegung. Keine neuen Hafenindizes.
+
+## 19.12.2026 · bk-123
+
+- 32 Geschichten und E1–E4 unter Karriere → Geschichten. Etappen, Entscheidungen, Fristen, Teillieferungen, Passagiere, Suchkreise und Ereignisse. Erste spielbare Fassung mit vorhandenen Mechaniken: Standardgefechte und Zähler statt benannter Gegner, Zeitlimit statt sichtbarem Rennschiff, vereinfachte Sonderbelohnungen. Neue Storybilder und Expedition bleiben offen.
+
+## 19.12.2026 · bk-122
+
+- Optionaler Kurzstart im ersten Auftragsfenster ersetzt Kapitel 1 und 2 durch eine Salzlieferung. Lernhinweise im Tracker, Lieferungen mit Zielring, Abgabe in Lage oder Rathaus auch gemeinsam aus Schiffen und Kontor.
+
+
+## 19.12.2026 · bk-121
+
+- Verschleiß auf See inklusive Begleitschiffen 0,01 statt 0,03 Punkte pro Tag. Sturm und Eisflächen halbiert, Kollisionen und Kämpfe unverändert. Große Warnung bei höchstens 40 Prozent, einmal je Schadensphase, auch beim Laden. Optionale Reparaturaufgabe in der Übersicht, öffnet Schiff bzw. Werft, endet über 40 Prozent. Laufende Karriereaufgaben bleiben erhalten. Test für geladene Lieferaufträge.
+
+## 19.12.2026 · bk-120
+
+- „Geliefert wie bestellt“ zeigt Annahme oder Ware, Menge und Ziel. Zielort öffnet das Rathaus direkt. Lieferungen stehen oben mit Beständen je Schiff und Kontor, Hinweisen bei fehlender oder verteilter Ware und Verweisen auf andere Zielstädte. Abgaberegeln und Spielstände unverändert.
+
+## 19.12.2026 · bk-119
+
+- Freie Plätze füllt die älteste offene, sichtbare Aufgabe. × blendet direkt aus, ohne abzubrechen. Die Auswahl bleibt beim Laden erhalten. Im Karrierereiter lassen sich Aufgaben wieder einblenden, bei voller Übersicht gezielt auf Platz 3.
+
+## 19.12.2026 · bk-118
+
+- Korrektur der Aufgabenübersicht: zuerst die drei ältesten laufenden Aufgaben, bereits manuell angeheftete Aufgaben bleiben erhalten. Nach Abschluss oder Entfernen kein automatisches Nachrücken. Über „Aufgabe auswählen“ und die Karrierekarte frei gewordene Plätze selbst belegen. Entfernen beendet keine Aufgabe.
+
+## 19.12.2026 · bk-117
+
+- Auf See und in der Stadt zeigt die einklappbare Übersicht links oben bis zu drei aktive Karriereaufgaben samt nächstem offenen Ziel und Fortschritt. Antippen öffnet die Aufgabe. Unter Karriere lassen sich auch Vertiefungen anheften und lösen. Freie Plätze zeigen die neuesten Aufgaben, die vierte Anheftung ersetzt die älteste. Optionale Markierung am laufenden Auftrag, alte Spielstände bleiben lesbar.
+
+## 19.12.2026 · bk-116
+
+- Seekarte: Änderungen der Warenblasen müssen 800 ms bestehen. Kurze Ausschläge wie in Remen und Stockrost verschieben die Reihe nicht mehr. Bestehende Waren behalten ihre Reihenfolge. Nur Anzeige, keine Änderungen an Preisen oder Spielständen. Regressionstest für Flackern, Reihenfolge und dauerhafte Änderungen.
+
+## 19.12.2026 · bk-115
+
+- Konvoi als ein Eintrag mit Schiffsauswahl. Umladen nutzt alle anwesenden Mitglieder mit Einstandspreis. Trennung per Rückfrage. Kontorhandel pausiert im Kontor, Lager bis 5100.
+
+- Routen arbeiten über den Verband. Ins Kontor entlädt alles, lädt nur aus Bestand mit Stücklimits und anteiligem Laderaum. Bei Überlauf hält die Route an, Rest bleibt an Bord.
+
+- Finanzbericht unter Lage mit Monatsaufschlüsselung aus tatsächlichen Buchungen. Alte Summen bleiben erhalten. Wochenprognose ohne Handel am Geldbeutel.
+
+- Steilere Preiskurve, Auftragsvergütung bei Annahme fest, höhere Pfandrisiken, Herkunft und Wahlfortschritt. Musik einmalig einen Schritt höher. Crew 0,1 Fass, Reparatur mit Wartezeit, weniger Verschleiß. Erfahrung pro Ankunft statt Handelsmenge.
+
+- Städte: Bedarf an Arbeitskräften inkl. Schmiede und Miliz, Fischerei in jedem Hafen, Wohnplätze 5/12/28, Hausausbau am gleichen Platz, Abriss ohne Erstattung, 14 Tage Abstimmung ab 65 % Zufriedenheit. Hausunterhalt wöchentlich.
+
+- Kontor am Kai mit Direktzugriff, eigene Bauplätze ausblendbar, kleine Wimpel, Seekarte und Ansehen. Wasservögel unterhalb der Schiffe, Bäume mit Abstand zu Nutzflächen. Kürzere Gehwege auf Pflaster mit mittiger Tiefensortierung.
+
+- Stabilere Grenzen für Bedarf und Überangebot, konstanter Platz für Meldungen. Test bei 360 px mit Begleitschiff und Verwalter, danach Seekarte über die Flottenleiste gesetzt.
+
+- Halbe Sterne sichtbar, Handelsbonus bis 6 %. Zusätzliche Buchungskategorien für Werft, Waffen, Bau, Kredite, Beute, Wahlen und Sonstiges.
+
+- Auswahlfelder der Routen und Verwalter mit umbrechender Beschriftung. Vergütung der Stadtbitten bei Annahme eingefroren.
+
+- Kontrolle mit 23 Salz und 28 Spieltagen Finanzbericht. Lager, Konvoiroute, Überlauf, Wohnraum, Ablehnung der Erweiterung und 500/1000 normale Ankünfte als Regressionstests. Neue Kostenprognose ist keine Zusage über künftige Auslastung.
+
+- Vergütung einer angenommenen Stadtbitte im Test auch nach Vermögensänderung fest. Hinweis für F04 an Bürgerentscheid angepasst.
+
+## Für die abschließende Balancing-Runde
+- Schwere Waren müssen sich trotz ihres hohen Platzbedarfs stärker lohnen. Gewinn pro belegtem Laderaum mit leichten Waren auf vergleichbaren Strecken prüfen und die Handelsspanne entsprechend erhöhen. Noch offen.
+
+## 19.12.2026 · Handelsfenster (bk-114)
+- Bis 560 px breit, bei 360 px zwei Spalten. Vollständige Warennamen, bei Bedarf Umbruch. Dringende Nachfrage mit drei goldenen Pfeilen auf Dunkelrot statt Text in der Kachel. Hinweis oben bleibt.
+
+## 19.12.2026 · Rangaufstiege, Treibgut und Stadtbitten (bk-113)
+- Rangaufstieg einzeln nach mindestens 2 bis 8 Monaten pro Rang, zusätzlich zu Ansehen und Vermögen. Restzeit unter Lage. Alte Spielstände behalten ihren Rang, ab Krämer beginnt die Frist beim ersten Laden.
+- Bei 80 % der normalen Funde bevorzugt geschützte Küsten abseits von Nachbarhafenrouten und laufenden Fahrten, Grundsicht 110 statt 28. Sichtungen im Logbuch und auf der Minikarte für 28 Spieltage nach letzter Sichtung, auf der Seekarte bis zur Bergung oder zum Ortswechsel nach 360 Tagen. Questfunde bleiben erhalten, alte Suchgebiete vorsichtshalber ebenfalls.
+- Kontrast im Dunkelmodus für Stadtbitten, Jahreszeit-Aufgaben, Kontorbuch, Hinweise, Erfolge und Finanzzahlen korrigiert.
+
+## 19.12.2026 · Aufgaben und Tempo (bk-112)
+- Teilziele aller aktiven Karriereaufgaben mit Checkliste, Zähler und Sofortmeldung. Auch Stadtgebäude mit Infotext zählen. Erreichte Handlungsschritte sofort speichern. Bestandsziele beziehen sich weiter auf den aktuellen Bestand.
+- Goldene Schriftrolle unter der Minikarte mit Haken und rotem Ausrufezeichen bei neuen Meldungen, 57 px.
+- 50× ersetzt 20× in Spieltempo, Zeitraffer, Tasten, Standardtempo und Hilfetexten. Bisherige Einstellung 20× wird als 50× gelesen.
+
+## 19.12.2026 · Markt und Musik (bk-111)
+- Marktfelder bleiben beim Handeln gleich groß. Rückgabe und Rückkauf unter der Warenliste, getrennt vom Werftbefehl. Hinweis für L16 angepasst.
+- Musik einmalig auf maximal 1 von 100 setzen. Stumm bleibt stumm. Anschließend frei in Einerschritten regelbar.
+- Eisenkauf, Rückgabe und Verkauf bei 360 und 1366 px geprüft. Musikwert bleibt nach eigener Änderung und Neuladen erhalten.
+
+## 19.12.2026 · Handel, Stadt und Gefecht (bk-110)
+- Gesamte Übergabe damals in `werkzeug/UEBERGABE-bk-110.md` (in bk-141 entfernt, siehe Git-Geschichte).
+
+- Stadtgrafiken beim Leerlauf vorladen, identische Motive teilen, erste Ansicht nach Dekodierung einblenden.
+
+- Je Breitseite getrennte Reichweitenbögen. Gelb gestrichelt lädt nach, grün ist im Schussfeld. Treffer zeigen den tatsächlichen Rumpfverlust in Prozentpunkten.
+
+- Marktfilter inkl. gespeicherter Favoriten. Erweiterte Gewinnkarte als Idee in vorschlaege.md.
+
+- Sieben Waren angehängt, vorhandene Werkstattbilder aus G-NEU1 eingebunden, Kapitel 7 um eine freiwillige Lernaufgabe ergänzt. Grundwerte vorläufig, kein Endbalancing.
+
+- Kamera am Bildschirmrand oder mit gedrücktem Mausrad verschieben, ◎ zurück zur automatischen Übersicht.
+
+- Monatliche Zahlungsströme, Routenbuch, Betriebsdiagnose, Sammelbefehl und Kapitänslogbuch. Piratenberichte gibt es durch Ausguck oder Gespräche, kein automatisches Nachführen im Nebel.
+
+- Kartenebenen, Kurswahl für mehrere Schiffe, Lagerübersicht, Finanzbericht, Routenbuch, Kapitänsprofil, Handbuch und zwei rotierende Wochenstände. Stadtbild folgt Ausbau und Versorgung.
+
+- 63 Prüfungen, Marktfilter und Übersichten bei 360 px sowie Kamera mit Rand und Mitteltaste am PC geprüft. Stadtbilder kommen im installierten Spiel aus dem versionierten Cache. Neue Berichte beginnen ab dem Update.
+
+## 19.12.2026 · Einstieg und Seegefechte (bk-109)
+- Sechs Szenen mit den passenden vorhandenen Bildern. Weiter, zurück und überspringen bleiben erhalten.
+
+- Nachladen für sämtliche Waffentypen und beide Seiten geprüft. Deckbelegung entscheidet über Feuerbereitschaft.
+
+- Manuell und Auto getrennt. „Entern“ oder F merkt pro Schiff genau einen Enterversuch beim nächsten Rammstoß vor. Keine taktische Pause.
+
+- Kursvorschau beim Ziehen, Zielmarkierung, Schussfelder, Kamera mit Zweifingergeste und Mausrad, Segelregler und größere Bedienflächen. Hilfe aktualisiert.
+- Browser geprüft bei 360 × 740 und 1366 × 768. Regler, Zielwahl, Kurs, Nachladen und Enterbereitschaft getestet. Punkt 6 (Markt) noch offen.
+
+## Auftrag (vom 19.12.2026, 0:26 Uhr)
+1. Spiel ansehen (Code + kurz Browser). Kleine Fehler und klare Verbesserungen direkt einbauen, jede einzeln veröffentlichen. Große Vorschläge (sehr viele, mit fertigen Bild-Prompts) in `werkzeug/vorschlaege.md`, die besten 10 zeigen.
+2. Karrieremodus nach `werkzeug/karriere-prompt.md` entwerfen → `werkzeug/karriere-entwurf.md`, Kapitel und erste Lernmissionen zeigen.
+3. Erst nach OK einbauen: zuerst Lernmissionen, dann fortgeschrittene, jede Stufe einzeln veröffentlichen.
+- Einfache Sachen selbst entscheiden und einbauen, nur große Umbauten auflisten.
+- Die wiederkehrende Aufgabe „weiter“ ist gelöscht. Weiter geht es nur, wenn du es sagst.
+
+## Entscheidungen von dir (19.12.2026, nachts)
+- Top 10 aus `vorschlaege.md`: **Ja** zu 1 Handelshäuser als Gegenspieler, 2 drei neue Warenketten, 3 Messen, 4 Sundzoll/Schmuggel, 5 Seeschlacht mit mehreren Schiffen, 6 Hansetag, 9 Ehrentafel und Jahreschronik.
+- 7 Neue Häfen: ja, aber sie **erscheinen nach und nach**: der erste nach 3 Spieljahren, dann nach weiteren 2, 1,5, 2, 1 und 3 Jahren (sechs Häfen).
+- 8 Proviant und Moral: vielleicht später.
+- 10 Preisbuch und Handelsberater: **Ja**, genau wie das Muster im Chat (Preisbuch mit Tabelle der zuletzt gesehenen Preise, Berater schlägt Fahrten vor).
+- Karriere: „klingt erst mal okay“. Wünsche: **nicht zu viele stumpfe Missionen (bring A nach B)**, **3 Aufgaben gleichzeitig** (eingebaut).
+- Die 10 Fragen sind beantwortet, siehe Teil 13 in `karriere-entwurf.md`. Kurz: Freies Spiel mit Startgeld-Wahl 2.000 (empfohlen) / 10.000 / 25.000; Karriere im laufenden Spiel zuschaltbar (Erfülltes ohne Taler, halbes Ansehen); Piraten in der Karriere erst ab der Übungsaufgabe in Kapitel 6; Mappe hält, bis man ablehnt; Lohn-Schiffe liegen im Heimathafen, Flotte nie voll dafür; Schatten freiwillig („Willst du auch die dunkle Seite lernen?“); 48 Pflicht + Vertiefung nebenbei; vorhandene Gesichter; Vater in der Seeschlacht gefallen, epische Vorgeschichte mit 20 Bildern.
+- Später (nicht jetzt): Expeditionen in andere Welten, eigene Städte bauen.
+- Spielstand zwischen Handy und PC: **kein Online-Speicher vorerst**, der kopierbare Spielstand-Code reicht (eingebaut).
+- Mehrspieler zu zweit (gleiche oder verschiedene Familie, „nur gemeinsam“ oder „auch allein“): Gedanken und Technik in `werkzeug/mehrspieler.md`, noch nichts gebaut. **Entschieden:** erst das Spiel fertig, dann Koop und danach zwei Familien, über einen kostenlosen Server (Cloudflare), im eigenen Repo „kenilzia“ (siehe Abschnitt „Entscheidung“ dort).
+- Neu (19.12. früh): Aufgaben nicht aufdrängen, sondern „!“ zum Annehmen; Aufgaben von verschiedenen Leuten; Handy/PC erkennen und Steuerung passend erklären, Grundsteuerung in den Einstellungen (alles eingebaut).
+- Für spätere Nebenmissionen: In den Schenken sitzen zwielichtige Gestalten mit schmutzigen Aufträgen: viel Geld, hohes Risiko für das Ansehen, nie Pflicht.
+- Am Ende, wenn alles fertig ist: Liste mit mindestens 30 neuen, anspruchsvollen Story-Missionen mit Bild-Prompts, dazu unvorhersehbare Pflicht-Ereignisse (z. B. ab 600.000 Talern: Entführung oder Todesfall, Schnitzeljagd mit Kartenstücken, die man sich in mehreren Schenken erarbeitet).
+
+## Fertig
+- [x] Repo geklont, Übergabe, CLAUDE.md, Auftrag gelesen
+- [x] Wiederkehrende Aufgabe eingeplant
+- [x] 1a Code gelesen (logic, panels, main, texts, state, Teile von city)
+- [x] 1b Browser: Handy 360 px angesehen (Karte, Markt, Stadt, Rathaus, Werft, Kontorbuch)
+- [x] Fix veröffentlicht: Übersichtskarte verdeckte in der Stadt das Blatt, Start-Hinweis lag unter der Übersichtskarte
+- [x] Fix veröffentlicht: Rückmeldung bei Spende, Gerücht, Bestechung, Betriebsbau; Gerüchte-Pause zeigt Datum; Stadtgespräch erkennt Bürgermeister; Beschreibung 24 Häfen/30 Waren
+- [x] Fix veröffentlicht: README-Bedienung auf aktuellen Stand (Markt sofort, keine Figur, Übersichtskarte, Tasten)
+- [x] Fix veröffentlicht: Kurzanleitung im Spiel erklärt Rathaus, Schenke, Übersichtskarte
+- [x] 1d `werkzeug/vorschlaege.md`: über 200 Ideen in 12 Gruppen, Top 10, fertige Bild-Prompts
+- [x] 3a Karriere Stufe 1 veröffentlicht: Grundgerüst (career.js ohne DOM, carui.js), drei Aufgaben gleichzeitig, Banner, Reiter Karriere, Mappe im Rathaus Beckelü, goldene Hinweise, Ring um Zielstädte, Kapitel 1 und 2 (L01–L24), Test dazu (25/25), Browser-Check 360 px ohne Fehler
+- [x] Antworten auf die 10 Fragen in den Entwurf eingearbeitet (Teil 13)
+- [x] Spielstand-Code veröffentlicht: Einstellungen → „Handy und PC“: Code holen (kopieren, teilen, als Datei), Code einfügen (oder Datei wählen). Test prüft jetzt auch doppelte Namen über alle Skripte.
+- [x] 3b Karriere Stufe 2 veröffentlicht: Kapitel 3–5 (L25–L48), neue Zähler, Wirtin, Schiffbaumeister, Kapitänin in der Schenke
+- [x] `werkzeug/UEBERGABE-KI.md`: Übergabe mit Technik und TODO-Paketen
+- [x] `werkzeug/mehrspieler.md`: Spielarten, Technik, Fahrplan, Entscheidungen
+- [x] 3a+ Karriere Stufe 1b veröffentlicht: Aufgaben kommen nicht mehr ungefragt, nur ein „!“ am Banner, dort annehmen oder „Später“; Auftraggeber verschieden (Wessel, Marktfrau Gesche Wiebe, Stadtschreiber Jost Kerkhoff, Kontorschreiberin Grete Lüders, mit Gesichtern); Pflicht (6 je Kapitel) und Vertiefungen nebenbei ohne Platz; Mappe mit „Ablehnen“; Karriere im laufenden Spiel zuschalten (Einstellungen); Piraten in der Karriere erst ab Kapitel 6; Lohn-Schiffe im Heimathafen; Vorgeschichte (20 Seiten Text, Bilder später); Startgeld-Wahl 2.000/10.000/25.000; Steuerung je Gerät (Handy/PC erkannt) in Tipps und in den Einstellungen
+- [x] Fix veröffentlicht: Karriere-Banner in der Stadt war unter der Übersichtskarte
+- [x] Markt „Max“ ohne Deckel, echter Gesamtpreis, Stückzahl auf dem Knopf; Test: 3×10 kostet wie 30×1, wenig Lager = teurer einkaufen und mehr Erlös
+- [x] 3c Kapitel 6 „Kanonen und Klingen“ (L49–L56, Übungspiraten) und Kapitel 7 „Bürger der Stadt“ (L57–L67) veröffentlicht
+- [x] Wiederkehrende Aufgabe „weiter“ gelöscht (Wunsch: manuell)
+- [x] `werkzeug/vorgeschichte.md`: Vorgeschichte „Der letzte Geleitzug“, 20 Seiten Text, 20 Bild-Prompts G01–G20
+- [x] 2 `werkzeug/karriere-entwurf.md`: 22 Kapitel, 84 Lernmissionen, 115 fortgeschrittene, 30 Bitten, 12 Jahreszeit-, 16 Ehrenaufgaben, Mappe im Rathaus, Anzeige, Technik, Bild-Prompts K1–K3, 10 offene Fragen
+
+## Offen (der Reihe nach)
+**Genaue Reihenfolge mit Paketen: `werkzeug/UEBERGABE-KI.md` (auch für andere KIs).**
+- [x] 3c/3d Kapitel 8–10 veröffentlicht: Werftkunst, Schatten im Hafen (freiwillig, Mette fragt), Rat und Würde, Lehrbrief, Lernteil überspringen
+- [x] Markt am Handy kompakter: drei Waren je Zeile
+- [x] Kapitel 11 „Bürgermeister von Beckelü“ veröffentlicht (F01–F10)
+- [x] Kapitel 13 „Haus gegen Haus“ veröffentlicht
+- [x] Entscheidungen mit zwei Knöpfen: Die volle Kasse (F08), Die Fälscher (F18), Fehde oder Frieden (F27/F28)
+- [x] Kapitel 12 „Die Bernsteinküste“ veröffentlicht (F11–F20)
+- [x] Quest-Idee Q1 „Der Vorstoß“ (mehrere Schiffe, schnelles Schiff vorschicken) in `vorschlaege.md`
+- [x] Schiff aus der Stadtansicht herholen (unten wählen, ins Hafenwasser tippen); unter Piratenflagge kein Einlaufen, Türme feuern (`intruder`)
+- [x] Tresen: Knöpfe immer aktiv, Grund als Meldung (`drinkWhy`), Ansehen 0,01/0,02/0,05, während Baurecht in Beckelü 0,3/0,7/2,5
+- [x] Preisbuch und Handelsberater (Kontorbuch → Preise), Lernmission P01
+- [x] 12 neue Ideen in `vorschlaege.md` (Abschnitt „Neue Ideen“)
+- [x] Zwielichtige Aufträge in Schenken (Schmuggel, Verleumden, Versenken)
+- [x] Kapitel 14 „Der Graue Abt“ (F31–F40)
+- [ ] **Ganz am Ende: Belohnungen ausbalancieren** (Wunsch 19.12.): Spiel simulieren (Node-Skript, viele Jahre), dann Lohn an Vermögen/Gewinn koppeln, damit Missionen sich auch mit 500.000 Talern lohnen. Auch Lohn ohne Geld (Ansehen, Rechte, Schiffe, Meisterbriefe).
+- [x] Ehrentafel (44 Ehren) und Jahreschronik mit Rückblick zum Jahreswechsel (Kontorbuch → Chronik)
+- [x] Karriere Kapitel 15–21 und Kette 22 „Mettes Netz“ (F41–F115), die Karriere ist damit komplett
+- [x] Wünsche 19.12. vormittags: weniger Reiter im Kontorbuch (Aufträge jetzt unter Lage, Einstellungen als ⚙), Tempo nur Pause/1×/5×/20× (neues 1× = altes 0,1×), Karriere-Zeichen („!“ oder Schriftrolle) neben dem Windpfeil ohne Text, Schiffe auf der Karte 30 % kleiner (`SHIPK`), Tipps der Aufgaben zum Aufklappen, Aufgaben im Kontorbuch als Kurzform (antippen für Details), „Zum Hafen hinaus“ nur noch als Kartensymbol unten rechts, Stadt-Knopf neben dem Stadtnamen im Markt, kein Popup bei Feuer, rotes „!“ an der Bedarfsblase bei dringendem Bedarf
+- [x] Waren mit Gewicht (`BULK`, `fits`), feiner abgestuft (Schmuck 0,1 bis Eisen/Erz 2, Holz 1,6, Salz 1,2, Tuch 0,4), Gewichtskreis an jeder Ware, Füllstandsbalken an Schiff, Kontor und Flottenleiste (Waffen grau)
+- [x] Heimatstadt im freien Spiel wählbar (`S.home`, `fresh(home)`), Karriere immer Beckelü; zweites Kontor in der Karriere (L81) nur in einer fernen Stadt (`KONFAR`)
+- [x] Bitten der Städte, Jahreszeit- und Ehrenaufgaben aus dem Entwurf
+- [x] Messen, Sundzoll und Schmuggel, Informanten, Werftpause, 20 Quests mit Aushängen, Deck mit Ausbau
+- [x] Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
+- [x] Handelshäuser als Gegenspieler und Hansetag
+- [ ] Freigegebene Neuerungen, je mit Lernaufgabe: Handelshäuser als Gegenspieler, Hansetag, neue Häfen nach Zeitplan (vorher fragen), Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
+- [ ] Story-Missionen S01–S32 und Ereignisse E1–E4 einbauen (Schnitzeljagd braucht `S.hunt`)
+- [ ] Stadtgeschichten (je Stadt 3 Aufgaben), weitere Ideen 1–12 in `vorschlaege.md`
+- [ ] Bilder einbauen, sobald sie da sind (Vorgeschichte zuerst)
+
+- [x] 5 Liste mit 32 Story-Missionen und 4 Pflicht-Ereignissen samt Bild-Prompts (`werkzeug/story-missionen.md`), noch nicht eingebaut
+
+## Notizen
+- Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
+- Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
+- Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
+- sw.js VERSION ist jetzt bk-108 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+
+## 19.12. Messen, Sundzoll, Informanten (bk-92)
+- Messen: `FAIRS` (5 feste Termine, je 15 Tage, Verkauf +35 %, Ankündigung 30 Tage vorher, `fairDay`), Liste in Lage, Markierung „Messe“ im Markt. Lernaufgabe L48c.
+- Sundzoll: Kreis `SUND` vor Kobenhavn, 4 % der Ladung (halb als Bürgermeister/Eldermann, Faktor `S.zoll` für Hansetag), Schmuggel je Schiff `s.smug` (Risiko 35 % minus Kapitän). In der Karriere erst ab L48b oder Piratenzeit.
+- Informanten (Wunsch Kev): Namensschild auf der Karte antippen öffnet den Markt ohne Hinfahren (`labHits`). In besuchten Städten (`S.been`) Informant anheuern (`S.inf`, 5 Taler/Woche): meldet täglich Preise, Lager, Bedarf.
+- Aufgaben-Kärtchen im Kontorbuch waren im Dunkelmodus unlesbar (helle Fläche, helle Schrift): behoben.
+
+## 19.12. Werftpause auf Routen + lange Routen-Aufgaben (bk-93)
+- Wunsch Kev: Route bessert nicht mehr sofort bei 55 % aus, sondern nach Einstellung `s.fixAt` (aus/40–90 %, Vorgabe 60) im Werfthafen (`fixPorts`: Heimat auf der Route, sonst Kontor-Häfen, sonst jeder Halt; unter 25 % überall). Schiff wartet als `s.work` w:"f" (10 % am Tag), dann `depart` zur nächsten Station. Kosten gegen `r.earn` (`r.fixC`).
+- Runden: `lapStep` zählt Halte, `r.laps/last/best`, beste Runde je Städtezahl `S.lapBy`, `lapBest(n)`. Routen jetzt bis 16 Häfen.
+- Aufgaben: L45b Werftpause (Kap 5), F99a Zehn Häfen (8000/Runde), F99b Die große Runde (15 Städte, 25000/Runde) in Kap 21. Zahlen beim Balancing prüfen.
+- Kev will viele weitere, auch längere Quests: Ideen in vorschlaege.md sammeln.
+
+## 19.12. Kapitäns-Regel + Quests (bk-94)
+- Route nur mit Kapitän mit mind. 2 Sternen Handel (`routeWhy`, `ROUTESK`), Geleitzug nur mit Kapitän auf dem Führungsschiff (`convWhy`). Geht der Kapitän von Bord, hält die Route im nächsten Hafen an (`oldRoute`). Startkapitän im freien Spiel hat mind. 2,1 Handel.
+- Quests: F40r „Nach dem Raubzug“ (Kap 14, Tinstett geplündert `CARON.raub`, 7 Waren `RAUB`), F70g „Geleitschutz“ (Kap 17, Verband Kampfkraft 400 + 800 Laderaum), F99c „Die Armada“ (Kap 21, 10 Schiffe in einem Verband).
+- Als Nächstes (Wunsch Kev): Kampfkraft als Bild (Kanonen statt Bomben, Stufen 0–20), Autokampf mit Pech, Flucht, Prise versehentlich versenkt.
+
+## 19.12. Kanonen statt Bomben, Schnellkampf mit Pech, Werftstadt wählbar (bk-95)
+- Kampfkraft überall als Kanonen (`kLv`, `guns`), 0–20 Stufen in halben Kanonen. Verband: Log-Skala statt Durchschnitt (mehr Schiffe = stärker, aber abnehmend). Karte zeigt beim Kapern „Sieg x %“.
+- Schnellkampf: Verlierer entkommt, wenn schneller; Sieg kann das schwächste Geleitschiff kosten; beim Entern kann die Prise abbrennen; Händler können entkommen.
+- Route: Werftstadt wählbar (`s.fixT`), Preis je 10 % in der Auswahl (Heimat 0,6, Kontor 0,75, fremd 1,2, Werft am Ort 0,7).
+- Geleitschutz-Quest jetzt „7 Kanonen und 800 Laderaum“.
+
+## 19.12. Quests zweite Runde (bk-96)
+- L30i Augen und Ohren (Kap 3, 3 Informanten), F30w Die Wettfahrt (Kap 13, Pelze Nishni→Beckelü in 40 Tagen, `lose:1`: zu spät = verloren, Wette 3000 weg), F30m Das Monopol (Kap 13, Wein in Kölle 20 Tage beherrschen, `S.mono`/`monoDay`, kostet Ansehen), F48s Der Spekulant (Pelze im Winter, `wintergewinn`), F48t Messegewinn (`messegewinn`), F86w Schiffbrüchige im Eis (Kap 19, Loot `cast`, Suchgebiet, heimbringen), F95b Blockade brechen (Kap 20, Pirat `p.block` liegt vor Dansk, `blockDay` leert die Stadt).
+- „Spur des Abts“ gibt es schon (Kap 14, F31–F39). Brautfahrt abgelehnt.
+- Waffen zeigen Stärke je Stück und Kampfkraft vorher → nachher in Kanonen.
+- bk-97: Kanonen in zwei Reihen à 5 (passt in die Kacheln).
+
+## 19.12. Bilder eingebaut (bk-108)
+- Vorgeschichte G01–G20 (`img/geschichte`, `STORYPIC`), alle Quest-Bilder (`img/quests`, `QPICON`), Gesichter der Handelshäuser (`img/karriere/haus0..5`, `HOUSEPIC`), Figuren K1/K2 (`img/karriere/f0..f23`, Zuordnung `CARFK` in career.js), neue Waffen mit Lafette und leere Lafette (`w0..w7`, `leer`, `RAILPIC`).
+- Noch nicht eingebaut, Bögen in `werkzeug/bildbogen/`: K3 Urkunden, F3 Siegel, B1 Orte, B2 Seezeichen, C2 (schräg, neu von oben nötig). Offene Prompts: `werkzeug/bilder-offen.md`.
+- Schneiden nach Raster: `werkzeug/ausschneiden_raster.py`.
+
+## 19.12. Handelshäuser und Hansetag
+- Sechs Handelshäuser (`HOUSEX`) mit Heimatstadt und Lieblingswaren, Sympathie -100 bis 100 (`S.houses`). Wer ihre Lieblingswaren in ihrer Heimat billig aufkauft oder ihre Schiffe kapert, macht sie sauer. Geschenk (500, alle 30 Tage), Bündnis ab 60 (höchstens 2, ±5 % Preise in ihrer Heimat), Fehde ab -60 (±8 %, Kaperfahrer, Sabotage am Kontor, Sühne 3000).
+- Hansetag alle zwei Jahre in Donlon: drei Gesetze stehen zur Wahl (halber Sundzoll, gemeinsame Flotte, Embargo, Kornpreis-Deckel). Stimmen: eigene Bürgermeisterstädte, Heimat verbündeter Häuser, Städte mit Ansehen ab 70. Eldermann darf einmal einen Punkt tauschen. Gesetze gelten zwei Jahre.
+- Kontorbuch, Reiter Lage: Karten der Häuser und Kasten Hansetag. Gesichter der Häuser fehlen noch (Bilder F1, `HOUSEPIC`).
+- Lernaufgaben F21h „Freund und Feind“ (Kap. 13) und F51h „Der Hansetag“ (Kap. 16).
+
+## 19.12. Seeschlacht mit mehreren Schiffen und „Der Vorstoß“ (bk-107)
+- Im Gefecht unten eine Schiffsleiste: eigene Schiffe antippen wählt sie (Zustand als Balken), Händler der Hanse werden mit angezeigt. Befehle für alle Begleiter: Folgen, Angriff, Schutz, Abdrehen.
+- Sinkt das Flaggschiff, führt das nächste eigene Schiff weiter. Gesunkene Schiffe gehen auch bei Sieg verloren (Meldung).
+- Schiffe können nicht mehr durcheinander fahren, sie schieben sich weg und bremsen. Rammen bei Berührung entert weiter.
+- Quest F45v „Der Vorstoß“ (Kap. 12, Aushang in Kobenhavn): mit mindestens zwei Schiffen und Kapitän vorne zwei Händler gegen drei Seewölfe durchbringen. Endet, sobald alle Händler durch sind; Kopfgeld nur für versenkte Piraten; Bonus, wenn das schnellste Schiff zuerst trifft. Mit Verlust: in 10 Tagen neuer Versuch.
+
+## 19.12. Neue Decks ohne Kanonen (bk-101)
+- Elf Deckbilder `img/schiffe/deck/k0…k10.webp` aus D-DECK-A/B, `DECKK=true`, Rumpflinie neu gerechnet. Plätze gerade in einer Reihe, Größe nach Deckhöhe begrenzt, leere Plätze als Holzrahmen mit drei Sprossen (SVG), Waffen stehen auf dem Rahmen mit dunklem Umriss; immer genau eine Reihe je Seite ohne Überlappen, bei vielen Plätzen fast die ganze Schiffslänge, Bild `leer.webp` folgt mit D-WAFFEN oder D-SCHIENE.
+
+## 19.12. Waffenplätze mit Ausbau, Waffen auf dem Deck, Spitznamen (bk-100)
+- Plätze je Seite (Anfang bis höchstens): Ewer 0–1, Hulk 0–4, Schnigge 1–2, Kogge 0–5, Kaperjolle 3–5, Windläufer 2–6, Orlogkogge 6–8, Holk 2–10, Kraweel 4–12, Karacke 6–15, Kriegsholk 10–15 (`SLOTX`). Geschützdeck: je 10 Punkte +1 je Seite.
+- Deck: Waffen sitzen direkt an der Bordwand, folgen der Rumpflinie (`DECKPROF`), keine Kringel mehr. Leere Plätze als silberne Schiene. Die alten Deckbilder haben noch gemalte Kanonen; neue Decks ohne Kanonen kommen (Prompts D-DECK-A/B, D-WAFFEN), dann `DECKK=true`, `RAILPIC=true`, `deckprofil.py` laufen lassen.
+- Schiffe umbenennen: ✎ neben dem Namen im Schiffsblatt.
+- Bilder: `werkzeug/bilder-anleitung.md` (Schritte, kostenlose Dienste), `werkzeug/chatgpt-uebergabe.md` (Text für den Chat-Anfang), Schneiden mit `werkzeug/ausschneiden_decks.py`.
+- Alte Spielstände sind während der Entwicklung egal (Wunsch), neu anfangen ist in Ordnung.
+
+## 19.12. Waffenplätze neu, alte Deckbilder, Quest-Bilder vorbereitet (bk-99)
+- Waffenplätze je Seite: Ewer/Hulk 1+1, Schnigge 2+2, Kogge 3+3, Holk/Kaperjolle/Windläufer 6+6, Kraweel 10+10, Karacke/Orlogkogge 13+13, Kriegsholk 15+15. Höchstens 30 (SLOTCAP), auch mit Ausbau. Alte Spielstände: zu viele Waffen werden abgebaut und erstattet (slotFix).
+- Deck zeigt wieder die alten gemalten Deckbilder (Wunsch), Liste DECKS in panels.js. Neue Deckbilder deck2…deck30: Prompts in bilder-prompts.md (D-DECK).
+- Quest-Bilder: Zuordnung QPIC in carui.js, an mit QPICON=true. Prompts Q-SUND … Q-KOENIG in bilder-prompts.md Abschnitt 5.
+
+## 19.12. Aushänge, fünf Quests, Deck mit Seiten (bk-98)
+- Aushänge (Wunsch Kev): Vertiefungen ab Kapitel 2 starten nicht mehr von selbst. Höchstens 3 laufen (`CARSIDE`, Übungen aus Kap 1 zählen nicht), höchstens 3 Aushänge (`CARPOST`) in `S.car.post`. Ort je Person (`WHOT`, `PLACE`, eigene `post`/`place`), Meldung über Informant. Abholen im Gebäude (`carPosts`, `carPick`), Liste im Kontorbuch, 📜 auf der Karte. Tests: `CARAUTO=true` startet wie früher.
+- Quests: F20e Das Erbe (Kap 12, Ware abgeben `give`, Kontor in Bire mit Zufallsinhalt 8k–120k, `endf`), F55h Hungerwinter (Kap 16, `S.hunger`, verkaufen oder spenden), F60v Der Verräter (Kap 17, `S.trait`, Hinweise in Schenken `traitClue`, `accuse`), F67p Die Pest im Hafen (Kap 18, `S.pest`, Quarantäne `s.pest`, `pestbruch`), F99k Flotte des Königs (Kap 21, 10 Schiffe ab 5 Kanonen und Güte 110, `kingOk`).
+- Deck: `s.deck` je Platz eine Waffe, abwechselnd links/rechts, tauschen durch Antippen (`deckSwap`). Im Gefecht feuert jede Breitseite nur ihre Seite (Fremde halb/halb) – Gefechte dauern länger, beim Balancing prüfen. Rumpf jetzt per CSS gezeichnet, weil die Deck-Bilder fest eingemalte Kanonen haben.
+- Test prüft jetzt auch doppelte `function`-Namen.

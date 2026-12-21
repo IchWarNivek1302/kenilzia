@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Kenilzia</title>
+<meta name="claude:search" content="Ein endloses Handelsspiel für Handy und Computer: Man segelt frei über Nord- und Ostsee mit 24 Hafenstädten und Flüssen, handelt 30 Waren mit Warenketten, gründet Kontore und Betriebe, erfüllt Aufträge der Stadträte, kämpft gegen Piraten und steigt vom Hausierer zum Bundesvogt auf. Jahreszeiten, Winter-Eis, Stürme und automatische Handelsrouten. Wirtschaftssimulation, Handelssimulation, Hanse, Mittelalter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0c414c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+
+<canvas id="cv" role="img" aria-label="Seekarte von Nord- und Ostsee mit 24 Hafenstädten, Piraten und Stürmen. Ziele lassen sich auch im Markt in einer Liste wählen."></canvas>
+<div id="town" hidden><svg id="tsv" role="group" aria-label="Stadt: Gebäude antippen, ziehen zum Umschauen"></svg>
+<div id="tbar">
+<div id="trow"><div><b id="tname"></b><small id="trep"></small><small id="tinfo"></small></div></div><div class="citytools"><button id="toffice">Kontor</button><button id="thouse" title="Eigene Gebäude ausblenden oder einblenden" aria-pressed="false">Ausblenden</button></div></div><button id="tleave" title="Zur Seekarte (Esc)" aria-label="Stadt verlassen und Seekarte öffnen"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#126076" stroke="#ffda83" stroke-width="2"/><path d="M3 16Q20 10 37 16M3 24Q20 30 37 24M20 2C7 8 7 32 20 38C33 32 33 8 20 2Z" fill="none" stroke="#a9e3dd"/><path d="M6 11L14 5 19 9 15 16 9 17ZM12 19L22 20 24 24 17 34 15 26ZM24 8L34 13 30 20 24 17Z" fill="#ffda83"/></svg>Seekarte</button></div>
+<div id="hud"><h1>Kenilzia</h1><button id="purse" title="Kontorbuch öffnen (B)"><b id="gold"></b><small id="netWeek"></small><small id="day"></small><small id="rank"></small></button>
+<div id="wind" role="img" aria-label="Wind"><svg width="28" height="28" viewBox="-15 -15 30 30" aria-hidden="true"><g id="arrow"><path d="M-11 0H8M2-6 9 0 2 6" stroke="#f0b429" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+<div id="speed" role="group" aria-label="Spieltempo"><button id="sp0" data-s="0" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.500v12H2zM8.500 1H12v12H8.500z" fill="currentColor"/></svg></button><button id="sp1" data-s="0.1">1×</button><button id="sp5" data-s="0.5">5×</button><button id="sp20" data-s="2">20×</button><button id="sp50" data-s="5">50×</button></div></div>
+<div id="minibox"><button id="car" hidden aria-label="Aufgaben"></button><canvas id="mini" width="128" height="151" aria-label="Übersichtskarte: tippen springt hin, Schiff antippen wählt es, Rechtsklick oder lange drücken segelt hin"></canvas><div id="mzoom"><button id="mzi" aria-label="Übersicht näher">+</button><button id="mzo" aria-label="Übersicht weiter">−</button></div><div id="mgrip" title="Größe ziehen" aria-hidden="true"></div></div>
+<aside id="quests" hidden aria-label="Verfolgte Aufgaben">
+<button id="questToggle" aria-expanded="true" aria-controls="questRows">Aufgaben</button>
+<div id="questRows"></div></aside>
+<div id="zoom"><button id="zi" aria-label="Näher heran">+</button><button id="zo" aria-label="Weiter weg">−</button></div>
+<div id="foe" hidden role="dialog" aria-label="Fremdes Schiff"></div><div id="toast" class="off" aria-live="polite"></div>
+<div id="dock"><div id="acts"></div><div id="fleet" role="group" aria-label="Deine Schiffe"></div></div>
+<div id="tip" hidden></div>
+
+<div id="sheet" class="off"><div id="grip"><div id="ttl"></div><button id="close" aria-label="Schließen">×</button></div>
+<div id="tabs" role="group" aria-label="Bereich"></div><div id="body"></div></div>
+<div id="war" hidden role="dialog" aria-label="Seegefecht"><canvas id="wcv"></canvas>
+<div id="wartop"><h2 id="warname">Seegefecht</h2><svg id="warwind" viewBox="-14 -14 28 28" width="34" height="34" aria-label="Windrichtung"><path d="M-10 -4H4V-9L12 0 4 9V4H-10Z" fill="#cfe9ea"/></svg></div>
+<div id="warhud"></div><p id="warmsg" aria-live="polite"></p><div id="wfleet"></div>
+<div id="warpad">
+ <label id="wtrim"><span id="wspeed">Segel 100 %</span><input type="range" min="0" max="100" step="1" value="100" id="wsail" aria-label="Segel in Prozent"></label>
+ <button id="whome" aria-label="Kamera zurücksetzen" title="Kamera zurücksetzen">◎</button>
+ <button id="wfl" class="fire" aria-label="Backbord feuern"></button>
+ <button id="wfr" class="fire" aria-label="Steuerbord feuern"></button>
+ <button id="wbd" aria-pressed="false" title="Beim nächsten Rammen entern (F)">Entern</button>
+ <button id="wauto" aria-pressed="false" title="Zwischen Auto und Manuell wechseln">Manuell</button>
+</div>
+<div id="warend" hidden></div></div>
+<dialog id="dlg"><h2 id="dlgh">Neu anfangen?</h2><p id="dlgw" style="margin-top:8px">Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?</p><div class="pick"><p><b>Karriere</b><br><small>Mit 2.000 Talern, einer Geschichte und Leuten aus <span id="careerCity"></span>, die dir Schritt für Schritt alles zeigen.</small></p><div class="row"><button class="go" id="yescar">Karriere starten</button></div><p><b>Freies Spiel</b><br><small>Ohne Aufgaben, mit dem Kontor deines Vaters. Wo liegt deine Heimat, und wie viel Startgeld?</small></p><label class="homepick">Heimatstadt <select id="homesel" aria-label="Heimatstadt"></select></label><div class="row"><button data-free="2000">2.000 (empfohlen)</button><button data-free="10000">10.000</button><button data-free="25000">25.000</button></div></div><div class="row"><button id="no">Abbrechen</button></div></dialog>
+<dialog id="enc" aria-label="Piraten"></dialog>
+<dialog id="fin" aria-label="Fertig gebaut"></dialog>
+<dialog id="ask" aria-label="Frage"></dialog>
+<script src="js/world.js"></script>
+<script src="js/welt.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/career.js"></script>
+<script src="js/state.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/art.js"></script>
+<script src="js/mapview.js"></script>
+<script src="js/texts.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/city.js"></script>
+<script src="js/deckprof.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/carui.js"></script>
+<script src="js/main.js"></script>
+</body></html>
