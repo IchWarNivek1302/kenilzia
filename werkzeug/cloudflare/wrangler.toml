@@ -1,0 +1,12 @@
+# Mehrspieler-Vermittler auf Cloudflare (kostenlos). Hochladen: in diesem Ordner `npx wrangler deploy`
+name = "kenilzia-mp"
+main = "../cloudflare-worker.js"
+compatibility_date = "2025-01-01"
+
+[[durable_objects.bindings]]
+name = "RAUM"
+class_name = "Raum"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Raum"]

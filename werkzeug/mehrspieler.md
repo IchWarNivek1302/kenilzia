@@ -20,7 +20,14 @@ Gebaut:
 - Beziehung `S.pact` (`pactOf`, `pactAct`, Befehl `pakt`, Knöpfe im Mehrspieler-Fenster): neutral, Partner (beide müssen zustimmen; dann Name am Schiff, Heimat im Kasten und gestrichelter Ring um ihre Heimat), Krieg (einseitig erklärt; Frieden braucht beide). Überfall `famAttack` (Befehl `famAngriff`): nur im Krieg, unter Piratenflagge, auf See, in Sichtweite; Schnellkampf, Sieger raubt 40 % der Ladung. Meldungen an die andere Familie über `famNote`/`S.fnote`.
 - Offen: Überfall als selbst gesteuertes Seegefecht.
 
-Noch offen: Cloudflare einrichten, Kurznachrichten und Zeichen auf der Karte, Aufgaben für zwei.
+## Cloudflare (Spielen übers Internet)
+Einstellung in `werkzeug/cloudflare/wrangler.toml` (Name `kenilzia-mp`, Durable Object `Raum` auf SQLite, geht im kostenlosen Plan). Lokal mit `wrangler dev` geprüft: gleiche Nachrichten wie `vermittler.js`, ganzes Spiel zu zweit läuft.
+1. Kostenloses Konto auf cloudflare.com anlegen (E-Mail bestätigen).
+2. Am PC im Projektordner: `cd werkzeug/cloudflare`, dann `npx wrangler login` (Browser öffnet sich, „Allow“), dann `npx wrangler deploy`.
+3. Beim ersten Mal fragt Cloudflare nach einer workers.dev-Unteradresse: einen Namen wählen.
+4. Am Ende steht die Adresse da, etwa `https://kenilzia-mp.<name>.workers.dev`. Im Spiel als Vermittler: `wss://kenilzia-mp.<name>.workers.dev/mp` (oder Claude trägt sie fest ein).
+
+Noch offen: Kurznachrichten und Zeichen auf der Karte, Aufgaben für zwei.
 
 ## Entscheidungen (21.12.2026)
 
