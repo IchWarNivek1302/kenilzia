@@ -40,6 +40,9 @@ const CMD={
  schmuggel(id){const x=byId(id);if(!x)return null;x.smug=!x.smug;for(const m of flock(x))m.smug=x.smug;return x.smug},
  flagge(id){const x=byId(id);if(!x)return"";const w=hoistWhy(x);if(!hoist(x))return w||"Das geht gerade nicht.";return x.jolly?"auf":"ab"},
  deckTausch(id,a,b){const s=byId(id);return!!(s&&deckSwap(s,a,b))},
+ // Stadt umbauen (stadtplan.js)
+ stadtUmbau(t,key,i,j){return cityMove(t,String(key),+i,+j)},
+ stadtGrundplan(t){return cityReset(t)},
  // Schiffe: erster Wert ist die Schiffs-id
  ausbessern(id,pts){const x=byId(id);return!!(x&&repair(x,pts))},
  heuern(id,n){const x=byId(id);return x?hire(x,n):false},

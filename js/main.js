@@ -37,7 +37,7 @@ $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.val
  if(d.mp!=null)cmd("verwalter",[view,+d.mp,1,w]);if(d.mn!=null)cmd("verwalter",[view,+d.mn,2,w])}
  el.blur();save();draw(true)});
 $("ttl").onclick=e=>{const b=e.target.closest(".goin");if(b){shut();enterTown(+b.dataset.to)}};
-$("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset,s=ship(),D=draft[s.id],t=view;
+$("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!sheet)return;const d=b.dataset,s=ship(),D=draft[s.id],t=view;
  if(d.mgt!=null||d.mgn!=null||d.mgr!=null||d.mgd!=null||d.mgreset!=null||d.mge!=null){mGroupAct(d,b);return draw(true)}
  if(d.member){cur=S.ships.indexOf(byId(d.member));part="";return open(-1)}
  if(d.harbor!=null){part="";return open(+d.harbor,"markt")}

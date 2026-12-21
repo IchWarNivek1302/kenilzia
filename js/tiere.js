@@ -90,9 +90,9 @@ const KZTIERE=(()=>{
  // Raster der Stadt: Boden, belegte Felder, Verdecker mit Tiefe
  const cityGrid=()=>{if(grid&&grid.t===cityOn)return grid;const t=cityOn,P=cityPlan(t),X=(i,j)=>isoX(P,i,j),Y=(i,j)=>isoY(P,i,j),out=new Set(P.out.map(([i,j])=>i+","+j)),block=new Set;
   for(const o of P.objs)if(o.big)for(const[a,b]of[[0,0],[-1,0],[0,-1],[-1,-1]])block.add((o.i+a)+","+(o.j+b));
-  for(const[i,j]of[[P.a-1,P.mj-2],[P.b+1,P.mj-2],[P.mi+3,P.a-1],[P.a-1,P.Q-3],[P.b+1,P.Q-3]])block.add(i+","+j);
+  for(const[i,j]of P.tow)block.add(i+","+j);
   if(has(t,4))for(const[i,j]of P.wall)block.add(i+","+j);
-  const cell=(i,j)=>{if(block.has(i+","+j))return null;const c=P.g[i]?.[j];if(c)return c.o?null:c.k;if(out.has(i+","+j))return null;return j>=P.WT?"wasser":j===P.Q?"kai":"gras"};
+  const cell=(i,j)=>{if(block.has(i+","+j))return null;const c=P.g[i]?.[j];if(c)return c.o?null:c.k;if(out.has(i+","+j))return null;return j>=P.WT?"wasser":j===P.Q&&Math.abs(i-P.mi)<=P.R?"kai":"gras"};
   return grid={t,P,X,Y,cell}};
  // Tiefenebenen der Stadt: leere Marken je ganzer Tiefe (i+j) aus cityScene; Bilder danach liegen davor
  let layers=null;
@@ -120,7 +120,7 @@ const KZTIERE=(()=>{
   let src=null;if(f)src=[...P.objs.filter(f).flatMap(q=>q.big?[[q.i,q.j],[q.i-1,q.j],[q.i,q.j-1],[q.i-1,q.j-1]]:[[q.i,q.j]]),...P.out.filter(([,,img])=>f({img})).map(([i,j])=>[i,j])];
   for(let i=-3;i<P.n+3;i++)for(let j=-3;j<P.WT;j++){const k=G.cell(i,j);if(!k||!surf.includes(k))continue;const c=P.g[i]?.[j];
    if(src?near(i,j,src):z==="Gasse"?!c?.plaza&&k==="pflaster":z==="Stadttor"?P.gates.some(([a,b])=>Math.abs(a-i)+Math.abs(b-j)<=1+rad):z==="freier Kai"?true:
-    z==="Grünfläche am Stadtrand"?!(i>=P.a-1&&i<=P.b+1&&j>=P.a-1)&&i>=P.a-3&&i<=P.b+3&&j>=P.a-3:false)o.push([i,j])}
+    z==="Grünfläche am Stadtrand"?!(i>=P.a-1&&i<=P.b+1&&j>=P.c-1)&&i>=P.a-3&&i<=P.b+3&&j>=P.c-3:false)o.push([i,j])}
   return o};
  const cityBox=(sp,x,y)=>{const w=sp.width*TW/128,c=CITY.cell[0],ax=CITY.anchor[0]/c,ay=CITY.anchor[1]/c;return[x-w*ax*.8,y-w*ay*.85,x+w*(1-ax)*.8,y+w*(1-ay)]};
  // Ganzer Weg samt Spritebreite: freier Boden der passenden Art, nichts davor, keine anderen Figuren, sichtbar

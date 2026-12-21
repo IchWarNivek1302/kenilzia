@@ -70,7 +70,7 @@ let mEdit=false;
 function mGroups(){let a;try{a=JSON.parse(localStorage.getItem("kz-mgrp"))}catch{}if(!Array.isArray(a)||!a.length)a=MGRP0.map(([n,g])=>({n,g:[...g],zu:false}));
  const all=new Set(a.flatMap(x=>x.g)),rest=G.map((_,g)=>g).filter(g=>!all.has(g));if(rest.length)a[a.length-1].g.push(...rest);return a}
 function mSave(a){try{localStorage.setItem("kz-mgrp",JSON.stringify(a))}catch{}}
-function mGroupAct(d,el){const a=mGroups();
+function mGroupAct(d,el){const a=mGroups();for(const k of ["mgt","mgr"])if(d[k]!=null&&!a[+d[k]])return;
  if(d.mgt!=null){a[+d.mgt].zu=!a[+d.mgt].zu}
  else if(d.mgs!=null){const g=+d.mgs;a.forEach(x=>x.g=x.g.filter(y=>y!==g));a[+el.value].g.push(g);a[+el.value].g.sort((x,y)=>x-y)}
  else if(d.mgn!=null){const n=(prompt("Name der neuen Gruppe:","Meine Waren")||"").trim().slice(0,24);if(!n)return;a.push({n,g:[],zu:false})}

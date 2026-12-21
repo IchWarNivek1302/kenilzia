@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","logic.js","career.js","befehle.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","logic.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -47,6 +47,20 @@ const run=new Function("assert","ok",src+`
  const row=S.cash[0],book=row.parts["Verwalter · "+T[t][0]];assert(book[0]>0&&book[1]===large[1]);
  assert.equal(row.income,sum(Object.values(row.parts).map(x=>x[0])));assert.equal(row.expense,sum(Object.values(row.parts).map(x=>x[1])));
  ok("Verwalter wartet, behält die Reserve und bucht nachvollziehbar")
+}
+{
+ // Stadtplan: 30 Bauplätze, nichts übereinander, beim Erweitern bleibt alles stehen; verschieben, tauschen, zurück
+ fresh();const where=P=>JSON.stringify(P.objs.map(o=>[o.key||o.img,o.i,o.j]));
+ for(const t of T.keys()){S.wide[t]=0;const P=cityPlan(t),w=where(P);assert.equal(P.lots.length,30);assert.equal(new Set(P.objs.filter(o=>o.mv).map(o=>o.key)).size,P.objs.filter(o=>o.mv).length);
+  for(const x of ["kontor","schenke","bad","pfand","schmiede","rathaus","markt","werft"])assert(P.objs.some(o=>o.go===x),T[t][0]+" ohne "+x);
+  for(const o of P.objs)if(o.mv)assert(P.open(o.i,o.j)&&P.g[o.i][o.j].o===o,T[t][0]+" "+o.key);assert(P.out.every(x=>!/undefined/.test(x[2])&&!P.g[x[0]]?.[x[1]]?.o));
+  for(const k of [1,2,3]){S.wide[t]=k;const Q=cityPlan(t);assert.equal(where(Q),w);for(const[i,j]of Q.wall)assert(!Q.g[i][j].o,"Mauer frei")}S.wide[t]=0}
+ const t=HOME;S.kon[t]=null;assert(cityMove(t,"L0",1,1)!=="ok");S.kon[t]=newKontor(t);const P=cityPlan(t),a=P.objs.find(o=>o.key==="L0"),b=P.objs.find(o=>o.go==="schenke"),fr=[P.b+3,P.Q-7],pa=[a.i,a.j],pb=[b.i,b.j];
+ const find=k=>{const o=cityPlan(t).objs.find(o=>o.key===k);return[o.i,o.j]};
+ assert.equal(cityMove(t,"L0",...pb),"ok");assert.deepEqual(find("L0"),pb);assert.deepEqual(find(b.key),pa);assert.equal(cityMove(t,"L0",...pa),"ok");assert.deepEqual(S.cpos[t],{});
+ assert(cityMove(t,"L0",P.mi,P.Q-2)!=="ok");assert(cityMove(t,"L0",P.b+1,P.Q-7)!=="ok");assert.equal(cityMove(t,"L0",P.b+2,P.Q-2),"ok");for(const k of [1,2,3]){S.wide[t]=k;assert.deepEqual(find("L0"),[P.b+2,P.Q-2])}
+ assert(cityReset(t));assert.deepEqual(find("L0"),pa);
+ ok("Stadtplan: geordnete Viertel, feste Plätze beim Erweitern, verschieben und tauschen")
 }
 {
  fresh();const s=S.ships[0],t=s.at,g=7;S.rep[t]=10;S.stock[t][g]=0;s.hold[g]=10;s.paid[g]=100;

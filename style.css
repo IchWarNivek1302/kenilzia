@@ -1019,3 +1019,7 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 /* Kurze Meldung: dezent zwischen Geld und Tempo, viel Durchsicht (Platz setzt toastPos in texts.js) */
 #toast{top:8px;left:100px;right:52px;width:auto;max-width:none;transform:none;padding:0;background:none;border:0;box-shadow:none;color:#fff;font-size:12px;line-height:1.25;text-align:center}
 #toast span{display:inline-block;max-width:420px;padding:2px 8px;border-radius:8px;background:#10272d59;text-shadow:0 1px 2px #000c,0 0 3px #0008}
+/* Stadt umbauen */
+#tsv.picking .things{opacity:.5}#tsv .mvmap{pointer-events:none}#tsv .mvsel image{filter:drop-shadow(0 0 5px #ffe08a)}
+#tsv [data-mv]{cursor:pointer}#tsv [data-mv].hov image{filter:drop-shadow(0 0 3px #ffe08a) drop-shadow(0 0 9px #f0b429cc) brightness(1.08)}
+#tedit[aria-pressed=true]{background:#2f8a4b}

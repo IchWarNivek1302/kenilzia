@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · kz-37
+- Stadtplan neu (`js/stadtplan.js`, ohne DOM): feste Viertel statt Zufall. Hafen am Kai, Marktplatz mit Rathaus und Kirche, Bürgerviertel im Westen, Handwerkerviertel mit zusammenhängenden Bauplätzen im Osten, städtisches Gewerbe im Nordosten. Vor der Mauer freie Wiese zum Weiterbauen, dahinter Wege, Feldblöcke und am Rand Wald.
+- Alle Plätze sind fest: Beim Erweitern rückt nur die Mauer drei Felder weiter (Osten, Westen, Norden). Vorher wurde die ganze Stadt neu gewürfelt.
+- Umbau-Modus in der Stadt (Knopf „Umbauen“, nur mit Kontor, kostenlos): Gebäude, Bauplätze, Bürgerhäuser und Bäume verschieben oder tauschen, auch vor die Mauer. Stand `S.cpos[stadt][kennung]=[i,j]`, Befehle `stadtUmbau` und `stadtGrundplan`.
+- Eigene Gebäude verschwinden nicht mehr, wenn die Einwohnerzahl sinkt.
+- Tipper auf ein Fenster, das gerade zugeht, lösen keinen Fehler mehr aus.
+
 ## 21.12.2026 · kz-36
 - Kurze Meldungen (`toast` in texts.js) sind klein und durchscheinend und stehen oben zwischen Geld und Tempo (`toastPos`), nicht mehr als großes Feld über der Karte (Wunsch). Segelmeldung kürzer.
 - Zurückgeben im Markt: brachte beliebig oft Ansehen, Verdienste und Aufgabenfortschritt. Jetzt zählt zurückgegebene Ware beim nächsten Handel nicht noch einmal (`S.undo`), der alte Einstand kommt zurück (`x.sl`).
