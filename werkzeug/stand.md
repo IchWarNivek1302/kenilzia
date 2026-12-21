@@ -1,9 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · kz-30
+- Warenbilder: `ico(g)` zeigt jetzt `img/waren/NN.webp` statt SVG (Wappen nutzt weiter `ICON`).
+- Laufende Tiere aus `img/fauna` (`FA` und `faWalk` in city.js): in der Stadt Hund, Katze, Huhn, Hahn, Taube; draußen bei Höfen und Weiden Vieh, im Wald Wild (Bär nur ohne Schnee, Ren nur im Schnee). Kuh, Schaf und Schwein nutzen Vorder- und Rückansicht, alle anderen die gespiegelte Seitenansicht.
+- sw.js: `waren` und `fauna` in `PIC`, beide wie Stadtbilder aus dem Offline-Speicher.
+
 ## 21.12.2026 · kz-29
 - Neue Winterbilder eingebaut: `img/stadt/w/land` (8), `w/werk` (20), `w/haus` raeucherei/saege/werkstatt/ziegelei. `W3` in city.js, `PIC` in sw.js, `cityFace` nimmt für diese die Sommer-Regel.
-- Noch nicht eingebaut: `img/waren/0–36` (Warenbilder, Reihenfolge passt zu `G`) und `img/fauna/00–103` (Tiere, je 4 Laufbilder).
 
 ## 21.12.2026 · kz-28
 - Routenfenster: Haken „Übrige Ware mit Gewinn verkaufen“ mittig neben „+ Ware“, Felder Menge/Preis breiter.

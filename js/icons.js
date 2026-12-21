@@ -18,7 +18,7 @@ p("M2 14L17 4Q22 7 22 14Z","#ffd75e")+p("M2 14H22V20H2Z","#f0b429")+`<circle cx=
 p("M12 8Q14 3 18 3","#5f3a1d",1.8)+[[7,10],[12,9],[17,10],[9.5,14],[14.5,14],[12,18.500]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.300" fill="#74305f"/><circle cx="${x-1}" cy="${y-1}" r="1" fill="#c58ab4"/>`).join(""),
 p("M3 20Q1 10 10 7Q17 2 22 4Q21 9 18 11Q19 20 10 21Z","#7b5a45")+p("M18 5L22 4Q21 8 18 10Z","#f0e2cf")+p("M7 13L9 16M11 11L13 14M10 17L12 19","#4c3425",1.4),
 p("M11 8L4 21","#8a5a33",3.2)+p("M6 3L19 7L21 12L17 11L5 8Z","#66777e")];
-const ico=g=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[g]}</svg>`;
+const ico=g=>`<img class="ic" src="img/waren/${String(g).padStart(2,"0")}.webp" alt="" draggable="false">`;
 ICON.push(
 p("M12 22V9","#4d6b2a",2)+p("M12 10Q6 9 4 3Q10 4 12 10ZM12 10Q18 9 20 3Q14 4 12 10ZM12 14Q6 14 3 9Q9 9 12 14ZM12 14Q18 14 21 9Q15 9 12 14Z","#6f9a3a")+p("M8 19H16","#a87412",2.4),
 p("M5 6H19V21H5Z","#2c2622")+p("M5 9H19M5 18H19","#6b5a4a",1.6)+p("M7 6Q12 1 17 6Z","#111")+p("M10 3Q12 0 14 3","#111",1.6),

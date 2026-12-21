@@ -17,6 +17,8 @@ const BIZIMG=["land/hof","haus/saege","haus/raeucherei","werk/salz","haus/brauer
  "land/hanf","werk/pech","werk/metzger","haus/werkstatt","werk/mine","land/kuehe","werk/lehm","werk/hering","werk/seiler","werk/schneider","werk/kuerschner","werk/boettcher","werk/gold","werk/met","werk/flachs","werk/leinen","werk/schneider","werk/imker","werk/kerzen","werk/lehm","werk/glas"];
 const W3=new Set(["geb/bad","geb/brunnen","geb/kirche","geb/kontor","geb/kran","geb/lager","geb/leuchtturm","geb/markt","geb/pfand","geb/rathaus","geb/schenke","geb/schule","geb/tor","geb/werft","geb/zunft","haus/brauerei","haus/eck","haus/fischer","haus/haus_back","haus/haus_blau","haus/haus_creme","haus/haus_ocker","haus/haus_rot","haus/kate","haus/muehle","haus/patrizier","haus/schmiede","haus/weberei","haus/raeucherei","haus/saege","haus/werkstatt","haus/ziegelei","land/gemuese","land/hanf","land/hof","land/kuehe","land/obst","land/schafe","land/wein","land/weizen","werk/bernstein","werk/boettcher","werk/flachs","werk/gerber","werk/glas","werk/gold","werk/hering","werk/imker","werk/kaese","werk/kerzen","werk/kuerschner","werk/lehm","werk/leinen","werk/met","werk/metzger","werk/mine","werk/pech","werk/salz","werk/schneider","werk/seiler"]);
 const WINTER={"haus/haus_fach":"winter2/creme"};
+// Tiere in img/fauna: erstes Bild, Breite; bei Kuh, Schaf, Schwein noch Rück- und Vorderansicht (schräg nach rechts)
+const FA={elch:[0,46],ren:[4,40],wolf:[8,34],keiler:[12,32],hirsch:[16,42],reh:[20,36],fuchs:[24,28],hase:[28,22],hund:[32,28],katze:[36,22],pferd:[40,42],kuh:[44,40,96,100],schaf:[48,34,80,84],baer:[52,44],esel:[56,36],ziege:[60,30],schwein:[64,32,88,92],huhn:[68,18],hahn:[72,20],taube:[76,16]};
 // Bäume nach Jahreszeit, Leute aus Bildern
 const TREES=["eiche","buche","linde","birke","fichte","kiefer","tanne_k","apfel","weide","fichte","kirsche"],ctree=r=>"baum/"+TREES[Math.floor(r()*TREES.length)];
 // Figuren mit echten Laufbildern (4 Schritte je Richtung in img/stadt/lauf)
@@ -205,6 +207,15 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  for(let k=0;k<5;k++){const x=r()*P.W,y=Y(0,P.WT)+r()*220-60;L.push([999,`<g class="gull" style="--d:${10+r()*8}s;animation-delay:${-r()*10}s"><g class="flap" style="animation-delay:-${r().toFixed(2)}s"><g class="f1">${im("voegel/m1",x,y,34,26)}</g><g class="f2">${im("voegel/m3",x,y,34,26)}</g></g></g>`])}
  for(let k=0;k<3;k++){const i=P.a+r()*(P.b-P.a),j=P.WT+2.6+r(),x=X(i,j),y=Y(i,j);L.push([0,`<g class="swim">${im(r()<.5?"voegel/schwan":"voegel/ente",x,y,r()<.5?30:22,26)}</g>`])}
  for(let k=0;k<Math.min(3,kai.length/4);k++){const[i,j]=pk(kai);add(i,j,im(r()<.5?"voegel/pfahl":"voegel/moewe",X(i,j)+20,Y(i,j)+TH*.5,22,26),.4)}
+ // Laufende Tiere (img/fauna, je 4 Bilder): in der Stadt Hund, Katze, Huhn, Taube; draußen Vieh und Wild
+ const faWalk=(a,x,y,dx,dy,d)=>{const T0=r()*.9,view=q=>{const[b,w,bk,fr]=FA[a],s0=bk==null?b:q<2?fr:bk,ww=bk==null?w:w*.95;
+   return`<g${q%2?` transform="translate(${2*x} 0) scale(-1 1)"`:""}>${[0,1,2,3].map(k=>`<image href="img/fauna/${String(s0+k).padStart(2,"0")}.webp" x="${x-ww/2}" y="${y-ww}" width="${ww}" height="${ww}" class="lf" style="animation-delay:-${((4-k)*.225+T0).toFixed(3)}s"/>`).join("")}</g>`},q=dx>0?(dy>0?0:2):(dy>0?1:3);
+  return`<g class="istroll" style="--d:${d}s;--dx:${dx}px;--dy:${dy}px"><g class="fw">${view(q)}</g><g class="bw">${view(3-q)}</g></g>`};
+ for(let k=0;k<Math.min(4,ways.length/8);k++){const[i,j,dir,ax]=pk(ways),x=X(i,j)+(r()-.5)*20,y=Y(i,j)+TH*.3,f=.6+r()*.5;add(i,j,faWalk(pk(["hund","hund","katze","huhn","hahn","taube"]),x,y,dir*(ax?TW:-TW)/2*f,dir*TH/2*f,3+r()*3),dir>0?.6:-.4)}
+ const wild=snowy()?["elch","ren","wolf","hirsch","reh","fuchs","hase","keiler"]:["elch","wolf","keiler","hirsch","reh","reh","fuchs","fuchs","hase","hase","baer"];let nw=0;
+ for(const[i,j,img]of P.out){const farm=/schafe|kuehe|hof|weizen|gemuese/.test(img),wood=/^baum\/|birken|holz|fels/.test(img);if(!(farm&&r()<.45)&&!(wood&&nw<6&&r()<.12))continue;
+  const a=farm?(img.includes("schafe")?"schaf":img.includes("kuehe")?"kuh":pk(["pferd","esel","ziege","schwein","schwein","huhn","hahn","kuh","schaf"])):wild[Math.floor(r()*wild.length)];if(!farm)nw++;
+  const dir=r()<.5?1:-1,ax=r()<.5,f=farm?.3+r()*.2:.6+r()*.6,x=X(i,j)+(r()-.5)*TW*.5,y=Y(i,j)+TH*(.65+r()*.3);add(i,j+.6,faWalk(a,x,y,dir*(ax?TW:-TW)/2*f,dir*TH/2*f,farm?4+r()*4:3+r()*3),.6)}
  L.sort((p,q)=>p[0]-q[0]);s+=L.map(x=>x[1]).join("");
  if(banned(t))s+=`<rect x="-2000" y="-2000" width="${P.W+4000}" height="${P.H+4000}" fill="#3a0a0a55"/>`+pin(P.W/2,TOP,"Du bist hier geächtet!","site");
  s+=pinLayer;pinLayer=null;return s}

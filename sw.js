@@ -39,8 +39,10 @@ const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal cr
  "stadt/winter2":"creme",
  "siegel":"schiff muenzen anker klingen fisch fass krone turm kompass totenkopf schnee glocke",
  "dinge":"rolle urkunde kette ring truhe pelz fernrohr kompass glocke schluessel perlen banner kranz feder briefe stempel kriegsbrief kriegsflagge hochzeit wiege krieg_szene hochzeit_szene rumpf",
+ "waren":"00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36",
+ "fauna":"00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103",
  "stadt/boden":"eis gras pflaster pflaster_w planken schnee wasser"};
-const VERSION="kz-29",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="kz-30",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
  ...["world","welt","logic","career","befehle","state","icons","art","mapview","texts","controls","city","deckprof","panels","battle","carui","net","main","layout"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
@@ -49,7 +51,7 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;
  // Eigene Dateien immer beim Server nachfragen (GitHub Pages hält sie sonst 10 Minuten im Browser-Cache)
  // Unveränderliche Stadtmotive kommen aus dem versionierten Offline-Speicher.
  const url=new URL(r.url);
- if(url.origin===location.origin&&url.pathname.includes("/img/stadt/")&&url.pathname.endsWith(".webp")){
+ if(url.origin===location.origin&&/\/img\/(stadt|fauna|waren)\//.test(url.pathname)&&url.pathname.endsWith(".webp")){
   e.respondWith(caches.open(VERSION).then(cache=>cache.match(r)).then(hit=>hit||fetch(r)));
   return
  }
