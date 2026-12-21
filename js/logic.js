@@ -274,7 +274,7 @@ function maxN(t,g,dir,x){if(!(t>=0)||!S.stock[t])return 0;const s0=S.stock[t][g]
   else k=have}finally{S.stock[t][g]=s0}return k}
 function trade(x,g,n,ok=()=>true){const t=x.at;if(!(t>=0)||!S.stock[t]||banned(t))return[0,0];let k=0,tot=0,c1=0,t1=0;const cheap=n>0&&price(t,g)/G[g][1]<.8,uk=undoKey(t,g,n),old=S.undo?.[uk]||0;
  if(n>0)while(k<n&&fits(x,g)>0&&S.stock[t][g]>=1&&S.gold>=buyP(t,g)&&ok(buyP(t,g))){const p=Math.round(buyP(t,g)*capDeal(x));postGold(tradeSource(x),-p);x.paid[g]+=p;S.stock[t][g]--;x.hold[g]++;k++;tot+=p;if(!x.kon)flow(x,-p)}
- else while(k<-n&&x.hold[g]>0&&ok(sellP(t,g))){const p=sellX(t,g,x),c=x.paid[g]/x.hold[g],neu=k>=old;if(neu&&S.stock[t][g]<baseT(t,g)*.6){fame(t,G[g][1]/2500);merit(t,G[g][1]/1500)}postGold(tradeSource(x),p);S.turn+=p;if(!x.kon)flow(x,p);
+ else while(k<-n&&x.hold[g]>0&&ok(sellP(t,g))){const p=sellX(t,g,x),c=x.paid[g]/x.hold[g],neu=k>=old;if(neu&&S.stock[t][g]<baseT(t,g)*.6){fame(t,G[g][1]/(S.rep[t]<50?1250:2500));merit(t,G[g][1]/1500)}postGold(tradeSource(x),p);S.turn+=p;if(!x.kon)flow(x,p);
   if(!MGR){const d=Math.floor(S.t);if(x.sl?.t!==t||x.kon&&x.sl.d!==d)x.sl={t,d,g:{}};const o=x.sl.g[g]??=[0,0];o[0]++;o[1]+=c}
   x.paid[g]-=c;S.stock[t][g]++;x.hold[g]--;k++;tot+=p-c;if(neu)t1+=p-c}
  see(t);c1=Math.max(0,k-old);if(k&&old){if(old>k)S.undo[uk]=old-k;else delete S.undo[uk]}
@@ -689,14 +689,16 @@ function assaultTown(s,t){const a=fleetStr(s),b=defense(t),win=R()<winChance(a,b
 const canRaid=(s,t)=>s.at===t&&s.guns>0&&sk(s,4)>=3&&!s.route&&t!==HOME;
 
 /* Aufträge im Rathaus */
+// Großauftrag im Heimatrathaus: etwa drei im Jahr (frühestens alle BULKGAP Tage), dafür gut bezahlt. 60 Tage zum Annehmen, 180 zum Liefern
+const BULKGAP=120;
 function grandOrder(day){
- if(day%30||S.jobs.some(j=>j.bulk)||S.offers.some(o=>o.bulk))return;
+ if(day<30||day-(S.bulkT??-BULKGAP)<BULKGAP||S.jobs.some(j=>j.bulk)||S.offers.some(o=>o.bulk))return;
  const wealth=worth(),level=wealth>=1e6?3:wealth>=500000?2:wealth>=200000?1:0;
  if(!level)return;
  const to=pick(T.map((_,t)=>t).filter(t=>t!==HOME&&!banned(t)));
  if(to==null)return;
  const g=pick([0,1,2,3,4,5,6,10]),n=level*500,pay=level*100000;
- S.offers.push({type:"lief",bulk:n,id:S.nid++,t:HOME,to,g,n,pay,end:day+30,due:day+120});
+ S.bulkT=day;S.offers.push({type:"lief",bulk:n,id:S.nid++,t:HOME,to,g,n,pay,end:day+60,due:day+180});
  say(`Großauftrag im Rathaus von ${T[HOME][0]}! ${n} ${G[g][0]} nach ${T[to][0]} für ${pay} Taler. Teillieferungen möglich.`)
 }
 // Lieferauftrag: Warenwert × 1,15–1,4 plus (100 + 30 je Reisetag) × F. Der Warenwert wächst nicht mit dem Vermögen.
@@ -852,11 +854,11 @@ function doStop(s){const why=routeWhy(s);if(why){s.oldRoute=s.route;s.route=null
    s.oldRoute=r;s.route=null;
    finMsg(`Route der ${s.name} wartet in ${T[t][0]}. ${k?"Lager voll. Schaffe Platz oder erweitere das Kontor.":"Kontor fehlt."} Restladung bleibt an Bord.`);return
   }
- }else for(const v of fleet)G.forEach((_,g)=>{
+ }else{const g0=S.gold;for(const v of fleet)G.forEach((_,g)=>{
   if(!v.hold[g]||keep.has(g))return;
   const cost=v.paid[g]/v.hold[g];r.earn+=trade(v,g,-v.hold[g],p=>p>=cost)[1];
   if(v.hold[g])r.earn+=trade(v,g,-Math.ceil(v.hold[g]/2))[1]
- });
+ });famPay(s,S.gold-g0)}
  routeEntry(s,r.earn-earnBefore);routeArrival(s);r.i=(r.i+1)%r.stops.length;lapStep(s);const nx=r.stops[r.i],toK=nx.mode==="kontor"&&S.kon[nx.t];
  st.load.forEach((g,i)=>{
   const available=sum(fleet.map(v=>Math.max(0,space(v))));
@@ -884,9 +886,11 @@ function doStopX(s,dep=0){const r=s.route,st=r.stops[r.i],t=s.at,k=S.kon[t],fl=m
  if(st.halt!=="werft"){ev("routenhalt",t);
   const nx0=routeNext(s),nt=nx0>=0?r.stops[nx0].t:t,on=g=>sum(fl.map(v=>v.hold[g]));
   // 1. Verkaufen und abladen, in der Reihenfolge der Liste
+  const g0=S.gold;
   for(const o of st.items){if(o.a==="verk"){let left=o.n<0?Infinity:o.n;for(const v of fl){if(left<=0)break;if(!v.hold[o.g])continue;const c=v.paid[o.g]/v.hold[o.g],[q,w]=trade(v,o.g,-Math.min(left,v.hold[o.g]),p=>o.p>0?p>=o.p:p>=c);left-=q;r.earn+=w}}
    else if(o.a==="aus"&&k){const n=Math.min(o.n<0?Infinity:o.n,on(o.g));if(n>0)shift({conv:fl},k,o.g,n)}}
   if(st.rest){const named=new Set(st.items.map(o=>o.g));for(const v of fl)G.forEach((_,g)=>{if(!v.hold[g]||named.has(g))return;const c=v.paid[g]/v.hold[g];r.earn+=trade(v,g,-v.hold[g],p=>p>=c)[1]})}
+  famPay(s,S.gold-g0);
   // 2. Laden: aus dem Kontor oder vom Markt, bis die Menge an Bord ist
   for(const o of st.items){const want=(o.n<0?Infinity:o.n)-on(o.g);if(want<=0)continue;
    if(o.a==="ein"&&k){const n=Math.min(want,Math.max(0,Math.floor(k.hold[o.g]-konKeep(k,o.g))));if(n>0)shift({conv:fl},k,o.g,-n)}
@@ -909,10 +913,13 @@ function routeFix(s,to,thr){const r=s.route,at=thr||fixAtOf(s);if(!r||!at||s.at<
  const days=Math.max(1,most),end=Math.floor(S.t)+days;s.work={w:"f",to,b:Math.floor(S.t),end};ev("routenwerft",s.at);
  say(`Die ${s.name} geht in ${T[s.at][0]} für ${days} Tag${days>1?"e":""} in die Werft (${cost} Taler). Danach fährt sie ihre Route weiter.`);return true}
 // Runden zählen: nach so vielen Halten, wie die Route hat, ist eine Runde um. Gewinn je Runde für Anzeige und Aufgaben.
-function lapStep(s,wrap){const r=s.route;if(wrap===undefined){r.n=(r.n||0)+1;if(r.n<r.stops.length)return}else if(!wrap)return;r.n=0;const lap=Math.round(r.earn-(r.lap0||0));r.lap0=r.earn;r.laps=(r.laps||0)+1;r.last=lap;r.best=Math.max(r.best??-1e9,lap);
+function lapStep(s,wrap){const r=s.route;if(wrap===undefined){r.n=(r.n||0)+1;if(r.n<r.stops.length)return}else if(!wrap)return;r.n=0;{const n=routeFam(s,r)+1;s.rfam={k:famKey(r),n:Math.min(FAMMAX,n)};if(n===FAMMAX)say(`Die Route der ${s.name} ist eingespielt: Die Stammkunden zahlen jetzt ${FAMMAX} % mehr.`)}const lap=Math.round(r.earn-(r.lap0||0));r.lap0=r.earn;r.laps=(r.laps||0)+1;r.last=lap;r.best=Math.max(r.best??-1e9,lap);
  const towns=new Set(r.stops.map(x=>x.t)).size;ev("runde");S.lapBy??={};S.lapBy[towns]=Math.max(S.lapBy[towns]??-1e9,lap);if(towns>=15)ev("runde15")}
 // Beste Runde einer Route mit mindestens n verschiedenen Städten
 const lapBest=n=>Math.max(0,...Object.entries(S.lapBy||{}).filter(([k])=>+k>=n).map(([,v])=>v));
+// Eingespielte Route: Je gefahrener Runde zahlen die Stammkunden 1 % mehr, höchstens FAMMAX %. Gilt, solange die Häfen dieselben bleiben (s.rfam), auch nach Pause oder Änderung der Waren
+const FAMMAX=5,famKey=r=>[...new Set(r.stops.map(x=>x.t))].sort((a,b)=>a-b).join(),routeFam=(s,r=s.route)=>!r?0:Math.min(FAMMAX,s.rfam?.k===famKey(r)?s.rfam.n:r.laps||0);
+function famPay(s,gold){const x=Math.round(Math.max(0,gold)*routeFam(s)/100);if(x){postGold(tradeSource(s),x);flow(s,x);s.route.earn+=x}}
 /* Zwielichtige Aufträge in Schenken: viel Geld, hohes Risiko fürs Ansehen, nie Pflicht */
 const SHADYN=["Einauge Jasper","Die graue Lene","Krummer Tönnies","Hein Schlick","Rote Wiebke","Stummer Ole","Fiete Fünffinger","Mutter Grete Ratz"],SHADYG=[7,13,14,19,28,26];
 function shadyOffer(t){const sh=S.shady,o=sh.o[t];if(o&&o.end>S.t)return o.done?null:o;const k=R(),id=S.nid++,who=Math.floor(R()*SHADYN.length),face=Math.floor(R()*48),h=Math.floor(R()*S.houses.length);let n;
@@ -1121,7 +1128,7 @@ function defaults(){S.rankSince??=S.rank?Math.floor(S.t):0;expandGoods();cashBoo
  S.storms??=[];S.pir??=[];S.offers??=[];S.jobs??=[];S.hist??=[];S.pawn??=T.map(()=>null);S.loans??=[];S.fwork??=T.map(()=>[]);S.lots??=T.map((_,t)=>{const a=[];HOUSE.forEach((_,i)=>{for(let k=0;k<S.homes[t][i];k++)a.push({w:"h",i})});S.kon[t]?.biz.forEach((n,g)=>{for(let k=0;k<n;k++)a.push({w:"b",i:g})});if(S.found[t].includes(3))a.push({w:"f",i:3});return a})}
 
 /* Kapitäne: fünf Werte mit 1 bis 5 Sternen. Ohne Kapitän führt der Maat, dann gilt überall 1 Stern.
-   Sie warten in den Schenken (höchstens zwei je Stadt) und ziehen weiter, Piraten sind selten (höchstens zwei). */
+   Sie warten in den Schenken (weltweit höchstens 4, gut jeder dritte in deiner Heimatstadt) und ziehen weiter, Piraten sind selten (höchstens zwei). */
 const CSK=["Weitsicht","Seemannschaft","Kampf","Handel","Piraterie","Erkundung"],CSKT=["Sieht Piraten und Treibgut früher, auf Expeditionen 50 bis 150 km weit, sehr selten gut","Schneller, weniger Sturmschaden","Stärker im Gefecht, flieht leichter","Bessere Preise im Markt","Ab 3 Sternen: Piratenflagge und Überfälle","Kartiert auf Expeditionen weiter: 50 bis 150 km zusätzlich, lernt nur in unbekannten Gewässern"];
 const CTR=[["Ruhig","keine Eigenart"],["Glückspilz","sieht Treibgut weiter, findet mehr"],["Gierig","will doppelte Heuer"],["Säufer","halbe Heuer, segelt etwas langsamer"],["Gelehrig","lernt doppelt so schnell"],["Wagemutig","kämpft besser, flieht schlechter"]];
 const CVN=["Hinrik","Tideke","Gerd","Wolter","Marten","Claus","Hanneke","Gesche","Alheyd","Telse","Jasper","Bertolt","Ludeke","Mette","Wobbeke","Arnd","Sievert","Reimar","Okke","Femke","Brun","Ilsabe"],CNN=["Brede","Holm","Swarte","Ketel","Vosswinkel","Grote","Lütke","Rodenberg","Steen","Wittkop","Hasse","Mölner","Krummdiek","Saltzhusen","Ankerholt","Flintwater","Rauhbart","Dreyer"];
@@ -1136,8 +1143,11 @@ const lootSeen=l=>l.lastSeen!=null||lootInSight(l),lootMini=l=>l.lastSeen!=null&
 // Erkundung: meist 0 Sterne, selten gut
 const capErk=()=>R()<.55?R()*.95:Math.min(5.2,1+R()**2.5*3.2);
 function newCap(t,pir){const r=()=>1+R()**3.2*4.9,age=22+Math.floor(R()*34),old=(age-22)/34,sk=CSK.map(()=>Math.min(5.4,r()+old*R()*1.4));sk[0]=Math.min(5.2,1+R()**5*4.6+old*R()*.6);
- sk[4]=pir?3+R()*2.2:R()<.08?2+R()*.9:R()<.4?R()*.95:1+R()*.9;if(pir)sk[2]=Math.min(5.4,sk[2]+1);for(const i of[0,1,2,3])if(R()<.15)sk[i]=R()*.95;sk[5]=capErk();
- return{id:S.nid++,name:pick(CVN)+" "+pick(CNN),age,t0:S.t,sk,tr:R()<.4?0:1+Math.floor(R()*5),ship:null,t,until:S.t+(pir?25:30+R()*25),pir:!!pir}}
+ sk[4]=pir?3+R()*2.2:R()<.08?2+R()*.9:R()<.4?R()*.95:1+R()*.9;if(pir)sk[2]=Math.min(5.4,sk[2]+1);for(const i of[0,1,2,3])if(R()<.15)sk[i]=R()*.95;
+ // Viele sind gelernte Händler und taugen damit sofort für eine feste Route
+ if(!pir&&R()<.3)sk[3]=Math.max(sk[3],2+R()*.8);
+ sk[5]=capErk();
+ return{id:S.nid++,name:pick(CVN)+" "+pick(CNN),age,t0:S.t,sk,tr:R()<.4?0:1+Math.floor(R()*5),ship:null,t,until:S.t+(pir?25:45+R()*30),pir:!!pir}}
 function arriveCaptain(s,t){
  const c=capOf(s);if(!c)return;
  if(((c.voyages||0)+1)%500===0)for(const i of [0,1,3]){
@@ -1153,7 +1163,7 @@ const DRINKS=[["Bier",8,.01],["Wein",20,.02],["Eine Runde für alle",120,.05]],D
 const drinkWhy=(t,i)=>{const d=DRINKS[i];return!d?"Das gibt es hier nicht.":!atTown(t)?"Am Tresen bedient man nur Leute mit einem Schiff im Hafen oder einem Kontor in der Stadt.":(S.drink[t]??-1)>=Math.floor(S.t)?"Für heute reicht es. Morgen wieder.":S.gold<patronCost(d[1])?"Dafür fehlt das Geld.":""};
 function drink(t,i){if(drinkWhy(t,i))return false;const d=DRINKS[i];postGold("Schenke",-patronCost(d[1]));S.drink[t]=Math.floor(S.t);civicGain(t,d[2]);ev("trinken",t);return true}
 function taverns(){S.tav=S.tav.filter(c=>{if(c.until>S.t)return true;if(c.pir||R()<.5){c.t=(c.t+1+Math.floor(R()*(T.length-1)))%T.length;c.until=S.t+25+R()*20;return true}return false});
- if(R()<.04&&S.tav.filter(c=>!c.pir).length<3){const t=Math.floor(R()*T.length);if(!S.tav.some(c=>c.t===t&&!c.pir))S.tav.push(newCap(t))}
+ if(R()<.05&&S.tav.filter(c=>!c.pir).length<4){const t=R()<.35?HOME:Math.floor(R()*T.length);if(!S.tav.some(c=>c.t===t&&!c.pir))S.tav.push(newCap(t))}
  if(S.tav.filter(c=>c.pir).length<1&&R()<.005)S.tav.push(newCap(Math.floor(R()*T.length),true))}
 // Wo ist der Kapitän? An Bord, in der Lehre oder an Land
 const capWhere=c=>{const v=shipOfId(c.ship);return c.train?`in der Lehre in ${T[c.t][0]} bis ${dstr(c.train.end)}${shipOfId(c.back)?`, danach zurück auf die ${shipOfId(c.back).name}, wenn sie dann dort liegt`:""}`:v?`an Bord der ${v.name} (${v.at>=0?"in "+T[v.at][0]:"auf See"})`:`wartet an Land in ${T[c.t][0]}`};
@@ -1541,7 +1551,17 @@ const BIT=[
  ["Schwarze Flagge","Fischerzunft","Ein Pirat plündert unsere Boote. Versenk ihn.",t=>({go:[bitG("sieg",null,null,1,"Ein Gefecht gegen Piraten gewinnen")],d:45,mer:8})],
  ["Der Tretkran","Bürgermeister","Wir bauen einen Kran. Fehlt nur das Holz.",t=>{const n=bitN(20);return{go:[bitV(t,1,n*2),bitV(t,5,n/2)],d:50,rep:5}}],
  ["Salz für die Packerei","Heringspacker","Die Schwärme sind da, aber das Salz ist aus.",t=>({go:[bitV(t,3,bitN(40))],d:25})],
- ["Die Wette in der Schenke","Seebär","Du schaffst es nie in zwölf Tagen hierher zurück!",t=>{const o=bitFar(t);return{go:[bitG("ankunft",o,null,1,`In ${T[o][0]} anlegen`),bitG("ankunft",t,null,1,`Zurück in ${T[t][0]}`)],d:24,x:1.5}}]];
+ ["Die Wette in der Schenke","Seebär","Du schaffst es nie in zwölf Tagen hierher zurück!",t=>{const o=bitFar(t);return{go:[bitG("ankunft",o,null,1,`In ${T[o][0]} anlegen`),bitG("ankunft",t,null,1,`Zurück in ${T[t][0]}`)],d:24,x:1.5}}],
+ // Kleine Bitten für nebenbei, vor allem rund um feste Routen (nur hinten anhängen)
+ ["Die feste Linie","Marktvogt","Mal kommt wochenlang keiner, dann kommen alle auf einmal. Lass ein Schiff regelmäßig bei uns anlegen.",t=>({go:[bitG("routenhalt",t,null,4,`Mit einer festen Route in ${T[t][0]} halten`)],d:120,rep:6,mer:8}),()=>bitRoute()],
+ ["Verlässlich wie die Flut","Kaufmannsgilde","Wer jede Woche liefert, dem vertraut man blind. Zeig uns, was deine Linien können.",t=>({go:[bitG("runde",null,null,3+2*S.ships.filter(s=>s.route).length,"Runden mit festen Routen fahren")],d:90,rep:5}),()=>S.ships.some(s=>s.route)],
+ ["Zwei Häfen, ein Handel","Ratsschreiber","Wir haben, was denen fehlt, und die haben, was uns fehlt. Bring beides zusammen.",t=>{const o=bitNear(t),a=T[t][3].filter(g=>!T[o][3].includes(g)),n=bitN(25);return{go:[bitV(o,a.length?pick(a):pick(T[t][3]),n),bitV(t,bitNeed(t),n)],d:60,rep:4}}],
+ ["Einladungen zur Tafel","Bürgermeister","Drei Städte, drei Briefe, ein Festmahl. Du kommst doch ohnehin vorbei.",t=>{const c=[];while(c.length<3){const o=bitNear(t,14);if(!c.includes(o))c.push(o)}return{go:c.map(o=>bitG("ankunft",o,null,1,`In ${T[o][0]} anlegen`)),d:60,rep:5}}],
+ ["Das junge Talent","Kapitänswitwe","Mein Junge fährt gut, aber rechnen kann er nicht. Schick deine Leute in die Lehre, dann glaubt er mir, dass es sich lohnt.",t=>({go:[bitG("lehre",null,null,1,"Einen Kapitän in die Lehre schicken")],d:60,rep:5}),()=>S.rank>=2&&S.caps.some(c=>c.ship!=null)],
+ ["Arbeit für die Gasse","Zunftmeister","Kräftige Hände gibt es hier genug, nur keine Werkstatt.",t=>({go:[bitG("betrieb",t,null,1,`Einen Betrieb in ${T[t][0]} fertig bauen`)],d:120,mer:15,rep:6}),t=>!!S.kon[t]&&!buildRight(t,"b")&&freeLot(t)>=0],
+ ["Der lange Tresen","Krämerin","Schiffe kommen und gehen, aber dein Kontor ist immer da. Verkauf uns doch von dort.",t=>({go:[bitG("kontorhandel",t,null,bitN(40),`Fässer über dein Kontor in ${T[t][0]} handeln`)],d:40,rep:4}),t=>!!S.kon[t]]];
+// Hilfen für die Vorlagen: ein Schiff mit routentauglichem Kapitän, eine der nächsten n Städte (ohne Eishäfen)
+const bitRoute=()=>S.ships.some(s=>{const c=capOf(s);return c&&stars(c,3)>=ROUTESK}),bitNear=(t,n=6)=>pick(T.map((_,i)=>i).filter(i=>i!==t&&!ICY.includes(i)).sort((a,b)=>Math.hypot(T[a][1]-T[t][1],T[a][2]-T[t][2])-Math.hypot(T[b][1]-T[t][1],T[b][2]-T[t][2])).slice(0,n));
 // Jahreszeit-Aufgaben (jedes Jahr wieder, laufen von selbst): Jahreszeit, Name, Text, Ziele, Grundlohn
 const JZ=[
  [0,"Saatgetreide","Wer jetzt Korn bringt, sät für den Herbst.",()=>[bitG("verkauf",null,0,80,"Getreide verkaufen")],600],

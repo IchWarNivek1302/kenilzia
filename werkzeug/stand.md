@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · kz-38
+- Großaufträge etwa dreimal im Jahr (`BULKGAP` 120 Tage) statt alle 30 Tage, Lohn unverändert. 60 Tage zum Annehmen, 180 zum Liefern (Wunsch).
+- Mittleres Spiel etwas leichter, Ziel automatische Routen: mehr Kapitäne in den Schenken (höchstens 4 statt 3, ein gutes Drittel in der Heimat, bleiben 45 bis 75 Tage), mehr davon mit 2 Handelssternen. Eigener Handel mit knapper Ware bringt unter 50 Ansehen doppelt so viel Ansehen.
+- Eingespielte Route: je Runde 1 % mehr beim Verkauf, höchstens `FAMMAX` (5 %), solange die Häfen gleich bleiben (`s.rfam`, `routeFam`, `famPay`). Anzeige bei der Route.
+- Sieben kleine Bitten dazu (Ende von `BIT`): feste Linie, Runden fahren, zwei Häfen verbinden, drei Städte besuchen, Lehre, Betrieb bauen, Verkauf über das Kontor.
+- Simulation mit Routen: Der Engpass waren Kapitäne (nach einem Jahr 1 von 8 Schiffen auf Route). Auffällig: Beim Rang Ratsherr zahlen mehrere Ehrenaufgaben auf einmal, in der Simulation 420.000 Taler an einem Tag bei 200.000 Vermögen. Noch nicht geändert, Frage an den Spieler.
+
 ## 21.12.2026 · kz-37
 - Stadtplan neu (`js/stadtplan.js`, ohne DOM): feste Viertel statt Zufall. Hafen am Kai, Marktplatz mit Rathaus und Kirche, Bürgerviertel im Westen, Handwerkerviertel mit zusammenhängenden Bauplätzen im Osten, städtisches Gewerbe im Nordosten. Vor der Mauer freie Wiese zum Weiterbauen, dahinter Wege, Feldblöcke und am Rand Wald.
 - Alle Plätze sind fest: Beim Erweitern rückt nur die Mauer drei Felder weiter (Osten, Westen, Norden). Vorher wurde die ganze Stadt neu gewürfelt.

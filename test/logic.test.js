@@ -49,6 +49,16 @@ const run=new Function("assert","ok",src+`
  ok("Verwalter wartet, behält die Reserve und bucht nachvollziehbar")
 }
 {
+ // Großaufträge: rund drei im Jahr
+ fresh();S.gold=3e5;let n=0;for(let d=0;d<360;d++){grandOrder(d);if(S.offers.some(o=>o.bulk)){n++;S.offers=S.offers.filter(o=>!o.bulk)}}assert.equal(n,3);
+ // Eingespielte Route: 1 % je Runde bis FAMMAX, bleibt bei gleichen Häfen, auch nach Neustart der Route
+ fresh();const s=S.ships[0];S.pir=[];S.gold=5000;assert.equal(routeWhy(s),"");const st=[10,14].map(t=>({t,items:[{g:t===10?3:12,a:"kauf",n:-1,p:0}],rest:true}));startRoute(s,st);assert.equal(routeFam(s),0);
+ for(let i=0;i<2400&&s.route.laps!==2;i++){S.pir=[];advance(.25)}assert.equal(routeFam(s),2);const g=S.gold,e=s.route.earn;famPay(s,1000);assert.equal(S.gold,g+20);assert.equal(s.route.earn,e+20);
+ for(let i=0;i<6000&&s.route.laps<8;i++){S.pir=[];advance(.25)}assert.equal(routeFam(s),FAMMAX);s.route=null;if(s.at<0)s.at=10;s.w=null;s.work=null;startRoute(s,st);assert.equal(routeFam(s),FAMMAX);
+ s.route={stops:[{t:10},{t:19}],i:0,earn:0};assert.equal(routeFam(s),0);
+ ok("Großaufträge etwa dreimal im Jahr, eingespielte Routen zahlen mehr")
+}
+{
  // Stadtplan: 30 Bauplätze, nichts übereinander, beim Erweitern bleibt alles stehen; verschieben, tauschen, zurück
  fresh();const where=P=>JSON.stringify(P.objs.map(o=>[o.key||o.img,o.i,o.j]));
  for(const t of T.keys()){S.wide[t]=0;const P=cityPlan(t),w=where(P);assert.equal(P.lots.length,30);assert.equal(new Set(P.objs.filter(o=>o.mv).map(o=>o.key)).size,P.objs.filter(o=>o.mv).length);
