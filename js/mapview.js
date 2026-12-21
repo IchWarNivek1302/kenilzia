@@ -79,6 +79,8 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  for(const[x,y,k,big]of BERGS)if(on(x,y)){const b=still?0:Math.sin(now/1400+x)*.6;if(!picDraw(cx,"karte/meer/"+(k<3?"eisberg"+(k+1):"schollen"),x,y+(big?22:14)+b,big?66:40)){cx.fillStyle="#eef8fb";cx.beginPath();cx.arc(x,y,16,0,7);cx.fill()}}
  // Kartenschmuck: Robben, Vogelfelsen, Wale, Tonnen, Wracks, Fischerdörfer … (feste Plätze, nur nah)
  if(V.z>.32){DECOR??=decorInit();for(const[k,x,y,w,sea]of DECOR)if(on(x,y)){cx.globalAlpha=k==="zollturm"?.7:1;picDraw(cx,(sea?"karte/meer/":"karte/orte/")+k,x,y+(sea&&!/fels|robben/.test(k)?bob(x)*1.5:0),w)}cx.globalAlpha=1}
+ // Seltene Meerestiere (tiere.js): nach dem Wasser, vor Orten, Schiffen und Markierungen
+ KZTIERE.seaPaint(cx);
  // Messen: bunte Zelte neben der Stadt, solange die Messe läuft
  
  // Orte als Bild unter dem Stadtpunkt
@@ -242,4 +244,5 @@ function decorInit(){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/214
  sea("vogelfels",5,46,(x,y)=>coast(x,y));sea("robben",5,46,(x,y)=>coast(x,y));
  sea("walflosse",3,40,(x,y)=>openSea[(y/C|0)*NX+(x/C|0)]===1&&y<1100);sea("wal",1,56,(x,y)=>coast(x,y)&&y<900);
  [9,17,20].forEach(t=>near("ruderboot",t,20,40,75,1));
- return out}
+ // Robben und Wale gibt es nur noch als seltene Sichtungen (tiere.js); die Plätze der übrigen bleiben gleich
+ return out.filter(o=>!["robben","walflosse","wal"].includes(o[0]))}

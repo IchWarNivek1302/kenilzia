@@ -83,7 +83,7 @@ let snowT=-1;const snowy=()=>{const m=month();return snowT>=0&&T[snowT][2]<950?[
 const GROUND={gras:["stadt/boden/gras","stadt/boden/schnee","karte/boden/grasland"],pflaster:["stadt/boden/pflaster","stadt/boden/pflaster_w"],kai:["stadt/boden/planken","stadt/boden/planken"],wasser:["stadt/boden/wasser","stadt/boden/eis"]};
 let pinLayer=null;
 // Am Handy stehen die wichtigen Gebäude immer klein und dezent angeschrieben (kein Drüberfahren möglich)
-const pin=(x,y,txt,cls="")=>{const sm=TOUCH&&cls.includes("key"),w=txt.length*(sm?9.4:7.4)+(sm?14:18),m=sm?`<g class="pin ${cls} sm" transform="translate(${x} ${y+2})"><rect x="${-w/2}" y="-15" width="${w}" height="25" rx="8"/><text y="4.5" text-anchor="middle">${txt}</text></g>`:`<g class="pin ${cls}" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-13" width="${w}" height="24" rx="8"/><text y="4" text-anchor="middle">${txt}</text></g>`;if(pinLayer===null)return m;pinLayer+=m;return""};
+const pin=(x,y,txt,cls="")=>{const sm=TOUCH&&cls.includes("key"),w=txt.length*(sm?9.4:7.4)+(sm?14:18);if(pinLayer!==null)KZTIERE.mark(x-w/2,y-16,x+w/2,y+12);const m=sm?`<g class="pin ${cls} sm" transform="translate(${x} ${y+2})"><rect x="${-w/2}" y="-15" width="${w}" height="25" rx="8"/><text y="4.5" text-anchor="middle">${txt}</text></g>`:`<g class="pin ${cls}" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-13" width="${w}" height="24" rx="8"/><text y="4" text-anchor="middle">${txt}</text></g>`;if(pinLayer===null)return m;pinLayer+=m;return""};
 const hitBox=(go,label,x,y,w,h,inner,extra="")=>`<g class="hit" data-go="${go}" ${extra} role="button" tabindex="0" aria-label="${label}">${inner}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/></g>`;
 const person=(x,y,c,cls="",who,flip)=>{who??="moench";return`<g transform="translate(${x} ${y})${flip?" scale(-1 1)":""}"><g class="${cls}"><image href="img/stadt/leute/${who}.webp" x="-17" y="-58" width="34" height="60" preserveAspectRatio="xMidYMax meet"/></g></g>`};
 // Ansicht relativ zum Fußpunkt. Die beiden Dachachsen sollen mit den
@@ -130,7 +130,7 @@ function spr(p,x,y,w){const sn=snowy(),own=/^(baum|turm|mauer)\//.test(p),win=sn
  return p.startsWith("baum/")&&(x+y)%5===0?`<g class="sway" style="animation-delay:-${((x*7+y*3)%50/10).toFixed(1)}s">${img}</g>`:img}
 // Ersatz, falls ein Bild fehlt: einfacher Iso-Körper (liegt unter dem Bild)
 const block=(x,y,w,h,c)=>`<path d="M${x} ${y}l${-w/2} ${-w/4}v${-h}l${w/2} ${-w/4}l${w/2} ${w/4}v${h}z" fill="${c}" opacity=".0"/>`;
-function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>isoX(P,i,j),Y=(i,j)=>isoY(P,i,j),r=seeded(P.seed),sea=season(),iced=snowy()&&ICY.includes(t);
+function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>isoX(P,i,j),Y=(i,j)=>isoY(P,i,j),r=seeded(P.seed),sea=season(),iced=snowy()&&ICY.includes(t);
  const sn=snowy(),E=P.E,dia=(i,j)=>{const x=X(i,j),y=Y(i,j);return`M${x} ${y-TH/2}l${TW/2} ${TH/2}l${-TW/2} ${TH/2}l${-TW/2} ${-TH/2}z`};
  const pat=(id,src,k)=>`<pattern id="${id}" patternUnits="userSpaceOnUse" width="256" height="256" patternTransform="matrix(${k} ${k/2} ${-k} ${k/2} 0 0)"><image href="img/${src}.webp" width="256" height="256" preserveAspectRatio="none"/></pattern>`;
  const gsrc=GROUND.gras[sn?1:sea===2?2:0],wsrc=GROUND.wasser[iced?1:0];
@@ -189,7 +189,7 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  const mine=docked(t),theirs=S.riv.filter(v=>v.at===t),fleet=[...mine.map(v=>[v,1]),...theirs.map(v=>[v,0])].slice(0,Math.floor((P.b-P.a)/2)+1);
  fleet.forEach(([v,own],k)=>{const i=P.a+k*2+(P.yard===P.a-1?2:0),j=P.WT,x=X(i,j),y=Y(i,j)+TH*.7,gd=grade(v),w=TW*(.95+KINDS[v.k][1]/700);
   const art=`<g class="${gd>100?"glow":gd<100?"shabby":""}" style="--g:${Math.abs(gd-100)/100}"><g class="bob"><image href="${foreign(v.k)?rarePortrait(v.k):"img/karte/schiffe/"+(v.jolly?"pirat":MAPSHIP[v.k])+".webp"}" x="${x-w/2}" y="${y-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"/>${own?shipBanner(gd,x+w*.24,y-w*.9,w*.22):""}</g></g>`;
-  const cs=CSHIP[v.id];add(i,j,own?`<g class="cship" data-cs="${v.id}" style="transform:translate(${cs?.dx||0}px,${cs?.dy||0}px)">`+hitBox("ship",v.name,x-w/2,y-w,w,w,art,`data-id="${v.id}" data-fx="${x}" data-fy="${y}"`)+pin(x,y-w*1.15,(capOf(v)?"🎖 ":"")+v.name+" "+gd+(capOf(v)?" · Kapitän "+capOf(v).name:""),"own")+`</g>`:art)});
+  KZTIERE.mark(x-w/2,y-w*1.15,x+w/2,y);const cs=CSHIP[v.id];add(i,j,own?`<g class="cship" data-cs="${v.id}" style="transform:translate(${cs?.dx||0}px,${cs?.dy||0}px)">`+hitBox("ship",v.name,x-w/2,y-w,w,w,art,`data-id="${v.id}" data-fx="${x}" data-fy="${y}"`)+pin(x,y-w*1.15,(capOf(v)?"🎖 ":"")+v.name+" "+gd+(capOf(v)?" · Kapitän "+capOf(v).name:""),"own")+`</g>`:art)});
  // Leute laufen hin und her, mit Bild je Richtung (0 rechts unten, 1 links unten, 2 rechts oben, 3 links oben)
  const idle=h=>`<g class="idle" style="animation-delay:-${(r()*3).toFixed(1)}s">${h}</g>`;
  const im=(p,x,y,w,h,ex="")=>`<image href="img/stadt/${p}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${ex}/>`,pk=a=>a[Math.floor(r()*a.length)];
@@ -207,21 +207,25 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  for(let k=0;k<Math.min(5,kways.length/3);k++){const[i,j,dir]=pk(kways),x=X(i,j),y=Y(i,j)+TH*.2,dx=dir*TW/2*(1+r()),dy=dir*TH/2*(1+r()),f=pk(WALKERS),d=dx>0?0:3,T0=r()*.9,
    one=q=>[0,1,2,3].map(s=>im(`lauf/${f}_${q}_${s}`,x,y,30,58,` class="lf" style="animation-delay:-${((4-s)*.225+T0).toFixed(3)}s"`)).join("");
   add(i,j,`<g class="istroll" style="--d:${4+r()*3}s;--dx:${dx}px;--dy:${dy}px"><g class="fw">${one(d)}</g><g class="bw">${one(3-d)}</g></g>`,dir>0?.6:-.4)}
- for(let k=0;k<Math.min(6,pav.length/8);k++){const[i,j]=pk(pav),x=X(i,j)+(r()-.5)*40,y=Y(i,j)+TH*.35;add(i,j,idle(im(pk(["tiere/hund","tiere/hund_sitz","tiere/katze","tiere/katze_sitz","tiere/huhn","tiere/hahn","voegel/taube","voegel/taube_pick"]),x,y,22,22)),.2)}
+ // Katzen und Hunde kommen nur noch als seltene Gäste (tiere.js); höchstens zwei Kleintiere, Zufallsfolge bleibt gleich
+ let small=0;const pet=a=>/hund|katze/.test(a);
+ for(let k=0;k<Math.min(6,pav.length/8);k++){const[i,j]=pk(pav),x=X(i,j)+(r()-.5)*40,y=Y(i,j)+TH*.35,a=pk(["tiere/hund","tiere/hund_sitz","tiere/katze","tiere/katze_sitz","tiere/huhn","tiere/hahn","voegel/taube","voegel/taube_pick"]),h=idle(im(a,x,y,22,22));if(pet(a)||small>=2)continue;small++;KZTIERE.mark(x-11,y-22,x+11,y);add(i,j,h,.2)}
  for(const[i,j,img]of P.out)if(/schafe|kuehe/.test(img)&&r()<.5){const x=X(i,j)+(r()-.5)*TW*.4,y=Y(i,j)+TH*(.25+r()*.2);add(i,j,idle(im(pk(img.includes("schafe")?["tiere/schaf_grast"]:["tiere/kuh_grast"]),x,y,30,30)),.9)}
  // Möwen ziehen übers Wasser, Schwäne und Enten schwimmen, Möwen sitzen am Kai
  for(let k=0;k<5;k++){const x=r()*P.W,y=Y(0,P.WT)+r()*220-60;L.push([999,`<g class="gull" style="--d:${10+r()*8}s;animation-delay:${-r()*10}s"><g class="flap" style="animation-delay:-${r().toFixed(2)}s"><g class="f1">${im("voegel/m1",x,y,34,26)}</g><g class="f2">${im("voegel/m3",x,y,34,26)}</g></g></g>`])}
  for(let k=0;k<3;k++){const i=P.a+r()*(P.b-P.a),j=P.WT+2.6+r(),x=X(i,j),y=Y(i,j);L.push([0,`<g class="swim">${im(r()<.5?"voegel/schwan":"voegel/ente",x,y,r()<.5?30:22,26)}</g>`])}
- for(let k=0;k<Math.min(3,kai.length/4);k++){const[i,j]=pk(kai);add(i,j,im(r()<.5?"voegel/pfahl":"voegel/moewe",X(i,j)+20,Y(i,j)+TH*.5,22,26),.4)}
+ for(let k=0;k<Math.min(3,kai.length/4);k++){const[i,j]=pk(kai);KZTIERE.mark(X(i,j)+9,Y(i,j)+TH*.5-26,X(i,j)+31,Y(i,j)+TH*.5);add(i,j,im(r()<.5?"voegel/pfahl":"voegel/moewe",X(i,j)+20,Y(i,j)+TH*.5,22,26),.4)}
  // Laufende Tiere (img/fauna, je 4 Bilder): in der Stadt Hund, Katze, Huhn, Taube; draußen Vieh und Wild
  const faWalk=(a,x,y,dx,dy,d)=>{const T0=r()*.9,view=q=>{const[b,w,bk,fr]=FA[a],s0=bk==null?b:q<2?fr:bk,ww=bk==null?w:w*.95;
    return`<g${q%2?` transform="translate(${2*x} 0) scale(-1 1)"`:""}>${[0,1,2,3].map(k=>`<image href="img/fauna/${String(s0+k).padStart(2,"0")}.webp" x="${x-ww/2}" y="${y-ww}" width="${ww}" height="${ww}" class="lf" style="animation-delay:-${((4-k)*.225+T0).toFixed(3)}s"/>`).join("")}</g>`},q=dx>0?(dy>0?0:2):(dy>0?1:3);
   return`<g class="istroll" style="--d:${d}s;--dx:${dx}px;--dy:${dy}px"><g class="fw">${view(q)}</g><g class="bw">${view(3-q)}</g></g>`};
- for(let k=0;k<Math.min(4,ways.length/8);k++){const[i,j,dir,ax]=pk(ways),x=X(i,j)+(r()-.5)*20,y=Y(i,j)+TH*.3,f=.6+r()*.5;add(i,j,faWalk(pk(["hund","hund","katze","huhn","hahn","taube"]),x,y,dir*(ax?TW:-TW)/2*f,dir*TH/2*f,3+r()*3),dir>0?.6:-.4)}
+ for(let k=0;k<Math.min(4,ways.length/8);k++){const[i,j,dir,ax]=pk(ways),x=X(i,j)+(r()-.5)*20,y=Y(i,j)+TH*.3,f=.6+r()*.5,a=pk(["hund","hund","katze","huhn","hahn","taube"]),dx=dir*(ax?TW:-TW)/2*f,dy=dir*TH/2*f,h=faWalk(a,x,y,dx,dy,3+r()*3);if(pet(a)||small>=2)continue;small++;const w=FA[a][1];KZTIERE.mark(x-w/2,y-w,x+dx+w/2,y+dy);add(i,j,h,dir>0?.6:-.4)}
  const wild=snowy()?["elch","ren","wolf","hirsch","reh","fuchs","hase","keiler"]:["elch","wolf","keiler","hirsch","reh","reh","fuchs","fuchs","hase","hase","baer"];let nw=0;
  for(const[i,j,img]of P.out){const farm=/schafe|kuehe|hof|weizen|gemuese/.test(img),wood=/^baum\/|birken|holz|fels/.test(img);if(!(farm&&r()<.45)&&!(wood&&nw<6&&r()<.12))continue;
   const a=farm?(img.includes("schafe")?"schaf":img.includes("kuehe")?"kuh":pk(["pferd","esel","ziege","schwein","schwein","huhn","hahn","kuh","schaf"])):wild[Math.floor(r()*wild.length)];if(!farm)nw++;
-  const dir=r()<.5?1:-1,ax=r()<.5,f=farm?.15+r()*.1:.6+r()*.6,x=X(i,j)+(r()-.5)*TW*(farm?.25:.5),y=Y(i,j)+TH*(farm?.1+r()*.15:.65+r()*.3);add(i,j+(farm?.3:.6),faWalk(a,x,y,dir*(ax?TW:-TW)/2*f,dir*TH/2*f,farm?4+r()*4:3+r()*3),.6)}
+  const dir=r()<.5?1:-1,ax=r()<.5,f=farm?.15+r()*.1:.6+r()*.6,x=X(i,j)+(r()-.5)*TW*(farm?.25:.5),y=Y(i,j)+TH*(farm?.1+r()*.15:.65+r()*.3),dx=dir*(ax?TW:-TW)/2*f,dy=dir*TH/2*f;KZTIERE.mark(x-FA[a][1]/2,y-FA[a][1],x+dx+FA[a][1]/2,y+dy);add(i,j+(farm?.3:.6),faWalk(a,x,y,dx,dy,farm?4+r()*4:3+r()*3),.6)}
+ // Tiefenmarken und Platz für den seltenen Gast (tiere.js setzt ihn in die passende Ebene und prüft, dass nichts davor steht)
+ for(let d=-2*E-2;d<=2*n+2*E+2;d++)L.push([d-.005,`<g class="kzz" data-z="${d}"></g>`]);L.push([998.5,'<g id="kzgast" pointer-events="none"></g>']);
  L.sort((p,q)=>p[0]-q[0]);s+=L.map(x=>x[1]).join("");
  if(banned(t))s+=`<rect x="-2000" y="-2000" width="${P.W+4000}" height="${P.H+4000}" fill="#3a0a0a55"/>`+pin(P.W/2,TOP,"Du bist hier geächtet!","site");
  s+=pinLayer;pinLayer=null;return s}
@@ -272,7 +276,7 @@ function cityRefresh(force){if(cityOn<0)return;
  $("trep").textContent=`Ansehen ${Math.floor(S.rep[cityOn])} · ${repWord(S.rep[cityOn])}`;const k=cityKey(cityOn);if(!force&&k===citySig)return;citySig=k;const scene=cityScene(cityOn),first=!tsv.childElementCount;
  const wait=cityImages(scene);
  if(first)$("town").classList.add("arriving");
- tsv.innerHTML=scene;
+ tsv.innerHTML=scene;KZTIERE.cityRebuilt();
  if($("town").classList.contains("arriving")){
   const ticket=++cityTicket;
   Promise.race([wait,new Promise(r=>setTimeout(r,1400))]).then(()=>requestAnimationFrame(()=>{
@@ -283,7 +287,7 @@ function cityRefresh(force){if(cityOn<0)return;
 // In der Stadt läuft die Zeit langsam weiter (0,1×), außer man hat selbst ein anderes Tempo gewählt
 function enterTown(t){carUI("stadtrein");const fresh=cityOn!==t;if(fresh)sfx("gull",.5);if(fresh&&speed>.1)setSpeed(.1);cityOn=t;view=t;citySig="";document.body.classList.add("intown");$("town").hidden=false;
  put($("tname"),`${crest(t)}${T[t][0]}`);if(fresh){CV.level=2;cityPinch=0}camSize();cityRefresh(true);if(fresh){const P=cityPlan(t);CV.x=isoX(P,P.mi,P.mj+2)-vbW()/2;CV.y=isoY(P,P.mi,P.mj+2)-vbH()*.45;camClamp()}dirty=true;draw()}
-function leaveTown(){cityTicket++;$("town").classList.remove("arriving");if(cityOn>=0)carUI("stadtraus");CSHIP={};cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
+function leaveTown(){cityTicket++;KZTIERE.cityLeave();$("town").classList.remove("arriving");if(cityOn>=0)carUI("stadtraus");CSHIP={};cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
 // Die eigene Figur gibt es nicht mehr: Pfeiltasten verschieben die Ansicht
 function cityStep(dt){if(cityOn<0)return;const kx=(CV.keys.r?1:0)-(CV.keys.l?1:0),ky=(CV.keys.d?1:0)-(CV.keys.u?1:0);if(kx||ky){CV.x+=kx*700*dt;CV.y+=ky*700*dt;movingCity();camClamp()}}
 function cityAct(el){const go=el.dataset.go,t=cityOn;

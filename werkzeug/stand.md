@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · kz-35
+- Seltene Tiere, nur fürs Auge (`js/tiere.js`, ein Namensraum `KZTIERE`, Daten aus sichtungen.json, wege.json, stadttiere.json als Konstanten). Eigener Zufall je Gerät, nichts in `S`, keine Befehle, keine Töne, bei reduzierter Bewegung ganz aus.
+- Seekarte: Seehund, Kegelrobbe, Buckelwal, Riesenhai (Bögen `img/karte/meerestiere`, 4 Spalten à 192, Anker 96/161). Eigene Uhr nur für aktive Kartenzeit (steht in Stadt, Gefecht, Dialogen, Blatt am Handy, Pause, Hintergrund, Zoom unter 0,65), Versuch alle 480 bis 960 s, Art nach Gewicht über alle vier; nicht verfügbar (Monat, Sperrzeit, keine Strecke der Art im Bild) = Versuch entfällt, nur sichtbare Strecke fehlt = nach 45 s noch einmal. Nur Strecken aus wege.json, die zum Raster passen (frei mit 5 px Puffer, Wal auf offener See, fern von Häfen), 100 px zu Städten, 55 zu sichtbaren Schiffen, 40 zu Treibgut und Kartenschmuck, sichtbar ohne HUD. Gezeichnet in `paint` nach dem Kartenschmuck. Die festen Robben, Walflossen und Wale aus `decorInit` sind raus (gefiltert nach der Erzeugung, übrige Plätze gleich).
+- Stadt: acht Gäste (Katzen, Hund, Gans, Eichhörnchen, Igel, Hausratte, Dohle; Streifen `img/stadt/gaeste`, 4 × 160). Dauerhafte Katzen und Hunde in der Stadt sind raus, höchstens zwei Kleintiere aus beiden Listen (Zufallsfolge bleibt gleich). Eigene Stadtuhr für alle Städte, Platz nur auf freiem Pflaster, Kai oder Gras in der Zone der Art (sonst ein bis zwei Felder weiter), kein Tier hinter Gebäuden: geprüft an den echten Bildpixeln, die danach gezeichnet werden (Tiefenmarken `.kzz` in `cityScene`, Gast in `#kzgast`). Tiere, Schiffe und Namensschilder werden über `KZTIERE.mark` gemerkt und gemieden.
+
 ## 21.12.2026 · kz-34
 - Immer hell: `<html data-theme="light">` in index.html, der Dunkelmodus des Geräts wird ignoriert (Wunsch: am Handy nie dunkel). Die Dunkel-Regeln in style.css bleiben, greifen aber nicht mehr.
 
