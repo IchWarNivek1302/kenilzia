@@ -23,7 +23,7 @@ function foeBox(X,Y,o,pir){carUI("feindinfo");const s=ship(),a=fleetStr(s),b=pir
  const el=$("foe"),W=innerWidth,H=innerHeight,r=cv.getBoundingClientRect();el.hidden=false;el.style.left=Math.min(W-260,Math.max(8,r.left+X+16))+"px";el.style.top=Math.min(H-el.offsetHeight-8,Math.max(60,r.top+Y-40))+"px";clearTimeout(foeBox.t);foeBox.t=setTimeout(()=>el.hidden=true,9000)}
 $("foe").addEventListener("click",e=>{if(e.target.closest("[data-foex]"))$("foe").hidden=true;const gi=e.target.closest("[data-gi]");if(gi){const k=gi.dataset.gi[0],o=(k==="r"?S.riv:S.pir).find(x=>x.id===+gi.dataset.gi.slice(1));$("foe").hidden=true;if(o)infoBox((o.legend?`<p><b>Die ${o.legend}</b>: eine Legende der See.</p>`:"")+gradeInfo(grade(o),o.q||0,o.tr,o.up||{},true));return}const c=e.target.closest("[data-chase]");if(!c)return;
  const[k,v]=c.dataset.chase.split(":"),o=k==="p"?S.pir.find(x=>x.id===+v):S.riv.find(x=>x.id===+v),s=ship();if(!o||s.at>=0&&false)return;
- if(s.work){toast(`Die ${s.name} liegt in der Werft.`);return}chase(s,k,o);sfx("horn",.5);$("foe").hidden=true;toast(`Die ${s.name} nimmt die Verfolgung auf. Nach ${CHASEDAYS} Tagen gibt sie auf.`);if(!speed)setSpeed(last);save();draw(true)});
+ if(s.work){toast(`Die ${s.name} liegt in der Werft.`);return}cmd("verfolgen",[s.id,k,o.id]);sfx("horn",.5);$("foe").hidden=true;toast(`Die ${s.name} nimmt die Verfolgung auf. Nach ${CHASEDAYS} Tagen gibt sie auf.`);if(!speed)setSpeed(last);save();draw(true)});
 const world=(x,y)=>[V.x+x/V.z,V.y+y/V.z];
 const seaAt=(x,y)=>{const p=world(x,y),l=S.loot.find(l=>lootSeen(l)&&Math.hypot(l.x-p[0],l.y-p[1])<Math.max(26,24/V.z));if(l)return[l.x,l.y];const c=xy(nearFree(p));return Math.hypot(c[0]-p[0],c[1]-p[1])<45?(isFree(p)?p:c):null};
 let touchTown=null;

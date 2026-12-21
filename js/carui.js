@@ -102,11 +102,11 @@ function carNews(start){const c=S.car,d=$("fin");if(!c||d.open)return;const ne=c
  const offers=()=>S.car.offer.length?`<h3>${start?"Deine ersten Aufgaben":S.car.offer.length>1?"Neue Aufgaben":"Neue Aufgabe"}</h3>${S.car.offer.map(x=>carCard(x,"pop")).join("")}`:dn.length&&!carMain().length?`<p><small>Mehr Kapitel kommen mit den nächsten Updates.</small></p>`:"";
  h+=`<div id="caroff">${offers()}</div><div class="row">${start?"":`<button id="cartab">Alle Aufgaben</button>`}<button class="go" id="carok"></button></div>`;
  d.innerHTML=h;const lab=()=>$("carok").textContent=S.car.offer.length?start?"Los geht's":"Annehmen":"Weiter";lab();sfx("page",.6);d.showModal();
- d.onclick=e=>{const q=e.target.closest("[data-cardark]");if(q){e.stopPropagation();carDark(q.dataset.cardark==="1");$("cardq").innerHTML=`<p>${S.car.dark?"Mette nickt: „Gut. Wir sehen uns in der Schenke.“":"Mette zuckt mit den Schultern: „Dann eben nicht. Du weißt, wo du mich findest.“"}</p>`;$("caroff").innerHTML=offers();lab();save();return}const b=e.target.closest("[data-carx]");if(b&&carShelve(b.dataset.carx)){sfx("page",.5);$("caroff").innerHTML=offers();lab();save()}};
+ d.onclick=e=>{const q=e.target.closest("[data-cardark]");if(q){e.stopPropagation();cmd("carDark",[q.dataset.cardark==="1"]);$("cardq").innerHTML=`<p>${S.car.dark?"Mette nickt: „Gut. Wir sehen uns in der Schenke.“":"Mette zuckt mit den Schultern: „Dann eben nicht. Du weißt, wo du mich findest.“"}</p>`;$("caroff").innerHTML=offers();lab();save();return}const b=e.target.closest("[data-carx]");if(b)cmd("carShelve",[b.dataset.carx],ok=>{if(ok){sfx("page",.5);$("caroff").innerHTML=offers();lab();save()}})};
  // Ein verspätetes „close“ vom vorigen Inhalt (z. B. der Geschichte) nicht mitzählen: nur wenn wirklich zu und noch dieses Fenster
  const gen=d._g=(d._g||0)+1;d.addEventListener("close",function h(){if(d._g!==gen||d.open)return;d.removeEventListener("close",h);d.onclick=null;draw(true)});
- if($("quickStart"))$("quickStart").onclick=()=>{if(quickVoyage()){d.close();save();draw(true);open(CAREER_HOME,"markt")}else toast(`Kurzstart nur mit freiem Auftrag in ${CAREER_CITY}.`)};
- $("carok").onclick=()=>{carAcceptAll();d.close();save()};if($("cartab"))$("cartab").onclick=()=>{d.close();save();book("karriere")};$("carok").focus()}
+ if($("quickStart"))$("quickStart").onclick=()=>cmd("quickVoyage",[],ok=>{if(ok){d.close();save();draw(true);open(CAREER_HOME,"markt")}else toast(`Kurzstart nur mit freiem Auftrag in ${CAREER_CITY}.`)});
+ $("carok").onclick=()=>{cmd("carAcceptAll");d.close();save()};if($("cartab"))$("cartab").onclick=()=>{d.close();save();book("karriere")};$("carok").focus()}
 // Vorgeschichte als Bilderbuch (ohne Bilder nur Text), überspringbar
 function carStory(i=0,then){const d=$("fin"),n=CARSTORY.length,[ti,tx]=CARSTORY[i];
  d.innerHTML=`<div class="story${STORYPIC?" pic":""}">${STORYPIC?`<img src="img/geschichte/g${String(CARSTORY[i][2]).padStart(2,"0")}.webp" alt="" width="1200" height="800">`:""}<small>Der letzte Geleitzug · ${i+1} von ${n}</small><h2>${ti}</h2><p>${tx}</p></div><div class="row"><button id="sskip">Überspringen</button>${i?`<button id="sback">Zurück</button>`:""}<button class="go" id="snext">${i<n-1?"Weiter":"Leinen los"}</button></div>`;
@@ -146,9 +146,9 @@ function giveBox(t){const c=S.car,rows=[];if(c)for(const id of carIds())for(cons
 const traitAsk=t=>S.trait?`<h3>Der Verräter</h3><p>${S.trait.clues.length?`Bisher weißt du: ${S.trait.clues.join(" ")}`:"Hier wissen vielleicht Leute etwas."}</p><button class="wide" data-trq="${t}" ${traitWhy(t)?"disabled":""}>Nach dem Verräter fragen (${TRAITPAY} Taler)</button>${traitWhy(t)?`<small>${traitWhy(t)}</small>`:""}`:"";
 const traitList=()=>S.trait?`<h3>Der Verräter</h3><p>${S.trait.clues.length?S.trait.clues.join(" "):"Noch keine Hinweise. Frag in den Schenken."}</p>${S.caps.filter(c=>c.ship!=null).map(c=>`<div class="kv"><span>${c.name}<small>${capAge(c)} Jahre · ${CTR[c.tr][0]} · ${S.ships.find(v=>v.id===c.ship)?.name||""}</small></span><button class="danger" data-acc="${c.id}">Beschuldigen</button></div>`).join("")}`:"";
 $("body").addEventListener("click",e=>{const b=e.target.closest("[data-give],[data-trq],[data-acc]");if(!b||b.disabled)return;const d=b.dataset;
- if(d.give){const[t,g,n]=d.give.split(":").map(Number),k=give(t,g,n);if(k){sfx("coin",.5);toast(`${k} ${G[g][0]} abgegeben.`)}}
- if(d.trq){const x=traitClue(+d.trq);if(x){sfx("coin",.5);toast(x)}}
- if(d.acc){const c=S.caps.find(x=>x.id===+d.acc);return askBox(`Kapitän <b>${c?.name}</b> des Verrats beschuldigen? Ist er es nicht, verlässt er dich gekränkt.`,()=>{toast(accuse(+d.acc));save();draw(true)},"Nein","Beschuldigen")}
+ if(d.give){const[t,g,n]=d.give.split(":").map(Number);cmd("give",[t,g,n],k=>{if(k){sfx("coin",.5);toast(`${k} ${G[g][0]} abgegeben.`)}})}
+ if(d.trq)cmd("traitClue",[+d.trq],x=>{if(x){sfx("coin",.5);toast(x)}});
+ if(d.acc){const c=S.caps.find(x=>x.id===+d.acc);return askBox(`Kapitän <b>${c?.name}</b> des Verrats beschuldigen? Ist er es nicht, verlässt er dich gekränkt.`,()=>cmd("accuse",[+d.acc],r=>{toast(r);save();draw(true)}),"Nein","Beschuldigen")}
  save();draw(true)});
 // Aushänge: Vertiefungen, die man vor Ort abholt
 function carPosts(t,p){const c=S.car;if(!c?.post)return"";const ids=Object.keys(c.post).filter(id=>c.post[id].t===t&&c.post[id].p===p&&CARM[id]);if(!ids.length)return"";
@@ -157,18 +157,19 @@ const carPostList=()=>{const c=S.car,ids=Object.keys(c?.post||{}).filter(id=>CAR
 // Der Vorstoß: Kasten im Markt der Stadt, wo der Geleitzug wartet
 function vorBox(t){if(!S.vor||S.vor.t!==t)return"";const s=ship(),why=s?vorWhy(s):"Kein Schiff gewählt";return`<div class="carmini vor"><b>⚓ Der Geleitzug der Hanse wartet</b><p>Zwei Händler wollen durch den Sund, draußen lauern die Seewölfe mit drei Schiffen. Nur selbst gesteuert.</p><p class="tip">Tipp: Schick ein schnelles Schiff vor, das zuerst Schaden macht. Beschädigte Schiffe werden langsamer, dann holt der Rest sie ein.</p><button class="go" data-vor="1" ${why?"disabled":""}>Mit dem Geleitzug auslaufen</button>${why?`<small>${why}</small>`:""}</div>`}
 $("body").addEventListener("click",e=>{const b=e.target.closest("[data-vor]");if(!b||b.disabled)return;const s=ship();if(!s||vorWhy(s))return toast(vorWhy(s));shut();startBattle("vorstoss",s,vorFoe(s))});
-$("body").addEventListener("click",e=>{const b=e.target.closest("[data-cpost]");if(!b||b.disabled)return;const id=b.dataset.cpost,t=+b.dataset.cpt;if(carPick(id,t)){toast(`Angenommen: ${CARM[id].ti}`);sfx("page",.6);save();draw(true)}else toast(carPostWhy(id,t))});
+$("body").addEventListener("click",e=>{const b=e.target.closest("[data-cpost]");if(!b||b.disabled)return;const id=b.dataset.cpost,t=+b.dataset.cpt;cmd("carPick",[id,t],ok=>{if(ok){toast(`Angenommen: ${CARM[id].ti}`);sfx("page",.6);save();draw(true)}else toast(carPostWhy(id,t))})});
 $("body").addEventListener("click",e=>{const b=e.target.closest("[data-carx],[data-carok],[data-cartake],[data-cardrop],[data-carshow],[data-carstory],[data-carjoin],[data-cardark],[data-carskip],[data-carch]");if(!b||b.disabled)return;const d=b.dataset;
- if(d.carjoin){if(!S.car){carJoin();save();shut();carNews()}return}
+ if(d.carjoin){if(!S.car)cmd("carJoin",[],()=>{save();shut();carNews()});return}
  if(d.carstory){shut();return carStory(0)}
  if(!S.car)return;
- if(d.carch){const[id,k]=d.carch.split(":");if(carChoose(id,+k)){sfx("page",.6);save();carTick();draw(true)}return}
- if(d.cardark){carDark(d.cardark==="1");sfx("page",.6);save();draw(true);if(S.car.offer.length)carNews();return}
- if(d.carskip){askBox(`Den ganzen Lernteil (Kapitel 1 bis 10) abhaken?<br><small>Ohne Lohn. Danach geht es mit den nächsten Kapiteln weiter, sobald es sie gibt.</small>`,()=>{const n=carSkip();toast(`${n} Aufgaben abgehakt.`);save();draw(true)},"Lieber nicht","Abhaken");return}
- if(d.carx&&carShelve(d.carx))sfx("page",.6);
- if(d.carok){const r=carAccept(d.carok);if(r)toast(r);else sfx("page",.6)}
- if(d.cardrop){const id=d.cardrop;askBox(`„${CARM[id].ti}“ für immer ablehnen?<br><small>Die Aufgabe ist dann weg, ohne Lohn.</small>`,()=>{carDrop(id);save();draw(true)},"Behalten","Ablehnen")}
- if(d.cartake){const r=carTake(d.cartake);if(r)toast(r);else sfx("page",.6)}
+ const page=r=>{if(r)toast(r);else sfx("page",.6);save();draw(true)};
+ if(d.carch){const[id,k]=d.carch.split(":");cmd("carChoose",[id,+k],ok=>{if(ok){sfx("page",.6);save();carTick();draw(true)}});return}
+ if(d.cardark){cmd("carDark",[d.cardark==="1"],()=>{sfx("page",.6);save();draw(true);if(S.car.offer.length)carNews()});return}
+ if(d.carskip){askBox(`Den ganzen Lernteil (Kapitel 1 bis 10) abhaken?<br><small>Ohne Lohn. Danach geht es mit den nächsten Kapiteln weiter, sobald es sie gibt.</small>`,()=>cmd("carSkip",[],n=>{toast(`${n} Aufgaben abgehakt.`);save();draw(true)}),"Lieber nicht","Abhaken");return}
+ if(d.carx)cmd("carShelve",[d.carx],ok=>{if(ok){sfx("page",.6);save();draw(true)}});
+ if(d.carok)cmd("carAccept",[d.carok],page);
+ if(d.cardrop){const id=d.cardrop;askBox(`„${CARM[id].ti}“ für immer ablehnen?<br><small>Die Aufgabe ist dann weg, ohne Lohn.</small>`,()=>cmd("carDrop",[id],()=>{save();draw(true)}),"Behalten","Ablehnen")}
+ if(d.cartake)cmd("carTake",[d.cartake],page);
  if(d.carshow){const m=CARM[d.carshow];shut();if(m.town!=null){if(cityOn>=0&&cityOn!==m.town)leaveTown();if(cityOn<0)centre({x:T[m.town][1],y:T[m.town][2]})}toast(dv(m.hi))}});
 
 // Offene Schritte auf See und in der Stadt, unabhängig von der Schriftrolle.
@@ -230,7 +231,7 @@ $("questRows").onclick=e=>{
  }
  const hide=e.target.closest("[data-quest-hide]")?.dataset.questHide;
  if(hide){
-  if(carTracked().includes(hide)){carPin(hide);save();draw(true)}
+  if(carTracked().includes(hide))cmd("carPin",[hide],()=>{save();draw(true)})
   return
  }
  if(e.target.closest("[data-quest-add]"))return book("karriere");
@@ -247,9 +248,9 @@ $("questRows").onclick=e=>{
 $("body").addEventListener("click",e=>{
  const id=e.target.closest("[data-carpin]")?.dataset.carpin;
  if(!id||!S.car?.act[id])return;
- if(!carPin(id))return;
+ cmd("carPin",[id],ok=>{if(!ok)return;
  carOpenId=id;save();draw(true);
- toast(carTracked().includes(id)?"In der Übersicht":"Aus der Übersicht entfernt · Aufgabe bleibt aktiv")
+ toast(carTracked().includes(id)?"In der Übersicht":"Aus der Übersicht entfernt · Aufgabe bleibt aktiv")})
 });
 // Die Übersicht ist frei skalierbar. In der Stadt steht oben die Stadtleiste.
 const questLayout=new ResizeObserver(()=>{
@@ -313,7 +314,7 @@ function taleAt(t,place){
 }
 $("body").addEventListener("click",e=>{
  if(e.target.closest("[data-briefstart]")){
-  askBox("Offene Übungen aus Kapitel 1 und 2 durch die Lieferung nach Stockrost ersetzen?",()=>{if(quickVoyage()){save();draw(true);open(CAREER_HOME,"markt")}},"Zurück","Kurzstart");return
+  askBox("Offene Übungen aus Kapitel 1 und 2 durch die Lieferung nach Stockrost ersetzen?",()=>cmd("quickVoyage",[],ok=>{if(ok){save();draw(true);open(CAREER_HOME,"markt")}}),"Zurück","Kurzstart");return
  }
  const d=e.target.closest("[data-tbegin],[data-tact],[data-tmap],[data-tplace]")?.dataset;
  if(!d||!S.car)return;
@@ -321,9 +322,9 @@ $("body").addEventListener("click",e=>{
   const [x,y,z]=taleCircle(id,r);shut();if(cityOn>=0)leaveTown();V.z=Math.min(1.3,Math.max(.25,Math.min(V.w,V.h)/(2.5*z)));centre({x,y});dirty=true;return}
  if(d.tplace){const id=d.tplace,r=taleBook().runs[id];if(!r)return;const q=taleStep(id,r);
   if(cityOn!==q.t)enterTown(q.t);open(q.t,q.place);return}
- if(d.tbegin)taleStart(d.tbegin);
- else{const [id,i,o]=d.tact.split(":");toast(taleAct(id,+i,+o))}
- openD.add("tales");save();draw(true)
+ openD.add("tales");
+ if(d.tbegin)cmd("taleStart",[d.tbegin],()=>{save();draw(true)});
+ else{const [id,i,o]=d.tact.split(":");cmd("taleAct",[id,+i,+o],r=>{toast(r);save();draw(true)})}
 });
 function taleRings(){
  if(cityOn>=0)return;

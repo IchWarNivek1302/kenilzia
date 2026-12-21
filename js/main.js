@@ -47,7 +47,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
   if(report)(S.layers??={}).danger=true;
   save();if(cityOn>=0)leaveTown();else shut();if(report&&recentReport(report))centre(report.report);dirty=true;return
  }
- if(d.sendfleet){fleetNote=fleetChosen.size?fleetOrder([...fleetChosen],fleetDest):["Wähle zuerst ein Schiff."];fleetChosen.clear()}
+ if(d.sendfleet){if(fleetChosen.size)cmd("flotte",[[...fleetChosen],fleetDest],r=>{fleetNote=r;draw(true)});else fleetNote=["Wähle zuerst ein Schiff."];fleetChosen.clear()}
  if(d.filter)tradeFilter=d.filter;
  if(d.fav!=null)cmd("merken",[+d.fav]);
  if(d.gi){const[k,a]=[d.gi[0],d.gi.slice(1)];if(k==="s"){const v=byId(a);if(v)infoBox(gradeInfo(grade(v),v.q||0,v.tr,v.up))}else{const[tt,id]=a.split(":").map(Number),o=(S.yard[tt]||[]).find(x=>x.id===id);if(o)infoBox(gradeInfo(100+o.q,o.q,o.tr,{}))}return}
@@ -73,8 +73,8 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.xb){const[i,j,n]=d.xb.split(":").map(Number),st=XP.stops[i];if(st?.p!=null){const X=XPL[st.p],k=[...X[3],...X[4].map(r=>r[0])][j],e=st.buy.find(x=>x[0]===k);if(e)e[1]=Math.max(0,e[1]+n);else if(n>0)st.buy.push([k,n]);st.buy=st.buy.filter(x=>x[1]>0)}}
  if(d.xz){const z=d.xz;if(z==="in")xzoom(1/1.6);else if(z==="out")xzoom(1.6);else if(z==="home")xlook(XSTART,900);else if(z==="fleet"&&xcur())xlook(xcur().pos)}if(d.xsel!=null){S.exp.sel=+d.xsel<0?null:+d.xsel;XP.ships=XP.ships.filter(id=>!S.ships.find(x=>x.id===id)?.away)}if(d.xm!=null)XP.mode=+d.xm;if(d.xp!=null)XP.purse=+d.xp;
  if(d.xs!=null){const id=+d.xs,i=XP.ships.indexOf(id);if(i>=0)XP.ships.splice(i,1);else XP.ships.push(id)}
- if(d.xgo!=null){const w=xStart(XP.ships,XP.stops,XP.mode,XPURSE[XP.purse]);if(w)toast(w);else{sfx("horn",.6);toast(S.log[0][1]);XP.ships=[];XP.stops=[]}}
- if(d.xback!=null&&xcur()){xBack(xcur());xlog(xcur(),"Befehl aus der Heimat: umkehren.");toast("Die Expedition kehrt um.")}
+ if(d.xgo!=null)cmd("expedition",[XP.ships,XP.stops,XP.mode,XPURSE[XP.purse]],w=>{if(w)toast(w);else{sfx("horn",.6);toast(S.log[0][1]);XP.ships=[];XP.stops=[]}save();draw(true)});
+ if(d.xback!=null&&xcur())cmd("expHeim",[xruns().indexOf(xcur())],ok=>ok&&toast("Die Expedition kehrt um."));
  const built=w=>{if(w)toast(w);else{sfx("build");toast(S.log[0][1])}save();draw(true)};
  if(d.xsell!=null)cmd("xSellRare",[],g=>{if(g){sfx("coin");toast(`Raritäten verkauft für ${f(g)} Taler.`)}});
  if(d.xpost!=null)cmd("xPost",[+d.xpost],built);
@@ -200,9 +200,10 @@ $("enc").addEventListener("cancel",e=>e.preventDefault());
 $("enc").onclick=e=>{const b=e.target.closest("[data-en]");if(!b||!encNow)return;const x=encNow,{s}=x,k=b.dataset.en;
  if(k==="ok"){enc.shift();encNow=null;$("enc").close();if(enc.length)return showEnc();save();draw(true);if(S.ships.includes(s)&&!moving(s)&&s.at<0)near(pos(s));return}
  if(k==="steer"){enc.shift();encNow=null;$("enc").close();return startBattle(x.p?"pirat":x.n?"nest":"handel",s,foeOf(x))}
- if(k==="leave"){foeOf(x).cool=S.t+3;enc.shift();encNow=null;$("enc").close();if(enc.length)showEnc();else draw(true);return}
- if(k!=="yield")sfx("boom");const rk=x.r?.k??1,r=x.p?(k==="auto"?fight(s,x.p):k==="flee"?flee(s,x.p):yieldTo(s,x.p)):x.n?raid(s,x.n):board(s,x.r,k==="auto");
- $("enc").innerHTML=`<h2>${/Sieg|entkommt|ausgehoben|entert|versenkt|erobert|erbeut/i.test(r)?"Glück gehabt":"Bitter"}</h2>${x.r&&/entert/.test(r)?kaperAnim(s,rk,/gehört jetzt dir/.test(r)):""}<p style="margin-top:8px">${r}</p>${capHtml(s,/Sieg|entkommt|ausgehoben|entert|versenkt|erobert|erbeut/i.test(r)?"win":"lose")}<div class="row"><button class="go" data-en="ok">Weiter</button></div>`;$("enc").querySelector("button").focus();save()};
+ const typ=x.p?"p":x.n?"n":"r",fid=foeOf(x).id;
+ if(k==="leave"){cmd("begegnung",[s.id,typ,fid,"leave"]);enc.shift();encNow=null;$("enc").close();if(enc.length)showEnc();else draw(true);return}
+ if(k!=="yield")sfx("boom");const rk=x.r?.k??1;cmd("begegnung",[s.id,typ,fid,k],r=>{
+ $("enc").innerHTML=`<h2>${/Sieg|entkommt|ausgehoben|entert|versenkt|erobert|erbeut/i.test(r)?"Glück gehabt":"Bitter"}</h2>${x.r&&/entert/.test(r)?kaperAnim(s,rk,/gehört jetzt dir/.test(r)):""}<p style="margin-top:8px">${r}</p>${capHtml(s,/Sieg|entkommt|ausgehoben|entert|versenkt|erobert|erbeut/i.test(r)?"win":"lose")}<div class="row"><button class="go" data-en="ok">Weiter</button></div>`;$("enc").querySelector("button").focus();save()})};
 
 // Fenster, wenn etwas fertig gebaut ist
 function showDone(){const a=DONE.splice(0);sfx("build");$("fin").innerHTML=`<h2>Fertig!</h2>${a.map(x=>`<p style="margin-top:8px">${x}</p>`).join("")}<div class="row"><button class="go" id="finok">Schön</button></div>`;$("fin").showModal();$("finok").onclick=()=>$("fin").close();$("finok").focus()}

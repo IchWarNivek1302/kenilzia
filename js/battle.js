@@ -132,24 +132,14 @@ function bump(){const contacts=new Set(),previous=war.contacts;war.contacts=cont
  const wa=a.still?0:b.still?1:.5,wb=1-wa;a.x-=px*wa*.5;a.y-=py*wa*.5;b.x+=px*wb*.5;b.y+=py*wb*.5;a.v*=.9;b.v*=.9}}
 /* Ergebnis an die Spielregeln geben */
 function end(res){if(war.over)return;war.over=res;const{kind,s,foe}=war;
- for(const u of war.units)if(u.side===1&&u.ref&&S.pir?.includes(u.ref))u.ref.hp=Math.max(15,Math.round(u.hp));for(const u of war.units)if(u.side===0&&u.ref&&S.ships.includes(u.ref)){u.ref.hp=Math.max(u.dead?0:1,Math.round(u.hp));u.ref.crew=Math.max(0,Math.round(u.crew));u.ref.knives=Math.min(u.ref.knives||0,u.ref.crew)}
- for(const u of war.units)if(!u.side&&!u.ally){
-  const c=capOf(u.ref);if(!c)continue;
-  const outcome=u.dead?"Schiff verloren":res==="won"?"Sieg":res==="taken"?"Prise erobert":res==="fled"?"Rückzug":res==="lost"?"Niederlage":"Gegner entkommen";
-  sailorTale(c,outcome+" · "+u.name+" · "+Math.round(u.hp)+" % Rumpf")
- }
- const take=res==="taken";let r;
- // Gesunkene eigene Schiffe gehen verloren. Ist das Flaggschiff gesunken, zählt das Schiff, das zuletzt geführt hat.
- const sunk=war.units.filter(u=>u.side===0&&!u.ally&&u.dead&&S.ships.includes(u.ref)).map(u=>u.ref),lead=war.units.find(u=>u.me&&alive(u))?.ref;if(lead&&S.ships.includes(lead)&&sunk.includes(s)){for(const x of S.ships)if(x.lead===s.id&&x!==lead)x.lead=lead.id;lead.lead=null}const sl=lead&&sunk.includes(s)?lead:s;
- if(kind==="vorstoss"){const lostA=war.units.filter(u=>u.ally&&u.dead).length,own=war.units.filter(u=>u.side===0&&!u.ally),fast=war.first&&!war.first.ally&&war.first.side===0&&war.first.spd>=Math.max(...own.map(u=>u.spd))-1e-9;
-  const pz=war.units.filter(u=>u.side===1),share=pz.filter(u=>u.dead||u.taken).length/Math.max(1,pz.length);r=res==="won"||take?vorWon(sl,{...foe,bounty:Math.round(foe.bounty*share)},lostA,fast):vorLost(sl)}
-if(kind==="pirat"&&(res==="won"||take))ev("selbstsieg");
- if(kind==="pirat")r=res==="won"||take?pirateWon(sl,foe,take):res==="lost"?pirateLost(sl,foe):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):(foe.cool=S.t+3,`Die ${sl.name} ist entkommen.`);
- if(kind==="nest")r=res==="won"||take?nestWon(sl,foe):res==="lost"?nestLost(sl,foe):(foe.cool=S.t+3,`Die ${sl.name} zieht sich vor ${foe.name} zurück.`);
- if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
- if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):rivalLost(sl,foe);
- if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>lose(x));if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
- if(r)say(r);save();$("warend").innerHTML=`<h2>${/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)&&res!=="lost"?"Gefecht vorbei":"Bitter"}</h2>${kind==="handel"&&/entert/.test(r)?kaperAnim(s,foe.k??1,/gehört jetzt dir/.test(r)):""}<p>${r}</p>${capHtml(sl,res==="lost"?"lose":/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)?"win":"lose")}<div class="row"><button class="go" id="warok">Weiter</button></div>`;$("warend").hidden=false;$("warok").focus()}
+ // Das Gefecht läuft nur hier. Ergebnis als ein Befehl mit einfachen Werten, die Welt wendet es an (gefechtEnde in befehle.js)
+ const own=war.units.filter(u=>u.side===0&&!u.ally&&u.ref).map(u=>[u.ref.id,Math.round(u.hp),Math.round(u.crew),u.dead?1:0,u.name]),
+  pir=war.units.filter(u=>u.side===1&&u.ref&&S.pir?.includes(u.ref)).map(u=>[u.ref.id,Math.round(u.hp)]),lead=war.units.find(u=>u.me&&alive(u))?.ref?.id??null;
+ let vor=null;if(kind==="vorstoss"){const mine=war.units.filter(u=>u.side===0&&!u.ally),pz=war.units.filter(u=>u.side===1);
+  vor={lostA:war.units.filter(u=>u.ally&&u.dead).length,fast:!!(war.first&&!war.first.ally&&war.first.side===0&&war.first.spd>=Math.max(...mine.map(u=>u.spd))-1e-9),share:pz.filter(u=>u.dead||u.taken).length/Math.max(1,pz.length),foe:{...foe}}}
+ const fid=kind==="stadt"?foe:kind==="vorstoss"?null:foe.id;
+ cmd("gefechtEnde",[kind,s.id,fid,res,own,pir,lead,vor],r=>warShow(kind,s,foe,res,r))}
+function warShow(kind,s,foe,res,r){r=r||"";const sl=s;save();$("warend").innerHTML=`<h2>${/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)&&res!=="lost"?"Gefecht vorbei":"Bitter"}</h2>${kind==="handel"&&/entert/.test(r)?kaperAnim(s,foe.k??1,/gehört jetzt dir/.test(r)):""}<p>${r}</p>${capHtml(sl,res==="lost"?"lose":/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)?"win":"lose")}<div class="row"><button class="go" id="warok">Weiter</button></div>`;$("warend").hidden=false;$("warok").focus()}
 function closeWar(){war=null;$("war").hidden=true;$("warend").hidden=true;draw(true);dirty=true}
 
 /* Zeichnen */

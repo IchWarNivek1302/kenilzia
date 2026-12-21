@@ -33,7 +33,8 @@ const CMD={
  routeAus(id){const s=byId(id);if(!s)return false;s.route=null;delete s.oldRoute;say(`Die ${s.name} hat ihre Route beendet.`);return true},
  routeVergessen(id){const s=byId(id);if(s)delete s.oldRoute;return true},
  routeWieder(id){const s=byId(id);if(!s?.oldRoute)return"";const w=routeWhy(s);if(w)return w;s.route=s.oldRoute;delete s.oldRoute;const nx=s.route.stops[s.route.i].t;if(s.at===nx)doStop(s);else order(s,{t:nx});return s.route?"ok":""},
- routeStart(id,stops){const s=byId(id);if(!s)return"";const w=routeWhy(s);if(w)return w;startRoute(s,stops);if(s.route)say(`Die ${s.name} fährt jetzt eine feste Route.`);return s.route?"ok":""},
+ routeStart(id,stops,evn){const s=byId(id);if(!s)return"";const w=routeWhy(s);if(w)return w;startRoute(s,stops);if(evn)ev(evn);else if(s.route)say(`Die ${s.name} fährt jetzt eine feste Route.`);return s.route?"ok":""},
+ umbenennen(id,name){const s=byId(id);return s?renameShip(s,String(name||"")):"Kein Schiff."},
  werftHalt(id,t){const x=byId(id);if(x)x.fixAt=t;return!!x},
  werftStadt(id,t){const x=byId(id);if(x)x.fixT=t;return!!x},
  schmuggel(id){const x=byId(id);if(!x)return null;x.smug=!x.smug;for(const m of flock(x))m.smug=x.smug;return x.smug},
@@ -51,6 +52,38 @@ const CMD={
  lernDas(id,t){const v=byId(id);return!!(v&&teachYard(v,t))},
  annehmen(oid,id){const o=S.offers.find(x=>x.id===+oid),s=byId(id);return o&&s?accept(o,s)||"":"Das Angebot gibt es nicht mehr."},
  abgeben(jid,src){const j=S.jobs.find(x=>x.id===+jid);if(!j)return false;if(src==="all")return!!deliverTogether(j,dest(j));const x=src==="k"?S.kon[dest(j)]:byId(src);return!!(x&&deliver(j,x))},
+ // Seegefecht zum Selbststeuern: läuft beim Kämpfer, hier nur das Ergebnis.
+ // own: [[id, Rumpf, Mannschaft, gesunken, Name]], pir: [[id, Rumpf]], lead: id des Schiffs, das zuletzt geführt hat, vor: Werte für den Vorstoß
+ gefechtEnde(kind,sid,fid,res,own,pir,lead,vor){const s=byId(sid);if(!s)return"";
+  const foe=kind==="pirat"?S.pir.find(p=>p.id===fid):kind==="nest"?S.nests.find(n=>n.id===fid):kind==="handel"?S.riv.find(x=>x.id===fid):kind==="stadt"?fid:vor?.foe;
+  if(foe==null)return"Der Gegner ist nicht mehr da.";
+  for(const[id,hp]of pir||[]){const p=S.pir.find(x=>x.id===id);if(p)p.hp=Math.max(15,hp)}
+  for(const[id,hp,crew,dead]of own||[]){const x=byId(id);if(!x)continue;x.hp=Math.max(dead?0:1,hp);x.crew=Math.max(0,crew);x.knives=Math.min(x.knives||0,x.crew)}
+  for(const[id,hp,,dead,name]of own||[]){const c=capOf(byId(id)||{});if(!c)continue;
+   const outcome=dead?"Schiff verloren":res==="won"?"Sieg":res==="taken"?"Prise erobert":res==="fled"?"Rückzug":res==="lost"?"Niederlage":"Gegner entkommen";
+   sailorTale(c,outcome+" · "+name+" · "+hp+" % Rumpf")}
+  const take=res==="taken";let r;
+  // Gesunkene eigene Schiffe gehen verloren. Ist das Flaggschiff gesunken, zählt das Schiff, das zuletzt geführt hat.
+  const sunk=(own||[]).filter(u=>u[3]).map(u=>byId(u[0])).filter(Boolean),L=lead!=null?byId(lead):null;
+  if(L&&sunk.includes(s)){for(const x of S.ships)if(x.lead===s.id&&x!==L)x.lead=L.id;L.lead=null}const sl=L&&sunk.includes(s)?L:s;
+  if(kind==="vorstoss")r=res==="won"||take?vorWon(sl,{...foe,bounty:Math.round(foe.bounty*vor.share)},vor.lostA,vor.fast):vorLost(sl);
+  if(kind==="pirat"&&(res==="won"||take))ev("selbstsieg");
+  if(kind==="pirat")r=res==="won"||take?pirateWon(sl,foe,take):res==="lost"?pirateLost(sl,foe):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):(foe.cool=S.t+3,`Die ${sl.name} ist entkommen.`);
+  if(kind==="nest")r=res==="won"||take?nestWon(sl,foe):res==="lost"?nestLost(sl,foe):(foe.cool=S.t+3,`Die ${sl.name} zieht sich vor ${foe.name} zurück.`);
+  if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
+  if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):rivalLost(sl,foe);
+  if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>lose(x));if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
+  if(r)say(r);return r||""},
+ // Begegnung auf See ohne Selbststeuern: typ "p" Pirat, "n" Versteck, "r" Händler; k: auto, flee, yield, sink, leave
+ begegnung(sid,typ,fid,k){const s=byId(sid),x=typ==="p"?S.pir.find(p=>p.id===fid):typ==="n"?S.nests.find(n=>n.id===fid):S.riv.find(r=>r.id===fid);
+  if(!s||!x)return"Der Gegner ist nicht mehr da.";if(k==="leave"){x.cool=S.t+3;return""}
+  return typ==="p"?(k==="auto"?fight(s,x):k==="flee"?flee(s,x):yieldTo(s,x)):typ==="n"?raid(s,x):board(s,x,k==="auto")},
+ // Verfolgung eines fremden Schiffs (k: "p" Pirat, "r" Händler)
+ verfolgen(sid,k,fid){const s=byId(sid),o=k==="p"?S.pir.find(p=>p.id===fid):S.riv.find(r=>r.id===fid);if(!s||!o)return false;chase(s,k,o);return true},
+ // Expedition: Schiffe, Halte, Art und Kasse
+ expedition(ships,stops,mode,purse){return xStart(ships,stops,mode,purse)},
+ expHeim(i){const x=xruns()[i]??xcur();if(!x)return false;xBack(x);xlog(x,"Befehl aus der Heimat: umkehren.");return true},
+ flotte(ids,dest){return fleetOrder(ids,dest)},
  // Kapitäne: c ist die Kapitäns-id
  kapHeuern(cid,t,id){const c=S.tav.find(x=>x.id===+cid),v=id!=null?byId(id):null;return!!(c&&hireCap(c,v))},
  kapSetzen(cid,id){const c=capById(cid),v=byId(id);return!!(c&&v&&seatCap(c,v))},
@@ -69,6 +102,8 @@ const CMD={
  maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,
  xPost,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,found,buildTower,requestWall,feast,forge,paySuit,bribeJudge,
  lend,seize,defer,buildHouse,drink,buyTip,runElder,hireInf,buyShip,sponsorArc,arcAction,letterAction,donate,borrow,repay,
+ carDark,carShelve,quickVoyage,carAcceptAll,give,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
+ warStart,warPeace,wed,handOver,gift,allyHouse,makePeace,vote,swapAgenda,shadyNo,shadyTake,
 };
 
 // Verbindung zum Mitspieler, gesetzt von der Mehrspieler-Oberfläche. Ohne NET wird alles hier ausgeführt.
