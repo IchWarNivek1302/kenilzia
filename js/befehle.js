@@ -26,16 +26,16 @@ const CMD={
  umladen(t,p,g,n){const d=partner(t,p);return d&&d.m==="x"?shift(d.x,d.k,g,n):0},
  // Segeln: d ist {t: Stadt} oder {p: [x,y]}. Gibt "ok" zurück, "route" (Route wartet jetzt) oder den Grund, warum es nicht geht
  segeln(id,d){const s=byId(id);if(!s)return"Kein Schiff.";if(!(d.t>=0)&&engeZu(d.p))return ENGEMSG;if(s.at>=0&&stuck(s)&&!(d.t>=0&&d.t===s.at))return stuck(s);
-  if(s.work&&!(d.t>=0&&d.t===s.at))return`Die ${s.name} liegt in der Werft.`;s.chase=null;let off="";
+  if(s.work&&!(d.t>=0&&d.t===s.at))return`Die ${s.name} liegt in der Werft.`;if(d.t>=0&&d.t!==s.at&&zuTief(s,d.t))return tiefTxt(s,d.t);s.chase=null;let off="";
   if(s.route){s.oldRoute=s.route;s.route=null;off="route"}order(s,d);return off||"ok"},
  anhalten(id){const s=byId(id);if(s&&moving(s)){halt(s);return true}return false},
  ausgliedern(id){const x=byId(id);if(!x)return false;x.lead=null;ev("trennen");return true},
  aufloesen(id){const x=byId(id);if(!x)return false;dissolve(x);return true},
- anschliessen(id,lid){const s=byId(id),L=byId(lid);if(!s||!L)return"";const w=convWhy(L);if(w)return w;return joinConv(s,L)?"ok":""},
+ anschliessen(id,lid){const s=byId(id),L=byId(lid);if(!s||!L)return"";const w=convWhy(L)||(L.at<0&&L.to>=0?tiefTxt(s,L.to):"");if(w)return w;return joinConv(s,L)?"ok":""},
  routeAus(id){const s=byId(id);if(!s)return false;s.route=null;delete s.oldRoute;say(`Die ${s.name} hat ihre Route beendet.`);return true},
  routeVergessen(id){const s=byId(id);if(s)delete s.oldRoute;return true},
- routeWieder(id){const s=byId(id);if(!s?.oldRoute)return"";const w=routeWhy(s);if(w)return w;s.route=s.oldRoute;delete s.oldRoute;const nx=s.route.stops[s.route.i].t;if(s.at===nx)doStop(s);else order(s,{t:nx});return s.route?"ok":""},
- routeStart(id,stops,evn){const s=byId(id);if(!s)return"";const w=routeWhy(s);if(w)return w;startRoute(s,stops);if(evn)ev(evn);else if(s.route)say(`Die ${s.name} fährt jetzt eine feste Route.`);return s.route?"ok":""},
+ routeWieder(id){const s=byId(id);if(!s?.oldRoute)return"";const w=routeWhy(s);if(w)return w;s.route=s.oldRoute;delete s.oldRoute;delete s.route.tief;if(!routeTief(s))return"Alle Halte dieser Route sind zu flach für den Verband.";const nx=s.route.stops[s.route.i].t;if(s.at===nx)doStop(s);else order(s,{t:nx});return s.route?"ok":""},
+ routeStart(id,stops,evn){const s=byId(id);if(!s)return"";const zf=stops.find(x=>x.halt!=="aus"&&zuTief(s,x.t)),w=routeWhy(s)||(zf?tiefTxt(s,zf.t):"");if(w)return w;startRoute(s,stops);if(evn)ev(evn);else if(s.route)say(`Die ${s.name} fährt jetzt eine feste Route.`);return s.route?"ok":""},
  umbenennen(id,name){const s=byId(id);return s?renameShip(s,String(name||"")):"Kein Schiff."},
  werftHalt(id,t){const x=byId(id);if(x)x.fixAt=t;return!!x},
  werftStadt(id,t){const x=byId(id);if(x)x.fixT=t;return!!x},

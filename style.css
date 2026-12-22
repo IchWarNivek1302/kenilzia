@@ -1160,5 +1160,6 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 #body .ropt{width:100%;min-height:36px;padding:0 4px;text-align:left;background:none;border:0;border-top:1px solid #6b4a2a30;box-shadow:none;color:inherit}.ropt small{display:inline}.roptb{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:0 4px 4px}.roptb>select,.roptb>.choiceBox,.roptb label .choiceBox{flex:0 1 auto;width:auto;min-width:76px}
 #body .rrest{display:inline-flex;align-items:center;gap:6px;margin:0;line-height:1.2;font-size:14px}#body .rrest input{flex:0 0 auto}#body .rstop .rplus{min-height:36px}
 
+.flach{margin:4px 0;padding:4px 8px;border-left:4px solid #a5241d;background:#a5241d14;border-radius:0 6px 6px 0;font-size:14px;line-height:1.25}
 /* Einwohner und Stadtkasse */
 .popz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;margin:4px 0}.popz small{display:block;font-size:12px;opacity:.8}.popz b{min-width:48px;text-align:right}.popbox p,.kasse p{margin:6px 0}.kasse h4{margin:10px 0 4px}.kasse .row button small{display:inline;margin-left:4px}.kasz .up,.kasz .down{font-weight:700}

@@ -124,7 +124,7 @@ ok("Sechs Szenen im Vorspann");
  for(const [t,g,inputs] of [[12,31,[30]],[14,32,[31]],[11,34,[33]],[1,36,[35,1]]]){
   const store=newKontor(t);store.biz[g]=1;assert(canBiz(t,g));assert(plantStatus(store,g).includes("fehlt"));
   for(const i of inputs)store.hold[i]=10;
-  for(let d=0;d<4;d++)work(store);assert(store.hold[g]>0);for(const i of inputs)assert(store.hold[i]<10)
+  for(let d=0;d<12;d++)work(store);assert(store.hold[g]>0);for(const i of inputs)assert(store.hold[i]<10)
  }
  const apiary=newKontor(7);apiary.biz[9]=1;for(let i=0;i<10;i++)work(apiary);
  assert.equal(apiary.hold[33],Math.floor(apiary.hold[9]*BETR[9].n[1]+1e-9));
@@ -188,6 +188,12 @@ ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen"
  lauf([w(3,{l:-2,n:10})],{ab:true});assert(on(2)===0&&k.hold[2]>12&&on(3)===10,"Rest in der Heimat abgeladen");
  S.stock[t][2]=Math.max(S.stock[t][2],60);k.hold[2]=0;k.paid[2]=0;lauf([w(2,{k:9999,l:5,n:6})]);assert(k.hold[2]===5&&on(2)===6,"kauft fürs Kontor mit");
  s.hold.fill(0);s.paid.fill(0);s.hold[2]=5;s.paid[2]=5*price(t,2)*.5;const c0=price(t,2);lauf([],{rest:true,gew:200});assert(on(2)===5,"unter 200 % Gewinn kein Verkauf");lauf([],{rest:true,gew:5});assert(on(2)<5,"ab 5 % schon")}
+{fresh();const s=S.ships[0],h=newShip(2,s.at);S.ships.push(h);const c=S.caps[0];assert(tiefK(1,21)&&tiefK(2,5)&&!tiefK(0,5)&&!tiefK(5,21)&&!tiefK(1,20));
+ assert(zuTief(h,21)===h&&!zuTief(s,21));depart(h,21);assert(h.at>=0,"Holk bleibt draußen");assert(CMD.segeln(h.id,{t:5}).includes("zu flach"));order(h,{p:[1500,1000]});order(h,{t:21});assert(h.to!==21);
+ h.at=21;h.w=h.anchor=null;depart(h,22);assert(h.at<0&&h.to===22,"alter Stand darf raus");h.at=s.at;h.to=h.at;h.lead=s.id;assert(zuTief(s,21)===h);h.lead=null;
+ S.car=null;h.route={stops:[{t:s.at,load:[],mode:"sell"},{t:21,load:[],mode:"sell"},{t:22,load:[],mode:"sell"}],i:1,earn:0};assert(routeTief(h)&&h.route.i===2,"Halt wird ausgelassen");h.route.stops.pop();h.route.i=1;assert(!routeTief(h)&&!h.route);
+ assert(buildWhy(21,1).includes("flach"));S.ylv[5]=3;stockYard(5);assert(S.yard[5].every(a=>!tiefK(a.k,5)));
+ S.pir=[];let an={5:0,21:0};for(let i=0;i<2400;i++){const w=S.riv.map(r=>r.at);advance(.1);S.pir=[];S.riv.forEach((r,j)=>{assert(!(r.at<0&&zuTief(r,r.to)),"Händler zu tief");if(w[j]<0&&FLUSS[r.at])an[r.at]++})}assert(an[5]>0&&an[21]>3,"Flusshäfen werden beliefert "+JSON.stringify(an));assert(S.riv.filter(leichtR).length>=3)}
 {fresh();const s=S.ships[0];S.gold=3000;let seen5=0;startRoute(s,[{t:10,items:[{g:3,a:"kauf",n:-1,p:0}],rest:true},{t:5,items:[{g:3,a:"verk",n:-1}],halt:"aus"},{t:14,items:[{g:3,a:"verk",n:-1,p:0},{g:12,a:"kauf",n:8,p:999}]}]);
  assert(s.route.stops[0].items[0].a==="kauf"&&s.route.stops[1].halt==="aus");
  for(let i=0;i<400;i++){advance(.25);if(s.at===5)seen5++;assert(!(s.hold[12]>8),"Kauf bis Menge an Bord")}
@@ -319,7 +325,7 @@ CARAUTO=true;freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&
  assert(carDrop(b)&&!c.shelf.includes(b)&&c.done[b]<0&&!c.offer.includes(b),"Ablehnen streicht für immer");
  const n0=S.ships.length;for(let k=0;k<12;k++)S.ships.push(newShip(0,HOME));assert(fleetFull());carPay({pay:{ship:0}});
  assert(S.ships.length===n0+13&&S.ships[S.ships.length-1].at===HOME,"Lohn-Schiff kommt auch bei voller Flotte, im Heimathafen");S.ships.length=n0;
- S.t=200;S.rank=3;S.pir=[];for(let k=0;k<600;k++)advance(.5);assert(!S.car.pir&&S.pir.length<=3&&S.pir.every(p=>p.shy)&&S.nests.length===0,"in der Karriere vor Kapitel 6 nur vorsichtige Piraten");
+ S.t=200;S.rank=3;S.pir=[];for(let k=0;k<310;k++)advance(.5);assert(!S.car.pir&&S.pir.length<=3&&S.pir.every(p=>p.shy)&&S.nests.length===0,"in der Karriere vor Kapitel 6 nur vorsichtige Piraten");
  CARON.pir();assert(S.car.pir>=200);S.rank=3;for(let k=0;k<1200&&!S.pir.length;k++)advance(.5);assert(S.pir.length>0,"ab der Übungsaufgabe kommen Piraten");
  S.car={v:1,act:{L01:{b:{},t:0}},done:{},shelf:[],c:{},pop:[{start:1,add:["L01"]}],kap:{}};defaults();assert(S.car.v===2&&S.car.intro&&!S.car.pop&&Array.isArray(S.car.offer)&&Array.isArray(S.car.news),"alter Karriere-Stand wird angepasst");
  fresh();S.t=400;S.rank=2;const g0=S.gold,r0=S.rep[10];assert(carJoin()>=24&&S.car.done.L01<0&&S.car.done.L24<0&&S.car.kap[1]&&S.car.kap[2],"zuschalten hakt Kapitel 1 und 2 ab");

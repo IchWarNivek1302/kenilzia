@@ -205,7 +205,7 @@ const CAR=[
  {id:"F28b",kap:13,who:"tamm",branch:1,ti:"Der Vertrag",tx:"Wir teilen den Weinhandel. Du fährst, wir kaufen. Sechsmal mit einer Route nach Rostock, dann gilt der Vertrag.",go:[cN("routenhalt",13,null,6,"Routenhalte in Rostock")],hi:"Im Schiffsblatt eine Route mit Halt in Rostock anlegen.",town:13,pay:{g:6000,r:[13,5]}},
  {id:"F29",kap:13,who:"tamm",ti:"Doppelt so reich",tx:"„Wie konnte das passieren?“, fragen die Tamms. Noch ist es nicht so weit. Werde doppelt so reich wie sie.",go:[cH("twicetamm",1,"Doppeltes Vermögen der Tamms")],hi:"Kontorbuch → Lage: dort steht das Vermögen der Häuser.",pay:{g:6000},pre:()=>CARHAT.twicetamm()>=1},
  {id:"F30",kap:13,who:"wessel",ti:"Vier Kontore",tx:"Dein Vater hatte nie mehr als eins. Er wäre stolz.",go:[cH("kontore",4,"Kontore")],hi:"Mit jedem Rang darfst du mehr Kontore führen.",pay:{g:4000},pre:()=>CARHAT.kontore()>=4},
- {id:"F30w",kap:13,who:"tamm",opt:1,on:"wette",frist:40,lose:1,ti:"Die Wettfahrt",tx:`Wir wetten dreitausend Taler: Wer zuerst dreißig Fass Pelze aus Nowgorod in ${CAREER_CITY} verkauft, gewinnt. Unsere Kogge ist schon unterwegs. Vierzig Tage, dann sind wir da.`,go:[cN("verkauf",10,14,30,`Pelze in ${CAREER_CITY} verkaufen`)],hi:"Nowgorod liegt ganz im Osten. Schnelles Schiff, leer hin, Wind beachten, im Winter wird es im Eis langsam. Kauf die Pelze in Nowgorod, nicht unterwegs teurer.",pay:{g:3000,r:[10,4]}},
+ {id:"F30w",kap:13,who:"tamm",opt:1,on:"wette",frist:40,lose:1,ti:"Die Wettfahrt",tx:`Wir wetten dreitausend Taler: Wer zuerst dreißig Fass Pelze aus Nowgorod in ${CAREER_CITY} verkauft, gewinnt. Unsere Schnigge ist schon unterwegs. Vierzig Tage, dann sind wir da.`,go:[cN("verkauf",10,14,30,`Pelze in ${CAREER_CITY} verkaufen`)],hi:"Nowgorod liegt ganz im Osten. Schnelles Schiff, leer hin, Wind beachten, im Winter wird es im Eis langsam. Kauf die Pelze in Nowgorod, nicht unterwegs teurer.",pay:{g:3000,r:[10,4]}},
  {id:"F30m",kap:13,who:"tamm",opt:1,on:"mono",ti:"Das Monopol",tx:"Köln lebt vom Wein. Wenn du fast allen Wein dort aufkaufst und hältst, bestimmst du den Preis. Zwanzig Tage lang. Die Leute werden dich hassen, aber du wirst reich.",go:[cH("mono",20,"Tage lang den Wein in Köln beherrschen")],hi:"Ein Tag zählt, wenn Kölns Weinlager unter einem Fünftel liegt und du mindestens 120 Fass hast (Schiffe und Kontore). Die Stadt füllt nach, also immer weiter aufkaufen, am besten mit Kontor und Verwalter. Jeder Tag kostet Ansehen in Köln. Danach teuer verkaufen.",pay:{g:6000}},
  {id:"F31",kap:14,who:"grote",ti:"Ein Mönch mit Kanonen",tx:"Ein Pirat in einer Kutte, betet vor jedem Entern. Der Graue Abt. Finde heraus, wo er sich verkriecht. In den Schenken hört man so etwas.",go:[cN("tipp1",null,null,1,"Ein Gerücht über ein Versteck kaufen")],hi:"Schenke → Gerüchte kaufen → Piratenversteck.",pay:{g:1000},need:()=>S.rank>=3},
  {id:"F32",kap:14,who:"grote",ti:"Spurensuche",tx:"Das Gerücht zeigt nur die Gegend. Fahr nah heran, ein Versteck sieht man erst aus der Nähe.",go:[cN("versteckgefunden",null,null,1,"Ein Versteck entdecken")],hi:"In die markierte Gegend fahren und langsam die Küste absuchen.",pay:{g:2000}},
@@ -337,7 +337,7 @@ const CARON={
  brief:()=>{if(!S.offers.some(o=>o.t===HOME&&(o.type==="brief"||o.type==="gast")))S.offers.push({id:S.nid++,type:"brief",t:HOME,to:13,pay:150,due:S.t+30,end:S.t+40})},
  pir:()=>{S.car.pir||=Math.max(1,Math.floor(S.t))},
  // Raubzug auf Stettin: die Lager sind leer, Preise steigen, die Stadt bittet um alles
- wette:()=>{say("Die Gebrüder Tamm schicken ihre schnellste Kogge nach Nowgorod. In vierzig Tagen wollen sie mit Pelzen zurück sein.")},
+ wette:()=>{say("Die Gebrüder Tamm schicken ihre schnellste Schnigge nach Nowgorod. In vierzig Tagen wollen sie mit Pelzen zurück sein.")},
  mono:()=>{S.mono={t:21,g:13,n:120,d:0,best:0}},
  vorstoss:()=>{S.vor={t:VORT};say(`In ${T[VORT][0]} wartet ein Geleitzug der Hanse auf dich. Komm mit mindestens zwei Schiffen im Verband.`)},
  blockade:()=>{const t=11;if(S.pir.some(p=>p.block===t))return;CARON.pir();carDrill("Schwarzer Ulf",2.2,false);const p=S.pir.find(x=>x.name==="Schwarzer Ulf");if(!p)return;const[x,y]=xy(PORT[t]);Object.assign(p,{block:t,n:3,x,y,w:null,hp:90,cool:0});p.hint=hintOf(p);say(`Schwarzer Ulf liegt mit drei Schiffen vor ${T[t][0]}. Kein Schiff kommt mehr hinein oder hinaus.`)},
@@ -561,7 +561,7 @@ const TALE_TEXT={
  ],
  "S05": [
   "Die Glocke von Köln",
-  "Die neue Kirchenglocke von Köln ist zu schwer für jede Kogge. Wer sie heil über den Fluss bringt, dessen Name wird eingraviert."
+  "Die neue Kirchenglocke von Köln ist schwer, der Rhein flach: Keine Kogge kommt damit hinauf. Wer sie auf einem leichten Schiff heil über den Fluss bringt, dessen Name wird eingraviert."
  ],
  "S06": [
   "Pest im Hafen",
@@ -707,7 +707,7 @@ const TALES=(()=>{
  S02:plan(0,800,[board(17,"Matrosen aufnehmen"),land(10,"Matrosen zum Rat begleiten")],{after:"S01",limit:35}),
  S03:plan(0,0,[choice(["In Rostock einbrechen",0,0,-5,13],["Im Badehaus bestechen",1200,0,0,13]),choice(["Öffentlich anklagen",0,0,5,10],["Ratsherrn erpressen",0,5000,-3,10])],{after:"S02",when:()=>S.mayor.length>0}),
  S04:plan(4,4000,[goods(3,[0,40],[2,40])],{season:3,limit:20}),
- S05:plan(5,6000,[board(20,"Glocke laden · ab Holk, 200 Platz frei",s=>KINDS[s.k][1]>=KINDS[2][1]&&space(s)>=200),land(21,"Glocke abladen · höchstens 10 Punkte Schaden",10)],{rep:[21,15]}),
+ S05:plan(5,6000,[board(20,"Glocke laden · leichtes Schiff, 40 Platz frei",s=>!tiefK(s.k,21)&&space(s)>=40),land(21,"Glocke abladen · höchstens 10 Punkte Schaden",10)],{rep:[21,15]}),
  S06:plan(0,0,[goods(20,[3,100],[13,50],[6,50])],{wealth:100000,limit:30,all:3,random:true}),
  S07:plan(0,0,[choice(["Eigenen Speicher retten"],["Tamm helfen",0,0,2]),goods(10,[10,80],[1,80])],{when:()=>!!S.kon[10],random:true,rep:[10,8]}),
  S08:plan(4,5000,[board(5,"Braut an Bord nehmen"),land(22,"Braut an Land begleiten"),goods(22,[26,20],[28,10],[7,30])]),

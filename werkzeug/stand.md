@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-56
+- Köln und Nowgorod sind Flusshäfen: nur Schnigge, Ewer und Kaperjolle kommen hin (`FLUSS` in `logic.js`, weitere Städte dort eintragen). Gilt für Kurs, Konvoi, Route, Werft, Umbau und die Händler. Die Häuser halten dafür leichte Verbände aus Ewern und Schniggen.
+- Kölner Glocke fährt jetzt auf einem leichten Schiff.
+
 ## 22.12.2026 · kz-55
 - Routen-Editor kompakt: je Ware eine schmale Zeile, antippen öffnet Kaufen bis, Verkaufen ab, Kontor halten, an Bord behalten. Das Kontor wird nur bis zur eingestellten Menge gefüllt. Je Stadt: Verkauf erst ab X % Gewinn, „Was übrig bleibt, ins Kontor abladen“ (in der Heimat als Start vorgewählt), Ausbessern.
 
