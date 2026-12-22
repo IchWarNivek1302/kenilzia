@@ -1,9 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-84
+- Füllstand des Kontors zeigt einen gemauerten Speicher (`img/dinge/speicher.webp`, Klasse `speicher`) statt des Schiffsrumpfs, auch oben im Kontor-Blatt.
+- Neue Prompts für fotorealistische Schiffe mit Ablageorten (`prompt_schiffe.md`), graue Winkelhilfen in 5-Grad-Schritten für 12 Schiffstypen (`bildbogen/winkel/`).
+
 ## 22.12.2026 · kz-83
 - Hafen: wehende Segel, Verformen und Überblenden beim Wenden wieder entfernt (auf Wunsch, Ruckeln). Schiffe wechseln direkt zwischen den 8 gemalten Ansichten.
-- Vorlagen und Prompts für 5-Grad-Schritte: `prompt_schiffe.md`, `vorlage_schiffe.js --fein`. Prompt für den Kontor-Füllstand: `prompt_kontor.md`.
+- Vorlagen und Prompts für 5-Grad-Schritte: `prompt_schiffe.md`, `vorlage_schiffe.js`. Prompt für den Kontor-Füllstand: `prompt_kontor.md`.
 
 ## 22.12.2026 · kz-82
 - Mieter nur mit Arbeit: `townLabor` zählt Suchende (`zuzug` 1 je 400 Einwohner, mindestens 8, dazu einer je Stelle in Kontor und Betrieben). Mehr Häuser als Suchende bleiben leer. Unterhalt je Wohnplatz verdoppelt (2 Taler pro Woche), zu viele Häuser machen Verlust.

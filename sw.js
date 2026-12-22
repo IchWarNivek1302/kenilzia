@@ -37,13 +37,13 @@ const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal cr
  "geschichte":"g01 g02 g03 g04 g05 g06 g07 g08 g09 g10 g11 g12 g13 g14 g15 g16 g17 g18 g19 g20",
  "stadt/winter2":"creme",
  "siegel":"schiff muenzen anker klingen fisch fass krone turm kompass totenkopf schnee glocke",
- "dinge":"rolle urkunde kette ring truhe pelz fernrohr kompass glocke schluessel perlen banner kranz feder briefe stempel kriegsbrief kriegsflagge hochzeit wiege krieg_szene hochzeit_szene rumpf",
+ "dinge":"rolle urkunde kette ring truhe pelz fernrohr kompass glocke schluessel perlen banner kranz feder briefe stempel kriegsbrief kriegsflagge hochzeit wiege krieg_szene hochzeit_szene rumpf speicher",
  "waren":"00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36",
  "fauna":"00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103",
  "stadt/boden":"eis gras pflaster pflaster_w planken schnee wasser",
  "karte/meerestiere":"buckelwal seehund kegelrobbe riesenhai",
  "stadt/gaeste":"katze_schwarz katze_gefleckt hund gans eichhoernchen igel hausratte dohle"};
-const VERSION="kz-83",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="kz-84",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
  ...["wasser","world","welt","logic","glocke","linien","eigen","fahrt","career","befehle","stadtplan","state","icons","art","mapview","texts","controls","city","hafen","regung","tiere","leute","deckprof","panels","battle","carui","glockui","net","main","layout"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});

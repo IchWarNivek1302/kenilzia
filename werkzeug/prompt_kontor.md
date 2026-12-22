@@ -11,4 +11,4 @@ Style: same as the attached image: detailed hand-painted game art, warm oak and 
 Plain flat pure green background (#00FF00), no ground, no shadow, no text, no frame. Landscape 3:2, highest resolution.
 ```
 
-Danach: als `kontor-fuellung.png` nach `werkzeug/bildbogen/neu/`, Grün freistellen, auf 640 × 126 bringen als `img/dinge/speicher.webp`. In `fass(x)` (panels.js) bei `y.kon` die Klasse `speicher` setzen, in `style.css` den Innenraum (`.rin`) für das neue Bild ausmessen.
+Erledigt in kz-84: `img/dinge/speicher.webp`, Klasse `.speicher` in `style.css`.
