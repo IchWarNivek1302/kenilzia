@@ -422,7 +422,9 @@ function carAcceptAll(){for(const id of[...(S.car?.offer||[])])carAccept(id)}
 function carProg(id){const m=CARM[id],a=S.car?.act[id];if(!m)return[];return m.go.map(g=>[g.h?Math.floor(CARHAT[g.h]()):a?(S.car.c[carKey(g)]||0)-(g.all?0:a.b[carKey(g)]||0):0,g.x||1,g.l])}
 const carMet=id=>!CARM[id]?.choice&&carProg(id).every(p=>p[0]>=p[1]);
 // Lohn: Taler, Ansehen, Schiff (liegt im Heimathafen, die Flotte gilt dafür nie als voll)
-function carPay(m,half){const p=m.pay||{};if(half){if(p.r)fame(p.r[0],Math.ceil(p.r[1]/2));return}{const g=S.car.rewards?.[m.id]??p.g??0;if(g<0)postGold("Karriere",g);karte(1,m.opt?"Vertiefung geschafft":"Aufgabe geschafft",m.ti,Math.max(0,g),"Karriere")}if(p.r)fame(p.r[0],p.r[1]);if(p.rall)T.forEach((_,t)=>fame(t,p.rall));if(p.j)S.jokers=(S.jokers||0)+p.j;if(S.car.briefe?.[m.id])S.jokers=(S.jokers||0)+S.car.briefe[m.id];if(p.kon!=null&&!S.kon[p.kon]){S.kon[p.kon]=newKontor(p.kon);see(p.kon)}if(p.house&&S.houses[p.house[0]])S.houses[p.house[0]].w=Math.round(S.houses[p.house[0]].w*p.house[1]);
+// Worum es ging, für die Karte am Rand
+const carInfo=m=>[m.tx?`${(CARF[m.who]||CARF.wessel)[0]}: „${m.tx}“`:"",m.go?.length?"Ziel: "+m.go.map(g=>g.l).filter(Boolean).join(", ")+".":"",m.pay?"Lohn: "+carPayText(m)+".":""].filter(Boolean).join("\n");
+function carPay(m,half){const p=m.pay||{};if(half){if(p.r)fame(p.r[0],Math.ceil(p.r[1]/2));return}{const g=S.car.rewards?.[m.id]??p.g??0;if(g<0)postGold("Karriere",g);karte(1,m.opt?"Vertiefung geschafft":"Aufgabe geschafft",m.ti,Math.max(0,g),"Karriere",carInfo(m))}if(p.r)fame(p.r[0],p.r[1]);if(p.rall)T.forEach((_,t)=>fame(t,p.rall));if(p.j)S.jokers=(S.jokers||0)+p.j;if(S.car.briefe?.[m.id])S.jokers=(S.jokers||0)+S.car.briefe[m.id];if(p.kon!=null&&!S.kon[p.kon]){S.kon[p.kon]=newKontor(p.kon);see(p.kon)}if(p.house&&S.houses[p.house[0]])S.houses[p.house[0]].w=Math.round(S.houses[p.house[0]].w*p.house[1]);
  if(p.ship!=null){const s=newShip(p.ship,HOME,Math.min(QREWARD,p.q||0));S.ships.push(s);say(`Die ${s.name} (${KINDS[p.ship][0]}) liegt jetzt für dich in ${T[HOME][0]}.`)}}
 const carPayText=m=>{const p=m.pay||{};return[m.payx||"",p.g>0?`${(S.car.rewards?.[m.id]??(S.car.act[m.id]||S.car.done[m.id]?p.g:lohn(p.g,carTier(m)))).toLocaleString("de-DE")} Taler`:p.g<0?`du zahlst ${(-p.g).toLocaleString("de-DE")} Taler`:"",(p.j||0)+carBriefe(m)?`${(p.j||0)+carBriefe(m)} Meisterbrief${(p.j||0)+carBriefe(m)>1?"e":""}`:"",p.kon!=null?`Kontor in ${T[p.kon][0]}`:"",p.r?`Ansehen in ${T[p.r[0]][0]} ${p.r[1]>0?"+":"−"}${Math.abs(p.r[1])}`:"",p.rall?`Ansehen überall +${p.rall}`:"",p.house?`${HOUSES[p.house[0]]} verliert ${Math.round((1-p.house[1])*100)} % Vermögen`:"",p.ship!=null?`${kEin(p.ship,1)} ${KINDS[p.ship][0]}`:""].filter(Boolean).join(", ")};
 // Kapitel geschafft, wenn keine Pflichtaufgabe daraus mehr offen ist (abgelegte zählen nicht)
@@ -443,8 +445,8 @@ const KENNER=new Set(["L19","L25","L30i","L32","L34","L36","L48","L48c","L53","L
 function carKenner(){const c=S.car;if(!c||c.kenn)return 0;c.kenn=1;const n=carOff(m=>m.kap<=8&&!KENNER.has(m.id));for(let k=1;k<=8;k++)if(!c.kap[k]&&carKapDone(k))c.kap[k]=carDay();carFill();return n}
 // Einmal am Tag nachsehen, ob neue Aufgaben möglich sind (z. B. nach einem neuen Rang).
 // Prüft alle laufenden Aufgaben, gibt die fertigen zurück (im Spieltakt); Frist abgelaufen: ab in die Mappe
-function carStep(progress){const c=S.car;if(!c)return[];if(c.fillT!==carDay()){c.fillT=carDay();carFill()}const out=[],sn=season();if(c.sn!==sn){if(c.sn!=null)ev("jahreszeit");c.sn=sn}for(const id of carIds()){const m=CARM[id];if(m.fail&&(c.c[m.fail]||0)>(c.act[id].b[m.fail]||0)){delete c.act[id];c.done[id]=-carDay();say(`„${m.ti}“ ist gescheitert.`);karte(0,"Aufgabe gescheitert",m.ti);c.news.push({fail:id});carFill();continue}const goals=carProg(id);
- if(!m.choice&&goals.every(([v,n])=>v>=n)){carFinish(id);out.push(id)}else if(m.frist&&S.t>c.act[id].t+m.frist&&m.lose){delete c.act[id];c.done[id]=-carDay();const w=Math.min(S.gold,m.pay.g||0);postGold("Karriere",-w);say(`Zu spät! „${m.ti}“ ist verloren${w?`, die Wette kostet dich ${w} Taler`:""}.`);karte(0,"Zeit abgelaufen",`${m.ti}${w?`. Die Wette kostet dich ${f0(w)} Taler`:""}.`);c.news.push({fail:id});carFill()}else if(m.frist&&S.t>c.act[id].t+m.frist){delete c.act[id];c.shelf.push(id);say(`Zu spät für „${m.ti}“. Die Aufgabe liegt jetzt in der Mappe im Rathaus von ${T[HOME][0]}, ohne Nachteil.`);karte(0,"Zeit abgelaufen",`${m.ti}. Liegt jetzt in der Mappe im Rathaus von ${T[HOME][0]}, ohne Nachteil.`);c.news.push({late:id});carFill()}else if(progress&&!m.choice)progress(id,goals)}return out}
+function carStep(progress){const c=S.car;if(!c)return[];if(c.fillT!==carDay()){c.fillT=carDay();carFill()}const out=[],sn=season();if(c.sn!==sn){if(c.sn!=null)ev("jahreszeit");c.sn=sn}for(const id of carIds()){const m=CARM[id];if(m.fail&&(c.c[m.fail]||0)>(c.act[id].b[m.fail]||0)){delete c.act[id];c.done[id]=-carDay();say(`„${m.ti}“ ist gescheitert.`);karte(0,"Aufgabe gescheitert",m.ti,0,"",carInfo(m));c.news.push({fail:id});carFill();continue}const goals=carProg(id);
+ if(!m.choice&&goals.every(([v,n])=>v>=n)){carFinish(id);out.push(id)}else if(m.frist&&S.t>c.act[id].t+m.frist&&m.lose){delete c.act[id];c.done[id]=-carDay();const w=Math.min(S.gold,m.pay.g||0);postGold("Karriere",-w);say(`Zu spät! „${m.ti}“ ist verloren${w?`, die Wette kostet dich ${w} Taler`:""}.`);karte(0,"Zeit abgelaufen",`${m.ti}${w?`. Die Wette kostet dich ${f0(w)} Taler`:""}.`,0,"",carInfo(m));c.news.push({fail:id});carFill()}else if(m.frist&&S.t>c.act[id].t+m.frist){delete c.act[id];c.shelf.push(id);say(`Zu spät für „${m.ti}“. Die Aufgabe liegt jetzt in der Mappe im Rathaus von ${T[HOME][0]}, ohne Nachteil.`);karte(0,"Zeit abgelaufen",`${m.ti}. Liegt jetzt in der Mappe im Rathaus von ${T[HOME][0]}, ohne Nachteil.`,0,"",carInfo(m));c.news.push({late:id});carFill()}else if(progress&&!m.choice)progress(id,goals)}return out}
 // Entscheidung: die gewählte Folgeaufgabe beginnt sofort, die andere fällt weg
 function carChoose(id,k){const c=S.car,m=CARM[id],ch=m?.choice?.[k];if(!c||!ch||!c.act[id])return false;delete c.act[id];c.done[id]=carDay();for(const[,to]of m.choice)if(to!==ch[1])c.done[to]=-carDay();carBegin(ch[1]);say(`Entschieden: ${ch[0]}.`);carFill();return true}
 // Später: angeboten oder laufend in die Mappe des Stadtschreibers im Rathaus der Heimatstadt, dann rückt die nächste nach
@@ -774,7 +776,7 @@ function taleCircle(id,r){
 const taleLohn=m=>m.reward?lohn(m.reward):0;
 function taleFinish(id,r){
  const m=TALES[id],b=taleBook();
- const gain=taleLohn(m);karte(1,"Geschichte geschafft",TALE_TEXT[id][0],gain||0,"Geschichten");
+ const gain=taleLohn(m);karte(1,"Geschichte geschafft",TALE_TEXT[id][0],gain||0,"Geschichten",TALE_TEXT[id][1]);
  if(m.rep)fame(...m.rep);
  if(m.all)T.forEach((_,t)=>fame(t,m.all));
  if(id==="S04"||id==="S14"){
@@ -798,7 +800,7 @@ function taleAdvance(id,r){
 function taleFail(id,reason){
  const b=taleBook();delete b.runs[id];b.past.unshift(id+" · "+reason);
  say(TALE_TEXT[id][0]+": "+reason+". Neuer Versuch im Geschichtenbuch möglich.");
- karte(0,reason==="Frist verpasst"?"Zeit abgelaufen":reason,TALE_TEXT[id][0]+". Neuer Versuch im Geschichtenbuch möglich.")
+ karte(0,reason==="Frist verpasst"?"Zeit abgelaufen":reason,TALE_TEXT[id][0]+". Neuer Versuch im Geschichtenbuch möglich.",0,"",TALE_TEXT[id][1])
 }
 function taleDay(){
  if(!S.car)return;

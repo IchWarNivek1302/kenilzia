@@ -567,7 +567,7 @@ function elderDay(){const e=S.elder;if(e.me)ev("eldertag");if(!S.nests.length)ev
 const TIPCOST=[60,120];
 function buyTip(t,k){if(!atTown(t))return"Gerüchte hörst du nur vor Ort: mit einem Schiff im Hafen oder einem Kontor in der Stadt.";if(S.gold<TIPCOST[k])return"Dafür fehlt das Geld.";if((S.tipT[t]||0)>S.t)return`Hier weiß gerade keiner etwas Neues. Frag ab dem ${dstr(S.tipT[t])} wieder.`;
  if(k===0){let l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l));if(!l){drift(false,!!S.car?.act.L44&&(S.car.c.tipp0||0)<=(S.car.act.L44.b.tipp0||0));l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l))}if(!l)return"Keiner hat etwas treiben sehen.";
-  postGold("Hinweise",-(TIPCOST[0]));S.tipT[t]=S.t+7;ev("tipp0",t);l.tip=tipAt(l.x,l.y);return`Ein alter Fischer flüstert: „Bei ${T[nearest([l.x,l.y])][0]} treibt etwas in der Nähe der Küste.“ Auf der Karte ist die Gegend markiert.`}
+  postGold("Hinweise",-(TIPCOST[0]));S.tipT[t]=S.t+7;ev("tipp0",t);l.tip=l.quest?tipAt(l.x,l.y):tipGeruecht(l.x,l.y);const bei=o=>T[nearest([o.x,o.y])][0];return l.tip.b?`Ein alter Fischer flüstert: „Da treibt etwas, entweder bei ${bei(l.tip)} oder bei ${bei(l.tip.b)}. Mehr weiß ich nicht.“ Beide Gegenden sind auf der Karte markiert, nur in einer liegt etwas.`:`Ein alter Fischer flüstert: „Irgendwo bei ${bei(l.tip)} treibt etwas.“ Auf der Karte ist die Gegend markiert.`}
  const n=S.nests.find(n=>!n.found&&!S.tipNest.includes(n.id));if(!n)return"Von Verstecken weiß hier keiner etwas Neues.";
  postGold("Hinweise",-(TIPCOST[1]));S.tipT[t]=S.t+7;ev("tipp1",t);S.tipNest.push(n.id);return`Ein Matrose mit einer Narbe raunt: „${n.name} liegt irgendwo bei ${T[n.hint.t][0]}.“ Auf der Karte ist die Gegend markiert.`}
 // Griff in die Stadtkasse, höchstens einmal im Monat
@@ -810,16 +810,20 @@ function deliver(j,x){if(j.bulk)return deliverTogether(j,x.at,x);if(j.type!=="li
 /* Karten am Rand (S.abh, Anzeige in glockui.js): geschafft (ok 1, der Lohn g wartet aufs Abholen) oder geplatzt (ok 0).
    Verloren geht nichts: Reicht das Geld am Zahltag nicht oder liegt ein Lohn LOHNT Tage, kommt er von allein in die Kasse. */
 const LOHNT=30,LOHNMAX=12;
-function karte(ok,ti,tx,g=0,b="Aufträge"){const A=S.abh??=[];A.push({id:S.nid++,ok:ok?1:0,ti,tx,g:Math.round(g),b,d:Math.floor(S.t)});
+function karte(ok,ti,tx,g=0,b="Aufträge",x=""){const A=S.abh??=[];A.push({id:S.nid++,ok:ok?1:0,ti,tx,g:Math.round(g),b,d:Math.floor(S.t),...(x?{x}:{})});
  const w=A.filter(o=>!o.ok);if(w.length>4)karteWeg(w[0].id);const v=S.abh.filter(o=>o.ok);if(v.length>LOHNMAX)lohnHolen(v[0].id)}
+// Worum es ging (Antippen des Textes auf der Karte): je Zeile ein Absatz
+function jobInfo(j,ok){const z=dest(j)>=0?T[dest(j)][0]:"",was=j.type==="lief"?`Liefere ${j.n} ${G[j.g][0]} im Rathaus von ${z} ab.`:j.type==="brief"?`Bring einen Brief nach ${z}.`:j.type==="gast"?`Bring Reisende nach ${z}.`:j.type==="jagd"?`Finde und besiege ${j.name}.`:`Finde das Versteck ${j.name} und heb es aus.`;
+ return[`Vom Rathaus in ${T[j.t][0]}${j.eil?", eilig":""}:`,was,`Frist war der ${dstr(j.due)}.`,ok?`Dazu gab es Ansehen in ${T[j.t][0]}${z&&dest(j)!==j.t?" und "+z:""}.`:""].filter(Boolean).join("\n")}
+const bitInfo=b=>[`${b.jz?"Aufgabe der Jahreszeit":`${b.who} in ${T[b.t][0]}`}:`,`„${b.tx}“`,"Gefordert: "+b.go.map(o=>o.l).join(", ")+".","Lohn: "+bitPayText(b)+"."].join("\n");
 const karteWeg=id=>{const n=S.abh?.length||0;S.abh=(S.abh||[]).filter(o=>o.id!==+id||o.g);return S.abh.length<n};
 // Lohn abholen: eine Karte oder "all", gibt die Taler zurück
 function lohnHolen(id){const L=(S.abh||[]).filter(o=>o.ok&&(id==="all"||o.id===+id));if(!L.length)return 0;S.abh=S.abh.filter(o=>!L.includes(o));for(const o of L)if(o.g)postGold(o.b,o.g);return sum(L.map(o=>o.g))}
 const lohnOffen=()=>sum((S.abh||[]).map(o=>o.g));
 function lohnTag(day){for(const o of[...S.abh||[]])if(day-o.d>=LOHNT)o.ok?lohnHolen(o.id):karteWeg(o.id)}
 // Mit einem Schiff gehen auch die Briefe und Gäste an Bord verloren
-function jobsWeg(s){for(const j of S.jobs.filter(j=>j.ship===s.id)){const x=`${jobText(j)}. Die ${s.name} ist nicht mehr da.`;say("Auftrag geplatzt: "+x);karte(0,"Auftrag geplatzt",x)}S.jobs=S.jobs.filter(j=>j.ship!==s.id)}
-function done(j){S.jobs=S.jobs.filter(x=>x!==j);ev("auftrag",j.t);if(j.t===S.hanse||j.hanse)ev("auftrag.hanse");if(j.car)ev("auftrag."+j.car,j.t);ev("auftrag."+j.type,j.t);if(j.type==="brief"||j.type==="gast")ev("auftrag.post",j.t);if(j.type==="nest"||j.type==="jagd"||j.eil||j.pay>=2000)award("für einen schweren Auftrag");karte(1,"Auftrag erfüllt",jobText(j),+j.pay);S.turn+=j.pay;fame(j.t,6);merit(j.t,5);S.jobsDone[j.t]=(S.jobsDone[j.t]||0)+1;if(dest(j)>=0&&dest(j)!==j.t)fame(dest(j),4);say(`Auftrag erfüllt: ${jobText(j)}. Lohn ${j.pay} Taler.`)}
+function jobsWeg(s){for(const j of S.jobs.filter(j=>j.ship===s.id)){const x=`${jobText(j)}. Die ${s.name} ist nicht mehr da.`;say("Auftrag geplatzt: "+x);karte(0,"Auftrag geplatzt",x,0,"",jobInfo(j))}S.jobs=S.jobs.filter(j=>j.ship!==s.id)}
+function done(j){S.jobs=S.jobs.filter(x=>x!==j);ev("auftrag",j.t);if(j.t===S.hanse||j.hanse)ev("auftrag.hanse");if(j.car)ev("auftrag."+j.car,j.t);ev("auftrag."+j.type,j.t);if(j.type==="brief"||j.type==="gast")ev("auftrag.post",j.t);if(j.type==="nest"||j.type==="jagd"||j.eil||j.pay>=2000)award("für einen schweren Auftrag");karte(1,"Auftrag erfüllt",jobText(j),+j.pay,"Aufträge",jobInfo(j,1));S.turn+=j.pay;fame(j.t,6);merit(j.t,5);S.jobsDone[j.t]=(S.jobsDone[j.t]||0)+1;if(dest(j)>=0&&dest(j)!==j.t)fame(dest(j),4);say(`Auftrag erfüllt: ${jobText(j)}. Lohn ${j.pay} Taler.`)}
 function donate(t,x){
  if(!Number.isSafeInteger(x)||x<=0||S.gold<x)return false;
  const gain=civicGain(t,giftPoints(t,x));if(gain>0)S.civic[t].next=S.t+90;
@@ -1181,8 +1185,21 @@ function lootScale(l){const v=lootWorth();if(!v)return l;const want=v*(l.rich?1.
  return{...l,g,n:Math.max(1,Math.round(want/G[g][1]))}}
 // Fundgebiet: nicht am Kartenrand (KRAND) und höchstens KWEIT vom nächsten Hafen, sonst liegt alles draußen im Atlantik
 const KRAND=170,KWEIT=420,hafenWeit=(x,y)=>Math.min(...PORT.map(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y))),imRand=(x,y,r=KRAND)=>x>=r&&y>=r&&x<=W-r&&y<=H-r,lootOk=(x,y)=>imRand(x,y)&&hafenWeit(x,y)<=KWEIT;
-// Mitte des Suchkreises (170 weit): der Fund liegt irgendwo darin, nicht in der Mitte
-const TIPR=135,tipAt=(x,y)=>{const a=R()*6.283,d=Math.sqrt(R())*TIPR;return{x:x+Math.cos(a)*d,y:y+Math.sin(a)*d}};
+/* Suchgebiete auf der Karte (l.tip): {x,y Mitte, r Größe, f Form (0 Kreis, 1 Pfütze, 2 Wolke), s Samen der Form, b zweite Stelle}.
+   Der Fund liegt irgendwo darin. Bei zwei Stellen liegt nur in einer etwas. Alte Stände ohne r: Kreis mit 170. */
+const TIPR=340,TIPZWEI=260,TIPQ=240,TIPFRIST=170;
+function tipRand(o,w){const r=o.r||170,s=(o.s||0)*6.283;if(!o.f)return r;
+ if(o.f===1)return r*(1+.24*Math.sin(2*w+s)+.14*Math.sin(3*w+s*5)+.07*Math.sin(5*w+s*11));
+ const n=6+Math.floor((o.s||0)*3);return r*(1+.2*Math.sin(2*w+s))*(.84+.26*Math.abs(Math.sin(n*w/2+s*3)))}
+const tipIn=(o,x,y)=>Math.hypot(x-o.x,y-o.y)<=tipRand(o,Math.atan2(y-o.y,x-o.x));
+const tipHat=(tip,x,y)=>tipIn(tip,x,y)||!!tip.b&&tipIn(tip.b,x,y);
+// Ein Gebiet, in dem x,y irgendwo liegt: mehrere Lagen probieren, eine mit viel Wasser nehmen, damit man nicht über Land sucht
+function tipBlob(x,y,r){let best=null,hi=-1;for(let k=0;k<14;k++){const o={r,f:1+Math.floor(R()*2),s:Math.round(R()*1000)/1000},w=R()*6.283,d=Math.sqrt(R())*tipRand(o,w)*.93;o.x=x-Math.cos(w)*d;o.y=y-Math.sin(w)*d;
+  let n=0;for(let i=0;i<24;i++){const v=i*2.4,q=Math.sqrt((i+.5)/24)*tipRand(o,v);if(isFree([o.x+Math.cos(v)*q,o.y+Math.sin(v)*q]))n++}
+  if(n>hi){hi=n;best=o}if(n>=16&&imRand(o.x,o.y,60))return o}return best}
+function tipAt(x,y,r=TIPQ,zwei=false){if(zwei)for(let k=0;k<12;k++){const q=driftSpot(true);if(!q||Math.hypot(q[0]-x,q[1]-y)<TIPZWEI*3)continue;const a=tipBlob(x,y,TIPZWEI),b=tipBlob(q[0],q[1],TIPZWEI);if(tipIn(b,x,y))continue;return R()<.5?{...a,b}:{...b,b:a}}return tipBlob(x,y,r)}
+// Gerücht aus der Schenke: groß, jedes dritte nennt zwei Stellen
+const tipGeruecht=(x,y)=>tipAt(x,y,TIPR,R()<.35);
 // Nachbarhäfen liefern typische Fahrwasser, auch bevor die ersten Händler ablegen.
 let lootLanes;
 function driftSpot(hidden){
@@ -1490,7 +1507,7 @@ function intruder(s,t){const tw=towerStr(t),dmg=Math.round(4+tw/10+R()*6);for(co
  const x=`Die Hafenwache von ${T[t][0]} erkennt die schwarze Flagge der ${s.name}! ${tw?"Die Türme feuern":"Die Wache schießt von der Mole"}: ${dmg} % Schaden. Das Schiff bleibt vor dem Hafen liegen. Hol erst die Flagge ein, dann darfst du einlaufen.`;say(x);return x}
 function renewLoot(){
  // Alte Funde draußen am Kartenrand, die noch keiner gesehen hat, kommen in erreichbares Wasser, das Gerücht zieht mit
- for(const l of S.loot)if(!l.cast&&!l.reimar&&!l.rich&&!lootSeen(l)&&!lootOk(l.x,l.y)&&hafenWeit(l.x,l.y)>200){const q=driftSpot(true);if(q){[l.x,l.y]=q;if(l.tip)l.tip=tipAt(...q)}}
+ for(const l of S.loot)if(!l.cast&&!l.reimar&&!l.rich&&!lootSeen(l)&&!lootOk(l.x,l.y)&&hafenWeit(l.x,l.y)>200){const q=driftSpot(true);if(q){[l.x,l.y]=q;if(l.tip)l.tip=l.quest?tipAt(...q):tipGeruecht(...q)}}
  const expired=S.loot.filter(l=>!l.quest&&l.end<=S.t);
  S.loot=S.loot.filter(l=>!expired.includes(l));
  // Ein abgelaufener Fund darf umziehen, aber auch dabei gilt der globale Cooldown.
@@ -1546,8 +1563,8 @@ function tick(){if(S.storms.length){for(const s of S.ships)if(s.route)umfahren(s
  if(!FAMX)S.offers=S.offers.filter(o=>o.end>S.t&&(o.type!=="jagd"||S.pir.some(p=>p.id===o.pid))&&(o.type!=="nest"||S.nests.some(n=>n.id===o.nid)));
  grandOrder(day);
  if(!FAMX&&R()<.5){const t=Math.floor(R()*T.length);if(S.offers.filter(o=>o.t===t).length<2){const o=newOffer(t);if(o)S.offers.push(o)}}
- for(const j of[...S.jobs])if(j.type==="jagd"&&!S.pir.some(p=>p.id===j.pid)||j.type==="nest"&&!S.nests.some(n=>n.id===j.nid)){S.jobs=S.jobs.filter(x=>x!==j);say(`Auftrag hinfällig: ${jobText(j)}. Das hat schon jemand anderes erledigt.`);karte(0,"Auftrag hinfällig",`${jobText(j)}. Das hat schon jemand anderes erledigt.`)}
-  else if(j.due<S.t){S.jobs=S.jobs.filter(x=>x!==j);fame(j.t,-5);say(`Auftrag verfehlt: ${jobText(j)}. Dein Ansehen in ${T[j.t][0]} leidet.`);karte(0,"Zeit abgelaufen",`${jobText(j)}. Dein Ansehen in ${T[j.t][0]} leidet.`)}
+ for(const j of[...S.jobs])if(j.type==="jagd"&&!S.pir.some(p=>p.id===j.pid)||j.type==="nest"&&!S.nests.some(n=>n.id===j.nid)){S.jobs=S.jobs.filter(x=>x!==j);say(`Auftrag hinfällig: ${jobText(j)}. Das hat schon jemand anderes erledigt.`);karte(0,"Auftrag hinfällig",`${jobText(j)}. Das hat schon jemand anderes erledigt.`,0,"",jobInfo(j))}
+  else if(j.due<S.t){S.jobs=S.jobs.filter(x=>x!==j);fame(j.t,-5);say(`Auftrag verfehlt: ${jobText(j)}. Dein Ansehen in ${T[j.t][0]} leidet.`);karte(0,"Zeit abgelaufen",`${jobText(j)}. Dein Ansehen in ${T[j.t][0]} leidet.`,0,"",jobInfo(j))}
  // Piraten (pirOn) kommen erst ab dem vierten Monat und wenn du Krämer bist. In der Karriere erst ab der Übungsaufgabe in Kapitel 6 (S.car.pir = Starttag)
  const p0=pirOn();
  // Vorher kreuzen schon bis zu drei vorsichtige Piraten: die ersten 30 Tage greifen sie nicht an, danach nur jedes zweite Mal
@@ -1767,15 +1784,15 @@ function bitMake(t){const ok=BIT.map((v,i)=>i).filter(i=>!BIT[i][4]||BIT[i][4](t
 function bitTake(t){const b=S.bit?.off[t];if(!b)return"Hier gibt es gerade keine Bitte.";if(!present(t))return`Bitten nimmst du persönlich an: Leg in ${T[t][0]} an oder eröffne ein Kontor.`;if(S.bit.act.filter(x=>!x.jz).length>=BITMAX)return`Du hilfst schon in ${BITMAX} Städten. Erst eine Bitte erfüllen.`;
  delete S.bit.off[t];b.pay=bitReward(b);b.due=S.t+b.d;S.bit.act.push(b);if(b.on==="loot")bitLoot(t);if(b.on==="brief"||b.on==="gast"){const o=bitFar(t);S.offers.push({id:S.nid++,type:b.on,t,to:o,pay:Math.round(150+Math.hypot(T[o][1]-T[t][1],T[o][2]-T[t][2])/4),due:S.t+b.d,end:S.t+b.d,car:"bitte"})}
  ev("bitte",t);say(`Bitte angenommen in ${T[t][0]}: ${b.ti}.`);return null}
-function bitLoot(t){const[cx,cy]=[T[t][1],T[t][2]];for(let i=0;i<200;i++){const a=R()*6.283,d=40+R()*90,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;const g=pick(T[t][4]);S.loot.push({x,y,g,n:8+Math.floor(R()*10),quest:true,tip:tipAt(x,y)});return}}
+function bitLoot(t){const[cx,cy]=[T[t][1],T[t][2]];for(let i=0;i<200;i++){const a=R()*6.283,d=40+R()*90,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;const g=pick(T[t][4]);S.loot.push({x,y,g,n:8+Math.floor(R()*10),quest:true,tip:tipAt(x,y,TIPFRIST)});return}}
 // Jahreszeit beginnt: die drei Aufgaben dieser Jahreszeit laufen bis zu ihrem Ende
 function jzStart(){const sn=season();let left=1;while(left<130&&[3,3,0,0,0,1,1,1,2,2,2,3][Math.floor((S.t+left+60)/30)%12]===sn)left++;
  S.bit.act=S.bit.act.filter(b=>!b.jz);for(const[s,ti,tx,mk,base,d]of JZ)if(s===sn)S.bit.act.push({id:S.nid++,jz:1,t:-1,ti,who:"Jahreszeit",tx,go:mk(),due:S.t+(d||left),pay:base*(1+S.rank),mer:0,rep:0,joker:ti==="Jahresbilanz"?1:0})}
 // Täglich: erfüllte auszahlen, verpasste streichen, neue Angebote, Jahreszeitwechsel
 function bitDay(){if(!S.bit)return;const B=S.bit;if(B.sn!==season()){B.sn=season();if(S.t>5)jzStart()}
- for(const b of[...B.act]){if(bitMet(b)){B.act=B.act.filter(x=>x!==b);karte(1,b.jz?"Aufgabe der Jahreszeit geschafft":"Bitte erfüllt",`${b.ti}${b.t>=0?` in ${T[b.t][0]}`:""}`,+b.pay);if(b.t>=0){merit(b.t,b.mer);fame(b.t,b.rep);S.jobsDone[b.t]=(S.jobsDone[b.t]||0)+1;if(b.pop)S.pop[b.t]*=1+b.pop}if(b.joker)S.jokers=(S.jokers||0)+b.joker;ev(b.jz?"jahreszeitaufgabe":"bittefertig",b.t);
+ for(const b of[...B.act]){if(bitMet(b)){B.act=B.act.filter(x=>x!==b);karte(1,b.jz?"Aufgabe der Jahreszeit geschafft":"Bitte erfüllt",`${b.ti}${b.t>=0?` in ${T[b.t][0]}`:""}`,+b.pay,"Aufträge",bitInfo(b));if(b.t>=0){merit(b.t,b.mer);fame(b.t,b.rep);S.jobsDone[b.t]=(S.jobsDone[b.t]||0)+1;if(b.pop)S.pop[b.t]*=1+b.pop}if(b.joker)S.jokers=(S.jokers||0)+b.joker;ev(b.jz?"jahreszeitaufgabe":"bittefertig",b.t);
    say(`${b.jz?"Aufgabe der Jahreszeit":"Bitte erfüllt"}: ${b.ti}${b.t>=0?` in ${T[b.t][0]}`:""}. ${bitPayText(b)}.`)}
-  else if(b.due<=S.t){B.act=B.act.filter(x=>x!==b);if(!b.jz){fame(b.t,-2);say(`Die Bitte „${b.ti}“ in ${T[b.t][0]} ist verstrichen. Man ist enttäuscht.`);karte(0,"Zeit abgelaufen",`Die Bitte „${b.ti}“ in ${T[b.t][0]}. Man ist enttäuscht.`)}}}
+  else if(b.due<=S.t){B.act=B.act.filter(x=>x!==b);if(!b.jz){fame(b.t,-2);say(`Die Bitte „${b.ti}“ in ${T[b.t][0]} ist verstrichen. Man ist enttäuscht.`);karte(0,"Zeit abgelaufen",`Die Bitte „${b.ti}“ in ${T[b.t][0]}. Man ist enttäuscht.`,0,"",bitInfo(b))}}}
  for(const t in B.off)if(B.off[t].end<=S.t)delete B.off[t];
  if(S.t>20)T.forEach((_,t)=>{if(!B.off[t]&&!B.act.some(b=>b.t===t)&&(B.nx[t]||0)<=S.t&&R()<.05){const b=bitMake(t);if(b)B.off[t]=b;B.nx[t]=S.t+15}})}
 

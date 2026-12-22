@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-78
+- Karten am Rand: Antippen des Textes klappt auf, worum es ging (`o.x`, aus `jobInfo`, `bitInfo`, `carInfo`). Der Knopf holt weiter mit einem Klick ab.
+- Treibgut-Gerüchte: doppelter Radius (`TIPR` 340), Form Pfütze oder Wolke (`tipRand`), etwa jedes dritte nennt zwei Stellen, nur in einer liegt etwas (`tip.b`, je 260). Aufgaben 240 (`TIPQ`), Bitten mit Frist wie bisher 170 (`TIPFRIST`). Das Gebiet wird so gelegt, dass viel Wasser darin ist (`tipBlob`).
+
 ## 22.12.2026 · kz-77
 - Fehler behoben: Treibgut lag meist draußen am Kartenrand im Atlantik. Es liegt jetzt nur noch mindestens 170 vom Rand und höchstens 420 vom nächsten Hafen (`lootOk`, `driftSpot`). Erst wird ein Hafen ausgelost, dann ein ruhiger Fleck in seiner Nähe, darum verteilt es sich über Nord- und Ostsee. Ungesehene alte Funde am Rand ziehen samt Gerücht um (`renewLoot`). Neue Piratenverstecke und Schätze bleiben ebenfalls vom Rand weg.
 - Suchkreis: Der Fund liegt zufällig irgendwo im Kreis (`tipAt`), vorher bei Aufgaben fast genau in der Mitte.

@@ -358,10 +358,10 @@ fresh();{
  fresh();S.car=null;S.loot=[];const L=[];for(let i=0;i<150;i++){const q=driftSpot(i%5>0);assert(q&&lootOk(...q)&&isFree(q),"Fund im Fundgebiet");L.push(q)}
  const ost=L.filter(q=>q[0]>1200).length;assert(ost>45&&ost<125,"Nord- und Ostsee: "+ost);assert(new Set(L.map(q=>q.map(v=>v/200|0).join())).size>20,"verschiedene Gegenden");
  for(const q of L.slice(0,25))assert(find(PORT[HOME],nearFree(q),xy(PORT[HOME]),q)?.len>0,"dorthin führt ein Weg");
- let mitte=0,weit=0;for(let i=0;i<400;i++){const p=tipAt(1000,1000),d=Math.hypot(p.x-1000,p.y-1000);assert(d<=170-30,"immer im Kreis");if(d<45)mitte++;if(d>90)weit++}assert(mitte<90&&weit>160,"nicht in der Mitte: "+mitte+"/"+weit);
+ let mitte=0,weit=0,zwei=0;const F=new Set();for(let i=0;i<400;i++){const q=L[i%L.length],p=tipGeruecht(...q);assert(tipHat(p,...q),"immer im Gebiet");F.add(p.f);if(p.b){zwei++;assert(tipIn(p,...q)!==tipIn(p.b,...q),"nur in einer Stelle");continue}const d=Math.hypot(p.x-q[0],p.y-q[1]);assert(p.r===340);if(d<90)mitte++;if(d>180)weit++}assert(mitte<weit&&zwei>70&&zwei<220&&F.size===2,"nicht in der Mitte: "+mitte+"/"+weit+"/"+zwei);assert(tipIn({x:0,y:0},169,0)&&!tipIn({x:0,y:0},171,0),"alter Kreis");
  // Alter Fund am Rand zieht um, das Gerücht mit; gesehene bleiben liegen
  S.loot=[{x:170,y:110,g:14,n:20,annual:true,end:S.t+300,tip:{x:200,y:100}},{x:150,y:130,g:14,n:3,annual:true,end:S.t+300,lastSeen:S.t}];renewLoot();const[a,b]=S.loot;
- assert(lootOk(a.x,a.y)&&Math.hypot(a.tip.x-a.x,a.tip.y-a.y)<=135&&a.n===20&&b.x===150);
+ assert(lootOk(a.x,a.y)&&tipHat(a.tip,a.x,a.y)&&a.n===20&&b.x===150);
  S.nests=[];for(let i=0;i<4;i++)newNest();assert(S.nests.length&&S.nests.every(n=>imRand(n.x,n.y)));
 }
 ok("Treibgut liegt erreichbar und nicht in der Mitte des Suchkreises");
@@ -904,7 +904,7 @@ ok("Verborgene Geschichten, Fortschritt, Einmalzahlung und Reiseplanung");
 new Function("assert",src+`
  // Karten: geschafft wartet aufs Abholen, geplatzt nennt den Grund, nichts geht verloren
  fresh();S.car=null;S.pir=[];S.nests=[];S.offers=[];const s=S.ships[0],auf=(o={})=>{const j={id:S.nid++,type:"lief",t:0,to:5,g:13,n:10,pay:800,due:S.t+50,...o};S.jobs.push(j);return j};
- let j=auf();const g0=S.gold,w0=worth();done(j);assert(S.gold===g0&&S.abh.length===1&&S.abh[0].ok&&S.abh[0].g===800&&worth()===w0+800,"Lohn wartet, zählt aber zum Vermögen");
+ let j=auf();const g0=S.gold,w0=worth();done(j);assert(/Rathaus in/.test(S.abh[0].x)&&S.gold===g0&&S.abh.length===1&&S.abh[0].ok&&S.abh[0].g===800&&worth()===w0+800,"Lohn wartet, zählt aber zum Vermögen");
  assert.equal(runCmd("karteWeg",[S.abh[0].id]),false,"Karte mit Lohn lässt sich nicht wegklicken");
  assert.equal(runCmd("lohnHolen",[S.abh[0].id]),800);assert(S.gold===g0+800&&!S.abh.length&&runCmd("lohnHolen",["all"])===0,"nur einmal");
  auf({due:S.t-1});const r0=S.rep[0];advance(1);assert(!S.jobs.length&&S.rep[0]<r0&&S.abh.some(o=>!o.ok&&o.ti==="Zeit abgelaufen"),"Frist verpasst");
