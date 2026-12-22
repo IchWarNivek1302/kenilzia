@@ -62,6 +62,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.obau)return cmd("ownBau",[t,d.obau],e=>{toast(e||S.log[0][1]);if(!e)sfx("build",.5);save();draw(true)});
  if(d.otax!=null)return cmd("ownTax",[t,+d.otax],()=>{save();draw(true)});
  if(d.omore!=null)return cmd("ownMore",[t,+d.omore],e=>{toast(e||S.log[0][1]);save();draw(true)});
+ if(d.oq!=null)return cmd("ownQuestSet",[+d.oq],()=>{toast(+d.oq?"Vorhaben angenommen. Die Bauorte stehen jetzt auf der Karte.":"Vorhaben abgelegt.");dirty=true;save();draw(true)});
  if(d.osee!=null){const s=SITES[+d.osee];if(cityOn>=0)leaveTown();shut();V.z=Math.max(V.z,.7);centre({x:s.x,y:s.y});dirty=true;return}
  if(d.rgo!=null){cur=+d.rgo;mode="ship";tab="route";return draw(true)}
  if(d.rtip!=null){const p=routeTips(s)[+d.rtip];if(p)draft[s.id]=tipStops(p);return draw(true)}
@@ -88,7 +89,10 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.xback!=null&&xcur())cmd("expHeim",[xruns().indexOf(xcur())],ok=>ok&&toast("Die Expedition kehrt um."));
  const built=w=>{if(w)toast(w);else{sfx("build");toast(S.log[0][1])}save();draw(true)};
  if(d.xsell!=null)cmd("xSellRare",[],g=>{if(g){sfx("coin");toast(`Raritäten verkauft für ${f(g)} Taler.`)}});
- if(d.xpost!=null)cmd("xPost",[+d.xpost],built);
+ if(d.xpost!=null)cmd("xPost",[+d.xpost],built);if(d.xguard!=null)cmd("xGuard",[+d.xguard],built);
+ if(d.xskip!=null&&xcur())cmd("xSkip",[xruns().indexOf(xcur())],ok=>{if(ok)toast("Der nächste Halt wird ausgelassen.");save();draw(true)});
+ if(d.xsup!=null)cmd("xSupply",[XP.ships,XP.stops,XP.mode],x=>{toast(x);sfx("coin");save();draw(true)});
+ if(d.xagain!=null){const l=S.exp.log[+d.xagain];if(l?.plan){XP.stops=JSON.parse(JSON.stringify(l.plan)).map(s=>s.p!=null?{p:s.p,buy:s.buy||[]}:{at:s.at});XP.mode=l.mode||0;toast("Ziele übernommen. Jetzt Schiffe wählen.")}}
  if(d.yu!=null)cmd("yardUp",[+d.yu],built);
  if(d.houseSale!=null)cmd("sellHouse",[t,+d.houseSale]);
  if(d.growbiz!=null)cmd("improveBiz",[t,+d.growbiz],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(bizUpgradeBlock(t,S.lots[t][+d.growbiz]))});

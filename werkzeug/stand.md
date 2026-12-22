@@ -1,6 +1,16 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-41
+- Expeditionen gründlich geprüft (Rechenläufe mit je 15 bis 25 Fahrten, 5 Schiffe, Kapitän mit 3 Sternen). Gefunden und behoben:
+  - Jenua, Lagunenstadt und Iskandar waren praktisch unerreichbar: Die Schätzung nahm die Luftlinie über Land (Jenua 111 statt etwa 420 Tage), der Proviant reichte nie, jede Fahrt drehte um. Orte auf der Karte rechnen jetzt mit dem echten Seeweg (`xleg`), Bedarf mit Reserve (`want`), Verlustrisiko mit Gefechten (`fights`).
+  - Lohn (`xfar`: Verkauf, Einkauf, Raritäten, Prämie) zählt nach Seeweg statt Luftlinie. Nahe Ziele zahlen etwas mehr.
+  - Aufträge nannten Orte, die man nicht ansteuern konnte (x3, M1, M3, M5): Sie kommen bei Annahme auf die Karte (`xchart`), goldener Ring für Ziele (`xgoals`). Ebenso Schatzkarten.
+  - Wasserfassen an einem neuen Ort zahlte weder Prämie noch Schatz (`xland`). Ersatzsegel, Holz und Pech galten nur je Schiff statt für die Flotte (`xmend`). Prisen hatten Mannschaft ohne Vorräte. Meisteraufträge M4 und M7 wurden nach vielen Wiederholungen unmöglich. Raritätenpreise fielen für immer. Anzeige des Raritätenwerts war zu hoch. Ohne Bürgermeisteramt kam man nicht mehr an Raritäten und Niederlassungen. Kapitäne gingen mitten auf See in den Ruhestand.
+- Bauorte für eigene Städte stehen nur auf der Karte, solange das Vorhaben angenommen ist (Lage, `S.ownQ`), nach der Gründung sind sie wieder weg (Wunsch).
+- Neu: Knopf „Fehlendes laden“ (`xSupply`), Halt auslassen (`xSkip`), Reise noch einmal planen, Notreparatur auf See, Niederlassung bessert Schiffe aus und schickt Leute, Wache gegen Überfälle (`xGuard`), 7 Ehren (h56 bis h62).
+- Gemessen (Handelsreise, Gewinn): Ulisbo 21.000 in 190 Tagen, Kabeljaukap 67.000 in 275, Goldküste 205.000 in 550, Iskandar 205.000 in 615, Kalikut mit Zeilan 690.000 in 770.
+- Ideen, noch nicht gebaut: Entscheidungen unterwegs (Korsaren angreifen oder ausweichen, bei Fieber ankern), Kurs unterwegs ändern, Aufträge der Orte in Übersee, Niederlassungen ausbauen, Geschichten mit Expedition.
 ## 22.12.2026 · kz-40
 - Eigene Städte (`js/eigen.js`, ohne DOM): 19 feste Bauorte `SITES` an den Küsten, jeder mit eigenen Waren, Vor- und Nachteil. Voraussetzung `ownNeed`: Rang Ratsältester, 120 Tage im Amt als Bürgermeister (`S.mayDays`), Ansehen 50 in der Hauptstadt, Gründungsbrief 60.000 (zweite 120.000, dritte 200.000), 2 Meisterbriefe, Ladung `OWNLOAD` an Bord. Höchstens drei, die nächste erst, wenn die letzte eine Stadt ist.
 - Aufbau als Mega-Quest in fünf Schritten (`OSTAGE`, `ownGoals`): Bauwerke `BAUTEN`, Stiftungen, Türme, Einwohner, Versorgung. Lohn Taler, Meisterbriefe, Ansehen. Einwohner `ownGrow` begrenzt durch Wohnraum und Arbeit (`ownRoom`). Steuern `OTAX` erst mit Rathaus, Gehalt je Stufe. Amt für immer.

@@ -1294,7 +1294,7 @@ new Function("assert",src+`
  SITES.forEach((x,i)=>{assert(free[x.p],x.n+" ohne Wasser");assert(isLand(x.x,x.y),x.n+" nicht an Land");assert(T.every(t=>Math.hypot(t[1]-x.x,t[2]-x.y)>90),x.n+" zu nah");
   assert(find(x.p,PORT[10],xy(x.p),xy(PORT[10])).len>0);assert(!x.make.some(g=>x.need.includes(g)||x.opt.includes(g)));assert(SITES.every((y,j)=>i===j||Math.hypot(y.x-x.x,y.y-x.y)>100),x.n+" zu nah an anderem Bauort")});
  const s=S.ships[0];s.cap=500;s.crew=20;const lay=i=>{s.at=-1;s.w=null;s.to=-1;s.anchor=xy(SITES[i].p);s.hold.fill(0);for(const[g,n]of OWNLOAD)s.hold[g]=n};
- lay(1);s.hold[0]=0;assert(/Getreide/.test(ownWhy(1,s.id)));lay(1);assert.equal(ownFound(1,s.id,"Neu<b>stadt"),"");
+ lay(1);s.hold[0]=0;assert(/Getreide/.test(ownWhy(1,s.id)));lay(1);assert(!ownSeek()&&ownQuestSet(1)&&ownSeek());assert.equal(ownFound(1,s.id,"Neu<b>stadt"),"");assert(!ownSeek(),"Bauorte verschwinden nach der Gründung");
  const t=T0;assert.equal(T.length,25);assert.equal(T[t][0],"Neubstadt");assert(mayor(t)&&S.kon[t]&&s.at===t&&!siteFree(1));assert(way(10,t).len>0&&way(t,10).len>0);
  assert(cityPlan(t).objs.some(o=>/^Bauplatz: Rathaus/.test(o.name)));assert(ownBauWhy(t,"rathaus"));
  const k=S.kon[t];k.cap=5000;const fill=()=>{k.hold[1]=600;k.hold[10]=600;k.paid[1]=k.paid[10]=100;S.stock[t]=G.map((_,g)=>baseT(t,g));S.gold=5e6};
@@ -1311,3 +1311,18 @@ new Function("assert",src+`
  fresh(10);assert.equal(T.length,T0);
 `)(assert);
 ok("Eigene Städte: Bauorte, Voraussetzungen, Gründung, Bauwerke, Stufen, Steuern, Speichern, zwei Familien");
+// Expeditionen: echter Seeweg in der Schätzung, Mittelmeer erreichbar, Proviant laden, Ziele auf der Karte, Halt auslassen, Wache
+new Function("assert",src+`
+ fresh(10);S.logbook=true;S.mayor=[10];S.gold=1e6;S.t=400;const a=newShip(4,22,100,"cap"),b=newShip(4,22,100,"cap");for(const s of[a,b]){s.crew=KINDS[s.k][5]+3;s.hp=100;S.ships.push(s)}const c=newCap(22);c.sk=[2,3,3,3,1,2];S.caps.push(c);c.ship=a.id;
+ const st=[{p:29,buy:[]}];const blind=xrisk(st,[a,b],0);assert(!blind.sure);xchart(29);const e=xrisk(st,[a,b],0);assert(e.sure&&e.days>300,"Jenua liegt um Spanien herum: "+e.days);assert(xfar(29)>4000&&xsellF(29)>xsellF(9),"Lohn nach Seeweg");
+ S.kon[22]=newKontor(22);S.kon[22].hold[1]=20;S.kon[22].paid[1]=60;S.stock[22]=S.stock[22].map(()=>2000);assert(/Alles an Bord/.test(xSupply([a.id,b.id],st,0)));const h=xrisk(st,[a,b],0);for(const k in h.need)assert(h.have[k]>=h.need[k],k);assert(h.sup>=h.want);assert(S.kon[22].hold[1]<20,"erst aus dem Kontor");
+ S.jobs.push({ship:a.id,type:"gast",to:3});assert(/Auftrag an Bord/.test(xWhy([a.id],st,0,0)));S.jobs=[];
+ S.exp.treasure=9;xchart(9);assert(xgoals().some(x=>x[0]===9));assert.equal(xStart([a.id,b.id],[{p:9,buy:[]},...st],0,5000),"");const r=xruns()[0];assert(xSkip(0)&&r.si===1&&r.path.length>1);const near=r.pos.slice();xland(r,9);assert(r.found.includes(9)&&S.exp.treasure===null&&r.cash>8000,"Landung zahlt Prämie und Schatz");
+ assert(CMD.expHeim(0));assert(!CMD.expHeim(0),"nur einmal umkehren");let d=0;while(xruns()[0]&&d++<2000){S.t++;xDay()}assert(!xruns()[0]&&S.exp.log[0].plan.length===2);
+ // Raritäten: Anzeige stimmt mit dem Verkauf überein, Preise erholen sich
+ S.exp.rare={Diamanten:20};const s0=xrareSum();assert.equal(xSellRare(),s0);assert(s0<20*5200);const rs=S.exp.rs.Diamanten;for(let i=0;i<100;i++)xPostDay();assert(S.exp.rs.Diamanten<rs*.6);
+ S.exp.visited.push(12);S.gold=1e6;assert.equal(xPost(12),"");assert.equal(xGuard(12),"");assert(S.exp.posts[12].g&&xGuard(12));
+ // Alle Aufträge mit Ziel in Übersee: Ort ist nach der Annahme ansteuerbar
+ S.gold=2e7;S.rank=9;S.hanse=22;for(const id of["M1","M3","M5"]){S.ma.act=[];S.exp.known=[9];assert.equal(maTake(id),"");assert(S.exp.known.includes(S.ma.act[0].p),id);maGoals(S.ma.act[0])}
+`)(assert);
+ok("Expeditionen: echter Seeweg, Mittelmeer erreichbar, Proviant laden, Ziele auf der Karte, Wache, Preise erholen sich");

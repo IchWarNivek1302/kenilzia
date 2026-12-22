@@ -54,6 +54,9 @@ function ownInit(){S.own??=[];S.mayDays??=0;ownSync();ownPad();for(const f of S.
 
 /* Gründen: erst als Bürgermeister bewähren, dann mit Brief, Geld und voller Ladung an einen Bauort segeln */
 const ownFee=()=>OWNFEE[ownMine().length]??1e12,ownOpen=()=>S.rank>=5||!!S.own?.length;
+// Vorhaben annehmen oder ablegen (S.ownQ): Nur solange es läuft, zeigt die Karte die Bauorte
+const ownSeek=()=>!!S.ownQ&&ownOpen();
+function ownQuestSet(on){if(on&&(!ownOpen()||ownMine().length>=OWNFEE.length))return false;S.ownQ=on?1:0;return true}
 function ownNeed(){const m=ownMine(),n=m.length,h=S.hanse;return[[`Rang ${RANKS[6][0]}`,S.rank>=6],[`${OWNDAYS} Tage als Bürgermeister im Amt (${Math.min(OWNDAYS,S.mayDays||0)})`,(S.mayDays||0)>=OWNDAYS],[`Ansehen in ${T[h][0]} ${Math.floor(S.rep[h])} von 50`,S.rep[h]>=50],
  ...(n?[[`Deine letzte Gründung ist mindestens eine Stadt`,own(m[n-1]).st>=3]]:[]),[n>=OWNFEE.length?"Mehr als drei eigene Städte erlaubt der Bund nicht":`Gründungsbrief: ${f0(ownFee())} Taler`,S.gold>=ownFee()],[`${OWNBRIEF} Meisterbriefe (${S.jokers||0})`,(S.jokers||0)>=OWNBRIEF]]}
 const siteDist=(s,i)=>{if(!s||s.at>=0||s.away)return 1e9;const[x,y]=here(s),[a,b]=xy(SITES[i].p);return Math.hypot(x-a,y-b)};
@@ -64,7 +67,7 @@ function ownWhy(i,id){const s=ownLead(S.ships.find(x=>x.id===id));if(!SITES[i])r
 function ownName(n,i){n=String(n||"").replace(/[<>&"'`\\]/g,"").replace(/\s+/g," ").trim().slice(0,16);return n.length<2||T.some(t=>t[0]===n)?SITES[i].n:n}
 function ownFound(i,id,name){const w=ownWhy(i,id);if(w)return w;const s=ownLead(S.ships.find(x=>x.id===id)),S0=SITES[i];postGold("Stadtgründung",-ownFee());const fee=OWNFEE[ownMine().length];S.jokers-=OWNBRIEF;
  for(const[g,q]of OWNLOAD){let n=q;for(const m of members(s)){const k=Math.min(n,m.hold[g]);if(k){m.paid[g]*=1-k/m.hold[g];m.hold[g]-=k;n-=k}}}
- S.own.push({s:i,n:ownName(name,i),f:S.fi||0,st:0,b:[],w:[],tax:2,inv:fee,t0:Math.floor(S.t)});ownInit();const t=T.length-1;
+ S.own.push({s:i,n:ownName(name,i),f:S.fi||0,st:0,b:[],w:[],tax:2,inv:fee,t0:Math.floor(S.t)});S.ownQ=0;ownInit();const t=T.length-1;
  S.pop[t]=200;S.rep[t]=60;S.sail[t]=4;S.kon[t]=newKontor(t);S.mayor.push(t);S.stock[t]=G.map((_,g)=>natural(t,g));S.kon[t].hold[1]=30;S.kon[t].hold[10]=30;S.been.push(t);S.ylv[t]=1;if(!S.yard[t].length)stockYard(t);
  for(const m of members(s))Object.assign(m,{at:t,from:t,to:t,w:null,anchor:null,dist:0});see(t);ev("gruendung",t);fame(HOME,3);
  finMsg(`${T[t][0]} ist gegründet! 200 Siedler stellen die ersten Zelte auf. Du bist Bürgermeister, solange die Stadt steht. Bau als Erstes Marktplatz und Schenke und bring Getreide, Holz und Ziegel.`);return""}

@@ -87,7 +87,7 @@ const CMD={
  verfolgen(sid,k,fid){const s=byId(sid),o=k==="p"?S.pir.find(p=>p.id===fid):S.riv.find(r=>r.id===fid);if(!s||!o)return false;chase(s,k,o);return true},
  // Expedition: Schiffe, Halte, Art und Kasse
  expedition(ships,stops,mode,purse){return xStart(ships,stops,mode,purse)},
- expHeim(i){const x=xruns()[i]??xcur();if(!x)return false;xBack(x);xlog(x,"Befehl aus der Heimat: umkehren.");return true},
+ expHeim(i){const x=xruns()[i]??xcur();if(!x||x.home)return false;xlog(x,"Befehl aus der Heimat: umkehren.");xBack(x);return true},
  flotte(ids,dest){return fleetOrder(ids,dest)},
  // Kapitäne: c ist die Kapitäns-id
  kapHeuern(cid,t,id){const c=S.tav.find(x=>x.id===+cid),v=id!=null?byId(id):null;return!!(c&&hireCap(c,v))},
@@ -110,8 +110,8 @@ const CMD={
  brief(i){if(S.letters?.[i])delete S.letters[i].hidden;return true},
  auftragZeigen(id){const j=S.jobs.find(o=>o.id===+id);if(j)delete j.hiddenQuest;return true},
  // Regeln, die schon nur einfache Werte nehmen (Stadt, Nummer, Menge)
- ownFound,ownBau,ownTax,ownMore,vtTake,linieDo,stowDo,maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,
- xPost,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,found,buildTower,requestWall,feast,forge,paySuit,bribeJudge,
+ ownFound,ownQuestSet,ownBau,ownTax,ownMore,vtTake,linieDo,stowDo,maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,
+ xPost,xGuard,xSkip,xSupply,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,found,buildTower,requestWall,feast,forge,paySuit,bribeJudge,
  lend,seize,defer,buildHouse,drink,buyTip,askLookouts,runElder,hireInf,buyShip,sponsorArc,arcAction,letterAction,donate,borrow,repay,
  carDark,carShelve,quickVoyage,carAcceptAll,give,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
  warStart,warPeace,wed,handOver,gift,allyHouse,makePeace,vote,swapAgenda,shadyNo,shadyTake,
