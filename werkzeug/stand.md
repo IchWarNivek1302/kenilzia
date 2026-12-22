@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-68
+- Routen: Was aus den Städten davor an Bord ist, steht an jedem Halt ganz oben („An Bord aus Lübeck“), auch unter „Eingestellt“. Der Filter „An Bord“ entfällt.
+- Mengen und Preise stehen gerade untereinander. Statt des Pfeils ein Griff zum Ziehen, nur wenn an einem Halt mehrere Waren geladen werden (Reihenfolge bei knappem Platz).
+
 ## 22.12.2026 · kz-67
 - Handelsrouten neu: Jeder Halt zeigt alle Waren wie im Markt (Kauf, Verkauf, Gewinn bis zur nächsten Stadt). Ein Knopf je Ware schaltet um: Kauf, Verkauf, in Kontor, aus Kontor, nichts. Darunter Menge und Preis mit − und +. Filter „Alle Waren“, „Eingestellt“ (mit Vorrang), „An Bord“. „Alles Übrige an Bord“ hat denselben Knopf.
 - Fester Bestand „bleibt immer“ je Ware im Kontor (Reiter Lager, auch direkt in der Route): Routen und Verwalter lassen ihn liegen.

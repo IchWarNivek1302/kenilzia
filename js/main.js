@@ -176,7 +176,6 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
   if(d.rsw){const[i,g]=d.rsw.split(":").map(Number);rSwitch(D,i,g)}if(d.rub)rUebrig(D[d.rub]);
   if(d.rnu){const[i,j,f,n]=d.rnu.split(":");rStell(D[i],+j,f,+n)}
   if(d.rdup){const i=+d.rdup,x=D[i];D.splice(i+1,0,{...rNeu(x.t,[x]),ab:false});x.zu=true}
-  if(d.rmv){const[i,j]=d.rmv.split(":").map(Number),it=D[i].items;if(j>0)[it[j-1],it[j]]=[it[j],it[j-1]]}
   if(d.rsm){const[i,dir]=d.rsm.split(":").map(Number),k=i+dir;if(k>=0&&k<D.length)[D[i],D[k]]=[D[k],D[i]]}}
  // Route als Vorlage merken: ohne Rückfrage, der Name kommt aus den Städten
  if(d.rsave&&D){const l=rSaved(),st=rKop(D),sig=JSON.stringify(routeStops(st)),alt=l.find(x=>JSON.stringify(routeStops(x.stops))===sig);if(alt)return toast(`Schon gespeichert als „${alt.n}“.`);const n0=st.map(x=>T[x.t][0]).join(" – ").slice(0,40);let n=n0,k=2;while(l.some(x=>x.n===n))n=n0.slice(0,36)+" "+k++;
