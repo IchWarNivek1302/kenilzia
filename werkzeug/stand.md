@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-71
+- Verwalter leichter zu finden: Handelt man im Markt mit dem Kontor, führt „Verwalter einstellen“ direkt hin. Im Verwalter steht jetzt sichtbar, dass Preis und Menge nach dem Tippen auf „Kaufen“ oder „Verkaufen“ erscheinen.
+
 ## 22.12.2026 · kz-70
 - Kontor: Ab 800 px Breite steht der Markt auf Wunsch rechts daneben, bei Verwalter, Lager und Betrieben (eigenes Lesezeichen „Markt“, gemerkt in `kz-duok`). „Kaufen / Verkaufen“ und „Umladen“ öffnen ihn dort ebenfalls daneben, statt das Kontor zu verlassen. Am Handy bleibt es beim Wechsel.
 

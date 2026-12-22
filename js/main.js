@@ -144,6 +144,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.rwied!=null)return rWieder(+d.rwied);
  if(d.act==="rstop")return cmd("routePause",[s.id],r=>{if(r)toast(s.at<0?`Route pausiert. Die ${s.name} läuft noch ${s.to>=0?T[s.to][0]:"ihr Ziel"} an und wartet dort.`:"Route pausiert.");save();draw(true)});
  if(d.act==="rback"){rEdit=-1;rOffen=null;delete draft[s.id];if(s.rplan)cmd("routeSichern",[s.id,null],()=>{save();draw(true)});return draw(true)}
+ if(d.verw){const v=+d.verw;if(cityOn!==v)enterTown(v);open(v,"kontor");SUB.kontor="verw";return draw(true)}
  if(d.rzum){const t=cityOn>=0?cityOn:s.at,x=convLead(s);if(t<0)return;rVon=x.id;if(x.at===t)part=pool(x,t)?.id||"s"+x.id;if(d.rzum==="kontor"&&cityOn!==t)enterTown(t);return open(t,d.rzum)}
  if(d.inf!=null)return cmd("hireInf",[+d.inf],r=>{toast(r==="ok"?`Dein Informant in ${T[+d.inf][0]} meldet ab jetzt jeden Tag.`:r==="fire"?"Der Informant ist entlassen.":r);save();draw(true)});
  if(d.smug)return cmd("schmuggel",[+d.smug],on=>{if(on==null)return;toast(on?"Am Sund bleibt die Laterne aus.":"Am Sund wird wieder ehrlich gezahlt.");save();draw(true)});
