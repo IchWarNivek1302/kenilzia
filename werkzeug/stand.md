@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-48
+- Kapitänskarten zugeklappt immer gleich groß: Name in einer Zeile ganz oben, darunter Bild und Fähigkeiten. Aufgeklappt steht „Lernen“ mit Preis direkt neben den Sternen.
+- Schenke und Unterreiter (auch Kontor) mit den grünen Leder- und hellen Schildern. Erklärung zu den Entermessern hinter dem kleinen i (Schenke und Werft).
+
 ## 22.12.2026 · kz-47
 - Markt-Kopf aufgeräumt: „Stadt betreten“ neben dem Stadtnamen, Kreuz in der Ecke, Einwohner und Ansehen im Markt weg (stehen in der Stadt).
 - Schiff oder Konvoi, Kontor und Umladen immer in einer Zeile, auch bei 360 px. Die Zeile „Laderaum“ ist weg (steht unter dem Schiffsnamen), dafür ist der Rumpf rund doppelt so breit.
