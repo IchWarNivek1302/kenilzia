@@ -2,10 +2,10 @@
 
 **Ab jetzt wird nur noch im Repo `IchWarNivek1302/kenilzia` gearbeitet** (Spiel: https://ichwarnivek1302.github.io/kenilzia/). Das alte Repo `bernsteinkurs` wird nicht mehr gebraucht: nichts mehr dort bauen, nichts mehr von dort holen. Alle Änderungen direkt hier, `VERSION` in `sw.js` als `kz-N` erhöhen, direkt auf `main` pushen.
 
-Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Repo-Zugriff gibt es die kürzere Fassung `UEBERGABE_ANDERE_KI.md`. Danach `CLAUDE.md` lesen (Aufbau und Regeln im Code). Mehrspieler: `werkzeug/mehrspieler.md`. Verlauf: `werkzeug/stand.md`.
+Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Repo-Zugriff gibt es die kürzere Fassung `UEBERGABE_ANDERE_KI.md`. Danach `CLAUDE.md` lesen (Regeln), Einzelheiten je Thema in `werkzeug/technik.md`. Mehrspieler: `werkzeug/mehrspieler.md`. Verlauf: `werkzeug/stand.md`.
 
 **Für ein neues Chatfenster** diesen Satz als erste Nachricht schicken:
-> Wir arbeiten am Browserspiel Kenilzia im Repo IchWarNivek1302/kenilzia (nur dort, bernsteinkurs brauchen wir nicht mehr). Lies zuerst `UEBERGABE.md`, `CLAUDE.md` und `werkzeug/mehrspieler.md` und arbeite genau nach Abschnitt 2 der Übergabe. Sag mir dann kurz, wo wir stehen, und frag, womit wir weitermachen.
+> Wir arbeiten am Browserspiel Kenilzia im Repo IchWarNivek1302/kenilzia (nur dort, bernsteinkurs brauchen wir nicht mehr). Halte dich an `CLAUDE.md` und lies nur, was du für die Aufgabe brauchst. Heute will ich: …
 
 ## 0. Stand 21.12.2026 in Kürze
 - **Mehrspieler läuft übers Internet:** Koop (eine Kasse) und Zwei Familien (eigene Kassen, gemeinsame Welt). Vermittler auf Cloudflare (`werkzeug/cloudflare-worker.js`, fest eingetragen als `MPRELAY` in `js/net.js`), läuft dauerhaft, Spiel-Updates brauchen kein neues Hochladen dorthin.

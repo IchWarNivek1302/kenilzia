@@ -42,7 +42,7 @@ Neu in Version 2:
 Mit kostenlosem GitHub-Konto braucht Pages ein öffentliches Repository.
 
 ## Weiterbauen
-`claude` im Projektordner starten. `CLAUDE.md` erklärt den Aufbau.
+`claude` im Projektordner starten. `CLAUDE.md` erklärt die Regeln, `werkzeug/technik.md` die Einzelheiten.
 - `npm start`: lokal spielen, zeigt auch die Adresse für das Handy im selben WLAN
 - `npm test`: Spielregeln prüfen
 
