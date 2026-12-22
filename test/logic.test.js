@@ -60,9 +60,9 @@ const run=new Function("assert","ok",src+`
  ok("Großaufträge etwa dreimal im Jahr, eingespielte Routen zahlen mehr")
 }
 {
- // Stadtplan: 30 Bauplätze, nichts übereinander, beim Erweitern bleibt alles stehen; verschieben, tauschen, zurück
+ // Stadtplan: 30 Bauplätze und 12 vor der Mauer, nichts übereinander, beim Erweitern bleibt alles stehen; verschieben, tauschen, zurück
  fresh();const where=P=>JSON.stringify(P.objs.map(o=>[o.key||o.img,o.i,o.j]));
- for(const t of T.keys()){S.wide[t]=0;const P=cityPlan(t),w=where(P);assert.equal(P.lots.length,30);assert.equal(new Set(P.objs.filter(o=>o.mv).map(o=>o.key)).size,P.objs.filter(o=>o.mv).length);
+ for(const t of T.keys()){S.wide[t]=0;const P=cityPlan(t),w=where(P);assert.equal(P.lots.length,LOTSIN+VORST);assert.equal(new Set(P.objs.filter(o=>o.mv).map(o=>o.key)).size,P.objs.filter(o=>o.mv).length);
   for(const x of ["kontor","schenke","bad","pfand","schmiede","rathaus","markt","werft"])assert(P.objs.some(o=>o.go===x),T[t][0]+" ohne "+x);
   for(const o of P.objs)if(o.mv)assert(P.open(o.i,o.j)&&P.g[o.i][o.j].o===o,T[t][0]+" "+o.key);assert(P.out.every(x=>!/undefined/.test(x[2])&&!P.g[x[0]]?.[x[1]]?.o));
   for(const k of [1,2,3]){S.wide[t]=k;const Q=cityPlan(t);assert.equal(where(Q),w);for(const[i,j]of Q.wall)assert(!Q.g[i][j].o,"Mauer frei")}S.wide[t]=0}
@@ -1536,3 +1536,14 @@ new Function("assert",src+`
  const b={ti:"Fastenzeit",go:JZ.find(z=>z[1]==="Fastenzeit")[3]()};assert(jzWie(b).join(" ").includes("Bremen, Köln oder London")&&jzWie(b)[1].includes("Bergen"),"sagt, wo es Fisch gibt")}
 `)(assert);
 ok("Geschichten und Jahreszeit-Aufgaben erklärt")
+new Function("assert",src+`
+{// Mieter brauchen Arbeit, Häuser schließen, Bauplätze vor der Mauer, Werftangebote nie teurer als selbst verbessern (kz-82)
+ fresh();S.car=null;const t=HOME,k=S.kon[t];S.homes[t]=[20,0,0];const a=townLabor(t);assert(a.tenants===a.suchen&&a.tenants<a.beds/2,"ohne Arbeit bleiben viele Plätze leer");
+ assert(rentOf(t)*7<homeCost(t),"zu viele Häuser machen Verlust");k.biz[2]=6;const b=townLabor(t);assert(b.tenants>=a.tenants+30,"Betriebe bringen Mieter");
+ k.biz[2]=0;const c0=homeCost(t);assert(runCmd("hausZu",[t,0,12]));assert(homeCost(t)<c0&&townLabor(t).beds===40&&hauf(t,0)===8);assert(!runCmd("hausZu",[t,0,21])&&!runCmd("hausZu",[t,0,-1]));
+ sellHouse(t,0);assert(hzu(t,0)===11&&hauf(t,0)===8,"geschlossene zuerst verkaufen");S.homes[t][0]=5;settleHomes(t);assert.equal(S.hzu[t][0],5);assert.equal(rentOf(t),0);
+ S.gold=1e6;assert(lotOk(t,LOTSIN)&&!lotOk(t,LOTSIN+VORST)&&plots(t)===plotsIn(t)+VORST);assert(buildHouse(t,0,LOTSIN));S=JSON.parse(JSON.stringify(S));defaults();assert(S.lots[t][LOTSIN].w==="h"&&freeLot(t)<plotsIn(t));
+ const P=cityPlan(t);for(const o of P.lots.slice(LOTSIN))assert(o.i<P.mi-P.h-1&&o.out,"liegt vor der Mauer");
+ for(const k of BASE)for(const tr of["cap","hull","spd"])for(let q=6;q<=30;q+=3)assert(offerCost(t,{k,q,tr,f:1})<=buildCost(t,k)+diyCost(tr,q),KINDS[k][0]+" "+tr+q)}
+`)(assert);
+ok("Mieter nur mit Arbeit, Häuser schließen, Vorstadt, faire Werftangebote")

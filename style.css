@@ -1207,3 +1207,4 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 .weg{list-style:none;margin:6px 0;padding:0}.weg li{margin:3px 0;padding-left:18px;text-indent:-18px;opacity:.8}.weg li.jetzt{opacity:1;font-weight:700}#quests .weg li.jetzt{color:#ffda87}.weg li.ok{opacity:.65}
 @media(max-width:799px),(pointer:coarse){#quests :is(#questToggle,#storyToggle){min-height:52px}}
 #quests .weg li{border:0}
+.biz small b.warn{display:block;margin:5px 0;width:fit-content}

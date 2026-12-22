@@ -57,7 +57,8 @@ function cityPlan(t){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringif
  for(let u=4;u<h;u++)lots.push([u,1]);
  for(const u of [h+2,h+3])for(const d of [6,7,4,3])lots.push([u,d]);
  for(let u=1;u<h+4;u++)if(u!==3&&u!==h+1)for(const d of [12,13])if(!(u===h+3&&d===13))lots.push([u,d]);
- lots.slice(0,30).forEach(([u,d],k)=>{const o={lot:k,out:!(u<=h&&d<=10)};def(u,d,o,"L"+k);P.lots.push(o)});
+ lots.splice(LOTSIN);for(const u of [-h-2,-h-3])for(const d of [6,7,4,3,9,10])lots.push([u,d]);// Vorstadt im Westen, ab Nummer LOTSIN
+ lots.forEach(([u,d],k)=>{const o={lot:k,out:!(Math.abs(u)<=h&&d<=10)};def(u,d,o,"L"+k);P.lots.push(o)});
  // Bürgerhäuser und ein paar Bäume, auf den Wiesen vor der Mauer nur einzelne Bäume
  for(let u=-h;u<=h;u++)for(const d of [1,3,4,6,7,9,10]){const x=at(u,d);if(used.has(u+","+d)||x.o||x.res||(u>=-3&&u<=3))continue;
   def(u,d,d===1?{img:r()<.6?"haus/fischer":pick2(r,CHOUSES),house:1}:r()<.1?{img:"baum/"+pick2(r,["linde","apfel","kirsche","eiche"]),tree:1}:{img:pick2(r,CHOUSES),house:1})}

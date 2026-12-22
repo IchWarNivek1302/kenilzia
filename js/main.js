@@ -111,6 +111,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.xsup!=null)cmd("xSupply",[XP.ships,XP.stops,XP.mode],x=>{toast(x);sfx("coin");save();draw(true)});
  if(d.xagain!=null){const l=S.exp.log[+d.xagain];if(l?.plan){XP.stops=JSON.parse(JSON.stringify(l.plan)).map(s=>s.p!=null?{p:s.p,buy:s.buy||[]}:{at:s.at});XP.mode=l.mode||0;toast("Ziele übernommen. Jetzt Schiffe wählen.")}}
  if(d.yu!=null)cmd("yardUp",[+d.yu],built);
+ if(d.hzu!=null)cmd("hausZu",[t,+d.hzu,+d.n],()=>{save();draw(true)});
  if(d.houseSale!=null)cmd("sellHouse",[t,+d.houseSale]);
  if(d.growbiz!=null)cmd("improveBiz",[t,+d.growbiz],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(bizUpgradeBlock(t,S.lots[t][+d.growbiz]))});
  if(d.improve!=null)cmd("improveHouse",[t,+d.improve],ok=>{if(!ok)toast("Baurecht, Rang oder Geld fehlt.")});

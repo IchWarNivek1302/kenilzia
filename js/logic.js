@@ -391,13 +391,19 @@ function doUmbau(s,k){const old=KINDS[s.k][0];s.k=k;refit(s);s.val=Math.round(sh
  finMsg(`Die Werft hat die ${s.name} umgebaut, sie ist jetzt ${kEin(k)} ${KINDS[k][0]}.`);return true}
 function stockYard(t){const big=S.pop[t]>=4500,ks=[...BASE,...(FLUSS[t]?[5]:[])].filter(k=>(big||KINDS[k][3]<=9000)&&!tiefK(k,t));S.yard[t]=Array.from({length:3},()=>({id:S.nid++,k:pick(ks),q:yardQ(t),tr:rollTr(),f:R()<.4?Math.round((.85+R()*.12)*100)/100:1}))}
 /* Werftangebot: bis Güte 105 immer mindestens 5 % billiger als der Neubau nach Liste. Darüber Aufschlag für Güte (Tempo die Hälfte,
-   es wirkt nur zu einem Viertel) und manchmal Nachlass (o.f), nie teurer als ein größeres Schiff, das alles mindestens genauso gut kann.
+   es wirkt nur zu einem Viertel) und manchmal Nachlass (o.f), nie teurer als ein größeres Schiff, das alles mindestens genauso gut kann,
+   und immer billiger, als neu zu bauen und selbst zu verbessern (diyCost).
    Ab Güte 125 zusätzlich ein Meisterbrief */
 const offerShip=o=>{const K=KINDS[o.k],b=x=>o.tr===x?o.q||0:0;return{cap:Math.round(K[1]*(1+b("cap")/100)),spd:K[2]*(1+b("spd")/400),hull:K[9]*(1+b("hull")/100),arm:K[7]}};
 const offerTop=(t,o)=>{const a=offerShip(o);return Math.min(...BASE.filter(k=>k!==o.k&&!tiefK(k,t)&&KINDS[k][1]>=a.cap&&KINDS[k][2]>=a.spd&&KINDS[k][7]>=a.arm&&KINDS[k][9]>=a.hull*.9).map(k=>buildCost(t,k)))};
 const offerPrem=o=>o.tr==="spd"?1+(qPrem(o.q)-1)/2:qPrem(o.q);
+// Was es im Schnitt kostet, ein Merkmal selbst um q Punkte zu verbessern (Lohn, Waren, Fehlschläge, bestes Wagnis je Schritt)
+const DIY={};
+function diyCost(tr,q){if(!(q>0))return 0;if(DIY[tr+q])return DIY[tr+q];const w=Math.min(...REFIT.filter(r=>r[1]===tr).map(r=>sum(r[2].map(([g,n])=>G[g][1]*n)))),o=20,V=Array.from({length:6},()=>Array(q+o).fill(0));
+ for(let z=0;z<300;z++)for(let m=0;m<6;m++)for(let g=-o;g<q;g++){const fee=REFIT_FEES[Math.min(5,1+m)-1]+w;V[m][g+o]=Math.min(...RISK.map(([,p,a,l])=>fee+p*(g+a>=q?0:V[Math.min(5,m+1)][g+a+o])+(1-p)*V[m][Math.max(-o,g-l)+o]))}
+ return DIY[tr+q]=Math.round(V[0][o])}
 function offerCost(t,o){const ab=x=>Math.max(50,Math.floor(x/50)*50),f=o.f||1;if((o.q||0)<=5)return ab(buildCost(t,o.k)*Math.min(f,.95));
- return Math.min(Math.round(buildCost(t,o.k,o.q)*offerPrem(o)*f/50)*50,ab(offerTop(t,o)*.95))}
+ return Math.min(Math.round(buildCost(t,o.k,o.q)*offerPrem(o)*f/50)*50,ab(offerTop(t,o)*.95),ab(buildCost(t,o.k)+diyCost(o.tr,o.q)*.85))}
 function offerWhy(t,o){const w=buildWhy(t,o.k,o.q);if(w&&w!=="Zu wenig Geld.")return w;if(S.gold<offerCost(t,o))return"Zu wenig Geld.";if(o.q>=QBRIEF&&!(S.jokers>0))return`Ab Güte ${100+QBRIEF} verlangt die Werft einen Meisterbrief.`;return""}
 function buyOffer(t,id){const o=(S.yard[t]||[]).find(x=>x.id===id);if(!o||offerWhy(t,o))return null;const n=buyShip(t,o.k,o.q,o.tr,offerCost(t,o));if(n){S.yard[t]=S.yard[t].filter(x=>x!==o);if(o.q>=QBRIEF)S.jokers--}return n}
 function buyShip(t,k,q=0,tr="cap",cost){const K=KINDS[k];if(!K)return null;const w=buildWhy(t,k,q);if(w&&!(cost!=null&&w==="Zu wenig Geld."&&S.gold>=cost))return null;const c=cost??buildCost(t,k,q);postGold("Schiffbau",-(c));matTake(t,shipMat(k));if(foreign(k))S.jokers-=foreignBriefs(k);const n=newShip(k,t,q,tr),end=Math.floor(S.t)+newDays(k,q);S.orders.push({s:n,t,b:Math.floor(S.t),end});ev("bestellt",t);say(`In ${T[t][0]} wird der Kiel für die ${n.name} (${K[0]}) gelegt. Stapellauf am ${dstr(end)}.`);return n}
@@ -523,8 +529,10 @@ const HOUSE=[["Kate",1000,5,0],["Bürgerhaus",3000,12,1],["Giebelhaus",8000,28,3
 const FOUND=[["Brunnen",2500,0,"Frisches Wasser: Die Stadt wächst schneller."],["Hafenkran",4000,1,"Reparieren 30 % billiger, mehr Seeleute in der Schenke."],["Leuchtturm",5000,2,"Im Umkreis der Stadt keine Sturmschäden, und Piraten lauern hier seltener. Gegen einen Piraten, der wirklich angreift, hilft er nicht."],["Spital",6000,2,"Die Stadt schrumpft kaum, auch wenn Waren fehlen."],["Stadtmauer",12000,5,"Schützt vor Feuer und bringt großes Ansehen."]];
 const SALARY=60,SAFE=330;
 // Bauplätze: fest verteilt in der Stadt, jeder trägt genau ein Bauwerk (Wohnhaus, Betrieb oder Spital)
-const plots=t=>Math.min(30,isOwn(t)?ownLots(t)+4*(S.wide[t]||0):6+Math.floor(S.pop[t]/1200)+4*(S.wide[t]||0)),usedPlots=t=>(S.lots[t]||[]).filter(Boolean).length;
-const freeLot=t=>{const a=S.lots[t];for(let j=0;j<plots(t);j++)if(!a[j]&&!lotTaken(t,j))return j;return -1};
+// Bauplätze: LOTSIN wachsen mit der Stadt, dazu VORST Plätze vor der Mauer im Westen (Nummern ab LOTSIN), die von Anfang an frei sind
+const LOTSIN=30,VORST=12,vorstadt=t=>isOwn(t)&&own(t).st<1?0:VORST,lotDa=(t,j)=>j>=0&&(j<plotsIn(t)||j>=LOTSIN&&j<LOTSIN+vorstadt(t)),plots=t=>plotsIn(t)+vorstadt(t);
+const plotsIn=t=>Math.min(LOTSIN,isOwn(t)?ownLots(t)+4*(S.wide[t]||0):6+Math.floor(S.pop[t]/1200)+4*(S.wide[t]||0)),usedPlots=t=>(S.lots[t]||[]).filter(Boolean).length;
+const freeLot=t=>{const a=S.lots[t];for(let j=0;j<LOTSIN+VORST;j++)if(lotDa(t,j)&&!a[j]&&!lotTaken(t,j))return j;return -1};
 // Bauen: Bauzeit in Tagen und Baustoffe [Holz, Ziegel]. Fehlendes kauft der Baumeister auf dem Markt.
 const BAUREP=10,BUILD={h:[[8,8,4],[16,16,14],[26,26,28]],b:[12,14,8],f:[[15,4,14],[20,22,6],[35,10,36],[20,18,26],[40,10,70]]};
 const bplan=(w,i)=>w==="b"?[bizInfo(i).d,BUILD.b[1],BUILD.b[2]]:BUILD[w][i];
@@ -603,7 +611,7 @@ function kasDay(){T.forEach((_,t)=>{if(isOwn(t))return;const amt=mayor(t)||other
 /* Einwohner: Arbeit und Wohnraum gehören zusammen. Jede Stelle in einem Betrieb und jeder Wohnplatz trägt JOBP Leute (Familie, Gesinde, Krämer).
    S.pb[t] = Leute, die von den alten Gewerben der Stadt leben. Die Stadt wächst bis zum kleineren von beidem, mal Versorgung und Steuern. */
 const JOBP=12,WIDEP=1200;
-function popPlan(t){const all=[S,...famOthers()],jobs=sum(all.map(F=>F.kon?.[t]?bizStaff(F.kon[t]):0)),beds=sum(all.map(F=>sum((F.homes?.[t]||[]).map((n,i)=>n*HOUSE[i][2]))))+(S.arcs?.[t]?.publicBeds||0),pb=S.pb[t];
+function popPlan(t){const all=[S,...famOthers()],jobs=sum(all.map(F=>F.kon?.[t]?bizStaff(F.kon[t]):0)),beds=sum(all.map(F=>sum((F.homes?.[t]||[]).map((n,i)=>Math.max(0,n-(F.hzu?.[t]?.[i]||0))*HOUSE[i][2]))))+(S.arcs?.[t]?.publicBeds||0),pb=S.pb[t];
  const arbeit=pb*(has(t,1)?1.02:1)+jobs*JOBP,wohn=pb*1.08+beds*JOBP+(S.wide[t]||0)*WIDEP,su=supply(t),gut=(.7+.5*su)*(1+KTAX[kTax(t)][2])*(has(t,0)?1.03:1)*(has(t,3)?1.02:1);
  return{jobs,beds,arbeit,wohn,gut,su,ziel:clamp(Math.min(arbeit,wohn)*gut,1500,25000)}}
 function popDay(t){const q=popPlan(t),p=S.pop[t];S.pb[t]=clamp(S.pb[t]*(1+.0004*(q.su-.55)),T[t][5]*.8,T[t][5]*2.5);
@@ -611,18 +619,23 @@ function popDay(t){const q=popPlan(t),p=S.pop[t];S.pb[t]=clamp(S.pb[t]*(1+.0004*
 function popInit(){S.pb??=T.map((x,t)=>t>=T0?0:Math.max(x[5]*.8,(S.pop[t]||x[5])-(S.kon?.[t]?bizStaff(S.kon[t])*JOBP:0)));S.kas??=T.map((_,t)=>t>=T0?0:Math.round(S.pop[t]*KASKOPF));S.ktax??=T.map(()=>1);S.kasX??=T.map(()=>0)}
 function skim(t){const x=skimSum(t);if(!mayor(t)||isOwn(t)||(S.skim[t]||0)>S.t||x<=0)return false;postGold("Stadtkasse",x);S.kas[t]-=x;S.skim[t]=S.t+30;ev("kasse",t);
  if(R()<.25){S.mayor=S.mayor.filter(x=>x!==t);fame(t,-30);merit(t,-40);say(`Die Stadtkasse von ${T[t][0]} stimmt nicht! Der Rat setzt dich als Bürgermeister ab.`);return"caught"}fame(t,-2);say(`${f0(x)} Taler aus der Stadtkasse von ${T[t][0]} wandern in deine Tasche. Noch merkt es keiner.`);return true}
-// Belegung: Arme ziehen fast immer ein, Reiche nur in gut versorgte Städte
+/* Mieter kommen nur, wenn es Arbeit gibt: je Stelle in deinen Betrieben und im Kontor sucht einer eine Wohnung, dazu ein paar Zuzügler (1 je 400
+   Einwohner). Miethöhe und Versorgung entscheiden, wie viele davon einziehen. Leere Häuser kosten Unterhalt. Geschlossene Häuser
+   (S.hzu[Stadt][Haustyp] = Anzahl) haben keine Mieter und kosten nur ein Viertel */
+const hzu=(t,i)=>Math.min(S.hzu?.[t]?.[i]||0,S.homes[t][i]),hauf=(t,i)=>S.homes[t][i]-hzu(t,i);
+function hausZu(t,i,n){if(!S.homes[t]||!(n>=0&&n<=S.homes[t][i]))return false;((S.hzu??={})[t]??=[0,0,0])[i]=Math.floor(n);return true}
 // Öffentliche Stellen binden zunächst die örtlichen Arbeitskräfte. Wohnungen ziehen Fachkräfte an.
 function townLabor(t,lv=rentLv(t)){
  const k=S.kon[t],militia=8+4*(S.tow[t]?.lv||0),smiths=4+(k?.forge?4:0);
  const fish=(k?.biz[2]||0)*bizInfo(2).p,shops=k?konStaff(k)-fish:0;
- const jobs=militia+smiths+fish+shops,beds=sum(S.homes[t].map((n,i)=>n*HOUSE[i][2]));
- const locals=Math.round(S.pop[t]/150),need=Math.max(0,jobs-locals);
+ const jobs=militia+smiths+fish+shops,beds=sum(HOUSE.map((H,i)=>hauf(t,i)*H[2]));
+ const locals=Math.round(S.pop[t]/150);
  const potential=clamp(.65+.4*supply(t)+RENT[lv][2],0,1);
- const tenants=Math.min(beds,Math.round(beds*clamp(potential-.12+Math.min(.12,need*.02),0,1)));
+ const zuzug=Math.round(Math.max(8,S.pop[t]/400)*(1+2*RENT[lv][2])),arbeiter=Math.round((fish+shops)*(1+RENT[lv][2])),suchen=zuzug+arbeiter;
+ const tenants=Math.min(Math.round(beds*potential),suchen);
  const publicPeople=Math.round((S.arcs?.[t]?.publicBeds||0)*clamp(.65+.4*supply(t),0,1));
  const available=locals+tenants+publicPeople,missing=Math.max(0,jobs-available);
- return{jobs,beds,available,publicPeople,militia,smiths,fish,shops,tenants,missing,locals,rate:clamp((available-militia-smiths)/Math.max(1,fish+shops),0,1)}
+ return{jobs,beds,suchen,zuzug,arbeiter,available,publicPeople,militia,smiths,fish,shops,tenants,missing,locals,rate:clamp((available-militia-smiths)/Math.max(1,fish+shops),0,1)}
 }
 const satisfaction=t=>Math.round(clamp(10+80*supply(t)+Math.min(10,S.found[t].length*2)-Math.min(20,townLabor(t).missing)+(S.fest[t]>S.t?5:0)+KTAX[kTax(t)][3]-(!isOwn(t)&&S.kasX?.[t]-S.t>XTAXREST-60?6:0),0,100));
 const occ=(t,i,lv)=>{const a=townLabor(t,lv);return a.beds?a.tenants/a.beds:0};
@@ -630,14 +643,14 @@ const occ=(t,i,lv)=>{const a=townLabor(t,lv);return a.beds?a.tenants/a.beds:0};
 // Stufe: Name, Faktor auf die Grundmiete, Belegung, Ansehen am Tag
 const RENT=[["Sehr niedrig",.4,.15,.08],["Niedrig",.65,.1,.04],["Normal",.85,0,0],["Hoch",1.25,-.1,-.05],["Sehr hoch",1.7,-.25,-.12]];
 const rentLv=t=>S.rentLv?.[t]??2,occAt=(t,i,lv=rentLv(t))=>occ(t,i,lv);
-const houseRent=(t,i,lv=rentLv(t))=>HOUSE[i][2]*RENT[lv][1]*occAt(t,i,lv),houseUp=i=>HOUSE[i][2];
-const rentOf=t=>sum(S.homes[t].map((n,i)=>n*houseRent(t,i))),homeCost=t=>sum(S.homes[t].map((n,i)=>n*houseUp(i)));
-// Spanne je Haus: geringste und höchste Miete am Tag (je nach Stufe und Belegung), Unterhalt
-const rentSpan=i=>[HOUSE[i][2]*RENT[0][1]*.6,HOUSE[i][2]*RENT[4][1]];
+const houseRent=(t,i,lv=rentLv(t))=>HOUSE[i][2]*RENT[lv][1]*occAt(t,i,lv),houseUp=i=>HOUSE[i][2]*2;
+const rentOf=t=>sum(HOUSE.map((_,i)=>hauf(t,i)*houseRent(t,i))),homeCost=t=>sum(HOUSE.map((_,i)=>(hauf(t,i)+hzu(t,i)*.25)*houseUp(i)));
+// Miete am Tag bei vollem Haus und normaler Miethöhe
+const rentVoll=i=>HOUSE[i][2]*RENT[2][1];
 function rentMood(){T.forEach((_,t)=>{const n=sum(S.homes[t]);if(!n)return;const lv=rentLv(t),m=Math.round(rentOf(t));fame(t,RENT[lv][3]*Math.min(1.5,.5+n*.25));ev("miete",t,null,m);if(lv>=3)ev("hochmiete",t,null,m);if(lv<=1)ev("niedrigtag",t)})}
 const foundCost=(t,i)=>patronCost(FOUND[i][1]*(mayor(t)?.5:1));
 const safe=(x,y)=>S.found.some((a,t)=>a.includes(2)&&Math.hypot(T[t][1]-x,T[t][2]-y)<SAFE);
-const lotOk=(t,lot)=>lot>=0&&lot<plots(t)&&!S.lots[t][lot]&&!lotTaken(t,lot);
+const lotOk=(t,lot)=>lotDa(t,lot)&&!S.lots[t][lot]&&!lotTaken(t,lot);
 function buildHouse(t,i,lot=freeLot(t)){const H=HOUSE[i];if(S.rank<H[3]||buildRight(t,"h")||!lotOk(t,lot)||S.gold<H[1]+matCost(t,"h",i))return false;return startWork(t,"h",i,lot,H[1])}
 const dropLot=(t,w,i)=>{const a=S.lots[t],j=a.findIndex(l=>l&&l.w===w&&l.i===i&&!l.end);if(j>=0)a[j]=null};
 function improveHouse(t,lot){
@@ -655,7 +668,7 @@ function tearDown(t,lot){
  }
  S.lots[t][lot]=null;return true
 }
-function sellHouse(t,i){if(!S.homes[t][i])return false;S.homes[t][i]--;dropLot(t,"h",i);postGold("Hausverkauf",Math.round(HOUSE[i][1]*SELLF));return true}
+function sellHouse(t,i){if(!S.homes[t][i])return false;if(hzu(t,i))S.hzu[t][i]=hzu(t,i)-1;S.homes[t][i]--;dropLot(t,"h",i);postGold("Hausverkauf",Math.round(HOUSE[i][1]*SELLF));return true}
 // Die Stadtmauer bezahlt die Stadt, wenn du Bürgermeister bist. Andere Stiftungen sind dein Geschenk
 const wallKas=(t,i)=>i===4&&mayor(t)&&!isOwn(t);
 function found(t,i,lot){const F=FOUND[i],c=foundCost(t,i);if(wallKas(t,i)){if(has(t,4)||building(t,"f",4)||!kasPay(t,F[1]))return false;S.fwork[t].push({i,end:Math.floor(S.t)+bplan("f",i)[0],b:Math.floor(S.t)});say(`${T[t][0]} baut eine Stadtmauer, bezahlt aus der Stadtkasse.`);return true}if(i===3&&lot==null)lot=freeLot(t);if(has(t,i)||building(t,"f",i)||S.rank<F[2]||buildRight(t,"f")||(i===3&&!lotOk(t,lot))||S.gold<c+matCost(t,"f",i))return false;return startWork(t,"f",i,i===3?lot:-1,c)}
@@ -685,7 +698,7 @@ function towerDone(t){const w=S.tow[t],k=w.bk;if(k!=null)w.at[k]=Math.min(3,w.at
 // Weitere Vorhaben des Bürgermeisters
 const WIDEN=8000,FEAST=1500,wideCost=t=>WIDEN*((S.wide[t]||0)+1);
 function requestWall(t){
- if(!present(t)||kasOf(t)<wideCost(t)||S.wallPoll?.[t]||(S.wide[t]||0)>=3||plots(t)>=30)return false;
+ if(!present(t)||kasOf(t)<wideCost(t)||S.wallPoll?.[t]||(S.wide[t]||0)>=3||plotsIn(t)>=LOTSIN)return false;
  (S.wallPoll??={})[t]={end:Math.floor(S.t)+14,total:0,days:0};return true
 }
 function wallDay(){
@@ -2195,7 +2208,7 @@ function neighborhood(t,w=townLabor(t)){
  const extra=Math.max(0,w.available-w.jobs);
  return {use,fed,extra,output:1+Math.min(.3,extra/200,n/250)*fed}
 }
-function settleHomes(t){if(isOwn(t))return;
+function settleHomes(t){if(S.hzu?.[t])S.hzu[t]=HOUSE.map((_,i)=>hzu(t,i));if(isOwn(t))return;
  const last=S.residents??=T.map(()=>0);
  if(!last[t]&&!S.homes[t].some(Boolean)&&!S.arcs?.[t]?.publicBeds)return;
  const w=townLabor(t),delta=w.tenants+w.publicPeople-(last[t]||0);

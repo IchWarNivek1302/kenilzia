@@ -93,7 +93,7 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  s+=`<path d="M${corner(-E-30,-E-30)}L${corner(n+E+30,-E-30)}L${corner(n+E+30,P.WT-.5)}L${corner(-E-30,P.WT-.5)}Z" fill="url(#pg)"/>`;
  s+=`<path d="M${corner(-E-30,P.WT-.5)}L${corner(n+E+30,P.WT-.5)}L${corner(n+E+30,n+E+30)}L${corner(-E-30,n+E+30)}Z" fill="url(#pw)"/>`;
  // Straßen, Platz und Kai als je ein Pfad, damit keine Fugen entstehen
- const bebaut=o=>o&&!o.tree&&(o.lot==null||S.lots[t][o.lot]||o.lot>=plots(t)||lotTaken(t,o.lot))&&(o.found==null||has(t,o.found));
+ const bebaut=o=>o&&!o.tree&&(o.lot==null||S.lots[t][o.lot]||!lotDa(t,o.lot)||lotTaken(t,o.lot))&&(o.found==null||has(t,o.found));
  let dp="",dk="";for(let i=0;i<n;i++)for(let j=0;j<n;j++){const c=g[i][j];if(c.k==="pflaster"||bebaut(c.o)&&i>=P.a&&i<=P.b&&j>=P.c)dp+=dia(i,j);else if(c.k==="kai")dk+=dia(i,j)}
  // Feldwege vor den Toren
  const rd=P.roads.map(q=>"M"+q.map(([i,j])=>corner(i,j)).join("L")).join("");
@@ -110,7 +110,7 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
   if(o.found!=null&&!has(t,o.found)){if((S.fwork[t]||[]).some(f=>f.i===o.found))add(o.i,o.j,spr("bau/bau2",x,y,TW)+pin(x,y-TW*1.1,FOUND[o.found][0]+" im Bau","site"));continue}
   const fam=o.lot!=null&&famOthers().find(f=>f.lots?.[t]?.[o.lot]),fl=fam&&fam.lots[t][o.lot];
   if(fl?.w==="b"&&!fl.end){add(o.i,o.j,hitBox("betrieb",bizName(fl.i),x-TW*.45,y-TW*1.3,TW*.9,TW*1.3,estateArt(BIZIMG[fl.i],x,y,TW,(fl.lv||1)-1),`data-biz="${fl.i}" data-lot="${o.lot}"`));continue}
-  if(o.lot!=null){if(!S.lots[t][o.lot]&&(o.lot>=plots(t)||lotTaken(t,o.lot))){if(!o.out||lotTaken(t,o.lot))add(o.i,o.j,spr(homeImg(t,o.s,CHOUSES[(o.lot*7+t)%CHOUSES.length]),x,y,TW*1.02));continue}const l=S.lots[t][o.lot];if(hideLots&&l)continue;
+  if(o.lot!=null){if(!S.lots[t][o.lot]&&(!lotDa(t,o.lot)||lotTaken(t,o.lot))){if(!o.out||lotTaken(t,o.lot))add(o.i,o.j,spr(homeImg(t,o.s,CHOUSES[(o.lot*7+t)%CHOUSES.length]),x,y,TW*1.02));continue}const l=S.lots[t][o.lot];if(hideLots&&l)continue;
    // Freier Bauplatz: nur eine abgesteckte Fläche, mit Kontor zum Antippen
    if(!l){const art=`<g class="lotfree"><path d="M${x} ${y-TH*.9}l${TW*.4} ${TH*.4}l${-TW*.4} ${TH*.4}l${-TW*.4} ${-TH*.4}z"/>${[[0,-.9],[.4,-.5],[0,-.1],[-.4,-.5]].map(([a,b])=>`<path class="pf" d="M${x+a*TW} ${y+b*TH}v-7"/>`).join("")}</g>`;
     add(o.i,o.j,lotsOk?hitBox("lot","Freier Bauplatz",x-TW*.36,y-TH*.86,TW*.72,TH*.72,art,`data-lot="${o.lot}"`):art);continue}
@@ -157,7 +157,7 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  for(let d=-2*E-2;d<=2*n+2*E+2;d++)L.push([d-.005,`<g class="kzz" data-z="${d}"></g>`]);
  L.sort((p,q)=>p[0]-q[0]);const base=s;s="";
  // Umbau: freie Felder grün, belegte golden (tauschen), das gewählte Ding obenauf
- if(cityEdit&&cityMv){let fr="",sw="";const me=P.objs.find(o=>o.key===cityMv);for(let i=0;i<n;i++)for(let j=0;j<P.Q;j++)if(P.open(i,j)){const o=g[i][j].o;if(o!==me)o&&!(o.lot!=null&&o.out&&o.lot>=plots(t)&&!S.lots[t][o.lot])?sw+=dia(i,j):fr+=dia(i,j)}
+ if(cityEdit&&cityMv){let fr="",sw="";const me=P.objs.find(o=>o.key===cityMv);for(let i=0;i<n;i++)for(let j=0;j<P.Q;j++)if(P.open(i,j)){const o=g[i][j].o;if(o!==me)o&&!(o.lot!=null&&o.out&&!lotDa(t,o.lot)&&!S.lots[t][o.lot])?sw+=dia(i,j):fr+=dia(i,j)}
   s+=`<g class="mvmap"><path d="${fr}" fill="#59c36a66" stroke="#eaffd9" stroke-width="2"/><path d="${sw}" fill="#f0b42933" stroke="#ffe08a88" stroke-width="1.500"/>`;
   if(me){const x=X(me.i,me.j),y=Y(me.i,me.j)+TH/2,l=me.lot!=null?S.lots[t][me.lot]:null,img=me.lot==null?me.img:!l?"bau/bauplatz":l.end?"bau/bau2":l.w==="h"?HOUSEIMG[l.i]:l.w==="b"?BIZIMG[l.i]:"geb/schule";s+=`<path d="${dia(me.i,me.j)}" fill="#fff6" stroke="#fff" stroke-width="3"/><g class="mvsel">${spr(img,x,y,TW*1.02)}</g>`}s+="</g>"}
  if(banned(t))s+=`<rect x="-2000" y="-2000" width="${P.W+4000}" height="${P.H+4000}" fill="#3a0a0a55"/>`+pin(P.W/2,TOP,"Du bist hier geächtet!","site");

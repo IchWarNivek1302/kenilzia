@@ -61,12 +61,12 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map;let ort=-1,lau
   // Das alte Bild bleibt stehen, bis das neue geladen ist, sonst blinkt es
   const b=o.querySelector(".srumpf"),alt=[...b.children];b.insertAdjacentHTML("beforeend",svg);lage();const g2=b.lastElementChild,neu=g2.querySelector("image");if(!alt.length)return;const weg=()=>alt.forEach(e=>e.remove());g2.style.opacity=0;neu.onerror=()=>{g2.style.opacity="";weg()};neu.onload=()=>{g2.style.transition="opacity .16s";requestAnimationFrame(()=>{g2.style.opacity="";setTimeout(weg,170)})}}
  // Segel wehen lassen: Streifen einhängen, sobald er fertig ist, dann Bild für Bild weiterschieben
- function segel(t){let n=0;for(const c of L.values()){n++;const r=c.el.querySelector(".srumpf")?.lastElementChild;if(!r)continue;const f=(Math.floor(t*8)+n*5)%WEHN;let e=r._weh;
-   if(!e){const z=wehen(r.dataset.p,r.dataset.t,r.dataset.h);if(!z)continue;const b=r.querySelector(".sbild"),alt=b.firstElementChild;b.insertAdjacentHTML("beforeend",`<svg ${b.dataset.b.replace(/'/g,'"')} viewBox="0 0 ${z.w} ${z.h}"><image href="${z.url}" width="${z.w*WEHN}" height="${z.h}"/></svg>`);
+ function segel(t){let n=0;for(const c of L.values()){n++;const ruht=c.tx==null&&c.fa==null;const r=c.el.querySelector(".srumpf")?.lastElementChild;if(!r)continue;const f=(Math.floor(t*8)+n*5)%WEHN;let e=r._weh;
+   if(!e){if(!ruht)continue;const z=wehen(r.dataset.p,r.dataset.t,r.dataset.h);if(!z)continue;const b=r.querySelector(".sbild"),alt=b.firstElementChild;b.insertAdjacentHTML("beforeend",`<svg ${b.dataset.b.replace(/'/g,'"')} viewBox="0 0 ${z.w} ${z.h}"><image href="${z.url}" width="${z.w*WEHN}" height="${z.h}"/></svg>`);
     e=r._weh={i:b.lastElementChild.firstElementChild,w:z.w,f:-1};e.i.addEventListener("load",()=>alt.remove(),{once:true})}
    if(e.f!==f){e.f=f;e.i.setAttribute("x",-f*e.w)}}}
  // Inhalt nur neu schreiben, wenn sich am Schiff etwas geändert hat
- function inhalt(c){const v=c.v,own=c.own,g=grade(v),w=TW*(.95+KINDS[v.k??1][1]/700),cap=own&&capOf(v),sig=[v.name,v.k,g,v.jolly,own&&shipCol(v),cap?.name].join("|");if(sig===c.sig)return;c.sig=sig;c.w=w;c.bild=null;
+ function inhalt(c){const v=c.v,own=c.own,g=grade(v),w=TW*(.95+KINDS[v.k??1][1]/700),cap=own&&capOf(v),sig=[v.name,v.k,g,v.jolly,own&&shipCol(v),cap?.name].join("|");if(sig===c.sig)return;c.sig=sig;c.w=w;c.bild=null;if(!foreign(v.k)&&!hEins(v))for(let n=0;n<5;n++)pic("karte/schiffe/r/"+hModell(v)+"_"+n);// alle Ansichten vorladen
   const art=`<g class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}"><g class="bob"><g class="srumpf"></g>${own?shipBanner(g,w*.24,-w*.9,w*.22):""}</g></g>${own?shipTag(v.name):""}`;
   c.el.innerHTML=own?hitBox("ship",v.name,-w/2,-w,w,w,art,`data-id="${v.id}"`)+pin(0,-w*1.15,(cap?"🎖 ":"")+v.name+" "+g+(cap?" · Kapitän "+cap.name:""),"own"):art;REGUNG.neu()}
  // Abgleich mit dem Spielstand: Wer neu im Hafen ist, fährt ein, wer abgelegt hat, fährt hinaus

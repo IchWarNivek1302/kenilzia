@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-82
+- Mieter nur mit Arbeit: `townLabor` zählt Suchende (`zuzug` 1 je 400 Einwohner, mindestens 8, dazu einer je Stelle in Kontor und Betrieben). Mehr Häuser als Suchende bleiben leer. Unterhalt je Wohnplatz verdoppelt (2 Taler pro Woche), zu viele Häuser machen Verlust.
+- Häuser schließen und öffnen (`S.hzu`, Befehl `hausZu`): keine Mieter, ein Viertel Unterhalt. Baublatt zeigt Suchende, Belegung und warnt vor dem Bauen (`mieterBox`).
+- 12 Bauplätze vor der Mauer im Westen, sofort frei (`VORST`, Nummern ab `LOTSIN` = 30, `lotDa`).
+- Werftangebote kosten höchstens Neubau + 85 % von dem, was Selbstverbessern im Schnitt kostet (`diyCost`). Vorher waren Kraweel und Karacke mit hoher Güte teurer.
+- Routenplaner: Warnung „Zu teuer für diese Route“ nennt die Verkaufsstadt und eine bekannte Stadt, die mehr zahlt.
+- Hafen: alle Ansichten werden vorgeladen, Segelstreifen nur bei ruhenden Schiffen gerechnet.
+
 ## 22.12.2026 · kz-81
 - Übersicht links: eigener Abschnitt „Geschichten“ unter „Aufgaben“ (`storyRows`, einklappbar, `kz-gesch`). Dort stehen laufende Geschichten mit Schrittliste (`taleWeg`, `taleSatz`), Jahreszeit-Aufgaben mit Erklärung (`JZHOW`, `jzWie`) und wartende Geschichten. Mit × ausblenden, „Ausgeblendete zeigen“ holt sie zurück.
 - Hafen: Schiffe wenden stufenlos. Zwischen den 8 gemalten Ansichten wird das Bild gestaucht und geschert (`hLage`). Segel wehen (`wehen`: Streifen aus 12 Bildern, Tuchmaske `tuchMaske` in art.js, Takt über REGUNG).
