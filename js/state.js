@@ -33,6 +33,8 @@ const squeeze=async(d,z)=>new Uint8Array(await new Response(new Blob([d]).stream
 async function packState(){const j=JSON.stringify(S,(k,v)=>typeof v==="number"&&!Number.isInteger(v)?Math.round(v*1e3)/1e3:v);
  if(window.CompressionStream)try{return"KZ1."+b64(await squeeze(j,new CompressionStream("deflate-raw")))}catch{}
  return"KZ0."+b64(new TextEncoder().encode(j))}
+// Beginnt wie ein Code, lässt sich aber nicht ganz auspacken: unterwegs abgeschnitten (Notiz-Apps kürzen lange Texte)
+const codeCut=x=>/KZ[01]\.[A-Za-z0-9_-]{200}/.test(String(x||"").replace(/\s+/g,""));
 async function unpackState(x){x=String(x||"").trim();let j=x;
  if(x[0]!=="{"){const m=x.replace(/\s+/g,"").match(/KZ([01])\.([A-Za-z0-9_-]+)/);if(!m)return null;
   try{const u=unb64(m[2]);j=new TextDecoder().decode(m[1]==="1"?await squeeze(u,new DecompressionStream("deflate-raw")):u)}catch{return null}}

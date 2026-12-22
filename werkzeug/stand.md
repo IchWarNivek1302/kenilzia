@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-66
+- Spielstand-Code: Ein abgeschnittener Code wird als solcher erkannt und die Meldung nennt die angekommenen Zeichen. Bei langen Codes empfiehlt das Spiel die Datei, „Teilen“ verschickt gleich die Datei.
+
 ## 22.12.2026 · kz-65
 - Flackern in der Stadt an der Wurzel behoben: CSS-Animationen gaben jedem wiegenden Baum und jeder Möwe eine eigene Grafikebene (rund 160, ständig neue), dabei fehlten Häuser und Felder für 1 bis 2 Bilder. `js/regung.js` bewegt sie jetzt selbst: 15 Ebenen, keine neuen, dazu flüssiger.
 
