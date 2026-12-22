@@ -1458,7 +1458,7 @@ function hullAlerts(){
 }
 // Bewegt eigene Schiffe und Händler (S.riv). Ankunftsfolgen (Ereignisse, Pest, besuchte Städte) nur für eigene Schiffe.
 function move(s,d){const w=wayOf(s),a=along(w,s.dist),st=inStorm(a.x,a.y)&&!safe(a.x,a.y),z=iceZone(a.x,a.y),dd=SPEED*eff(s)*windF(a.ang)*iceF(a.y)*(st?.55:1)*(z?.5:1)*d;s.dist+=dd;
- if(!s.lead&&S.ships.includes(s)){const sd=Math.hypot(a.x-SUND[0],a.y-SUND[1])<SUND[2];if(sd&&!s.sund){s.sund=1;sund(s)}}
+ if(!s.lead&&S.ships.includes(s)){const sd=[SUND,SUNDN].some(z=>Math.hypot(a.x-z[0],a.y-z[1])<z[2]);if(sd&&!s.sund){s.sund=1;sund(s)}}
  if(S.car&&s.hp!=null&&S.ships.includes(s)){if(st&&!s.inSt)ev("sturm");if(z&&!s.inIce)ev("eis");s.inSt=st?1:0;s.inIce=z?1:0}
  if(s.hp!=null){s.hp=Math.max(st?8:z?5:1,s.hp-hullWear(s,d,st,z?dd/z[2]:0))}
  // Eisberg gestreift: kostet Rumpf
@@ -1950,7 +1950,8 @@ function fairDay(){const d=Math.floor(S.t);FAIRS.forEach((f,i)=>{const a=fairSta
  // Käufer von weit her nehmen täglich Ware mit
  if(fairLive(i))for(const g of f[2])S.stock[f[0]][g]*=.9})}
 // ---------- Sundzoll: wer den Sund bei Kopenhagen passiert, zahlt auf die Ladung ----------
-const SUND=[1190,1430,46],SUNDT=14,ZOLL=.025,SMUGP=.35;
+// SUND südlich, SUNDN nördlich von Kopenhagen (bei Helsingör); je Fahrt wird nur einmal gezahlt
+const SUND=[1190,1430,46],SUNDN=[1168,1290,30],SUNDT=14,ZOLL=.025,SMUGP=.35;
 const cargoV=s=>sum(members(s).map(m=>sum(m.hold.map((n,g)=>n*G[g][1]))));
 const zollF=()=>(S.gv?.crown?0:1)*(1-.1*Math.max(0,S.rank-7))*(S.mayor.includes(SUNDT)||S.elder?.me?.5:1)*(S.zoll??1)*(lawOn("zoll")?.5:1);
 const zollTxt=()=>String(Math.round(ZOLL*zollF()*1000)/10).replace(".",",");

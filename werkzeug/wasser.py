@@ -19,7 +19,8 @@ wm=water[OY:OY+H,:W]                      # Weltkoordinaten
 frac=wm.reshape(NY,C,NX,C).mean(axis=(1,3))
 cell=frac>=0.6
 # Schmale Durchfahrten, die schmaler als eine Zelle gemalt sind (Weltkoordinaten): Zellen entlang der Linie freigeben
-KANAL=[[(1442,1120),(1430,1180),(1421,1230),(1406,1275),(1400,1300)]]   # Kalmarsund
+KANAL=[[(1442,1120),(1430,1180),(1421,1230),(1406,1275),(1400,1300)],   # Kalmarsund
+  [(1150,1270),(1150,1290),(1170,1290),(1170,1270)]]   # Öresund bei Helsingör, nördlich von Kopenhagen
 for k in KANAL:
   for (ax,ay),(bx,by) in zip(k,k[1:]):
     for t in np.linspace(0,1,40):cell[int((ay+(by-ay)*t)//C),int((ax+(bx-ax)*t)//C)]=True

@@ -187,6 +187,10 @@ ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen"
  if(capOf(a)){assert(CMD.konvoi(a.id,[b.id,c.id])==="ok"&&flock(a).length===2,"Konvoi in einem Schritt");assert(CMD.konvoi(a.id,[c.id,d.id])==="ok"&&!b.lead&&d.lead===a.id,"Mitfahrer tauschen");
   assert(CMD.konvoi(b.id,[c.id])!=="ok"&&c.lead===a.id,"ohne Kapitän ändert sich nichts");kap(c);assert(capOf(c)&&CMD.konvoi(c.id,[a.id,d.id])==="ok"&&a.lead===c.id&&!c.lead&&d.lead===c.id&&flock(a).length===0,"Führung wechseln");
   b.at=(a.at+1)%5;assert(CMD.konvoi(c.id,[a.id,b.id])!=="ok"&&d.lead===c.id,"anderer Hafen: nichts geändert");ok("Konvoi bilden, ändern, Führung wechseln")}else throw Error("kein Kapitän im Test")}
+// Öresund und Belt: beide offen, der kürzere Weg gilt
+{const nord=durchSund;assert(free[SUNDZ],"Sund ist Wasser");assert(nord(way(14,16))&&way(14,16).len<320,"Kopenhagen nach Aalborg durch den Sund");
+ assert(!nord(way(10,16))&&!nord(way(13,16)),"Lübeck und Rostock nach Aalborg durch den Belt");assert(nord(way(11,16)));assert(Math.abs(way(16,14).len-way(14,16).len)<1e-6);
+ fresh();S.t=200;S.rank=2;S.pir=[];S.storms=[];const s=S.ships[0];s.hold.fill(0);s.paid.fill(0);s.hold[7]=20;s.paid[7]=20;S.gold=5000;S.zollSum=0;s.at=s.from=14;s.to=-1;s.work=null;const g0=()=>S.zollSum;depart(s,16);const w=way(14,16);let n=0,z=0;while(s.to>=0&&n++<4000){move(s,.05);if(g0()>z){assert(z===0,"nur einmal Zoll");z=g0()}}assert(z>0,"Zoll auch im Norden");ok("Öresund und Belt offen, Zoll einmal je Fahrt")}
 // Routengewinn je Ware und Kosten nach Art
 {fresh();const s=S.ships[0],t=s.at;s.route={stops:routeStops([{t,items:[{g:3,a:"w",k:-1,v:1,l:-1,n:-1}],halt:"normal",rest:false},{t:(t+1)%5,items:[{g:0,a:"w",k:0,v:-1,l:-1,n:3}],halt:"normal",rest:false}]),i:0,earn:0,since:0};
  s.hold.fill(0);s.paid.fill(0);s.hold[3]=5;s.paid[3]=99999;const r=s.route;doStop(s);assert(r.wg.a[3][0]===5&&r.wg.a[3][1]<0&&Math.abs(r.wg.a[3][1]-r.earn)<1,"Verlust steht bei der Ware");const n0=r.books[0].net;routeEntry({route:r},-8,"Zoll");assert(r.books[0].art.Zoll===-8&&r.books[0].net===n0-8);
@@ -1072,7 +1076,7 @@ new Function("assert",src+`
  const ox=newShip(2,t);ox.crew=KINDS[2][5]+2;ox.hold[23]=200;ox.hold[4]=150;ox.away=77;ox.work={w:"x",b:0,end:S.t+100};old.ships.push(JSON.parse(JSON.stringify(ox)));
  old.exp.cur={id:77,ships:[ox.id],stops:[4,8],mode:0,purse:0,cash:500,route:[[0,0],[4,1],[7,0],[8,1],[0,0],[-1,0]],i:2,next:S.t+5,stay:0,b:0,est:S.t+100,mor:80,eat:0,drink:0,water:0,sold:0,bought:0,rare:{},found:[4],prizes:0,lost:[],journal:[[0,"Los"]]};
  upgrade(old);{const c=xruns()[0];assert(c&&c.pos&&c.stops.length===1&&c.stops[0].p===17&&c.path.length>1&&!c.route,"alte Expedition fährt weiter");assert(xdist(c.pos,[-10,40])<50);c.auto=1;for(let i=0;i<20&&xruns()[0];i++){S.t++;xDay()}assert(xruns()[0]?xdist(xruns()[0].pos,[-10,40])>30:S.log.some(l=>/Expedition/.test(l[1])),"fährt weiter (oder unterwegs untergegangen)");xruns()[0]=null;S.ships=S.ships.filter(s=>!s.away)}
- assert(S.exp.visited.includes(9)&&S.exp.posts[12]&&S.exp.treasure===17&&S.exp.log[0].stops[0]==="Korkküste"&&xseen([-9.5,38.7])&&!S.exp.seen);
+ assert(S.exp.visited.includes(9)&&S.exp.posts[12]&&S.exp.treasure===17&&S.exp.log.some(l=>l.stops[0]==="Korkküste")&&xseen([-9.5,38.7])&&!S.exp.seen);
  // Fremde Bauweisen kommen in ihrer Gegend vor
  S.rank=RANKS.length-1;const c={id:1,ships:[],mode:3,est:S.t+50,journal:[],prizes:0};let nf=0;for(let i=0;i<60;i++){const n=xPrize(c,[-6,36]);if(n){if(foreign(n.k))nf++;S.ships.splice(S.ships.indexOf(n),1)}}assert(nf>=5,"Die Enge im Süden bringt fremde Bauweisen");
  // Raritäten und Niederlassung

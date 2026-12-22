@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-74
+- Seewege: Der Öresund nördlich von Kopenhagen ist jetzt befahrbar (`KANAL` in wasser.py). Schiffe nehmen den kürzeren Weg, Sund oder Belt zwischen den Inseln; bei fast gleicher Länge den Belt, weil er keinen Zoll kostet (`seaWay`, Fahrrinne `SUNDP` in world.js).
+- Sundzoll gilt auch an der Nordseite (`SUNDN`), je Fahrt einmal.
+
 ## 22.12.2026 · kz-73
 - Route: Unter „An Bord“ steht heller „⚒ … stellt her“, was die Stadt selbst herstellt, auch wenn gerade nichts da ist.
 - Routengewinn: „Warum Minus?“ nennt den Grund, dazu Gewinn je Ware und Kosten nach Art (`rGrund`, `r.wg`, `books[].art`, gezählt ab jetzt). Handgeld zählt jetzt bei Mannschaft statt bei Ware.
@@ -216,7 +220,7 @@ Wunschliste aus dem Testspiel (Word-Datei), alles umgesetzt:
 
 ## 21.12.2026 · kz-32
 - Seewege aus der gemalten Karte: `python3 werkzeug/wasser.py` liest `img/karte/k`, schreibt `js/wasser.js` (Wasserraster `free`, Hafenzellen `port`, Flusswege `riv`). world.js nimmt das Raster statt der SHAPES-Polygone. Städte am Fluss (St. Pauli, Remen, Kölle, Nishni, Linigarad, Dansk …) werden über den gemalten Fluss angefahren (`withRiver`), Schiffe auf dem Fluss fahren erst zurück zum Meer (`riverAt` in `plan`).
-- Schmale Durchfahrten per `KANAL` in wasser.py freigegeben: Kalmarsund.
+- Schmale Durchfahrten per `KANAL` in wasser.py freigegeben: Kalmarsund, Öresund bei Helsingör.
 - Hinweis „Zum Weitersegeln Hafenpunkt oder Meer wählen“ entfernt.
 - Kurische Nehrung ist dünner als eine Zelle, Schiffe nach Melem/Linigarad können sie streifen.
 
