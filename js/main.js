@@ -27,7 +27,8 @@ $("fleet").onclick=e=>{if(e.target.closest("[data-flg]")){fleetGrid=!fleetGrid;s
 // Deck: Waffenplatz antippen wählt, zweiter Platz tauscht
 $("body").addEventListener("click",e=>{const b=e.target.closest("[data-slot]");if(!b)return;const[id,k]=b.dataset.slot.split(":"),s=byId(id),q=+k;if(!s)return;
  if(deckSel&&deckSel.id===s.id){if(deckSel.k!==q)cmd("deckTausch",[s.id,deckSel.k,q],ok=>{if(ok){sfx("page",.4);save();draw(true)}});deckSel=null}else if(s.deck?.[q]!=null)deckSel={id:s.id,k:q};draw(true)});
-$("acts").onclick=e=>{const j=e.target.closest("[data-jn]");if(j){const s=ship(),L=byId(j.dataset.jn);if(L)cmd("anschliessen",[s.id,L.id],r=>{if(r&&r!=="ok")return toast(r);if(r){toast(`Die ${s.name} gehört jetzt zum Konvoi der ${L.name}.`);sfx("bell",.4);cur=S.ships.indexOf(L);save()}draw(true)});return}const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,s=ship();
+const rWieder=id=>cmd("routeWieder",[id],r=>{const s=byId(id);if(r&&r!=="ok")return toast(r);if(r){sfx("sail",.6);toast(`Die ${s.name} fährt wieder ihre Route.`)}save();if(r&&sheet)shut();else draw(true)});
+$("acts").onclick=e=>{const w=e.target.closest("[data-rwied]");if(w)return rWieder(+w.dataset.rwied);const j=e.target.closest("[data-jn]");if(j){const s=ship(),L=byId(j.dataset.jn);if(L)cmd("anschliessen",[s.id,L.id],r=>{if(r&&r!=="ok")return toast(r);if(r){toast(`Die ${s.name} gehört jetzt zum Konvoi der ${L.name}.`);sfx("bell",.4);cur=S.ships.indexOf(L);save()}draw(true)});return}const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,s=ship();
  if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="";return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
  if(a==="stop"&&moving(s))return cmd("anhalten",[s.id],()=>{carUI("anhalten");save();draw(true)});if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
 $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];if(d.vol){VOL[d.vol]=v/100;volSave();carUI("einstellung");if(d.vol==="fx")sfx("coin");return}if(el.id==="loanamt"||el.id==="guideSearch")return;if(d.mgs!=null){mGroupAct(d,el);return draw(true)}
@@ -139,8 +140,9 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.tr){const[a,i]=d.tr.split(":"),c=capById(a);if(c)cmd("kapLehre",[c.id,+i,t],ok=>{if(ok){sfx("coin");toast(`${c.name} geht 20 Tage in die Lehre.`)}})}
  if(d.act==="sailsel")return sailTo({t:sailPick});
  if(d.act==="schenke"){open(+d.to,"schenke");return}
- if(d.act==="resume"&&s.oldRoute)return cmd("routeWieder",[s.id],r=>{if(r&&r!=="ok")return toast(r);if(r)toast(`Die ${s.name} fährt wieder ihre Route.`);save();shut();if(!speed)setSpeed(last)});
- if(d.act==="forget")cmd("routeVergessen",[s.id]);
+ if(d.rwied!=null)return rWieder(+d.rwied);
+ if(d.act==="rstop")return cmd("routePause",[s.id],r=>{if(r)toast(s.at<0?`Route pausiert. Die ${s.name} läuft noch ${s.to>=0?T[s.to][0]:"ihr Ziel"} an und wartet dort.`:"Route pausiert.");save();draw(true)});
+ if(d.act==="rback"){rEdit=-1;delete draft[s.id];return draw(true)}
  if(d.inf!=null)return cmd("hireInf",[+d.inf],r=>{toast(r==="ok"?`Dein Informant in ${T[+d.inf][0]} meldet ab jetzt jeden Tag.`:r==="fire"?"Der Informant ist entlassen.":r);save();draw(true)});
  if(d.smug)return cmd("schmuggel",[+d.smug],on=>{if(on==null)return;toast(on?"Am Sund bleibt die Laterne aus.":"Am Sund wird wieder ehrlich gezahlt.");save();draw(true)});
  if(d.jl)cmd("flagge",[+d.jl],r=>toast(r==="auf"?"Die schwarze Flagge ist gehisst. Händler sind jetzt Beute.":r==="ab"?"Die Flagge ist eingeholt.":r));
@@ -174,8 +176,9 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.rsave){const st=d.rsave==="run"?s.route?.stops:D;if(st){const n=(prompt("Name der Route:",st.map(x=>T[x.t][0]).join(" – ").slice(0,40))||"").trim().slice(0,40);if(n){const l=rSaved().filter(x=>x.n!==n);l.unshift({n,stops:JSON.parse(JSON.stringify(st))});lss("kz-routen",l.slice(0,20));toast(`Route „${n}“ gespeichert.`)}}}
  if(d.rm!=null){const da=r=>{if(r!=="ok"){if(r)toast(r);draw(true);return}if(d.rm==="kauf")sfx("coin",.5);else toast("Der Rat gilt ab dem nächsten Halt.");save();draw(true)};
   return d.rm==="kauf"?cmd("rmKauf",[s.id],da):cmd("rmNimm",[s.id,+d.rm],da)}
- if(d.act==="end"||d.act==="redit"){if(s.route?.stops.every(x=>x.items))draft[s.id]=rNorm(JSON.parse(JSON.stringify(s.route.stops)));cmd("routeAus",[s.id])}
- if(d.act==="go"&&D)return cmd("routeStart",[s.id,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]}))],r=>{if(r!=="ok"){if(r)toast(r);return}save();shut();setSpeed(speed||last)});
+ if(d.act==="redit"){const r=s.route||s.oldRoute;if(r)draft[s.id]=rNorm(JSON.parse(JSON.stringify(r.stops)));rEdit=s.id;return draw(true)}
+ if(d.act==="end")return askBox(`Die Route der <b>${s.name}</b> ganz löschen? Zum Anhalten reicht „Pausieren“.`,()=>cmd("routeAus",[s.id],()=>{delete draft[s.id];rEdit=-1;save();draw(true)}),"Nein","Löschen");
+ if(d.act==="go"&&D)return cmd("routeStart",[s.id,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]}))],r=>{if(r!=="ok"){if(r)toast(r);return}rEdit=-1;save();shut();setSpeed(speed||last)});
  if(d.df){const[k,v]=d.df.split(":");cmd("schwierig",[k,+v]);carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
  if(d.act==="lay"){shut();layEdit(true);return}
  if(d.act==="snd"){carUI("einstellung");try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}

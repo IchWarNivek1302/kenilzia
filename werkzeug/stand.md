@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-59
+- Wetter (`js/wetter.js` zeichnet, Regeln in `logic.js`): Gewitterwolke mit Regen und Blitzen statt Wirbel, `GEWITTER` = fünfmal so viel Rumpfschaden wie im alten Sturm, auch für Geleitschiffe. Dezente Nebelbänke `S.fog`, fremde Schiffe und Piraten darin sieht man erst ab `NEBELSICHT`, umgekehrt gilt das auch.
+- Handelsrouten und Händler umfahren Gewitter (`umfahren`, beim Auslaufen und jeden Tag). Von Hand gefahrene Schiffe nicht, dafür Warnung beim Losschicken.
+- Routen pausieren und mit einem Knopf weiterfahren (Karte, Markt, Schiffsblatt, Route), auch nach Konvoi und Verfolgung. „Route ändern“ lässt die alte Route laufen, bis die Änderung übernommen ist.
+
 ## 22.12.2026 · kz-58
 - Rechenmeister: jede Rechnung wird vorher bezahlt (`s.rmA` Angebot, 30 Tage gültig, danach ein neues; `s.rm` bezahlte Rechnung), Grundlohn, wenn kaum etwas zu holen ist. Erklärtexte der Routenübersicht hinter „i“.
 - Pause endet mit 1×, sobald ein Befehl den Spielstand ändert (`CMDWATCH`, Ausnahmen `STILL` in `main.js`).

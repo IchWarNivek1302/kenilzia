@@ -33,9 +33,11 @@ const CMD={
  aufloesen(id){const x=byId(id);if(!x)return false;dissolve(x);return true},
  anschliessen(id,lid){const s=byId(id),L=byId(lid);if(!s||!L)return"";const w=convWhy(L)||(L.at<0&&L.to>=0?tiefTxt(s,L.to):"");if(w)return w;return joinConv(s,L)?"ok":""},
  routeAus(id){const s=byId(id);if(!s)return false;s.route=null;delete s.oldRoute;say(`Die ${s.name} hat ihre Route beendet.`);return true},
+ // Route anhalten, ohne sie zu verlieren. Auf See fährt das Schiff noch bis zum nächsten Hafen
+ routePause(id){const s=byId(id);if(!s?.route)return false;s.oldRoute=s.route;s.route=null;return true},
  routeVergessen(id){const s=byId(id);if(s)delete s.oldRoute;return true},
- routeWieder(id){const s=byId(id);if(!s?.oldRoute)return"";const w=routeWhy(s);if(w)return w;s.route=s.oldRoute;delete s.oldRoute;delete s.route.tief;if(!routeTief(s))return"Alle Halte dieser Route sind zu flach für den Verband.";const nx=s.route.stops[s.route.i].t;if(s.at===nx)doStop(s);else order(s,{t:nx});return s.route?"ok":""},
- routeStart(id,stops,evn){const s=byId(id);if(!s)return"";const zf=stops.find(x=>x.halt!=="aus"&&zuTief(s,x.t)),w=routeWhy(s)||(zf?tiefTxt(s,zf.t):"");if(w)return w;startRoute(s,stops);if(evn)ev(evn);else if(s.route)say(`Die ${s.name} fährt jetzt eine feste Route.`);return s.route?"ok":""},
+ routeWieder(id){const s=byId(id);if(!s?.oldRoute)return"";if(s.lead)return`Die ${s.name} fährt im Konvoi. Gliedere sie erst aus.`;s.chase=null;const w=routeWhy(s);if(w)return w;s.route=s.oldRoute;delete s.oldRoute;delete s.route.tief;if(!routeTief(s))return"Alle Halte dieser Route sind zu flach für den Verband.";const nx=s.route.stops[s.route.i].t;if(s.at===nx)doStop(s);else order(s,{t:nx});return s.route?"ok":""},
+ routeStart(id,stops,evn){const s=byId(id);if(!s)return"";const zf=stops.find(x=>x.halt!=="aus"&&zuTief(s,x.t)),w=routeWhy(s)||(zf?tiefTxt(s,zf.t):"");if(w)return w;startRoute(s,stops);if(s.route)delete s.oldRoute;if(evn)ev(evn);else if(s.route)say(`Die ${s.name} fährt jetzt eine feste Route.`);return s.route?"ok":""},
  umbenennen(id,name){const s=byId(id);return s?renameShip(s,String(name||"")):"Kein Schiff."},
  werftHalt(id,t){const x=byId(id);if(x)x.fixAt=t;return!!x},
  werftStadt(id,t){const x=byId(id);if(x)x.fixT=t;return!!x},

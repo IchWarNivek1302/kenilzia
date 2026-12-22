@@ -59,7 +59,7 @@ const T0=T.length,isOwn=t=>t>=T0;
 const RIV=typeof WASSER!=="undefined"?WASSER.riv:{};
 const PORT=T.map(([,x,y],t)=>{if(typeof WASSER!=="undefined"&&WASSER.port[t]!=null)return WASSER.port[t];let b=1e9,r;free.forEach((f,i)=>{if(f){const d=(i%NX*C+10-x)**2+((i/NX|0)*C+10-y)**2;if(d<b){b=d;r=i}}});return r});
 const xy=i=>[i%NX*C+10,(i/NX|0)*C+10];
-const clear=(p,q)=>{const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/6);for(let i=0;i<=n;i++)if(!free[((p[1]+(q[1]-p[1])*i/n)/C|0)*NX+((p[0]+(q[0]-p[0])*i/n)/C|0)])return false;return true};
+const clear=(p,q,m)=>{const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/6);for(let i=0;i<=n;i++){const k=((p[1]+(q[1]-p[1])*i/n)/C|0)*NX+((p[0]+(q[0]-p[0])*i/n)/C|0);if(!free[k]||m&&m[k])return false}return true};
 const cache={};
 function way(a,b){const key=a+"-"+b;if(cache[key])return cache[key];if(a>b)return cache[key]=measure([...way(b,a).p].reverse());return cache[key]=withRiver(a,find(PORT[a],PORT[b],xy(PORT[a]),xy(PORT[b])),b)}
 // Liegt ein Punkt auf einem Fluss? Dann Stadt und Abschnitt (Schiff auf dem Fluss angehalten)
@@ -69,12 +69,12 @@ const riverAt=p=>{if(isFree(p))return null;for(const k in RIV){const r=RIV[k];fo
 function withRiver(a,w,b){const ra=RIV[a],rb=RIV[b];if(!ra&&!rb)return w;const p=[...(ra?[...ra].reverse():[]),...w.p,...(rb||[])].filter((q,i,l)=>!i||q[0]!==l[i-1][0]||q[1]!==l[i-1][1]);return measure(p)}
 const isFree=p=>p[0]>=0&&p[1]>=0&&p[0]<W&&p[1]<H&&free[(p[1]/C|0)*NX+(p[0]/C|0)]===1;
 const nearFree=p=>{if(isFree(p))return(p[1]/C|0)*NX+(p[0]/C|0);let b=1e9,r=0;free.forEach((f,i)=>{if(f){const d=(i%NX*C+10-p[0])**2+((i/NX|0)*C+10-p[1])**2;if(d<b){b=d;r=i}}});return r};
-// Weg zwischen zwei Wasserzellen mit genauen Anfangs- und Endpunkten
-function find(s,e,p0,p1){const ex=e%NX,ey=e/NX|0,cost=new Float32Array(NX*NY).fill(1e9),from=new Int32Array(NX*NY).fill(-1),heap=[[0,s]];cost[s]=0;
+// Weg zwischen zwei Wasserzellen mit genauen Anfangs- und Endpunkten. m: Zellen, die viermal so viel kosten (Gewitter)
+function find(s,e,p0,p1,m){const ex=e%NX,ey=e/NX|0,cost=new Float32Array(NX*NY).fill(1e9),from=new Int32Array(NX*NY).fill(-1),heap=[[0,s]];cost[s]=0;
  const push=n=>{let i=heap.push(n)-1;while(i){const p=i-1>>1;if(heap[p][0]<=n[0])break;heap[i]=heap[p];i=p}heap[i]=n};
  const pop=()=>{const r=heap[0],n=heap.pop();if(heap.length){let i=0;for(;;){let c=2*i+1;if(c>=heap.length)break;if(c+1<heap.length&&heap[c+1][0]<heap[c][0])c++;if(heap[c][0]>=n[0])break;heap[i]=heap[c];i=c}heap[i]=n}return r};
- while(heap.length){const c=pop()[1];if(c===e)break;const x=c%NX,y=c/NX|0;for(const[i,j]of DIR){const u=x+i,v=y+j,k=v*NX+u;if(u<0||v<0||u>=NX||v>=NY||!free[k]||i&&j&&!(free[y*NX+u]&&free[v*NX+x]))continue;const d=cost[c]+Math.hypot(i,j);if(d<cost[k]-1e-4){cost[k]=d;from[k]=c;push([d+Math.hypot(u-ex,v-ey),k])}}}
- const raw=[];for(let c=e;c>=0;c=from[c])raw.unshift(xy(c));if(raw.length<2)return measure([p0,p1]);raw[0]=p0;raw[raw.length-1]=p1;const p=[raw[0]];let i=0;while(i<raw.length-1){let j=raw.length-1;while(j>i+1&&!clear(raw[i],raw[j]))j--;p.push(raw[j]);i=j}
+ while(heap.length){const c=pop()[1];if(c===e)break;const x=c%NX,y=c/NX|0;for(const[i,j]of DIR){const u=x+i,v=y+j,k=v*NX+u;if(u<0||v<0||u>=NX||v>=NY||!free[k]||i&&j&&!(free[y*NX+u]&&free[v*NX+x]))continue;const d=cost[c]+Math.hypot(i,j)*(m&&m[k]?4:1);if(d<cost[k]-1e-4){cost[k]=d;from[k]=c;push([d+Math.hypot(u-ex,v-ey),k])}}}
+ const raw=[];for(let c=e;c>=0;c=from[c])raw.unshift(xy(c));if(raw.length<2)return measure([p0,p1]);raw[0]=p0;raw[raw.length-1]=p1;const p=[raw[0]];let i=0;while(i<raw.length-1){let j=raw.length-1;while(j>i+1&&!clear(raw[i],raw[j],m))j--;p.push(raw[j]);i=j}
  return measure(p)}
 const measure=p=>{const s=[0];for(let i=1;i<p.length;i++)s.push(s[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,s,len:s[s.length-1]}};
 function along(w,d){let i=1;while(i<w.p.length-1&&w.s[i]<d)i++;const a=w.p[i-1],b=w.p[i],u=Math.min(1,Math.max(0,(d-w.s[i-1])/(w.s[i]-w.s[i-1]||1)));return{x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,ang:Math.atan2(b[1]-a[1],b[0]-a[0]),i}}

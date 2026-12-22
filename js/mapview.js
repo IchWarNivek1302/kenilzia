@@ -100,7 +100,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
    cx.fillStyle="#e9e3d3";cx.beginPath();cx.arc(0,-8,6,0,7);cx.fill();cx.fillStyle="#111";cx.fillRect(-3,-10,2,2);cx.fillRect(1,-10,2,2);cx.strokeStyle="#111";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(26,4);cx.lineTo(26,-30);cx.stroke();cx.fillStyle="#111";cx.fillRect(26,-30,14,9);
    cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#111";cx.lineWidth=3;cx.strokeText(n.name,0,22);cx.fillText(n.name,0,22);cx.restore()});
  // Stürme
- for(const o of S.storms)if(on(o.x,o.y)){const r=o.r,a=still?0:now/900;cx.fillStyle="#1d2f3a44";cx.beginPath();cx.arc(o.x,o.y,r,0,7);cx.fill();cx.strokeStyle="#e6f2f499";cx.lineWidth=3;for(let i=0;i<3;i++){cx.beginPath();cx.arc(o.x,o.y,r*(.35+i*.22),a+i*2,a+i*2+2.2);cx.stroke()}}
+ KZWETTER.unten(cx,on,now,still);
  // Güte: über 100 goldener Schein, unter 100 trüber Schatten
  const aura=(v,p,k)=>{const g=plus(v);if(v.legend&&!still){const t=now/600;cx.strokeStyle="#ffd24a";cx.lineWidth=3/V.z;cx.globalAlpha=.55+.45*Math.sin(t*2);cx.beginPath();cx.arc(p.x,p.y-14*k,(58+6*Math.sin(t*2))*k,0,7);cx.stroke();cx.globalAlpha=1}if(g>0?g<25:g>-15)return;const a=Math.min(1,Math.abs(g)/100),rr=(34+26*a)*k,gr=cx.createRadialGradient(p.x,p.y-14*k,4,p.x,p.y-14*k,rr);
   gr.addColorStop(0,g>0?`rgba(255,214,90,${.25+.5*a})`:`rgba(60,45,30,${.2+.35*a})`);gr.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(p.x,p.y-14*k,rr,0,7);cx.fill();
@@ -127,7 +127,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
   }
   if(mine){cx.fillStyle="#f0b429";cx.strokeStyle="#5b3a12";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-2,-41);cx.lineTo(10,-38);cx.lineTo(-2,-35);cx.closePath();cx.fill();cx.stroke()}cx.restore()};
  const jolly=S.ships.filter(v=>v.jolly&&!v.lead);
- S.riv.forEach((v,i)=>{if(v.at<0){const p=pos(v);if(on(p.x,p.y)){aura(v,p,.55);if(v.rich){cx.strokeStyle="#f0c040";cx.lineWidth=2.5/V.z;cx.setLineDash([6/V.z,4/V.z]);cx.beginPath();cx.arc(p.x,p.y-8,24,0,7);cx.stroke();cx.setLineDash([])}boat(foe,p,.8,v.id??i,MAPSHIP[v.k??1],v);badge(p,1+(v.esc?.length||0),.8);
+ S.riv.forEach((v,i)=>{if(v.at<0){const p=pos(v);if(on(p.x,p.y)&&!verhuellt(p.x,p.y)){aura(v,p,.55);if(v.rich){cx.strokeStyle="#f0c040";cx.lineWidth=2.5/V.z;cx.setLineDash([6/V.z,4/V.z]);cx.beginPath();cx.arc(p.x,p.y-8,24,0,7);cx.stroke();cx.setLineDash([])}boat(foe,p,.8,v.id??i,MAPSHIP[v.k??1],v);badge(p,1+(v.esc?.length||0),.8);
   // Unter schwarzer Flagge: Siegchance gegen Händler in der Nähe
   const j=jolly.find(o=>{const q=pos(o);return Math.hypot(q.x-p.x,q.y-p.y)<320});if(j){const n=Math.round(winChance(fleetStr(j),rstr(v))*100);cx.font=`700 ${13/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#111";cx.lineWidth=3/V.z;cx.strokeText(`Sieg ${n} %`,p.x,p.y-48);cx.fillText(`Sieg ${n} %`,p.x,p.y-48)}}}});
  // Die Silberflotte (Piratenauftrag): immer markiert, auch im Hafen
@@ -147,7 +147,8 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  const bubbles=t=>{const st=infoLive(t)?S.stock[t]:knownOk(t)?S.known[t].s:null;if(!st)return[];const prev=marketSignals.get(st)?.raw||[],had=(g,d)=>prev.some(x=>x[0]===g&&x[1]===d),need=T[t][4].map(g=>[g,st[g]/baseT(t,g)]).filter(x=>x[1]<(had(x[0],1)?.2:.16)).sort((a,b)=>a[1]-b[1]).map(x=>[x[0],1]),cheap=T[t][3].map(g=>[g,st[g]/baseT(t,g)]).filter(x=>x[1]>(had(x[0],-1)?2:2.1)).sort((a,b)=>b[1]-a[1]).map(x=>[x[0],-1]);const u=knownUrg(t);if(u&&!need.concat(cheap).some(x=>x[0]===u.g))(u.d>0?need:cheap).unshift([u.g,u.d]);return stableMarketBubbles(st,[...need,...cheap],[...need.slice(0,2),...cheap.slice(0,2),...need.slice(2),...cheap.slice(2)].slice(0,4),performance.now())};
  const P=spots();S.ships.forEach((v,i)=>{if(v.at>=0)return;if(v.lead!=null&&S.ships.some(o=>o.id===v.lead))return;aura(v,P[i],BS[v.k]);if(i===cur){cx.strokeStyle="#f0b429";cx.lineWidth=3;cx.beginPath();cx.ellipse(P[i].x,P[i].y+10,38*BS[v.k],13*BS[v.k],0,0,7);cx.stroke()}boat(boats[v.k],P[i],BS[v.k],i+9,v.jolly&&!foreign(v.k)?"pirat":MAPSHIP[v.k],v,true,v.jolly?null:shipCol(v));mpMark(cx,v,P[i]);badge(P[i],1+flock(v).length,BS[v.k]);capHat(v,P[i],BS[v.k])});
  // Schiffe der anderen Familien (Mehrspieler mit zwei Familien): sehen aus wie fremde Händler
- for(const v of famShips()){if(v.at>=0||v.away||v.lead!=null)continue;const p=pos(v);if(!on(p.x,p.y))continue;boat(foe,p,.8,v.id,MAPSHIP[v.k],v,false,plCol(v.pl));famMark(cx,v,p);const n=famShips().filter(o=>o.lead===v.id).length;if(n)badge(p,1+n,.8)}
+ for(const v of famShips()){if(v.at>=0||v.away||v.lead!=null)continue;const p=pos(v);if(!on(p.x,p.y)||verhuellt(p.x,p.y))continue;boat(foe,p,.8,v.id,MAPSHIP[v.k],v,false,plCol(v.pl));famMark(cx,v,p);const n=famShips().filter(o=>o.lead===v.id).length;if(n)badge(p,1+n,.8)}
+ KZWETTER.oben(cx,on,now,still);
  mini();cx.setTransform(r,0,0,r,0,0);
  if(mark){const x=(mark[0]-V.x)*V.z,y=(mark[1]-V.y)*V.z;cx.strokeStyle="#ffe08a";cx.lineWidth=3;cx.beginPath();cx.arc(x,y,11,0,7);cx.moveTo(x-4,y-4);cx.lineTo(x+4,y+4);cx.moveTo(x+4,y-4);cx.lineTo(x-4,y+4);cx.stroke()}
  // Ortsschilder in fester Größe, Überlappungen fallen weg

@@ -12,7 +12,7 @@ function nbLots(t){const L=S.lots?.[t]||[],a=[];if(L.filter(l=>l?.w==="b").lengt
 function nbBonus(t,g,a=nbLots(t)){const m=a.filter(x=>x.g===g),n=sum(m.map(x=>x.lv));return n?1+sum(m.map(x=>x.plus*x.lv))/n:1}
 
 /* Routen auf einen Blick: k "gut", "neu", "warn", dazu die Gründe */
-function routeState(s){const r=s.route;if(!r)return s.oldRoute?{k:"warn",why:["Die Route pausiert."],day:0}:null;
+function routeState(s){const r=s.route;if(!r)return s.oldRoute&&!s.lead?{k:"warn",why:["Die Route pausiert. Ein Tipp auf „Route wieder starten“ genügt."],day:0}:null;
  const m=Math.floor(S.t/30),b=k=>r.books?.find(x=>x.month===k)?.net||0,days=Math.max(1,S.t-r.since),fl=members(s),why=[],now=b(m),prev=b(m-1),legs=(r.legs||[]).slice(0,3);
  if(days>=60&&prev<0&&now<=0)why.push("Zwei Monate in Folge ohne Gewinn: Waren oder Häfen tauschen.");
  else if(days>=45&&legs.length>2&&sum(legs.map(l=>l.net))<=0)why.push("Die letzten drei Fahrten brachten nichts ein.");

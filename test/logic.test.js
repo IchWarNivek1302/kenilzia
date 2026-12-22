@@ -664,7 +664,7 @@ ok("Älteste Aufgaben rücken nach, ausgeblendete bleiben aktiv und verborgen");
 new Function("assert",src+`
  fresh();const s=S.ships[0];
  assert.equal(hullWear(s,100,false,0),1);
- assert(Math.abs(hullWear(s,1,true,0)-.07*(1.15-.15*sk(s,1)))<1e-8);
+ assert(Math.abs(hullWear(s,1,true,0)-GEWITTER*(1.15-.15*sk(s,1)))<1e-8);
  assert.equal(hullWear(s,0,false,1),.25);
  s.hp=40.1;assert.equal(hullAlerts().length,0);
  s.hp=40;assert.equal(hullAlerts()[0],s);
@@ -1433,5 +1433,20 @@ new Function("assert",src+`
  fresh();S.car=null;const k=S.kon[HOME],art=(b,s)=>runCmd("verwalterArt",[HOME,3,b,s]);art(1,0);assert(k.mgr[3][0]===2&&k.mgr[3][1]>0);k.mgr[3][1]=99;k.mgr[3][2]=33;art(1,1);assert(k.mgr[3][0]===3&&k.mgr[3][1]===99&&k.mgr[3][2]===33&&k.mgr[3][3]>0);k.mgr[3][3]=77;k.mgr[3][4]=5;
  art(0,1);assert.deepEqual(k.mgr[3].slice(0,3),[1,77,5]);art(1,1);assert.deepEqual(k.mgr[3].slice(0,5),[3,99,33,77,5]);art(0,0);assert.equal(k.mgr[3][0],0);art(1,0);assert.deepEqual(k.mgr[3].slice(0,3),[2,99,33]);
  k.mgr[3]=[3,0,50,1,2];k.hold[3]=20;k.paid[3]=100;work(k);assert.equal(k.hold[3],2,"zu teuer zum Kaufen: verkauft trotzdem")}
+{// Gewitter: Routen weichen aus, Schaden etwa fünfmal so hoch wie im alten Sturm. Nebel verbirgt fremde Schiffe
+ fresh();S.car=null;S.pir=[];S.nests=[];const s=S.ships[0],w=(g,o)=>({g,a:"w",k:-1,v:-1,l:-1,n:-1,...o});S.gold=6e4;S.caps[0].sk.fill(4);S.caps[0].ship=s.id;S.wind=1;S.fog=[];S.storms=[];
+ s.at=11;s.from=s.to=11;const st=[{t:11,items:[w(0,{k:0,n:5})]},{t:9,items:[w(27,{k:0,n:5})]}];let gut=0,n=0;
+ for(const[a,b]of[[11,9],[10,4],[13,7],[2,14],[11,6]]){const q=way(a,b);for(const u of[.35,.5,.65]){const p=along(q,q.len*u);if(!openSea[(p.y/C|0)*NX+(p.x/C|0)])continue;n++;S.storms=[{x:p.x-Math.cos(S.wind)*STZUG*q.len*u/(SPEED*eff(s)),y:p.y-Math.sin(S.wind)*STZUG*q.len*u/(SPEED*eff(s)),r:110,end:S.t+60}];
+  s.at=s.from=a;s.to=a;s.w=s.anchor=null;s.route=null;depart(s,b);const l0=stormLen(s,wayOf(s));assert(!s.w,"von Hand gefahren: gerader Kurs");s.at=s.from=a;s.to=a;s.route={stops:st,i:0,earn:0};depart(s,b);const l1=stormLen(s,wayOf(s));assert(l1<=l0&&s.to===b);const q1=wayOf(s);for(let d=0;d<q1.len;d+=15){const x=along(q1,d),z=[x.x,x.y];assert(isFree(z)||riverAt(z),"auf dem Wasser")}if(l0>=40&&l1<l0*.3)gut++}}
+ assert(n>5&&gut>=n*.8,"Routen fahren herum: "+gut+" von "+n);
+ assert(hullWear(s,1,true,0)>hullWear(s,1,false,0)*5&&Math.abs(hullWear({...s,id:-1},1,true,0)-.35)<.01);
+ S.storms=[];const p={x:1200,y:900,n:1};s.at=-1;s.anchor=[1290,900];s.route=null;const v0=seeR(s)>90;S.fog=[{x:1200,y:900,r:150,end:S.t+3}];assert(verhuellt(1200,900)&&!sighted(p),"im Nebel verborgen");S.fog=[];assert(sighted(p)===v0||!v0);
+ delete S.fog;defaults();assert(Array.isArray(S.fog),"alter Stand")}
+{// Route pausieren und weiterfahren
+ fresh();S.car=null;S.pir=[];const s=S.ships[0],w=(g,o)=>({g,a:"w",k:-1,v:-1,l:-1,n:-1,...o});S.gold=6e4;S.caps[0].sk.fill(4);S.caps[0].ship=s.id;
+ startRoute(s,[{t:HOME,items:[w(27,{k:0,n:20})]},{t:11,items:[w(0,{k:0,n:10})]}]);const r=s.route;assert(r);
+ assert(runCmd("routePause",[s.id])&&!s.route&&s.oldRoute===r);assert.equal(runCmd("routeWieder",[s.id]),"ok");assert(s.route===r&&!s.oldRoute);
+ assert.equal(runCmd("segeln",[s.id,{t:12}]),"route");assert(s.oldRoute===r&&s.to===12);S.storms=[];while(s.at!==12){S.pir=[];S.storms=[];advance(.2)}assert(!s.route);assert.equal(runCmd("routeWieder",[s.id]),"ok");assert(s.route===r&&s.at<0&&s.to===r.stops[r.i].t,"fährt beim nächsten Halt weiter")}
 `)(assert);
 ok("Aushang, zweites Schiff, Verwalter kauft und verkauft")
+ok("Gewitter umfahren, Nebel, Route pausieren und weiterfahren")

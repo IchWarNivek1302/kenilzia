@@ -14,7 +14,7 @@ const NTHEMA={tfrist:["tun","Fristen und Zahlungen"],tneu:["tun","Neue Aufgaben 
 const NREGEL=[
  ["rang",/^Ehrentafel|ernennt dich/],
  ["klein",/ist in .+ angekommen\.|liegt auf See vor Anker|^Baubeginn|^(Auftrag|Meisterauftrag|Großvorhaben|Bitte) angenommen|^Liefervertrag mit|wird der Kiel|beginnt den Umbau|geht mit \d+ Schiffen in die Werft|^Die Waffenschmiede in .+ fertigt|beginnt der Bau:|wird auf Stufe \d+ ausgebaut|hat ihre Route beendet|fährt jetzt eine feste Route|^Du stundest|leiht sich .+ als Pfand|geht in .+ für \d+ Tage? in die Werft|wieder aufgenommen|^Befehl aus|^Du trittst|^Du bewirbst|Neue Zeiten|Dein Vater|heißt jetzt|Entschieden:|übernimmt die .+ und lernt|^Die Karriere ist zugeschaltet|^Du hast .+ geschenkt|am Sund .+ Zoll|dankt für [\d.]+ Taler|ist verkauft\.$|ist angeheuert\.$/],
- ["wetter",/^Ein Sturm zieht|hat ein Schiff von .+ (versenkt|gekapert|geplündert|beschädigt)|^Seeleute warnen/],
+ ["wetter",/^Ein (Sturm|Gewitter) zieht|hat ein Schiff von .+ (versenkt|gekapert|geplündert|beschädigt)|^Seeleute warnen/],
  ["neu",/^Großauftrag im|Großvorhaben wartet|Vorhaben steht jetzt|nach dir gefragt|^Neue Geschichte|^Man erzählt sich: |Informant in .+ meldet: |versiegelter Brief|hat eine Aufgabe für dich|bittet dich/],
  ["kampf",/^Eine Legende|überfällt|^Die Türme von|lässt dich jagen|setzt .*Kopfgeldjäger/],
  ["geld",/ist eingespielt/],["kap",/blinde Passagier/],["bau",/ist gegründet|ist jetzt (ein|die) .*(Dorf|Marktflecken|Stadt|Hansestadt|Perle)/],
