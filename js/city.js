@@ -82,8 +82,7 @@ function spr(p,x,y,w){const sn=snowy(),own=/^baum\//.test(p),win=sn&&(W3.has(p)?
  return p.startsWith("baum/")&&(x+y)%5===0?`<g class="sway" style="animation-delay:-${((x*7+y*3)%50/10).toFixed(1)}s">${img}</g>`:img}
 // Ersatz, falls ein Bild fehlt: einfacher Iso-Körper (liegt unter dem Bild)
 const block=(x,y,w,h,c)=>`<path d="M${x} ${y}l${-w/2} ${-w/4}v${-h}l${w/2} ${-w/4}l${w/2} ${w/4}v${h}z" fill="${c}" opacity=".0"/>`;
-// Kleines Namensschild am Rumpf eigener Schiffe
-const shipTag=(n,x,y)=>{const k=n.length>16?n.slice(0,15)+"…":n,w=k.length*6.4+12;return`<g class="stag" pointer-events="none"><rect x="${x-w/2}" y="${y-9}" width="${w}" height="16" rx="3"/><text x="${x}" y="${y+3}" text-anchor="middle">${k}</text></g>`};
+// Stadtbild als Teile: base (Boden), L (Dinge nach Tiefe), tail (Umbau, Schilder). cityBild tauscht nur, was sich geändert hat
 function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>isoX(P,i,j),Y=(i,j)=>isoY(P,i,j),r=seeded(P.seed),sea=season(),iced=snowy()&&ICY.includes(t);
  const sn=snowy(),E=P.E,dia=(i,j)=>{const x=X(i,j),y=Y(i,j);return`M${x} ${y-TH/2}l${TW/2} ${TH/2}l${-TW/2} ${TH/2}l${-TW/2} ${-TH/2}z`};
  const pat=(id,src,k)=>`<pattern id="${id}" patternUnits="userSpaceOnUse" width="256" height="256" patternTransform="matrix(${k} ${k/2} ${-k} ${k/2} 0 0)"><image href="img/${src}.webp" width="256" height="256" preserveAspectRatio="none"/></pattern>`;
@@ -136,14 +135,12 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  P.tow.forEach(([i,j],k)=>{const st=tw.at[k],x=X(i,j),y=Y(i,j),bau=tw.b&&tw.bk===k;if(!st&&!bau&&!(wall&&k<4))return;
   const art=st||wall&&k<4?stein("t"+st,x,y,sn):spr("bau/bau2",x,y+TH/2,TW),say=`${TOWN[k]}: ${st?`${TSTAGE[st][0]}, Stufe ${st} von 3`:"einfacher Mauerturm"}.${bau?` Der Ausbau ist am ${dstr(tw.b)} fertig.`:mayor(t)?st<3?" Ausbauen kannst du ihn im Rathaus.":"":" Ausbauen lässt ihn der Bürgermeister."}`,hh=TW*(st?1.15:.75);
   add(i,j,hitBox("info",TOWN[k],x-TW*.24,y-hh,TW*.48,hh+TH*.3,art,`data-say="${say}"`)+(bau?pin(x,y-hh-14,"Ausbau bis "+dstr(tw.b),"site"):""),.02)});
- // Leuchtturm im Wasser
- if(!hideLots&&has(t,2)){const[i,j]=P.light,x=X(i,j),y=Y(i,j)+TH/2;add(i,j,hitBox("info","Leuchtturm",x-TW*.3,y-TW*1.6,TW*.6,TW*1.6,spr("geb/leuchtturm",x,y,TW*.9),`data-say="Leuchtturm von ${T[t][0]}: ${FOUND[2][3]}"`)+pin(x,y-TW*1.7,"Leuchtturm"))}
- else if(!hideLots&&(S.fwork[t]||[]).some(f=>f.i===2)){const[i,j]=P.light;add(i,j,spr("bau/bau1",X(i,j),Y(i,j)+TH/2,TW*.9)+pin(X(i,j),Y(i,j)-TW,"Leuchtturm im Bau","site"))}
- // Schiffe am Kai: deine zum Antippen, fremde nur zum Ansehen
- const mine=docked(t),theirs=S.riv.filter(v=>v.at===t),fleet=[...mine.map(v=>[v,1]),...theirs.map(v=>[v,0])].slice(0,P.h+1);
- fleet.forEach(([v,own],k)=>{const i=P.mi-P.h+k*2,j=P.WT,x=X(i,j),y=Y(i,j)+TH*.7,gd=grade(v),w=TW*(.95+KINDS[v.k][1]/700);
-  const art=`<g class="${gd>100?"glow":gd<100?"shabby":""}" style="--g:${Math.abs(gd-100)/100}"><g class="bob"><image href="${foreign(v.k)?rarePortrait(v.k):v.jolly?"img/karte/schiffe/pirat.webp":sailHref("karte/schiffe/"+MAPSHIP[v.k],own?shipCol(v):null)}" x="${x-w/2}" y="${y-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"/>${own?shipBanner(gd,x+w*.24,y-w*.9,w*.22)+shipTag(v.name,x,y-w*.02):""}</g></g>`;
-  KZTIERE.mark(x-w/2,y-w*1.15,x+w/2,y);const cs=CSHIP[v.id];add(i,j,own?`<g class="cship" data-cs="${v.id}" style="transform:translate(${cs?.dx||0}px,${cs?.dy||0}px)">`+hitBox("ship",v.name,x-w/2,y-w,w,w,art,`data-id="${v.id}" data-fx="${x}" data-fy="${y}"`)+pin(x,y-w*1.15,(capOf(v)?"🎖 ":"")+v.name+" "+gd+(capOf(v)?" · Kapitän "+capOf(v).name:""),"own")+`</g>`:art)});
+ // Alles im Wasser liegt immer vor dem Kai und seinen Leuten, untereinander nach Tiefe. Schiffe setzt hafen.js dazu
+ let wl="";const wasser=(y,h)=>wl+=`<g data-y="${y}">${h}</g>`;
+ if(!hideLots&&has(t,2)){const[i,j]=P.light,x=X(i,j),y=Y(i,j)+TH/2;wasser(y,hitBox("info","Leuchtturm",x-TW*.3,y-TW*1.6,TW*.6,TW*1.6,spr("geb/leuchtturm",x,y,TW*.9),`data-say="Leuchtturm von ${T[t][0]}: ${FOUND[2][3]}"`)+pin(x,y-TW*1.7,"Leuchtturm"))}
+ else if(!hideLots&&(S.fwork[t]||[]).some(f=>f.i===2)){const[i,j]=P.light;wasser(Y(i,j)+TH/2,spr("bau/bau1",X(i,j),Y(i,j)+TH/2,TW*.9)+pin(X(i,j),Y(i,j)-TW,"Leuchtturm im Bau","site"))}
+ const boote=Math.min(P.h+1,docked(t).length+S.riv.filter(v=>v.at===t).length);for(let k=0;k<boote;k++){const i=P.mi-P.h+k*2,x=X(i,P.WT),y=Y(i,P.WT)+TH*.7;KZTIERE.mark(x-TW*.6,y-TW*1.3,x+TW*.6,y)}
+ L.push([900,`<g id="cwasser">${wl}</g>`]);
  // Laufende Leute und Tiere setzt leute.js zwischen die Tiefenmarken. Hier stehen nur die, die etwas zu tun haben
  const idle=h=>`<g class="idle" style="animation-delay:-${(r()*3).toFixed(1)}s">${h}</g>`;
  const im=(p,x,y,w,h,ex="")=>`<image href="img/stadt/${p}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${ex}/>`,pk=a=>a[Math.floor(r()*a.length)];
@@ -152,19 +149,29 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  near(ob("geb/kirche"),"prediger");near(ob("geb/schenke"),"laute");near(ob("gasse/st_gemuese"),"stand");
  if(has(t,4))for(const[i,j]of P.gates){const q=j===P.c-1?[i+.42,j+.55]:[i+(i<P.mi?.55:-.6),j+.42];add(...q,idle(im("arbeit/wache",X(...q),Y(...q),36,56)),0)}
  for(const p of["fisch","netz","kiste"].slice(0,Math.floor(kai.length/3))){const[i,j]=kai.splice(Math.floor(r()*kai.length),1)[0],x=X(i,j)+(r()-.5)*24,y=Y(i,j)+TH*.3;KZTIERE.mark(x-20,y-60,x+20,y);add(i,j,idle(im("arbeit/"+p,x,y,40,62)),.25)}
- // Möwen ziehen übers Wasser, Schwäne und Enten schwimmen, Möwen sitzen am Kai
- for(let k=0;k<5;k++){const x=r()*P.W,y=Y(0,P.WT)+r()*220-60;L.push([999,`<g class="gull" style="--d:${10+r()*8}s;animation-delay:${-r()*10}s"><g class="flap" style="animation-delay:-${r().toFixed(2)}s"><g class="f1">${im("voegel/m1",x,y,34,26)}</g><g class="f2">${im("voegel/m3",x,y,34,26)}</g></g></g>`])}
+ // Möwen ziehen übers Wasser hinter den Segeln, Schwäne und Enten schwimmen, Möwen sitzen am Kai
+ for(let k=0;k<5;k++){const x=r()*P.W,y=Y(0,P.WT)+r()*220-60;L.push([899,`<g class="gull" style="--d:${10+r()*8}s;animation-delay:${-r()*10}s"><g class="flap" style="animation-delay:-${r().toFixed(2)}s"><g class="f1">${im("voegel/m1",x,y,34,26)}</g><g class="f2">${im("voegel/m3",x,y,34,26)}</g></g></g>`])}
  for(let k=0;k<3;k++){const i=P.mi-P.h+r()*2*P.h,j=P.WT+2.6+r(),x=X(i,j),y=Y(i,j);L.push([0,`<g class="swim">${im(r()<.5?"voegel/schwan":"voegel/ente",x,y,r()<.5?30:22,26)}</g>`])}
  for(let k=0;k<Math.min(3,kai.length/4);k++){const[i,j]=pk(kai);KZTIERE.mark(X(i,j)+9,Y(i,j)+TH*.5-26,X(i,j)+31,Y(i,j)+TH*.5);add(i,j,im(r()<.5?"voegel/pfahl":"voegel/moewe",X(i,j)+20,Y(i,j)+TH*.5,22,26),.4)}
  // Tiefenmarken und Platz für den seltenen Gast (tiere.js setzt ihn in die passende Ebene und prüft, dass nichts davor steht)
- for(let d=-2*E-2;d<=2*n+2*E+2;d++)L.push([d-.005,`<g class="kzz" data-z="${d}"></g>`]);L.push([998.5,'<g id="kzgast" pointer-events="none"></g>']);
- L.sort((p,q)=>p[0]-q[0]);s+=`<g class="things">${L.map(x=>x[1]).join("")}</g>`;
+ for(let d=-2*E-2;d<=2*n+2*E+2;d++)L.push([d-.005,`<g class="kzz" data-z="${d}"></g>`]);
+ L.sort((p,q)=>p[0]-q[0]);const base=s;s="";
  // Umbau: freie Felder grün, belegte golden (tauschen), das gewählte Ding obenauf
  if(cityEdit&&cityMv){let fr="",sw="";const me=P.objs.find(o=>o.key===cityMv);for(let i=0;i<n;i++)for(let j=0;j<P.Q;j++)if(P.open(i,j)){const o=g[i][j].o;if(o!==me)o&&!(o.lot!=null&&o.out&&o.lot>=plots(t)&&!S.lots[t][o.lot])?sw+=dia(i,j):fr+=dia(i,j)}
   s+=`<g class="mvmap"><path d="${fr}" fill="#59c36a66" stroke="#eaffd9" stroke-width="2"/><path d="${sw}" fill="#f0b42933" stroke="#ffe08a88" stroke-width="1.500"/>`;
   if(me){const x=X(me.i,me.j),y=Y(me.i,me.j)+TH/2,l=me.lot!=null?S.lots[t][me.lot]:null,img=me.lot==null?me.img:!l?"bau/bauplatz":l.end?"bau/bau2":l.w==="h"?HOUSEIMG[l.i]:l.w==="b"?BIZIMG[l.i]:"geb/schule";s+=`<path d="${dia(me.i,me.j)}" fill="#fff6" stroke="#fff" stroke-width="3"/><g class="mvsel">${spr(img,x,y,TW*1.02)}</g>`}s+="</g>"}
  if(banned(t))s+=`<rect x="-2000" y="-2000" width="${P.W+4000}" height="${P.H+4000}" fill="#3a0a0a55"/>`+pin(P.W/2,TOP,"Du bist hier geächtet!","site");
- s+=pinLayer;pinLayer=null;return s}
+ s+=pinLayer;pinLayer=null;return{base,L:L.map(x=>x[1]).filter(Boolean),tail:s}}
+// Nur ausgetauschte Teile neu ins Bild setzen. Alles andere bleibt stehen: kein Flackern, Rauch und Bäume laufen weiter
+let cbTeile=null;
+const cbTeil=h=>h.startsWith('<g class="kzz"')||h.startsWith('<g id="cwasser"')?h:`<g>${h}</g>`;
+function cityBild(z){const H=z.L.map(cbTeil);
+ if(!cbTeile||!tsv.childElementCount){tsv.innerHTML=`<g id="cboden">${z.base}</g><g class="things">${H.join("")}</g><g id="cschild">${z.tail}</g>`;const th=tsv.querySelector(".things");cbTeile={base:z.base,tail:z.tail,L:H.map((h,i)=>[h,th.children[i]])};th.insertAdjacentHTML("beforeend",'<g id="kzgast" pointer-events="none"></g>');return}
+ const c=cbTeile,th=tsv.querySelector(".things");if(c.base!==z.base){tsv.querySelector("#cboden").innerHTML=z.base;c.base=z.base}if(c.tail!==z.tail){tsv.querySelector("#cschild").innerHTML=z.tail;c.tail=z.tail}
+ tsv.querySelectorAll(".akt").forEach(e=>e.remove());const wo=new Map;c.L.forEach(([h],i)=>{if(!wo.has(h))wo.set(h,[]);wo.get(h).push(i)});
+ const neu=[],off=document.createElementNS("http://www.w3.org/2000/svg","g");let p=0,last=null;
+ for(const h of H){const q=wo.get(h);while(q?.length&&q[0]<p)q.shift();let e;if(q?.length){const i=q.shift();for(;p<i;p++)c.L[p][1].remove();p=i+1;e=c.L[i][1]}else{off.innerHTML=h;e=off.firstElementChild;if(last)last.after(e);else th.prepend(e)}neu.push([h,e]);last=e}
+ for(;p<c.L.length;p++)c.L[p][1].remove();c.L=neu;th.append(tsv.querySelector("#kzgast"))}
 const ownFlag=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 0V-21" stroke="#573419" stroke-width="1.6"/><path d="M0-20L15-19 10-15 14-11 0-12Z" fill="#932626" stroke="#f6ce7b" stroke-width=".8"/><path d="M4-20v8M0-16l11 1" stroke="#fff1bc" stroke-width="1.6"/></g>`;
 
 /* Bedienung: Kamera ziehen und zoomen, Gebäude antippen */
@@ -172,10 +179,10 @@ const ownFlag=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 0V-21" str
 function cityXY(e){const P=cityPlan(cityOn),b=$("town").getBoundingClientRect(),k=CV.base*CV.z,ax=CV.x+(e.clientX-b.left)/k,ay=CV.y+(e.clientY-b.top)/k,a=(ax-P.n*TW/2)/(TW/2),c=(ay-TOP)/(TH/2);return{P,ax,ay,j:(c-a)/2}}
 // Ins Hafenwasser tippen holt das unten gewählte Schiff her, wenn es nicht schon hier liegt
 function cityCall(e){if(cityOn<0)return false;const{P,j,ax,ay}=cityXY(e),s=ship();if(!s||j<P.WT+.3)return false;if(s.lead)return toast(`Die ${s.name} fährt im Konvoi. Wähle das Führungsschiff.`),true;
- if(s.at===cityOn){const g=tsv.querySelector(`[data-cs="${s.id}"]`);if(!g)return false;const h=g.querySelector("[data-fx]"),dx=ax-+h.dataset.fx,dy=ay-+h.dataset.fy;CSHIP[s.id]={dx,dy};g.style.transition="transform 3.5s ease-in-out";g.style.transform=`translate(${dx}px,${dy}px)`;sfx("sail",.5);return true}
+ if(s.at===cityOn){const u=Math.max(0,P.WT+.7-j);if(!HAFEN.hin(s.id,ax-u*TW/2,ay+u*TH/2,j<P.WT+1.5))return false;sfx("sail",.5);return true}
  if(s.at<0&&s.to===cityOn&&!s.anchor)return toast(`Die ${s.name} ist schon unterwegs hierher.`),true;
  const los=()=>sailTo({t:cityOn});if(s.route)askBox(`Die <b>${s.name}</b> fährt eine feste Route. Soll sie die Route unterbrechen und nach ${T[cityOn][0]} segeln?`,los,"Nein","Segel setzen");else los();return true}
-let cityOn=-1,citySig="",buildAt=-1,CSHIP={};
+let cityOn=-1,citySig="",buildAt=-1,cityLeut="",cityWart="";
 const CV={x:0,y:0,z:1,w:1,h:1,base:1,keys:{},drag:0};
 const tsv=$("tsv");
 const vbW=()=>CV.w/(CV.base*CV.z),vbH=()=>CV.h/(CV.base*CV.z);
@@ -210,23 +217,27 @@ function prosperity(t){
  return clamp(Math.floor((S.pop[t]/T[t][5]-1)*6+sum(S.homes[t])*.5+S.found[t].length*.5+(S.wide[t]||0)+satisfaction(t)/32),0,5)
 }
 function streetCrowd(t){return clamp(8+Math.floor(S.pop[t]/650)+Math.ceil((S.residents?.[t]||0)/5),9,36)}
-function cityKey(t){return[t,streetCrowd(t),prosperity(t),homeMix(t),month(),S.wide[t]||0,JSON.stringify(S.cpos?.[t]||0),cityEdit,cityMv,plots(t),JSON.stringify(S.lots[t]),S.found[t].join(),(S.fwork[t]||[]).map(f=>f.i+":"+f.end).join(),JSON.stringify(S.tow[t]),S.kon[t]?.cap||0,docked(t).map(v=>v.id+":"+v.name+":"+v.k+":"+grade(v)+(v.jolly?"j":"")).join(),S.riv.filter(v=>v.at===t).length,S.offers.some(o=>o.t===t),banned(t),!buildRight(t,"h"),S.debt?1:0,sites(t).length?Math.floor(S.t):0].join("|")}
+function cityKey(t){return[t,homeMix(t),month(),S.wide[t]||0,JSON.stringify(S.cpos?.[t]||0),cityEdit,cityMv,plots(t),JSON.stringify(S.lots[t]),S.found[t].join(),(S.fwork[t]||[]).map(f=>f.i+":"+f.end).join(),JSON.stringify(S.tow[t]),S.kon[t]?.cap||0,S.offers.some(o=>o.t===t),banned(t),!buildRight(t,"h"),S.debt?1:0,sites(t).length?Math.floor(S.t):0].join("|")}
 function cityRefresh(force){if(cityOn<0)return;
- $("trep").textContent=`Ansehen ${Math.floor(S.rep[cityOn])} · ${repWord(S.rep[cityOn])}`;const k=cityKey(cityOn);if(!force&&k===citySig)return;citySig=k;const scene=cityScene(cityOn),first=!tsv.childElementCount;
- const wait=cityImages(scene);
+ $("trep").textContent=`Ansehen ${Math.floor(S.rep[cityOn])} · ${repWord(S.rep[cityOn])}`;const no=buildRight(cityOn,"h");$("tinfo").textContent="Wohlstand "+prosperity(cityOn)+"/5 · "+(no||`Du hast Baurecht · ${usedPlots(cityOn)} von ${plots(cityOn)} Bauplätzen belegt`);
+ const k=cityKey(cityOn),lk=cityOn+"|"+streetCrowd(cityOn);if(!force&&(k===citySig||k===cityWart)){HAFEN.sync();if(lk!==cityLeut&&k===citySig){cityLeut=lk;KZLEUTE.rebuilt()}return}
+ const scene=cityScene(cityOn),first=!tsv.childElementCount,wait=cityImages(scene.base+scene.L.join("")+scene.tail);
+ // Neue Bilder erst laden, dann tauschen, sonst fehlt das Haus einen Augenblick
+ if(!first&&!force&&!wait.da){const t=cityOn;cityWart=k;HAFEN.sync();Promise.race([wait,new Promise(r=>setTimeout(r,1200))]).then(()=>{if(cityWart!==k)return;cityWart="";if(cityOn===t)cityRefresh(true)});return}
+ cityWart="";citySig=k;cityLeut=lk;
  if(first)$("town").classList.add("arriving");
- tsv.innerHTML=scene;KZLEUTE.rebuilt();KZTIERE.cityRebuilt();
+ cityBild(scene);HAFEN.sync();KZLEUTE.rebuilt();KZTIERE.cityRebuilt();
  if($("town").classList.contains("arriving")){
   const ticket=++cityTicket;
   Promise.race([wait,new Promise(r=>setTimeout(r,1400))]).then(()=>requestAnimationFrame(()=>{
    if(ticket===cityTicket)$("town").classList.remove("arriving")
   }))
  }
- tsv.classList.toggle("picking",!!cityMv);const no=buildRight(cityOn,"h");$("tinfo").textContent="Wohlstand "+prosperity(cityOn)+"/5 · "+(no||`Du hast Baurecht · ${usedPlots(cityOn)} von ${plots(cityOn)} Bauplätzen belegt`)}
+ tsv.classList.toggle("picking",!!cityMv)}
 // In der Stadt läuft die Zeit langsam weiter (0,1×), außer man hat selbst ein anderes Tempo gewählt
 function enterTown(t){if(cityOn!==t)editMode(false);carUI("stadtrein");const fresh=cityOn!==t;if(fresh)sfx("gull",.5);if(fresh&&speed>.1)setSpeed(.1);cityOn=t;view=t;citySig="";document.body.classList.add("intown");$("town").hidden=false;
  put($("tname"),`${crest(t)}${T[t][0]}`);if(fresh){CV.level=2;cityPinch=0}camSize();cityRefresh(true);if(fresh){const P=cityPlan(t);CV.x=isoX(P,P.mi,P.mj+.5)-vbW()/2;CV.y=isoY(P,P.mi,P.mj+.5)-vbH()*.45;camClamp()}dirty=true;draw()}
-function leaveTown(){editMode(false);cityTicket++;KZTIERE.cityLeave();KZLEUTE.leave();bizShut();$("town").classList.remove("arriving");if(cityOn>=0)carUI("stadtraus");CSHIP={};cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
+function leaveTown(){editMode(false);cityTicket++;KZTIERE.cityLeave();KZLEUTE.leave();bizShut();$("town").classList.remove("arriving");if(cityOn>=0)carUI("stadtraus");HAFEN.leer();cbTeile=null;cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
 // Die eigene Figur gibt es nicht mehr: Pfeiltasten verschieben die Ansicht
 function cityStep(dt){if(cityOn<0)return;const kx=(CV.keys.r?1:0)-(CV.keys.l?1:0),ky=(CV.keys.d?1:0)-(CV.keys.u?1:0);if(kx||ky){CV.x+=kx*700*dt;CV.y+=ky*700*dt;movingCity();camClamp()}}
 // Stadt umbauen: erst ein Gebäude antippen, dann das Ziel. Freies Feld = verschieben, belegtes = tauschen
@@ -307,20 +318,20 @@ const townCache=new Map();
 let cityTicket=0;
 function cityImages(scene){
  const urls=new Set(Array.from(scene.matchAll(/href="(img[^"]+\.webp)"/g),x=>x[1]));
- return Promise.all([...urls].map(src=>{
+ const alle=Promise.all([...urls].map(src=>{
   if(!townCache.has(src)){
    const img=new Image();img.decoding="async";img.src=src;
-   const loaded=img.decode().catch(()=>townCache.delete(src));
-   townCache.set(src,{img,loaded});
+   const e={img,da:false};e.loaded=img.decode().then(()=>{e.da=true},()=>townCache.delete(src));
+   townCache.set(src,e);
    if(townCache.size>350)townCache.delete(townCache.keys().next().value)
   }
   return townCache.get(src).loaded
- }))
+ }));alle.da=[...urls].every(u=>townCache.get(u)?.da);return alle
 }
 function warmHarbour(){
  if(cityOn>=0||!S?.ships?.length||navigator.connection?.saveData)return;
  const t=ship().at>=0?ship().at:HOME;
- const old=snowT;cityImages(cityScene(t));snowT=old
+ const old=snowT,z=cityScene(t);cityImages(z.base+z.L.join("")+z.tail);snowT=old
 }
 
 // Mauer, Tore und Türme aus werkzeug/mauer.py: [links, oben, breit, hoch] um die Mitte des Feldes

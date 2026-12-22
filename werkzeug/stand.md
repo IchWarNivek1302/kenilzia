@@ -1,11 +1,16 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-64
+- Hafen neu (`js/hafen.js`): Schiffe liegen auf einer eigenen Ebene vor Kai, Leuten, Säcken und Möwen. Sie wenden in 5°-Schritten, segeln in Fahrtrichtung, legen längsseits an, fahren ein und aus und behalten ihren Liegeplatz. Mit Wasserlinie, Schaum und Schatten statt Schweben. „Klassisch“ zeigt gemalte Schiffe in 8 Richtungen.
+- Stadt flackert nicht mehr: `cityBild` tauscht nur geänderte Teile, neue Bilder werden vorher geladen.
+- Konvoi-Fenster (`konvoiBox`, Befehl `konvoi`): Schiffe anhaken, Führung per Krone, ein Knopf. Erreichbar über die Schiffsleiste und das Schiffsblatt. Überall heißt es jetzt Konvoi.
+- „Route speichern“ speichert ohne Rückfrage, Liste „Gespeicherte Routen“ mit Laden, Umbenennen, Löschen. Kein Browserfenster mehr, Namen gehen über `nameBox`.
+
 ## 22.12.2026 · kz-63
 - Routen-Editor speichert von selbst, sobald man ihn verlässt: laufende Routen werden im Lauf geändert (Gewinn und Runden bleiben), Entwürfe liegen im Spielstand (`s.rplan`). Knöpfe zu Markt und Kontor, das Lesezeichen „Route“ gibt es auch im Kontor.
 - Nach dem Eintippen einer Zahl ging der erste Klick auf einen Knopf verloren, behoben.
 - Kleine Namensschilder an den eigenen Schiffen in der Stadtansicht.
-- Untersucht, noch nicht gebaut: Schiffe in der Stadt wippen um den falschen Punkt (`.bob` ohne `transform-box`), Stadt baut sich bei jeder Änderung in `cityKey` ganz neu (Ruckeln, Flackern, fremde Schiffe tauchen auf), Name der Route über `prompt()`, Konvoi nur Schiff für Schiff.
 
 ## 22.12.2026 · kz-62
 - Routen-Editor: je Ware Auswahl „Kontor“ (nichts, daraus holen, dort abladen, feste Menge). „+ Ware“ ist gegliedert: an Bord, aus dem Kontor holen, kaufen mit und ohne Gewinn, Zahl als „Taler je Fass“ erklärt.

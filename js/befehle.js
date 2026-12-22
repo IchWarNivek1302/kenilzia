@@ -32,6 +32,11 @@ const CMD={
  ausgliedern(id){const x=byId(id);if(!x)return false;x.lead=null;ev("trennen");return true},
  aufloesen(id){const x=byId(id);if(!x)return false;dissolve(x);return true},
  anschliessen(id,lid){const s=byId(id),L=byId(lid);if(!s||!L)return"";const w=convWhy(L)||(L.at<0&&L.to>=0?tiefTxt(s,L.to):"");if(w)return w;return joinConv(s,L)?"ok":""},
+ // Konvoi in einem Schritt: lid führt, ids fahren mit, alle anderen bisherigen Mitfahrer scheiden aus. Erst prüfen, dann ändern
+ konvoi(lid,ids){const L=byId(lid);if(!L)return"";const X=[...new Set(ids)].map(i=>byId(i)).filter(x=>x&&x!==L),A=convLead(L),w=convWhy(L)||(L.work?`Die ${L.name} liegt in der Werft.`:"");if(w)return w;
+  for(const x of X){if(x.work)return`Die ${x.name} liegt in der Werft.`;if(x.away||convLead(x)!==A&&!(L.at>=0?x.at===L.at:closeTo(x,L)))return`Die ${x.name} ist nicht bei der ${L.name}.`;if(L.at<0&&L.to>=0&&zuTief(x,L.to))return tiefTxt(x,L.to)}
+  const bleibt=new Set(X);if(A!==L){L.lead=null;if(bleibt.has(A))dissolve(A)}for(const o of flock(L))if(!bleibt.has(o))o.lead=null;
+  for(const x of X)if(x.lead!==L.id){dissolve(x);x.lead=null;if(!joinConv(x,L))return`Die ${x.name} kann gerade nicht mitfahren.`}return"ok"},
  routeAus(id){const s=byId(id);if(!s)return false;s.route=null;delete s.oldRoute;delete s.rplan;say(`Die ${s.name} hat ihre Route beendet.`);return true},
  // Route anhalten, ohne sie zu verlieren. Auf See fährt das Schiff noch bis zum nächsten Hafen
  routePause(id){const s=byId(id);if(!s?.route)return false;s.oldRoute=s.route;s.route=null;return true},

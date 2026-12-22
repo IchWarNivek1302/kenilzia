@@ -23,7 +23,7 @@ $("close").onclick=shut;
 // Leiste mit dem Mausrad seitlich schieben, Übersicht schließt bei Klick daneben
 $("fleet").addEventListener("wheel",e=>{if(fleetGrid||!e.deltaY)return;e.preventDefault();$("fleet").scrollLeft+=e.deltaY},{passive:false});
 document.addEventListener("pointerdown",e=>{if(fleetGrid&&!$("dock").contains(e.target)){fleetGrid=false;draw(true)}},true);
-$("fleet").onclick=e=>{if(e.target.closest("[data-flg]")){fleetGrid=!fleetGrid;sfx("page",.4);draw(true);$("fleet").scrollTop=0;return}const ff=e.target.closest("[data-flf]");if(ff){fleetFil=ff.dataset.flf;return draw(true)}if(e.target.closest("[data-flz]")){try{localStorage.setItem("bk-flottezu",dockZu()?"0":"1")}catch{}return draw(true)}if(e.target.closest("[data-fl]")&&!(fleetGrid=false))return sheet&&mode==="book"&&tab==="besitz"?shut():book("besitz");const b=e.target.closest("[data-f]");if(!b)return;const i=+b.dataset.f,same=i===cur;fleetGrid=false;cur=i;mark=null;part="";if(flock(ship()).length)open(-1);else if(same||sheet)open(S.ships[i].at);else draw(true);centre(pos(ship()))};
+$("fleet").onclick=e=>{if(e.target.closest("[data-konvoi]"))return konvoiBox(ship());if(e.target.closest("[data-flg]")){fleetGrid=!fleetGrid;sfx("page",.4);draw(true);$("fleet").scrollTop=0;return}const ff=e.target.closest("[data-flf]");if(ff){fleetFil=ff.dataset.flf;return draw(true)}if(e.target.closest("[data-flz]")){try{localStorage.setItem("bk-flottezu",dockZu()?"0":"1")}catch{}return draw(true)}if(e.target.closest("[data-fl]")&&!(fleetGrid=false))return sheet&&mode==="book"&&tab==="besitz"?shut():book("besitz");const b=e.target.closest("[data-f]");if(!b)return;const i=+b.dataset.f,same=i===cur;fleetGrid=false;cur=i;mark=null;part="";if(flock(ship()).length)open(-1);else if(same||sheet)open(S.ships[i].at);else draw(true);centre(pos(ship()))};
 // Deck: Waffenplatz antippen wählt, zweiter Platz tauscht
 $("body").addEventListener("click",e=>{const b=e.target.closest("[data-slot]");if(!b)return;const[id,k]=b.dataset.slot.split(":"),s=byId(id),q=+k;if(!s)return;
  if(deckSel&&deckSel.id===s.id){if(deckSel.k!==q)cmd("deckTausch",[s.id,deckSel.k,q],ok=>{if(ok){sfx("page",.4);save();draw(true)}});deckSel=null}else if(s.deck?.[q]!=null)deckSel={id:s.id,k:q};draw(true)});
@@ -38,7 +38,6 @@ $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.val
  if(el.id==="tg")target=v;if(el.id==="sailsel")sailPick=v;if(el.id==="travelSpeed"){setTravelSpeed(v);carUI("einstellung");return}if(el.id==="deftempo"){last=v;carUI("einstellung");try{localStorage.setItem("bk-tempo",v)}catch{}}if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
  if(d.rfixt){cmd("werftStadt",[+d.rfixt,v],()=>{save();draw(true)});return}
  if(d.rfix){cmd("werftHalt",[+d.rfix,v],()=>{save();draw(true)});return}
- if(d.rload!=null){if(el.value!==""){const x=rSaved()[+el.value];if(x)draft[ship().id]=rNorm(JSON.parse(JSON.stringify(x.stops)))}el.blur();return draw(true)}
  if(D&&d.ri){const[i,j,k]=d.ri.split(":"),o=D[i]?.items[j],z=el.value===""?null:Math.max(0,Math.floor(v||0));if(o){o[k]=z??(k==="n"?-1:0);if(k==="k")rMemSet("kauf",o.g,o.k);if(k==="v")rMemSet("verk",o.g,o.v)}}
  if(D&&d.rwc){const[i,j,k]=d.rwc.split(":"),o=D[i]?.items[j];if(o){if(k==="v"&&el.checked&&rHolt(o))o.l=-1;o[k]=!el.checked?-1:rMem(k==="k"?"kauf":"verk",o.g)}}
  // Holen: hier weder verkaufen noch von selbst dazukaufen (Kaufen lässt sich wieder anhaken)
@@ -155,7 +154,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.rd){const x=ship().at===t&&ship().guns?ship():docked(t).find(v=>v.guns);if(x&&canRaid(x,t)){if(d.rd==="steer"){shut();return startBattle("stadt",x,t)}cmd("ueberfall",[x.id,t],r=>{toast(r);sfx("boom");save();draw(true)})}}
  if(d.gplay!=null){if(MP.on)return toast("Erst den Mehrspieler beenden.");save();try{localStorage.setItem("kz-aktiv",d.gplay)}catch{}location.reload();return}
  if(d.gnew!=null){if(MP.on)return toast("Erst den Mehrspieler beenden.");save();const g=gameNew("allein","Spiel "+(games().filter(x=>x.art==="allein").length+1));try{localStorage.setItem("kz-aktiv",g.id)}catch{}location.reload();return}
- if(d.gren!=null){const g=games().find(x=>x.id===+d.gren),n=g&&prompt("Neuer Name für das Spiel:",g.name);if(n&&n.trim()){g.name=n.trim().slice(0,30);gamesSet();draw(true)}return}
+ if(d.gren!=null){const g=games().find(x=>x.id===+d.gren);if(g)nameBox("Neuer Name für das Spiel",g.name,n=>{g.name=n;gamesSet();draw(true)},30);return}
  if(d.gdel!=null){const g=games().find(x=>x.id===+d.gdel);if(g)askBox(`„${g.name}“ wirklich löschen? Das Spiel ist dann weg.`,()=>{gameDel(g.id);draw(true);toast("Spiel gelöscht.")});return}
  if(d.sv){const ok=saveSlot(+d.sv);if(ok)carUI("sichern");toast(ok?`Spielstand auf Platz ${d.sv} gesichert.`:"Sichern hat nicht geklappt.")}
  if(d.ld&&loadSlot(+d.ld)){if(cityOn>=0)leaveTown();toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
@@ -179,7 +178,13 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
   if(d.rid){const[i,j]=d.rid.split(":").map(Number);D[i].items.splice(j,1)}
   if(d.rmv){const[i,j]=d.rmv.split(":").map(Number),it=D[i].items;if(j>0)[it[j-1],it[j]]=[it[j],it[j-1]]}
   if(d.rsm){const[i,dir]=d.rsm.split(":").map(Number),k=i+dir;if(k>=0&&k<D.length)[D[i],D[k]]=[D[k],D[i]]}}
- if(d.rsave){const st=d.rsave==="run"?s.route?.stops:D;if(st){const n=(prompt("Name der Route:",st.map(x=>T[x.t][0]).join(" – ").slice(0,40))||"").trim().slice(0,40);if(n){const l=rSaved().filter(x=>x.n!==n);l.unshift({n,stops:JSON.parse(JSON.stringify(st))});lss("kz-routen",l.slice(0,20));toast(`Route „${n}“ gespeichert.`)}}}
+ // Route als Vorlage merken: ohne Rückfrage, der Name kommt aus den Städten
+ if(d.rsave&&D){const l=rSaved(),st=rKop(D),sig=JSON.stringify(routeStops(st)),alt=l.find(x=>JSON.stringify(routeStops(x.stops))===sig);if(alt)return toast(`Schon gespeichert als „${alt.n}“.`);const n0=st.map(x=>T[x.t][0]).join(" – ").slice(0,40);let n=n0,k=2;while(l.some(x=>x.n===n))n=n0.slice(0,36)+" "+k++;
+  l.unshift({n,stops:st});lss("kz-routen",l.slice(0,20));toast(`Route „${n}“ gespeichert. Du findest sie unter „Gespeicherte Routen“.`);return draw(true)}
+ if(d.rlad!=null){const x=rSaved()[+d.rlad];if(x){draft[s.id]=rNorm(rKop(x.stops));toast(`Route „${x.n}“ geladen.`)}return draw(true)}
+ if(d.rnam!=null){const l=rSaved(),x=l[+d.rnam];if(x)nameBox("Name der Route",x.n,n=>{x.n=n;lss("kz-routen",l);draw(true)},40);return}
+ if(d.rweg!=null){const l=rSaved(),x=l[+d.rweg];if(x)askBox(`Die gespeicherte Route <b>${x.n}</b> löschen?`,()=>{l.splice(+d.rweg,1);lss("kz-routen",l);draw(true)},"Nein","Löschen");return}
+ if(d.konvoi)return konvoiBox(byId(+d.konvoi)||s);
  if(d.rm!=null){const da=r=>{if(r!=="ok"){if(r)toast(r);draw(true);return}if(d.rm==="kauf")sfx("coin",.5);else toast("Der Rat gilt ab dem nächsten Halt.");save();draw(true)};
   return d.rm==="kauf"?cmd("rmKauf",[s.id],da):cmd("rmNimm",[s.id,+d.rm],da)}
  if(d.act==="redit"){const r=s.route||s.oldRoute;if(r)draft[s.id]=rNorm(rKop(s.rplan||r.stops));rEdit=s.id;return draw(true)}
@@ -257,7 +262,7 @@ function showEnc(){speed=.1;draw(true);const ok=e=>S.ships.includes(e.s)&&(e.p?S
  const head=e.p?`<h2>${e.mine?"Eingeholt!":"Piraten!"}</h2><p style="margin-top:6px">${e.mine?`Die ${s.name} hat ${x.name}${x.n>1?` (${x.n} Schiffe)`:""} eingeholt.`:`${x.name}${x.n>1?` mit ${x.n} Schiffen`:""} hält mit gehisster Flagge auf die ${s.name} zu.`}${shine}</p>`
   :e.n?`<h2>${x.gv?"Die Festung":"Das Versteck"}</h2><p style="margin-top:6px">Vor der ${s.name} liegt ${x.name}: Schanzen, Geschütze und eine Menge Gesindel. Dort lagert Beute.${fl>3?"":" Vier Schanzen und Wachschiffe: Komm mit mindestens vier bis fünf guten Schiffen, darunter ist es sehr schwer."}</p>`
   :`<h2>Prise in Sicht</h2><p style="margin-top:6px">${s.jolly?"Unter schwarzer Flagge kommt":"Mit Kurs auf Angriff kommt"} die ${s.name} an ein Handelsschiff von ${S.houses[x.house||0].n} heran: ${label(x)}.${shine}</p>`;
- $("enc").innerHTML=head+`${dangerLine(a,b,od)}<div class="vs"><div>${shipPic(s.k,grade(s),s.jolly)}<small>${s.name}${fl?` + ${fl} im Geleit`:""}</small>${guns(kLv(a),"me")}<small>${armList(s)}, ${s.crew} Mann, Zustand ${Math.round(s.hp)} %</small></div><div>${e.n?"":shipPic(x.k??1,100+plus(x),!!e.p)}<small>${e.n?(x.gv?"Festung":"Versteck"):e.r?"Händler":x.name}</small>${guns(kLv(b),"foe")}<small>${e.n?"befestigt":label(x)}, ${x.crew||"viele"} Mann</small></div></div>
+ $("enc").innerHTML=head+`${dangerLine(a,b,od)}<div class="vs"><div>${shipPic(s.k,grade(s),s.jolly)}<small>${s.name}${fl?` + ${fl} im Konvoi`:""}</small>${guns(kLv(a),"me")}<small>${armList(s)}, ${s.crew} Mann, Zustand ${Math.round(s.hp)} %</small></div><div>${e.n?"":shipPic(x.k??1,100+plus(x),!!e.p)}<small>${e.n?(x.gv?"Festung":"Versteck"):e.r?"Händler":x.name}</small>${guns(kLv(b),"foe")}<small>${e.n?"befestigt":label(x)}, ${x.crew||"viele"} Mann</small></div></div>
  <p>Selbst gesteuert entscheidet dein Geschick. Im schnellen Kampf: Sieg etwa ${pct(od.win)} %, ${e.n?"":`der Gegner entkommt etwa ${pct(od.esc)} %, `}Niederlage etwa ${pct(od.lose)} %. Entern kostet immer Leute.${e.p?` Fluchtchance etwa ${Math.round(fleeChance(s)*100)} %. ${load(s)?"Gibst du auf, nehmen sie die Hälfte der Ladung.":"Gibst du auf, verlangen sie Lösegeld."}`:""}</p>
  <div class="row"><button class="go" data-en="steer">${s.guns?"Selbst steuern":"Selbst steuern (entern oder ausweichen)"}</button><button data-en="auto">${e.r?"Entern (Schiff + Beute)":e.n?"Stürmen":"Kämpfen"}</button>${e.r?`<button data-en="sink">Versenken (nur Beute)</button>`:""}${e.p?`<button data-en="flee">Fliehen</button><button data-en="yield">Aufgeben</button>`:`<button data-en="leave">${e.n?"Abziehen":"Vorbeiziehen"}</button>`}</div>`;
  if(!$("enc").open)$("enc").showModal();$("enc").querySelector("button:not([disabled])").focus()}

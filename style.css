@@ -131,7 +131,7 @@ summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:p
 #tsv .mill{animation:spin 9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 #tsv .swing{animation:swing 3s ease-in-out infinite;transform-box:fill-box;transform-origin:top}@keyframes swing{50%{transform:translateY(14px)}}
 #tsv .work{animation:work .7s ease-in-out infinite alternate}@keyframes work{to{transform:translateY(-3px)}}
-#tsv .bob{animation:bob 3.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(2px) rotate(1deg)}}
+#tsv .bob{transform-box:fill-box;transform-origin:50% 88%;animation:bob 3.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(1.2px) rotate(.8deg)}}
 #tsv .gull{animation:gull var(--d) linear infinite}@keyframes gull{0%{transform:translate(-200px,20px);opacity:0}10%,90%{opacity:1}100%{transform:translate(500px,-60px);opacity:0}}#tsv .swim{animation:swim 6s ease-in-out infinite alternate}@keyframes swim{to{transform:translate(14px,3px)}}
 #tsv .beam{animation:beam 2s ease-in-out infinite}#tsv .drop{animation:drop 1.4s ease-in infinite}#tsv .cry{animation:cry 1.6s ease-in-out infinite}
 #me .body{transform-origin:0 0}#me.go .body{animation:step .32s ease-in-out infinite alternate}@keyframes step{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
@@ -1171,3 +1171,7 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 .popz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;margin:4px 0}.popz small{display:block;font-size:12px;opacity:.8}.popz b{min-width:48px;text-align:right}.popbox p,.kasse p{margin:6px 0}.kasse h4{margin:10px 0 4px}.kasse .row button small{display:inline;margin-left:4px}.kasz .up,.kasz .down{font-weight:700}
 /* Route läuft / pausiert */
 .rpause{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;padding:8px 10px;border:1px solid #a8791f;border-radius:10px;background:#f0b42926;font-weight:700}.rpause small{display:block;font-weight:400}.rpause.an{border-color:#2f6b3c;background:#2f8a3c1f}.rpause button{flex:0 0 auto;max-width:55%;min-height:40px}
+
+#ask form label{display:block;font-weight:700;margin-bottom:6px}#ask #askin{width:100%;min-height:42px;font-size:17px;padding:6px 10px;margin-bottom:10px}
+.rvor .rvz{display:flex;gap:4px;margin:4px 0}.rvor .rvz button{min-height:36px}.rvor .rvz button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvor .rvz button:not(:first-child){flex:none;width:38px;padding:0}
+.kvl{display:grid;gap:5px;margin:8px 0 10px;max-height:46dvh;overflow:auto}.kvz{display:flex;gap:5px}.kvz button{min-height:46px}.kvz [data-kvw]{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;padding:3px 10px;opacity:1}.kvz [data-kvw] span{min-width:0;line-height:1.15}.kvz small{display:block;font-weight:400;opacity:.85}.kvz i{flex:none;width:20px;height:20px;border:2px solid #5a3a1a;border-radius:4px;font-style:normal;font-weight:700;line-height:17px;text-align:center}.kvz [data-kvw] img,.kvz [data-kvw] svg{flex:none;width:40px;height:34px;object-fit:contain}.kvf{flex:none;width:62px;padding:2px;line-height:1.05}.kvf[aria-pressed=false]{filter:saturate(.35);opacity:.8}

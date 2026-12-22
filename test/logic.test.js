@@ -183,6 +183,11 @@ ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen"
  assert(k.hold[2]===12&&s.hold[2]===8,"Kontor auf 12 aufgefüllt");assert(s.hold[3]===10&&k.hold[3]===20,"10 an Bord gehalten");
  s.at=t;s.to=-1;s.route.i=0;k.hold[2]=20;k.paid[2]=200;s.hold[3]=14;s.paid[3]=42;s.hp=45;doStop(s);assert(k.hold[2]===12&&s.hold[2]===16,"Überschuss mitgenommen");assert(s.hold[3]===10,"Überschuss abgeladen");assert(s.work?.w==="f","Haken Ausbessern unter 50 %");
  s.work=null;s.at=5;s.to=-1;s.route.i=1;s.hp=45;doStop(s);assert(!s.work,"ohne Haken keine Werft")}
+{fresh();const a=S.ships[0],K=n=>{const x=JSON.parse(JSON.stringify(a));x.id=S.nid++;x.name=n;x.lead=null;x.route=null;S.ships.push(x);return x},b=K("B"),c=K("C"),d=K("D"),kap=x=>{const q=JSON.parse(JSON.stringify(capOf(a)));q.id=S.nid++;q.ship=x.id;S.caps.push(q)};
+ if(!capOf(a)){S.caps[0]&&(S.caps[0].ship=a.id)}
+ if(capOf(a)){assert(CMD.konvoi(a.id,[b.id,c.id])==="ok"&&flock(a).length===2,"Konvoi in einem Schritt");assert(CMD.konvoi(a.id,[c.id,d.id])==="ok"&&!b.lead&&d.lead===a.id,"Mitfahrer tauschen");
+  assert(CMD.konvoi(b.id,[c.id])!=="ok"&&c.lead===a.id,"ohne Kapitän ändert sich nichts");kap(c);assert(capOf(c)&&CMD.konvoi(c.id,[a.id,d.id])==="ok"&&a.lead===c.id&&!c.lead&&d.lead===c.id&&flock(a).length===0,"Führung wechseln");
+  b.at=(a.at+1)%5;assert(CMD.konvoi(c.id,[a.id,b.id])!=="ok"&&d.lead===c.id,"anderer Hafen: nichts geändert");ok("Konvoi bilden, ändern, Führung wechseln")}else throw Error("kein Kapitän im Test")}
 {fresh();const s=S.ships[0],w=(g,o)=>({g,a:"w",k:-1,v:-1,l:-1,n:-1,...o}),A=[{t:10,items:[w(2,{k:0})]},{t:14,items:[w(12,{k:0})]}];S.gold=5e4;S.pir=[];
  assert(routeSave(s,A)==="plan"&&s.rplan.length===2&&!s.route,"Entwurf ohne Start gemerkt");startRoute(s,A);for(let i=0;i<120;i++)advance(.25);const e=s.route.earn,r=s.route;
  assert(routeSave(s,A.slice(0,1))==="halb"&&s.route===r&&r.stops.length===2,"unfertiger Entwurf ändert die Route nicht");
@@ -478,7 +483,7 @@ ok("Informanten")
  s.fixAt=60;s.at=13;s.hp=20;s.route.i=1;doStop(s);assert(s.work,"unter 25 % in jedem Hafen");
  assert(s.route.laps>=1&&S.lapBy[2]!=null,"Runden werden gezählt");s.fixT=13;assert(fixPorts(s)[0]===13,"Werftstadt wählbar");s.fixT=5;assert(fixPorts(s)[0]===HOME,"nicht auf der Route: automatisch");S.lapBy[15]=30000;assert(lapBest(10)===30000&&lapBest(16)===0,"beste Runde je Größe")}
 ok("Werftpause auf Routen, Runden")
-// Kapitäns-Regel für Route und Geleitzug, Aufgaben Raubzug, Geleitschutz, Armada
+// Kapitäns-Regel für Route und Konvoi, Aufgaben Raubzug, Geleitschutz, Armada
 {fresh();S.car=null;S.gold=99999;const s=S.ships[0],c=capOf(s);assert(c&&stars(c,3)>=2,"Startkapitän kann Routen");c.sk[3]=1.5;assert(/mindestens 2 Sterne Handel/.test(routeWhy(s))&&startRoute(s,[{t:10,load:[],mode:"sell"},{t:13,load:[],mode:"sell"}])===false&&!s.route,"1 Stern: keine Route");
  c.sk[3]=2.5;startRoute(s,[{t:10,load:[],mode:"sell"},{t:13,load:[],mode:"sell"}]);assert(s.route,"2 Sterne: Route");c.ship=null;let n=0;while(!move(s,.2)&&n++<5000);doStop(s);assert(!s.route&&s.oldRoute,"Kapitän weg: Route hält an");
  const b=newShip(1,"Zweite");b.at=s.at;S.ships.push(b);assert(!joinConv(b,s)&&convWhy(s),"Geleit ohne Kapitän vorne geht nicht");c.ship=s.id;assert(joinConv(b,s)&&b.lead===s.id,"mit Kapitän geht es");
@@ -980,7 +985,7 @@ new Function("assert",src+`
  assert.equal(yardUp(t),"");assert(yardUpWhy(t));S.t=S.yup.at(-1).end;trafficDay();assert.equal(yardLv(t),2);assert(buyShip(t,0));
  for(let k=0;k<50;k++){S.houses.forEach((_,i)=>S.houses[i].w=1e6);houseBuild(k%6)}assert(!S.hbuild.some(x=>x.t===HOME),"Häuser bauen nie in deiner Heimatstadt");
  assert(T.every((_,x)=>yardJobs(x).length<=yardLv(x)),"nie mehr Neubauten als Plätze");
- // Ganzer Geleitzug geht zusammen in die Werft, Dauer nach dem Gesamtschaden
+ // Ganzer Konvoi geht zusammen in die Werft, Dauer nach dem Gesamtschaden
  S.orders=[];const a=S.ships[0],v=newShip(1,a.at);S.ships.push(v);v.lead=a.id;a.hp=60;v.hp=50;S.stock[a.at]=S.stock[a.at].map(x=>Math.max(x,500));
  const days=convDays(convFix(a));assert.equal(days,Math.ceil(90/FIXDAY));assert(repairConvoy(v));assert(a.work.end===v.work.end&&a.work.end-S.t===days);
  S.t=a.work.end;yardWork();assert(a.hp===100&&v.hp===100);
@@ -988,7 +993,7 @@ new Function("assert",src+`
  const rich=newRival(0,a.at,true);assert(rich.rich&&rich.esc.filter(e=>!e.cargo).length>=3&&rstr(rich)>rstr(S.riv[0]));
  const g0=S.gold;a.at=-1;a.anchor=[T[a.from][1]+30,T[a.from][2]];rivalWon(a,rich,true);assert.equal(S.gold-g0,rich.chest);assert(!S.riv.includes(rich));
 `)(assert);
-ok("Schiffsverkehr wächst, Häuser bauen nach, Werftplätze, Geleitzug in der Werft und reiche Kauffahrer");
+ok("Schiffsverkehr wächst, Häuser bauen nach, Werftplätze, Konvoi in der Werft und reiche Kauffahrer");
 new Function("assert",src+`
  fresh();S.pir=[];S.gold=1e6;S.rank=6;const t=HOME,k=S.kon[t],s=S.ships[0];S.ylv[t]=3;S.orders=[];
  S.stock[t][1]=5;k.hold[1]=0;s.hold[1]=0;assert(/Baustoffe/.test(buildWhy(t,1)));assert(!buyShip(t,1),"ohne Holz kein Neubau");
