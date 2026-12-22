@@ -220,6 +220,9 @@ function pickGame(first){put($("dlgsail"),sailPickHtml(sailNew));$("careerCity")
 for(const id of["fin","ask","dlg"]){const d=$(id);let on=false;const weg=e=>{const r=d.getBoundingClientRect();return Math.max(r.left-e.clientX,e.clientX-r.right,r.top-e.clientY,e.clientY-r.bottom)>=NEBEN};
  d.addEventListener("pointerdown",e=>{on=e.target===d&&weg(e)});
  d.addEventListener("click",e=>{if(!on||e.target!==d||!weg(e))return;on=false;if(id==="fin"&&$("sskip")||id==="dlg"&&$("no").hidden)return;d.close();save()})}
+$("routebtn").onclick=()=>{sfx("page",.7);if(mode==="ship"&&tab==="route"){const b=routeBack;routeBack=null;if(b?.view>=0){open(b.view,b.tab);return}tab="ladung"}
+ else{const s=routeShip();if(!s)return;const b={view:mode==="town"?view:-1,tab};cur=S.ships.indexOf(s);if(b.view>=0)part=pool(s,b.view)?.id||"s"+s.id;mode="ship";view=-1;tab="route";routeBack=b;carUI("schiffblatt")}
+ const b=$("body");b.classList.remove("blatt");void b.offsetWidth;b.classList.add("blatt");draw(true);b.scrollTop=0;limit()};
 $("postbtn").onclick=()=>{postSide=!postSide;const b=$("body");b.classList.remove("blatt");void b.offsetWidth;b.classList.add("blatt");sfx("page",.7);draw(true);b.scrollTop=0};
 
 /* Begegnungen auf See: Piraten, Verstecke, Händler unter schwarzer Flagge */

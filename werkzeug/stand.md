@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-52
+- Rotes Lesezeichen „Route“ links am Blatt: im Markt für das gewählte Schiff oder den Konvoi und im Schiffsblatt. In der Route führt „Zurück“ dorthin, woher man kam (`routeShip`, `routeBack`, `#routebtn`).
+
 ## 22.12.2026 · kz-51
 - Stadtmauer, Tore und Türme neu: Backstein auf Feldstein, aus einem Modell gerechnet (`werkzeug/mauer.py`), Mauer läuft in Ecktürme, Hafentürme und Tore. Bilder aus ChatGPT können das ersetzen: `werkzeug/prompt_mauer.md`.
 - Türme einzeln: acht Plätze je Stadt, je drei Stufen (4.000, 7.000, 11.000 Taler, je 20 Tage), Liste im Rathaus beim Bürgermeister. Alte Stände werden umgerechnet.
