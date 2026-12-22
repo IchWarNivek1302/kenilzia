@@ -70,9 +70,9 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  // Wellenkämme wölben sich in Windrichtung und laufen mit dem Wind
  const c=Math.cos(S.wind),q=Math.sin(S.wind),lay=[[],[],[]];waves.forEach(([x,y],i)=>{if(i%3||!on(x,y))return;const u=still?.5:(now/3600+i*.381)%1,k=(u-.5)*64;lay[Math.min(2,Math.sin(u*Math.PI)*3|0)].push([x+c*k,y+q*k])});
  lay.forEach((l,i)=>{cx.beginPath();for(const[x,y]of l)for(const[b,h]of[[0,13],[-10,8]]){const X=x+c*b,Y=y+q*b;cx.moveTo(X+q*h-c*5,Y-c*h-q*5);cx.quadraticCurveTo(X+c*8,Y+q*8,X-q*h-c*5,Y+c*h-q*5)}cx.strokeStyle=["#e6f4f418","#e6f4f440","#eef8f870"][i];cx.lineWidth=1.8;cx.stroke()});
- const st=s.route?s.route.stops:sheet&&tab===1&&draft[s.id];
+ const st=cur<0?null:s.route?s.route.stops:sheet&&tab===1&&draft[s.id];
  if(st)st.forEach((a,i)=>{const b=st[(i+1)%st.length];if(a.t!==b.t)line(way(a.t,b.t),0,"#f0b429")});
- if(moving(s))line(wayOf(s),s.dist,pv?"#ffffff77":"#fff");if(pv)line(pv,0,"#ffe08a");
+ if(cur>=0&&moving(s))line(wayOf(s),s.dist,pv?"#ffffff77":"#fff");if(pv)line(pv,0,"#ffe08a");
  const bob=i=>still?0:Math.sin(now/600+i*2);
  for(const l of S.loot)if(on(l.x,l.y)&&lootSeen(l)){cx.beginPath();cx.arc(l.x,l.y,Math.max(23,13/V.z),0,7);cx.lineWidth=4/V.z;cx.strokeStyle="#422c19";cx.stroke();cx.lineWidth=2/V.z;cx.strokeStyle="#ffda54";cx.stroke();if(!picDraw(cx,"karte/meer/"+lootImg(l),l.x,l.y+10+bob(l.x)*2,l.rich?46:38))stamp(crate,l.x,l.y+bob(l.x)*2,1)}
  // Eisberge treiben auf der Stelle

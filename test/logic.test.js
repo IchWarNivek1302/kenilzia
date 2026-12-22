@@ -891,12 +891,13 @@ new Function("assert",src+`
 ok("Verborgene Geschichten, Fortschritt, Einmalzahlung und Reiseplanung");
 {
  const js=n=>fs.readFileSync(path.join(__dirname,"../js/"+n+".js"),"utf8");
- const map=js("mapview"),ctl=js("controls");
+ const map=js("mapview"),ctl=js("controls"),st=js("state"),wahl=st.slice(st.indexOf("let vorher=0;"),st.indexOf("\n",st.indexOf("const ohneWahl=")));
  new Function("assert",src+`
  fresh();let sheet=false,dirty=false,mark=null,cur=0,speed=0,mode="",view=-1,tab="";
  let stored=null;const localStorage={getItem:()=>stored,setItem:(key,v)=>{assert.equal(key,"bk-schnellreise");stored=v}};
  let timer,entered=-1;const setTimeout=fn=>timer=fn,clearTimeout=()=>{},enterTown=t=>entered=t;
- const ship=()=>S.ships[cur],V={x:0,y:0,w:360,h:760,z:1},cv={addEventListener(){},setPointerCapture(){}},$=()=>({}),tip=()=>{},draw=()=>{},save=()=>{},learned=()=>{},toast=()=>{},sfx=()=>{},setSpeed=v=>speed=v,trip=()=>"",portHits=[],mapSign=()=>false,famHits=[],labHits=[],townHit=()=>-1,spots=()=>[],seaAt=(x,y)=>world(x,y);
+ `+wahl+`
+ const V={x:0,y:0,w:360,h:760,z:1},cv={addEventListener(){},setPointerCapture(){}},$=()=>({}),tip=()=>{},draw=()=>{},save=()=>{},learned=()=>{},toast=()=>{},sfx=()=>{},setSpeed=v=>speed=v,trip=()=>"",portHits=[],mapSign=()=>false,famHits=[],labHits=[],townHit=()=>-1,spots=()=>[],seaAt=(x,y)=>world(x,y);
  S.pir=[];S.riv=[];
  `+map.slice(map.indexOf("const wide="),map.indexOf("// Liegt ein Schiff"))+
  ctl.slice(ctl.indexOf("const HOLD="),ctl.indexOf("const rivName="))+
@@ -919,6 +920,8 @@ ok("Verborgene Geschichten, Fortschritt, Einmalzahlung und Reiseplanung");
  assert.equal(readTravelSpeed(),20);setTravelSpeed(50);assert.equal(readTravelSpeed(),50);
  for(let i=0;i<2;i++){cv.onpointerdown(holdCity);cv.onpointerup(holdCity)}
  assert.equal(ship().to,20);assert.equal(speed,5);setTravelSpeed(7);assert.equal(readTravelSpeed(),20);
+ // Kein Schiff gewählt (Esc): Klicks schicken keins los, ship() bleibt das letzte
+ const v0=ship(),w0=JSON.stringify(v0);abwahl();assert.equal(cur,-1);assert.equal(ship(),v0);click(430,1930);press(...T[13].slice(1,3));assert.equal(JSON.stringify(v0),w0);assert.equal(cur,-1);cur=0;press(430,1930);assert.deepEqual(v0.w.p.at(-1),[430,1930]);
  `)(assert)
 }
 ok("Seekarte mit 360 und 1920 Pixeln, Zoomanker, Linksklick und Zeitraffer");

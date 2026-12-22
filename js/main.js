@@ -14,7 +14,8 @@ const worldMap=()=>{carUI("weltkarte");if(cityOn>=0)leaveTown();if(sheet)shut();
 $("zo").addEventListener("dblclick",worldMap);
 $("purse").onclick=()=>sheet&&mode==="book"?shut():book();
 const keys={Digit1:.1,Digit2:.5,Digit3:5};
-addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||$("fin").open||$("ask").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="KeyM")return worldMap();if(e.code==="Escape"){mark=null;if(!sheet&&cityOn>=0)leaveTown();else shut();return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===5?.1:5);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||$("fin").open||$("ask").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="KeyM")return worldMap();// Esc räumt der Reihe nach weg: fremdes Schiff, Blatt, Stadt, zuletzt die Auswahl. Das Schiffsblatt schließt samt Auswahl
+ if(e.code==="Escape"){mark=null;if(!$("foe").hidden){$("foe").hidden=true;return}if(!sheet&&cityOn>=0)leaveTown();else{if(!sheet||mode==="ship")abwahl();shut()}return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===5?.1:5);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
 $("tabs").onclick=e=>{const t=e.target.closest("[data-tab]")?.dataset.tab;if(t){tab=t;if(mode==="book")carUI("buch."+t);$("body").scrollTop=0;draw(true);limit()}};
 $("close").onclick=shut;
 {let y0=null;const g=$("grip");g.onpointerdown=e=>{if(e.target.id==="close"||wide())return;y0=e.clientY;g.setPointerCapture(e.pointerId);$("sheet").style.transition="none"};
@@ -220,7 +221,7 @@ $("body").addEventListener("pointerup",e=>{if(!XDR||e.pointerId!==XDR.id)return;
  XP.stops.push({at:[Math.round(ll[0]*10)/10,Math.round(ll[1]*10)/10]});sfx("bell",.3);draw(true)});
 $("body").addEventListener("pointercancel",()=>{XDR=null});
 $("body").addEventListener("wheel",e=>{const svg=e.target.closest?.("svg.xmap");if(!svg)return;e.preventDefault();xzoom(e.deltaY>0?1.25:.8,xsvgPt(svg,e));svg.setAttribute("viewBox",xvb());clearTimeout(XWT);XWT=setTimeout(()=>draw(true),250)},{passive:false});
-$("body").addEventListener("toggle",e=>{const d=e.target.dataset?.dt;if(d)e.target.open?openD.add(d):openD.delete(d);if(d==="preisbuch"&&e.target.open&&!e.target.querySelector("p,table,button"))draw(true)},true);
+$("body").addEventListener("toggle",e=>{const d=e.target.dataset?.dt;if(d)e.target.open?openD.add(d):openD.delete(d);if(d?.startsWith("sb-")){const m=lsj("kz-sbzu",{});m[d]=e.target.open?1:0;lss("kz-sbzu",m)}if(d==="preisbuch"&&e.target.open&&!e.target.querySelector("p,table,button"))draw(true)},true);
 // Neues Spiel: frei oder als Karriere
 // Spielstand auf ein anderes Gerät bringen: Code zeigen, kopieren, teilen, als Datei; Code oder Datei einfügen
 const standOf=o=>`${date(o.t)} ${year(o.t)}, ${f(o.gold)} Taler`;

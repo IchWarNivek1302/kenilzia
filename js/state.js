@@ -5,7 +5,11 @@ const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","Sept
 let cur=0,target=1,mode="town",tab="markt",q=5,speed=.1,last=.1,dirty=true,saved=null,down=false,draft={},day=-1,sheet=false,view=-1,mark=null,pv=null,part="",enc=[];
 // Gerät: Finger (Handy, Tablet) oder Maus. Texte mit {{Handy|PC}} wählen den passenden Teil
 const TOUCH=matchMedia("(pointer:coarse)").matches,dv=s=>String(s).replace(/\{\{([^|}]*)\|([^}]*)\}\}/g,(_,a,b)=>TOUCH?a:b);
-const ship=()=>S.ships[cur]||S.ships[cur=0];
+// cur = -1: kein Schiff gewählt (Esc). ship() liefert dann das zuletzt gewählte, damit Blätter und Märkte weiter etwas zum Zeigen haben
+let vorher=0;
+const ship=()=>S.ships[cur]||(cur<0?S.ships[vorher]||S.ships[0]:S.ships[cur=0]);
+const abwahl=()=>{if(cur>=0){vorher=cur;cur=-1}};
+const ohneWahl=()=>{if(cur>=0)return false;toast("Kein Schiff gewählt. Wähle erst eins, auf der Karte oder unten in der Leiste.");return true};
 // Mehrere Spiele: Liste in localStorage kz-spiele [{id,key,art,name,mit,info}], art "allein", "koop" oder "zwei".
 // Das erste Einzelspiel liegt wie früher unter "kenilzia", das erste Mehrspieler-Spiel unter "kenilzia-mp", neue unter "kenilzia-g<id>".
 // Welches Einzelspiel läuft: kz-aktiv. Im Mehrspieler speichert der Gastgeber unter MP.key, der Gast speichert nichts.

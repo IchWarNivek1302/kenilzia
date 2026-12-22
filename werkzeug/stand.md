@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-75
+- Schiffsblatt: Ladung steht oben, darunter „Schiff und Ziel“ und „Kapitän“, alle drei zum Zuklappen (`sbFold`). Anfangs ist nur Ladung offen, der Zustand wird je Gerät gemerkt (`kz-sbzu`). Warnungen (beschädigt, zu wenig Leute) bleiben immer sichtbar.
+- Esc wählt das Schiff ab (`cur=-1`, `abwahl`): Klicks aufs Meer oder auf Städte schicken dann keins los (`ohneWahl`). `ship()` liefert solange das zuletzt gewählte. Esc räumt der Reihe nach weg: fremdes Schiff, Blatt, Stadt, Auswahl.
+
 ## 22.12.2026 · kz-74
 - Seewege: Der Öresund nördlich von Kopenhagen ist jetzt befahrbar (`KANAL` in wasser.py). Schiffe nehmen den kürzeren Weg, Sund oder Belt zwischen den Inseln; bei fast gleicher Länge den Belt, weil er keinen Zoll kostet (`seaWay`, Fahrrinne `SUNDP` in world.js).
 - Sundzoll gilt auch an der Nordseite (`SUNDN`), je Fahrt einmal.

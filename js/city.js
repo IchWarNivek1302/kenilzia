@@ -178,7 +178,7 @@ const ownFlag=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 0V-21" str
 // Klick oder Tippen in der Stadt: Lage im Raster (j ab P.WT ist Hafenwasser)
 function cityXY(e){const P=cityPlan(cityOn),b=$("town").getBoundingClientRect(),k=CV.base*CV.z,ax=CV.x+(e.clientX-b.left)/k,ay=CV.y+(e.clientY-b.top)/k,a=(ax-P.n*TW/2)/(TW/2),c=(ay-TOP)/(TH/2);return{P,ax,ay,j:(c-a)/2}}
 // Ins Hafenwasser tippen holt das unten gewählte Schiff her, wenn es nicht schon hier liegt
-function cityCall(e){if(cityOn<0)return false;const{P,j,ax,ay}=cityXY(e),s=ship();if(!s||j<P.WT+.3)return false;if(s.lead)return toast(`Die ${s.name} fährt im Konvoi. Wähle das Führungsschiff.`),true;
+function cityCall(e){if(cityOn<0)return false;const{P,j,ax,ay}=cityXY(e),s=ship();if(!s||j<P.WT+.3)return false;if(ohneWahl())return true;if(s.lead)return toast(`Die ${s.name} fährt im Konvoi. Wähle das Führungsschiff.`),true;
  if(s.at===cityOn){const u=Math.max(0,P.WT+.7-j);if(!HAFEN.hin(s.id,ax-u*TW/2,ay+u*TH/2,j<P.WT+1.5))return false;sfx("sail",.5);return true}
  if(s.at<0&&s.to===cityOn&&!s.anchor)return toast(`Die ${s.name} ist schon unterwegs hierher.`),true;
  const los=()=>sailTo({t:cityOn});if(s.route)askBox(`Die <b>${s.name}</b> fährt eine feste Route. Soll sie die Route unterbrechen und nach ${T[cityOn][0]} segeln?`,los,"Nein","Segel setzen");else los();return true}
