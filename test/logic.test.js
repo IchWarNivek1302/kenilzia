@@ -353,6 +353,18 @@ fresh();{
  assert.equal(S.lootNext,126);assert.equal(S.loot.length,2);
  S.t=126;assert(drift());S.t=168;assert(!drift());
 }
+{
+ // Treibgut bleibt erreichbar, streut über die See, und liegt nicht in der Mitte des Suchkreises
+ fresh();S.car=null;S.loot=[];const L=[];for(let i=0;i<150;i++){const q=driftSpot(i%5>0);assert(q&&lootOk(...q)&&isFree(q),"Fund im Fundgebiet");L.push(q)}
+ const ost=L.filter(q=>q[0]>1200).length;assert(ost>45&&ost<125,"Nord- und Ostsee: "+ost);assert(new Set(L.map(q=>q.map(v=>v/200|0).join())).size>20,"verschiedene Gegenden");
+ for(const q of L.slice(0,25))assert(find(PORT[HOME],nearFree(q),xy(PORT[HOME]),q)?.len>0,"dorthin führt ein Weg");
+ let mitte=0,weit=0;for(let i=0;i<400;i++){const p=tipAt(1000,1000),d=Math.hypot(p.x-1000,p.y-1000);assert(d<=170-30,"immer im Kreis");if(d<45)mitte++;if(d>90)weit++}assert(mitte<90&&weit>160,"nicht in der Mitte: "+mitte+"/"+weit);
+ // Alter Fund am Rand zieht um, das Gerücht mit; gesehene bleiben liegen
+ S.loot=[{x:170,y:110,g:14,n:20,annual:true,end:S.t+300,tip:{x:200,y:100}},{x:150,y:130,g:14,n:3,annual:true,end:S.t+300,lastSeen:S.t}];renewLoot();const[a,b]=S.loot;
+ assert(lootOk(a.x,a.y)&&Math.hypot(a.tip.x-a.x,a.tip.y-a.y)<=135&&a.n===20&&b.x===150);
+ S.nests=[];for(let i=0;i<4;i++)newNest();assert(S.nests.length&&S.nests.every(n=>imRand(n.x,n.y)));
+}
+ok("Treibgut liegt erreichbar und nicht in der Mitte des Suchkreises");
 ok("42 Tage globaler Treibgut-Cooldown, Ladung, Quest-Ausnahme, Speicherung und reduzierte Sicht");
 CARAUTO=true;freshCareer();carGo("L44");{
  assert(S.car.act.L44);

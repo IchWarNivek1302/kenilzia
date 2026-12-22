@@ -341,7 +341,7 @@ const CARON={
  mono:()=>{S.mono={t:21,g:13,n:120,d:0,best:0}},
  vorstoss:()=>{S.vor={t:VORT};say(`In ${T[VORT][0]} wartet ein Konvoi der Hanse auf dich. Komm mit mindestens zwei Schiffen im Verband.`)},
  blockade:()=>{const t=11;if(S.pir.some(p=>p.block===t))return;CARON.pir();carDrill("Schwarzer Ulf",2.2,false);const p=S.pir.find(x=>x.name==="Schwarzer Ulf");if(!p)return;const[x,y]=xy(PORT[t]);Object.assign(p,{block:t,n:3,x,y,w:null,hp:90,cool:0});p.hint=hintOf(p);say(`Schwarzer Ulf liegt mit drei Schiffen vor ${T[t][0]}. Kein Schiff kommt mehr hinein oder hinaus.`)},
- wrack:()=>{if(S.loot.some(l=>l.cast))return;const[cx,cy]=[T[3][1],T[3][2]];for(let i=0;i<400;i++){const a=R()*6.283,d=120+R()*220,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;S.loot.push({x,y,g:0,n:1,cast:14,quest:true,tip:{x:x+(R()-.5)*180,y:y+(R()-.5)*180}});say("Bei Oulu ist ein Walfänger im Eis zerbrochen. Vierzehn Leute sollen sich auf eine Schäre gerettet haben. Die Gegend ist auf deiner Karte markiert.");return}},
+ wrack:()=>{if(S.loot.some(l=>l.cast))return;const[cx,cy]=[T[3][1],T[3][2]];for(let i=0;i<400;i++){const a=R()*6.283,d=120+R()*220,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;S.loot.push({x,y,g:0,n:1,cast:14,quest:true,tip:tipAt(x,y)});say("Bei Oulu ist ein Walfänger im Eis zerbrochen. Vierzehn Leute sollen sich auf eine Schäre gerettet haben. Die Gegend ist auf deiner Karte markiert.");return}},
  erbe:()=>{say("Ein Notar aus Ribe schreibt: Der alte Kaufmann Hennig Ohlsen ist tot und hat dir sein Kontor vermacht. Was darin liegt, weiß niemand. Erst müssen seine Schulden beglichen sein.")},
  erbeAus:()=>{const t=15,v=pick([8000,15000,15000,30000,30000,30000,60000,60000,120000]);if(!S.kon[t])S.kon[t]=newKontor(t);const k=S.kon[t];let left=v,n=0;
   for(let i=0;i<40&&left>200;i++){const g=Math.floor(R()*NG),f=fits(k,g),m=Math.min(f,Math.ceil(Math.min(left,v/4)/G[g][1]));if(m<=0)continue;k.hold[g]+=m;left-=m*G[g][1];n+=m}const cash=Math.max(0,Math.round(left));postGold("Karriere",cash);
@@ -353,7 +353,7 @@ const CARON={
  raub:()=>{for(const g of RAUBG)S.stock[12][g]=0;S.pop[12]=Math.max(1500,S.pop[12]*.85);say("Piraten haben Stettin geplündert! Die Speicher sind leer, die Leute hungern.")},
  sund:()=>{S.car.sund=1},
  // Übungspirat: schwach, nah genug, mit Kopfgeld-Auftrag im Rathaus der Heimatstadt
- amber:()=>{const[cx,cy]=[T[8][1],T[8][2]];for(let k=0;k<80;k++){const a=R()*6.283,d=50+R()*110,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;S.loot.push({x,y,g:7,n:12+Math.floor(R()*10),quest:true,tip:{x:x+(R()-.5)*70,y:y+(R()-.5)*70}});return}},
+ amber:()=>{const[cx,cy]=[T[8][1],T[8][2]];for(let k=0;k<80;k++){const a=R()*6.283,d=50+R()*110,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;S.loot.push({x,y,g:7,n:12+Math.floor(R()*10),quest:true,tip:tipAt(x,y)});return}},
  abt:()=>{CARON.pir();carDrill("Der Graue Abt",1.15,false)},
  schlund:()=>{let n=S.nests.find(x=>x.name==="Nebelschlund")||S.nests.find(x=>!x.found)||newNest();if(!n)return;n.name="Nebelschlund";n.arms=n.arms.map(a=>Math.ceil(a*1.1));n.guns=sum(n.arms);n.crew=Math.round(n.crew*1.1);n.loot+=5000;if(!S.tipNest.includes(n.id))S.tipNest.push(n.id)},
  verrat:()=>{for(const n of S.nests)if(!S.tipNest.includes(n.id))S.tipNest.push(n.id)},
@@ -369,7 +369,7 @@ function carDrill(name,k,job){if(S.pir.some(p=>p.name===name))return;const p=spa
 function carGuest(t,to,car,pay){if(S.offers.some(o=>o.car===car)||S.jobs.some(j=>j.car===car))return;S.offers.push({id:S.nid++,type:"gast",t,to,pay,due:S.t+120,end:S.t+120,car})}
 // Treibgut vor einer Stadt mit markierter Gegend; rich: ein Schatz (zählt als schatz, bei Reimar auch als reimar)
 function carLoot(t,gs,n,rich){const[cx,cy]=[T[t][1],T[t][2]];let k=0;for(let i=0;i<200&&k<n;i++){const a=R()*6.283,d=50+R()*120,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;const g=gs[k%gs.length];
- S.loot.push({x,y,g,n:rich?Math.max(1,Math.round(12000/G[g][1])):10+Math.floor(R()*12),quest:true,rich,reimar:rich||undefined,tip:{x:x+(R()-.5)*60,y:y+(R()-.5)*60}});k++}}
+ S.loot.push({x,y,g,n:rich?Math.max(1,Math.round(12000/G[g][1])):10+Math.floor(R()*12),quest:true,rich,reimar:rich||undefined,tip:tipAt(x,y)});k++}}
 Object.assign(CARON,{
  cap:()=>{if(S.tav.some(c=>c.t===HOME&&!c.pir))return;const c=newCap(HOME);let id=S.nid;while(id%32!==CARF.tideke[2])id++;S.nid=id+1;Object.assign(c,{id,name:CARF.tideke[0],until:S.t+90});c.sk[3]=Math.max(c.sk[3],2.2);S.tav=S.tav.filter(x=>x.t!==HOME);S.tav.push(c)}});
 const CARSHOW=5;// so viele Aufgaben zeigt die Übersicht

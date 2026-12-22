@@ -567,7 +567,7 @@ function elderDay(){const e=S.elder;if(e.me)ev("eldertag");if(!S.nests.length)ev
 const TIPCOST=[60,120];
 function buyTip(t,k){if(!atTown(t))return"Gerüchte hörst du nur vor Ort: mit einem Schiff im Hafen oder einem Kontor in der Stadt.";if(S.gold<TIPCOST[k])return"Dafür fehlt das Geld.";if((S.tipT[t]||0)>S.t)return`Hier weiß gerade keiner etwas Neues. Frag ab dem ${dstr(S.tipT[t])} wieder.`;
  if(k===0){let l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l));if(!l){drift(false,!!S.car?.act.L44&&(S.car.c.tipp0||0)<=(S.car.act.L44.b.tipp0||0));l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l))}if(!l)return"Keiner hat etwas treiben sehen.";
-  postGold("Hinweise",-(TIPCOST[0]));S.tipT[t]=S.t+7;ev("tipp0",t);l.tip={x:l.x+(R()-.5)*160,y:l.y+(R()-.5)*160};return`Ein alter Fischer flüstert: „Bei ${T[nearest([l.x,l.y])][0]} treibt etwas in der Nähe der Küste.“ Auf der Karte ist die Gegend markiert.`}
+  postGold("Hinweise",-(TIPCOST[0]));S.tipT[t]=S.t+7;ev("tipp0",t);l.tip=tipAt(l.x,l.y);return`Ein alter Fischer flüstert: „Bei ${T[nearest([l.x,l.y])][0]} treibt etwas in der Nähe der Küste.“ Auf der Karte ist die Gegend markiert.`}
  const n=S.nests.find(n=>!n.found&&!S.tipNest.includes(n.id));if(!n)return"Von Verstecken weiß hier keiner etwas Neues.";
  postGold("Hinweise",-(TIPCOST[1]));S.tipT[t]=S.t+7;ev("tipp1",t);S.tipNest.push(n.id);return`Ein Matrose mit einer Narbe raunt: „${n.name} liegt irgendwo bei ${T[n.hint.t][0]}.“ Auf der Karte ist die Gegend markiert.`}
 // Griff in die Stadtkasse, höchstens einmal im Monat
@@ -879,7 +879,7 @@ function nestWant(){if(S.rank<3)return 0;const c=S.car;if(c?.act&&typeof CARM!==
 const NESTN=["Rabenklippe","Nebelschlund","Totenmannsriff","Galgenbucht","Schmugglerkuhle","Schwarze Grotte"];
 const coast=(x,y)=>[[50,0],[-50,0],[0,50],[0,-50],[36,36],[-36,36],[36,-36],[-36,-36]].some(([a,b])=>isLand(x+a,y+b));
 // Ein Versteck ist etwa fünfmal so stark wie dein bestes Schiff (lo bis lo+span); Festungen der Vorhaben rechnen selbst hoch
-function newNest(lo=4.6,span=.8){for(let k=0;k<3000;k++){const i=Math.floor(R()*free.length),[x,y]=xy(i);if(!free[i]||!coast(x,y)||PORT.some(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)<230)||safe(x,y)||S.nests.some(n=>Math.hypot(n.x-x,n.y-y)<600))continue;
+function newNest(lo=4.6,span=.8){for(let k=0;k<3000;k++){const i=Math.floor(R()*free.length),[x,y]=xy(i);if(!free[i]||!coast(x,y)||!imRand(x,y)||PORT.some(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)<230)||safe(x,y)||S.nests.some(n=>Math.hypot(n.x-x,n.y-y)<600))continue;
  const aim=bestShip(12)*(lo+R()*span)/.85*dif("kampf"),{arms,guns,crew}=gang(aim,Math.max(2,Math.ceil(aim/120)),60,.6);
  const n={id:S.nid++,name:NESTN.find(m=>!S.nests.some(o=>o.name===m))||"Piratenversteck",x,y,found:false,guns,arms,crew:Math.max(10,crew),loot:Math.round((2500+S.rank*1200+R()*1500)*(lo>3?2:1)/100)*100,cool:0};n.hint=hintOf(n);S.nests.push(n);return n}}
 // Freie Wasserzellen einmal sammeln, daraus wählen Piraten ihren Startplatz
@@ -1167,8 +1167,8 @@ function addDrift(l,quest=false){
  if(!quest)S.lootNext=S.t+DRIFT_WAIT;
  return true
 }
-function drift(rich=false,quest=false){if(!quest&&!driftReady(rich))return false;if(rich&&S.nests.length&&(R()<.5||!BERGS.length)){for(let k=0;k<60;k++){const n=pick(S.nests),a=R()*6.283,d=80+R()*150,x=n.x+Math.cos(a)*d,y=n.y+Math.sin(a)*d;if(!isFree([x,y])||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);return addDrift(lootScale({x,y,g,n:Math.max(1,Math.round((1500+R()*2500)/G[g][1])),rich:true,nest:true}),quest)}return}
- if(rich&&BERGS.length){for(let k=0;k<60;k++){const b=pick(BERGS),a=R()*6.283,d=60+R()*90,x=b[0]+Math.cos(a)*d,y=b[1]+Math.sin(a)*d;if(!isFree([x,y])||!openSea[(y/C|0)*NX+(x/C|0)]||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);return addDrift(lootScale({x,y,g,n:Math.max(1,Math.round((2000+R()*3000)/G[g][1])),rich:true}),quest)}return}
+function drift(rich=false,quest=false){if(!quest&&!driftReady(rich))return false;if(rich&&S.nests.length&&(R()<.5||!BERGS.length)){for(let k=0;k<60;k++){const n=pick(S.nests),a=R()*6.283,d=80+R()*150,x=n.x+Math.cos(a)*d,y=n.y+Math.sin(a)*d;if(!isFree([x,y])||!imRand(x,y)||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);return addDrift(lootScale({x,y,g,n:Math.max(1,Math.round((1500+R()*2500)/G[g][1])),rich:true,nest:true}),quest)}return}
+ if(rich&&BERGS.length){for(let k=0;k<60;k++){const b=pick(BERGS),a=R()*6.283,d=60+R()*90,x=b[0]+Math.cos(a)*d,y=b[1]+Math.sin(a)*d;if(!isFree([x,y])||!imRand(x,y)||!openSea[(y/C|0)*NX+(x/C|0)]||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);return addDrift(lootScale({x,y,g,n:Math.max(1,Math.round((2000+R()*3000)/G[g][1])),rich:true}),quest)}return}
  const spot=driftSpot(R()<.8);if(!spot)return;
  const [x,y]=spot;const g=pick(G.map((o,i)=>o[1]>=40?i:-1).filter(i=>i>=0));return addDrift(lootScale({x,y,g,n:Math.max(2,Math.round((900+R()*2200)/G[g][1]))}),quest)}
 // Treibgut wächst mit dem Vermögen: bis 100.000 bleibt es klein, dann etwa 7.500, ab 500.000 etwa 50.000,
@@ -1179,6 +1179,10 @@ function lootScale(l){const v=lootWorth();if(!v)return l;const want=v*(l.rich?1.
  // teure Ware, damit es nicht tausende Fässer werden
  const ok=G.map((o,i)=>i).filter(i=>want/G[i][1]<=120),g=ok.length?pick(ok):G.map((o,i)=>i).sort((a,b)=>G[b][1]-G[a][1])[0];
  return{...l,g,n:Math.max(1,Math.round(want/G[g][1]))}}
+// Fundgebiet: nicht am Kartenrand (KRAND) und höchstens KWEIT vom nächsten Hafen, sonst liegt alles draußen im Atlantik
+const KRAND=170,KWEIT=420,hafenWeit=(x,y)=>Math.min(...PORT.map(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y))),imRand=(x,y,r=KRAND)=>x>=r&&y>=r&&x<=W-r&&y<=H-r,lootOk=(x,y)=>imRand(x,y)&&hafenWeit(x,y)<=KWEIT;
+// Mitte des Suchkreises (170 weit): der Fund liegt irgendwo darin, nicht in der Mitte
+const TIPR=135,tipAt=(x,y)=>{const a=R()*6.283,d=Math.sqrt(R())*TIPR;return{x:x+Math.cos(a)*d,y:y+Math.sin(a)*d}};
 // Nachbarhäfen liefern typische Fahrwasser, auch bevor die ersten Händler ablegen.
 let lootLanes;
 function driftSpot(hidden){
@@ -1187,11 +1191,11 @@ function driftSpot(hidden){
   return way(t,PORT.map((_,i)=>i).filter(i=>i!==t).sort((a,b)=>dist(a)-dist(b))[0])
  });
  const lanes=hidden?lootLanes.concat([...S.ships,...S.riv].filter(moving).map(wayOf)):[];
- let best=null,high=-1;
- for(let k=0;k<300;k++){
-  const i=Math.floor(R()*free.length);if(!free[i])continue;
-  const [x,y]=xy(i);
-  if(PORT.some(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)<=160)||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<200))continue;
+ // Erst einen Hafen auslosen, dann in seiner Umgebung suchen: so verteilen sich die Funde über Nord- und Ostsee
+ for(let h=0;h<12;h++){const[px,py]=xy(pick(PORT)),gut=[];
+ for(let k=0;k<80&&gut.length<20;k++){
+  const w=R()*6.283,d=165+R()*(KWEIT-165),x=(Math.floor((px+Math.cos(w)*d)/C)+.5)*C,y=(Math.floor((py+Math.sin(w)*d)/C)+.5)*C;if(!isFree([x,y]))continue;
+  if(!lootOk(x,y)||hafenWeit(x,y)<=160||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<200))continue;
   if(!hidden)return [x,y];
   let gap=210;
   for(const w of lanes)for(let j=1;j<w.p.length;j++){
@@ -1200,11 +1204,11 @@ function driftSpot(hidden){
    gap=Math.min(gap,Math.hypot(x-a-u*dx,y-b-u*dy))
   }
   const cover=DIR.filter(([dx,dy])=>!isFree([x+dx*2*C,y+dy*2*C])).length;
-  const score=gap+cover*14;
-  if(score>high){best=[x,y];high=score}
-  if(gap>=170&&cover>=4)break
+  gut.push([gap+cover*14,[x,y]])
  }
- return best
+ // Eine der abgelegeneren Stellen, nicht immer die abgelegenste: sonst liegt alles am selben Fleck
+ if(gut.length)return pick(gut.sort((a,b)=>b[0]-a[0]).slice(0,Math.ceil(gut.length*.4)))[1]}
+ return null
 }
 function storm(){const i=Math.floor(R()*free.length);if(!openSea[i])return;const[x,y]=xy(i);S.storms.push({x,y,r:110+R()*90,end:S.t+4+R()*6});say("Ein Gewitter zieht über die See. Schiffe darin werden langsam und nehmen Schaden. Handelsrouten weichen aus.")}
 // Nebel kommt leise, ohne Meldung: vor allem im Herbst, Winter und Frühling
@@ -1485,6 +1489,8 @@ function move(s,d){const w=wayOf(s),a=along(w,s.dist),st=inStorm(a.x,a.y)&&!safe
 function intruder(s,t){const tw=towerStr(t),dmg=Math.round(4+tw/10+R()*6);for(const m of members(s))if(m.hp!=null)m.hp=Math.max(5,m.hp-dmg);fame(t,-3);ev("eindringling",t);
  const x=`Die Hafenwache von ${T[t][0]} erkennt die schwarze Flagge der ${s.name}! ${tw?"Die Türme feuern":"Die Wache schießt von der Mole"}: ${dmg} % Schaden. Das Schiff bleibt vor dem Hafen liegen. Hol erst die Flagge ein, dann darfst du einlaufen.`;say(x);return x}
 function renewLoot(){
+ // Alte Funde draußen am Kartenrand, die noch keiner gesehen hat, kommen in erreichbares Wasser, das Gerücht zieht mit
+ for(const l of S.loot)if(!l.cast&&!l.reimar&&!l.rich&&!lootSeen(l)&&!lootOk(l.x,l.y)&&hafenWeit(l.x,l.y)>200){const q=driftSpot(true);if(q){[l.x,l.y]=q;if(l.tip)l.tip=tipAt(...q)}}
  const expired=S.loot.filter(l=>!l.quest&&l.end<=S.t);
  S.loot=S.loot.filter(l=>!expired.includes(l));
  // Ein abgelaufener Fund darf umziehen, aber auch dabei gilt der globale Cooldown.
@@ -1761,7 +1767,7 @@ function bitMake(t){const ok=BIT.map((v,i)=>i).filter(i=>!BIT[i][4]||BIT[i][4](t
 function bitTake(t){const b=S.bit?.off[t];if(!b)return"Hier gibt es gerade keine Bitte.";if(!present(t))return`Bitten nimmst du persönlich an: Leg in ${T[t][0]} an oder eröffne ein Kontor.`;if(S.bit.act.filter(x=>!x.jz).length>=BITMAX)return`Du hilfst schon in ${BITMAX} Städten. Erst eine Bitte erfüllen.`;
  delete S.bit.off[t];b.pay=bitReward(b);b.due=S.t+b.d;S.bit.act.push(b);if(b.on==="loot")bitLoot(t);if(b.on==="brief"||b.on==="gast"){const o=bitFar(t);S.offers.push({id:S.nid++,type:b.on,t,to:o,pay:Math.round(150+Math.hypot(T[o][1]-T[t][1],T[o][2]-T[t][2])/4),due:S.t+b.d,end:S.t+b.d,car:"bitte"})}
  ev("bitte",t);say(`Bitte angenommen in ${T[t][0]}: ${b.ti}.`);return null}
-function bitLoot(t){const[cx,cy]=[T[t][1],T[t][2]];for(let i=0;i<200;i++){const a=R()*6.283,d=40+R()*90,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;const g=pick(T[t][4]);S.loot.push({x,y,g,n:8+Math.floor(R()*10),quest:true,tip:{x:x+(R()-.5)*50,y:y+(R()-.5)*50}});return}}
+function bitLoot(t){const[cx,cy]=[T[t][1],T[t][2]];for(let i=0;i<200;i++){const a=R()*6.283,d=40+R()*90,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;const g=pick(T[t][4]);S.loot.push({x,y,g,n:8+Math.floor(R()*10),quest:true,tip:tipAt(x,y)});return}}
 // Jahreszeit beginnt: die drei Aufgaben dieser Jahreszeit laufen bis zu ihrem Ende
 function jzStart(){const sn=season();let left=1;while(left<130&&[3,3,0,0,0,1,1,1,2,2,2,3][Math.floor((S.t+left+60)/30)%12]===sn)left++;
  S.bit.act=S.bit.act.filter(b=>!b.jz);for(const[s,ti,tx,mk,base,d]of JZ)if(s===sn)S.bit.act.push({id:S.nid++,jz:1,t:-1,ti,who:"Jahreszeit",tx,go:mk(),due:S.t+(d||left),pay:base*(1+S.rank),mer:0,rep:0,joker:ti==="Jahresbilanz"?1:0})}

@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-77
+- Fehler behoben: Treibgut lag meist draußen am Kartenrand im Atlantik. Es liegt jetzt nur noch mindestens 170 vom Rand und höchstens 420 vom nächsten Hafen (`lootOk`, `driftSpot`). Erst wird ein Hafen ausgelost, dann ein ruhiger Fleck in seiner Nähe, darum verteilt es sich über Nord- und Ostsee. Ungesehene alte Funde am Rand ziehen samt Gerücht um (`renewLoot`). Neue Piratenverstecke und Schätze bleiben ebenfalls vom Rand weg.
+- Suchkreis: Der Fund liegt zufällig irgendwo im Kreis (`tipAt`), vorher bei Aufgaben fast genau in der Mitte.
+
 ## 22.12.2026 · kz-76
 - Karten am linken Rand (`S.abh`, `karte`, `kartenTick`): Geschaffte Aufträge, Bitten, Karriereaufgaben und Geschichten warten dort mit „Belohnung abholen“, erst dann kommt der Lohn in die Kasse (Münzen und Ton). Geplatzte zeigen „Zeit abgelaufen“ oder den Grund und gehen nach 12 Sekunden von allein.
 - Kein Lohn geht verloren: Reicht das Geld am Zahltag nicht oder liegt er 30 Tage, kommt er von allein (`lohnTag`). Er zählt schon vorher zum Vermögen.
