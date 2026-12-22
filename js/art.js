@@ -25,13 +25,13 @@ const picOk=p=>{const i=pic(p);return i.complete&&i.naturalWidth>0};
 // Aus dem Kurswinkel (Bildschirm, y nach unten) wird Ansicht, Spiegeln und der Rest-Winkel für sanftes Drehen.
 const SVIEW=[[0,0],[1,0],[2,0],[1,1],[0,1],[3,1],[4,0],[3,0]];
 const shipView=a=>{const t=((a%6.2832)+6.2832)%6.2832/(Math.PI/4),s=Math.round(t)%8;return[...SVIEW[s],(t-Math.round(t))*Math.PI/4]};
-// Schiffsbild mit gefärbtem Segel: helles, kaum buntes Tuch wird in der Spielerfarbe eingefärbt (Kreuz und Holz bleiben)
+// Schiffsbild mit gefärbtem Segel: helles, wenig sattes Tuch wird in der Spielerfarbe eingefärbt (Kreuz, Holz und die Gischt unten bleiben)
 const tintCache=new Map();
 function sailPic(p,hex){const i=pic(p);if(!i.complete||!i.naturalWidth)return null;const key=p+hex;let c=tintCache.get(key);if(c)return c;
  c=document.createElement("canvas");c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,0);
  try{const d=x.getImageData(0,0,c.width,c.height),a=d.data,[R,G,B]=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16));
-  for(let k=0;k<a.length;k+=4){if(a[k+3]<20)continue;const r=a[k],g=a[k+1],b=a[k+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<150||mx-mn>48)continue;
-   const l=(r+g+b)/3/235,t=Math.min(1,(mx-150)/40);a[k]=r*(1-t)+Math.min(255,R*l)*t;a[k+1]=g*(1-t)+Math.min(255,G*l)*t;a[k+2]=b*(1-t)+Math.min(255,B*l)*t}
+  for(let k=0;k<a.length;k+=4){if(a[k+3]<20)continue;const r=a[k],g=a[k+1],b=a[k+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<125||k>a.length*.88)continue;
+   const l=(r+g+b)/3/225,t=Math.min(1,(mx-125)/40)*clamp((.42-(mx-mn)/mx)/.08,0,1);if(!t)continue;a[k]=r*(1-t)+Math.min(255,R*l)*t;a[k+1]=g*(1-t)+Math.min(255,G*l)*t;a[k+2]=b*(1-t)+Math.min(255,B*l)*t}
   x.putImageData(d,0,0)}catch{}
  if(tintCache.size>200)tintCache.delete(tintCache.keys().next().value);tintCache.set(key,c);return c}
 function picDraw(c,p,x,y,w,ax=.5,ay=1,sail=null){const t=sail&&sailPic(p,sail);if(t){const h=w*t.height/t.width;c.drawImage(t,x-w*ax,y-h*ay,w,h);return true}const i=pic(p);if(!i.complete||!i.naturalWidth)return false;const h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w*ax,y-h*ay,w,h);return true}

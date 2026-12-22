@@ -1256,6 +1256,9 @@ new Function("assert",src+`
  const o={id:S.nid++,k:0,q:27,tr:"cap",f:1};S.yard[t]=[o];assert(/Meisterbrief/.test(offerWhy(t,o)));assert(!buyOffer(t,o.id));
  S.jokers=2;const g0=S.gold,c=offerCost(t,o);assert(c>=7*buildCost(t,0,27));assert(buyOffer(t,o.id));assert.equal(S.jokers,1);assert.equal(g0-S.gold,c);
  const kb=BASE.at(-1),d={id:S.nid++,k:kb,q:5,tr:"cap",f:.86};S.yard[t]=[d];assert(offerCost(t,d)<buildCost(t,kb,0),"Angebot mit 105 % kann billiger sein");
+ for(const k of BASE)for(let q=0;q<=30;q++)for(const tr of["cap","hull","spd"])for(const f of[1,.9]){const o={k,q,tr,f},p=offerCost(t,o),a=offerShip(o);if(q<=5)assert(p<buildCost(t,k),"kleine Güte billiger als neu");
+  for(const b of BASE)if(b!==k&&KINDS[b][1]>=a.cap&&KINDS[b][2]>=a.spd&&KINDS[b][7]>=a.arm&&KINDS[b][9]>=a.hull)assert(p<buildCost(t,b),"nie teurer als ein besserer Neubau: "+[k,q,tr,b])}
+ assert(offerCost(t,{k:2,q:15,tr:"cap",f:1})<buildCost(t,3));
  // alte Stände: zu gute Angebote und Händler werden gekappt
  S.yard[t]=[{id:S.nid++,k:0,q:90,tr:"cap"}];upgrade(JSON.parse(JSON.stringify(S)));assert.equal(S.yard[t][0].q,QMAX);
  assert(gvDef("g7").pay.q<=QREWARD);

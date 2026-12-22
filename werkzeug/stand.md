@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-79
+- Hafen zeigt die gemalten Schiffe (8 Richtungen, weich überblendet) statt der gerechneten Modelle. Fremde Bauarten und Hulk mit ihrem gemalten Porträt. „Schiffsbilder“ in den Einstellungen gilt nur noch für Seekarte und Gefecht.
+- Segelfarbe auf gemalten Schiffen deckt gleichmäßig (`sailPic` nach Sättigung), Gischt bleibt weiß.
+- Werftangebote (`offerCost`): bis Güte 105 immer mindestens 5 % billiger als der Neubau. Darüber nie teurer als ein größeres Schiff, das alles mindestens so gut kann (`offerTop`), Aufschlag für Tempo halbiert. Die Karte nennt den Unterschied zum Neubau und den echten Laderaum.
+
 ## 22.12.2026 · kz-78
 - Karten am Rand: Antippen des Textes klappt auf, worum es ging (`o.x`, aus `jobInfo`, `bitInfo`, `carInfo`). Der Knopf holt weiter mit einem Klick ab.
 - Treibgut-Gerüchte: doppelter Radius (`TIPR` 340), Form Pfütze oder Wolke (`tipRand`), etwa jedes dritte nennt zwei Stellen, nur in einer liegt etwas (`tip.b`, je 260). Aufgaben 240 (`TIPQ`), Bitten mit Frist wie bisher 170 (`TIPFRIST`). Das Gebiet wird so gelegt, dass viel Wasser darin ist (`tipBlob`).

@@ -57,7 +57,7 @@ function gradeParts(q=0,tr="cap",up={},npc=false){const rows=[],done=new Set();
  return{rows,plain:["cap","hull","spd","arm"].filter(k=>!done.has(k)).map(k=>TRAIT[k])}}
 function gradeInfo(g,q,tr,up,npc=false){const{rows,plain}=gradeParts(q,tr,up,npc);
  return`<b>Güte ${g}</b><br>${g===100?"Ein gewöhnliches Schiff.":`${g>100?"+":"−"}${Math.abs(g-100)} Punkte gegenüber einem gewöhnlichen Schiff:`}${rows.length?"<br>· "+rows.join("<br>· "):""}${plain.length&&g!==100?`<br><br>Gewöhnlich, nicht verbessert: ${plain.join(", ")}.`:""}<br><br><small>Die Güte ist die Summe der Punkte. Jeder Punkt wirkt nur auf seinen Wert: Laderaum und Rumpf +1 % je Punkt, Tempo +¼ %, Geschützdeck je 10 Punkte zwei Waffenplätze. ${npc?"Fremde Schiffe verbessern ihre Besitzer selbst. Kaperst du eins, behält es seine Güte.":"Höher kommt ein Schiff nur über das Meisterwerk der Werft."}</small>`}
-const bonusText=(q,tr)=>q?`Güte ${100+q}: ${TRAIT[tr]} ${q>0?"+":"−"}${Math.abs(tr==="spd"?Math.round(q/4):q)} %`:"Güte 100, gewöhnlich";
+const bonusText=(q,tr)=>q?`Güte ${100+q}: ${TRAIT[tr]} ${q>0?"+":"−"}${String(Math.abs(tr==="spd"?Math.round(q/4*10)/10:q)).replace(".",",")} %`:"Güte 100, gewöhnlich";
 // Waffe: Name, Preis, Laderaum, Reichweite, Schaden, Nachladen in Sekunden, Wucht (Schnellkampf), Waffenplätze, Besonderheit, Beschreibung. Nur hinten anhängen.
 const WPN=[["Steinschleuder",150,3,200,6,3.2,4,1,"","Billig und robust, aber kurze Reichweite."],["Kanone",1200,4,310,8,2.6,6,1,"","Der Allrounder: gute Reichweite, ordentlicher Schaden."],["Bombarde",2100,8,180,16,4.4,9,1,"","Schwer und wuchtig, schlägt große Lecks.."],
  ["Armbrustbatterie",90,1,160,3,1.2,3,1,"crew","Leicht und günstig, lädt schnell. Trifft vor allem die Mannschaft."],["Langrohr",1950,5,460,5,3.4,5,1,"","Schießt am weitesten, macht aber wenig Schaden."],["Kettenschleuder",380,4,230,4,3,5,1,"sails","Zerfetzt Segel und Takelage: der Gegner wird langsam."],
@@ -390,8 +390,14 @@ function umbau(s,k){if(!(UMBAU[s.k]||[]).some(o=>o[0]===k)||umbauWhy(s,k))return
 function doUmbau(s,k){const old=KINDS[s.k][0];s.k=k;refit(s);s.val=Math.round(shipPrice(k,s.q)*.6);s.crew=Math.min(s.crew,KINDS[k][6]);s.hp=100;
  finMsg(`Die Werft hat die ${s.name} umgebaut, sie ist jetzt ${kEin(k)} ${KINDS[k][0]}.`);return true}
 function stockYard(t){const big=S.pop[t]>=4500,ks=[...BASE,...(FLUSS[t]?[5]:[])].filter(k=>(big||KINDS[k][3]<=9000)&&!tiefK(k,t));S.yard[t]=Array.from({length:3},()=>({id:S.nid++,k:pick(ks),q:yardQ(t),tr:rollTr(),f:R()<.4?Math.round((.85+R()*.12)*100)/100:1}))}
-// Werftangebot: Preis mit Aufschlag für Güte und manchmal Nachlass (o.f), ab Güte 125 ein Meisterbrief
-const offerCost=(t,o)=>Math.round(buildCost(t,o.k,o.q)*qPrem(o.q)*(o.f||1)/50)*50;
+/* Werftangebot: bis Güte 105 immer mindestens 5 % billiger als der Neubau nach Liste. Darüber Aufschlag für Güte (Tempo die Hälfte,
+   es wirkt nur zu einem Viertel) und manchmal Nachlass (o.f), nie teurer als ein größeres Schiff, das alles mindestens genauso gut kann.
+   Ab Güte 125 zusätzlich ein Meisterbrief */
+const offerShip=o=>{const K=KINDS[o.k],b=x=>o.tr===x?o.q||0:0;return{cap:Math.round(K[1]*(1+b("cap")/100)),spd:K[2]*(1+b("spd")/400),hull:K[9]*(1+b("hull")/100),arm:K[7]}};
+const offerTop=(t,o)=>{const a=offerShip(o);return Math.min(...BASE.filter(k=>k!==o.k&&!tiefK(k,t)&&KINDS[k][1]>=a.cap&&KINDS[k][2]>=a.spd&&KINDS[k][7]>=a.arm&&KINDS[k][9]>=a.hull*.9).map(k=>buildCost(t,k)))};
+const offerPrem=o=>o.tr==="spd"?1+(qPrem(o.q)-1)/2:qPrem(o.q);
+function offerCost(t,o){const ab=x=>Math.max(50,Math.floor(x/50)*50),f=o.f||1;if((o.q||0)<=5)return ab(buildCost(t,o.k)*Math.min(f,.95));
+ return Math.min(Math.round(buildCost(t,o.k,o.q)*offerPrem(o)*f/50)*50,ab(offerTop(t,o)*.95))}
 function offerWhy(t,o){const w=buildWhy(t,o.k,o.q);if(w&&w!=="Zu wenig Geld.")return w;if(S.gold<offerCost(t,o))return"Zu wenig Geld.";if(o.q>=QBRIEF&&!(S.jokers>0))return`Ab Güte ${100+QBRIEF} verlangt die Werft einen Meisterbrief.`;return""}
 function buyOffer(t,id){const o=(S.yard[t]||[]).find(x=>x.id===id);if(!o||offerWhy(t,o))return null;const n=buyShip(t,o.k,o.q,o.tr,offerCost(t,o));if(n){S.yard[t]=S.yard[t].filter(x=>x!==o);if(o.q>=QBRIEF)S.jokers--}return n}
 function buyShip(t,k,q=0,tr="cap",cost){const K=KINDS[k];if(!K)return null;const w=buildWhy(t,k,q);if(w&&!(cost!=null&&w==="Zu wenig Geld."&&S.gold>=cost))return null;const c=cost??buildCost(t,k,q);postGold("Schiffbau",-(c));matTake(t,shipMat(k));if(foreign(k))S.jokers-=foreignBriefs(k);const n=newShip(k,t,q,tr),end=Math.floor(S.t)+newDays(k,q);S.orders.push({s:n,t,b:Math.floor(S.t),end});ev("bestellt",t);say(`In ${T[t][0]} wird der Kiel für die ${n.name} (${K[0]}) gelegt. Stapellauf am ${dstr(end)}.`);return n}
