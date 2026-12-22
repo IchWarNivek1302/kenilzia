@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-65
+- Flackern in der Stadt an der Wurzel behoben: CSS-Animationen gaben jedem wiegenden Baum und jeder Möwe eine eigene Grafikebene (rund 160, ständig neue), dabei fehlten Häuser und Felder für 1 bis 2 Bilder. `js/regung.js` bewegt sie jetzt selbst: 15 Ebenen, keine neuen, dazu flüssiger.
+
 ## 22.12.2026 · kz-64
 - Hafen neu (`js/hafen.js`): Schiffe liegen auf einer eigenen Ebene vor Kai, Leuten, Säcken und Möwen. Sie wenden in 5°-Schritten, segeln in Fahrtrichtung, legen längsseits an, fahren ein und aus und behalten ihren Liegeplatz. Mit Wasserlinie, Schaum und Schatten statt Schweben. „Klassisch“ zeigt gemalte Schiffe in 8 Richtungen.
 - Stadt flackert nicht mehr: `cityBild` tauscht nur geänderte Teile, neue Bilder werden vorher geladen.

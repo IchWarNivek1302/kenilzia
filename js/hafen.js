@@ -43,7 +43,7 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map;let ort=-1,lau
  function schritt(dt){if(cityOn<0)return false;let an=false;
   for(const[key,c]of L){if(c.tx==null&&c.fa==null&&c.bild===c.soll&&c.o>=1)continue;an=true;
    if(c.tx!=null){const dx=c.tx-c.x,dy=c.ty-c.y,r=Math.hypot(dx,dy),d=wDiff(Math.atan2(dy,dx),c.a);c.z+=dt;
-    if(r<3||c.z>45){if(c.weg){c.el.remove();L.delete(key);continue}c.x=c.tx;c.y=c.ty;c.tx=null;c.s=0;if(c.nah)c.fa=kaiKurs(c.a)}
+    if(r<3||c.z>45){if(c.weg){c.el.remove();L.delete(key);REGUNG.neu();continue}c.x=c.tx;c.y=c.ty;c.tx=null;c.s=0;if(c.nah)c.fa=kaiKurs(c.a)}
     else if(r<14&&!c.weg){c.s=Math.max(14,c.s*.95);const k=Math.min(1,c.s*dt/r);c.x+=dx*k;c.y+=dy*k}
     else{if(c.um&&Math.abs(d)<2.2)c.um=0;c.a+=c.um?c.um*HDREH*dt:clamp(d,-HDREH*dt,HDREH*dt);
      const soll=Math.min(c.eil?170:125,18+(c.weg?200:r))*Math.max(r>110?.12:0,Math.cos(d));c.s+=(soll-c.s)*Math.min(1,dt*2);c.x+=Math.cos(c.a)*c.s*dt;c.y+=Math.sin(c.a)*c.s*dt}
@@ -59,7 +59,7 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map;let ort=-1,lau
  // Inhalt nur neu schreiben, wenn sich am Schiff etwas geändert hat
  function inhalt(c){const v=c.v,own=c.own,g=grade(v),w=TW*(.95+KINDS[v.k??1][1]/700),cap=own&&capOf(v),sig=[v.name,v.k,g,v.jolly,own&&shipCol(v),cap?.name,S.layers?.classicShips].join("|");if(sig===c.sig)return;c.sig=sig;c.w=w;c.bild=null;
   const art=`<g class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}"><g class="bob"><g class="srumpf"></g>${own?shipBanner(g,w*.24,-w*.9,w*.22):""}</g></g>${own?shipTag(v.name):""}`;
-  c.el.innerHTML=own?hitBox("ship",v.name,-w/2,-w,w,w,art,`data-id="${v.id}"`)+pin(0,-w*1.15,(cap?"🎖 ":"")+v.name+" "+g+(cap?" · Kapitän "+cap.name:""),"own"):art}
+  c.el.innerHTML=own?hitBox("ship",v.name,-w/2,-w,w,w,art,`data-id="${v.id}"`)+pin(0,-w*1.15,(cap?"🎖 ":"")+v.name+" "+g+(cap?" · Kapitän "+cap.name:""),"own"):art;REGUNG.neu()}
  // Abgleich mit dem Spielstand: Wer neu im Hafen ist, fährt ein, wer abgelegt hat, fährt hinaus
  function sync(){const t=cityOn;if(t<0)return;const kiste=tsv.querySelector("#cwasser");if(!kiste)return;const P=cityPlan(t),neu=ort!==t;if(neu){leer();ort=t}
   const da=new Map([...docked(t).map(v=>["s"+v.id,v,1]),...S.riv.filter(v=>v.at===t).map(v=>["r"+(v.id??S.riv.indexOf(v)),v,0])].slice(0,P.h+1).map(x=>[x[0],x]));

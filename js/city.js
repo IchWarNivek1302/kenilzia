@@ -226,7 +226,7 @@ function cityRefresh(force){if(cityOn<0)return;
  if(!first&&!force&&!wait.da){const t=cityOn;cityWart=k;HAFEN.sync();Promise.race([wait,new Promise(r=>setTimeout(r,1200))]).then(()=>{if(cityWart!==k)return;cityWart="";if(cityOn===t)cityRefresh(true)});return}
  cityWart="";citySig=k;cityLeut=lk;
  if(first)$("town").classList.add("arriving");
- cityBild(scene);HAFEN.sync();KZLEUTE.rebuilt();KZTIERE.cityRebuilt();
+ cityBild(scene);REGUNG.neu();HAFEN.sync();KZLEUTE.rebuilt();KZTIERE.cityRebuilt();
  if($("town").classList.contains("arriving")){
   const ticket=++cityTicket;
   Promise.race([wait,new Promise(r=>setTimeout(r,1400))]).then(()=>requestAnimationFrame(()=>{

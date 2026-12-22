@@ -130,9 +130,9 @@ summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:p
 #tsv .cloud{animation:stroll var(--d) linear infinite alternate;--dx:300px}
 #tsv .mill{animation:spin 9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 #tsv .swing{animation:swing 3s ease-in-out infinite;transform-box:fill-box;transform-origin:top}@keyframes swing{50%{transform:translateY(14px)}}
-#tsv .work{animation:work .7s ease-in-out infinite alternate}@keyframes work{to{transform:translateY(-3px)}}
-#tsv .bob{transform-box:fill-box;transform-origin:50% 88%;animation:bob 3.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(1.2px) rotate(.8deg)}}
-#tsv .gull{animation:gull var(--d) linear infinite}@keyframes gull{0%{transform:translate(-200px,20px);opacity:0}10%,90%{opacity:1}100%{transform:translate(500px,-60px);opacity:0}}#tsv .swim{animation:swim 6s ease-in-out infinite alternate}@keyframes swim{to{transform:translate(14px,3px)}}
+
+#tsv .bob{transform-box:fill-box;transform-origin:50% 88%}
+/* Möwen, Bäume, Schiffe und Arbeiter bewegt js/regung.js. Keine CSS-Animation in #tsv: Jede bekäme eine eigene Grafikebene und die Stadt flackert */
 #tsv .beam{animation:beam 2s ease-in-out infinite}#tsv .drop{animation:drop 1.4s ease-in infinite}#tsv .cry{animation:cry 1.6s ease-in-out infinite}
 #me .body{transform-origin:0 0}#me.go .body{animation:step .32s ease-in-out infinite alternate}@keyframes step{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
 .lot{border:2px solid #f0b429;border-radius:12px;padding:10px;margin:6px 0 10px;background:light-dark(#fff8e6,#2a3a2a)}
@@ -232,9 +232,9 @@ table.cg td{padding:4px;border-top:1px solid var(--line);white-space:nowrap}tabl
 .mh .spark{width:46px!important;height:16px!important;max-width:46px;display:block}
 .cap-say{display:flex;gap:8px;align-items:center}.cap-say img{width:44px;height:44px;object-fit:contain;flex:none}
 /* Kleine Bewegungen in der Stadt: Schritte, Bäume im Wind, Tiere, Flügelschlag */
-#tsv .sway{animation:sway 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes sway{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
-#tsv .idle{animation:idle 3.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes idle{from{transform:scaleY(1)}to{transform:scaleY(.97) rotate(.6deg)}}
-#tsv .flap .f1{animation:f1 .5s steps(1) infinite}#tsv .flap .f2{animation:f2 .5s steps(1) infinite}@keyframes f1{0%{opacity:1}50%{opacity:0}}@keyframes f2{0%{opacity:0}50%{opacity:1}}
+#tsv .sway{transform-box:fill-box;transform-origin:50% 100%}
+#tsv .idle{transform-box:fill-box;transform-origin:50% 100%}
+#tsv .flap .f2{display:none}
 .fl2{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}.fl2 .line{grid-template-columns:34px minmax(0,1fr);gap:5px;font-size:13px}.fl2 .line svg,.fl2 .line img{width:34px}.fl2 .line small{font-size:11px}
 #fleet.two{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;overflow-x:auto}#fleet.two button{min-height:36px;padding-top:2px;padding-bottom:2px}#fleet.two [data-fl]{grid-row:span 2}
 #tsv .pin{opacity:0;transition:opacity .15s}#tsv .pin.show{opacity:1}
