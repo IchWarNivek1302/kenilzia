@@ -176,6 +176,11 @@ ok("Kontor, Umladen und Betriebe:",Math.round(ko.hold[23]-tuch),"Salzhering in 1
 
 fresh();s=S.ships[0];S.gold=1500;startRoute(s,[{t:10,load:[3],mode:"sell"},{t:14,load:[12],mode:"sell"}]);for(let i=0;i<400;i++)advance(.25);assert(s.route.earn>0);
 ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen");
+{fresh();const s=S.ships[0],t=s.at,k=S.kon[t]=newKontor(t);S.gold=5e4;S.pir=[];s.hold.fill(0);s.paid.fill(0);s.hold[2]=20;s.paid[2]=200;k.hold[3]=30;k.paid[3]=90;
+ startRoute(s,[{t,items:[{g:2,a:"konx",n:12},{g:3,a:"bordx",n:10}],rest:false,fix:50},{t:5,items:[{g:2,a:"verk",n:-1}],rest:false}]);
+ assert(k.hold[2]===12&&s.hold[2]===8,"Kontor auf 12 aufgefüllt");assert(s.hold[3]===10&&k.hold[3]===20,"10 an Bord gehalten");
+ s.at=t;s.to=-1;s.route.i=0;k.hold[2]=20;k.paid[2]=200;s.hold[3]=14;s.paid[3]=42;s.hp=45;doStop(s);assert(k.hold[2]===12&&s.hold[2]===16,"Überschuss mitgenommen");assert(s.hold[3]===10,"Überschuss abgeladen");assert(s.work?.w==="f","Haken Ausbessern unter 50 %");
+ s.work=null;s.at=5;s.to=-1;s.route.i=1;s.hp=45;doStop(s);assert(!s.work,"ohne Haken keine Werft")}
 {fresh();const s=S.ships[0];S.gold=3000;let seen5=0;startRoute(s,[{t:10,items:[{g:3,a:"kauf",n:-1,p:0}],rest:true},{t:5,items:[{g:3,a:"verk",n:-1}],halt:"aus"},{t:14,items:[{g:3,a:"verk",n:-1,p:0},{g:12,a:"kauf",n:8,p:999}]}]);
  assert(s.route.stops[0].items[0].a==="kauf"&&s.route.stops[1].halt==="aus");
  for(let i=0;i<400;i++){advance(.25);if(s.at===5)seen5++;assert(!(s.hold[12]>8),"Kauf bis Menge an Bord")}

@@ -991,22 +991,10 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 /* Routen: je Hafen eine Karte, je Ware eine Zeile */
 .rstop{display:block!important;padding:8px;margin:8px 0;border:1px solid #6b4a2a40;border-radius:8px;background:#fffaf066}
 .rstop.off{opacity:.7}
-.rsh{display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) auto;gap:4px;align-items:center;margin-bottom:6px}.rsh>b{font-size:16px;min-width:18px;text-align:center}
 .rsh select,.ritem select,.ritem input{min-height:36px;min-width:0;width:100%}
-.rih,.ritem{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) 52px 52px auto;gap:3px;align-items:center}
-.rih{font-size:11px;font-weight:700;opacity:.7;text-transform:uppercase;letter-spacing:.04em}
-.ritem{margin:2px 0}.ritem input{padding:0 4px;text-align:center}
 .rbt{display:inline-flex;gap:2px}.rbt button{min-width:34px;min-height:36px;padding:0 4px}
-.rfoot{align-items:center;gap:8px;margin:6px 0 0;flex-wrap:wrap}.rrest{display:flex;align-items:center;gap:6px;font-size:13px;min-height:36px}
 .rlist li.off{opacity:.6}.rlist small{display:block}
-.rih,.ritem{grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) 66px 66px auto}
-@media (max-width:480px){.rih{display:none}.ritem{grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:5px;border-bottom:1px dashed #6b4a2a30}.ritem>select,.ritem>.choiceBox{grid-column:span 2}.ritem .rbt{grid-column:span 2;justify-content:flex-end}.ritem input::placeholder{font-size:12px}}
 #body .rrest input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;accent-color:#6b4a2a;appearance:auto;-webkit-appearance:checkbox;box-shadow:none;border:0;background:none}
-#body .rfoot button{flex:0 0 auto;width:auto;padding:0 14px}
-.ritem input{font-size:14px}
-.ritem>.choiceBox,.rsh>.choiceBox{min-width:0;padding-right:8px}
-#body .rfoot{display:flex;align-items:center;flex-wrap:nowrap}#body .rfoot .rrest{display:flex;flex:1;justify-content:center;margin:0;line-height:1.2}#body .rfoot .rrest input{flex:0 0 auto}
-#body .ritem input{padding:0 2px;font-size:13px}
 /* Wirtschaftsblatt unter eigenen Betrieben */
 .bzs{grid-column:1/-1;display:grid;grid-template-columns:auto auto;gap:1px 12px;margin:5px 0 2px;padding:5px 8px;background:#0000000d;border-radius:6px;font-size:13px;max-width:420px}.bzs span{color:var(--soft)}.bzs b{text-align:right;font-weight:600}.bzs i{font-style:normal}.bzs .up{color:#2c7a3b}.bzs .down{color:#a8321f}
 /* Segelfarbe im Mehrspieler */
@@ -1162,3 +1150,15 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 .bizcard{position:absolute;z-index:3;width:min(270px,calc(100vw - 76px));padding:10px 12px;border-radius:12px;background:#fbf1d8;color:#3b2a12;border:1px solid #b98d4a;box-shadow:0 5px 16px #0007}.bizcard>b{display:flex;align-items:center;gap:6px;font-size:17px;padding-right:34px}.bizcard small{display:block}.bizcard dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0 0;font-size:15px}.bizcard dt{color:#7a5a2c}.bizcard dd{margin:0}.bizcard .x{position:absolute;right:4px;top:4px;width:36px;min-height:36px;padding:0;background:none;border:0;color:inherit}.bizcard .go{width:100%;margin-top:8px}
 /* Lesezeichen Route */
 #routebtn span{font:700 16px "Alegreya Sans",system-ui,sans-serif}#routebtn i{font-style:normal;color:#f0b429;font-size:15px}
+/* Routen-Editor: Städte zum Aufklappen, je Stadt Blöcke Verkaufen, Kontor, Kaufen */
+.rkopf{display:flex;align-items:center;justify-content:space-between;gap:8px}.rkopf p{margin:4px 0}
+.rsh{display:flex;gap:4px;align-items:center}.rsh .rzu{flex:0 0 auto;min-width:46px;min-height:38px;padding:0 6px;font-weight:700}.rsh>select,.rsh>.choiceBox{flex:1 1 auto;min-width:0}
+#body .rsh .rname{flex:1 1 auto;min-width:0;min-height:38px;padding:2px 6px;text-align:left;display:block;background:none;border:0;box-shadow:none;color:inherit}.rname b,.rname small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rblk{margin:6px 0;padding:4px 6px 6px;border-radius:7px;border-left:4px solid #8a6a3c;background:#fff8e680}.rblk.kauf{border-color:#2f6b45}.rblk.verk{border-color:#a5241d}.rblk.kontor{border-color:#b8862b}
+.rbh{display:flex;gap:4px;align-items:center}#body .rbh button{min-height:36px;background:none;border:0;box-shadow:none;color:inherit;padding:0 8px}#body .rbh button:first-child{flex:1 1 auto;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:2px}
+.ritem{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:4px 0;border-top:1px dashed #6b4a2a40}.ritem .rgn{flex:1 1 90px;min-width:0;display:flex;align-items:center;gap:5px}.ritem>select,.ritem>.choiceBox{flex:1 1 110px;min-width:0}
+.ritem .rn{flex:0 0 74px;margin:0;display:block}.rn small{display:block;font-size:11px;line-height:1.1;opacity:.75;text-align:center;white-space:nowrap}#body .rn input{width:100%;padding:0 4px;text-align:center;font-size:14px}.ritem .rbt{margin-left:auto}.rhin{flex:1 0 100%}
+.radd{gap:6px;margin:6px 0}#body .radd button{flex:1 1 0;min-height:38px;padding:0 4px}
+.rfoot{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;margin-top:4px}.rfoot>select,.rfoot>.choiceBox{flex:0 1 auto;width:auto;min-width:92px}
+@media(max-width:480px){.ritem .rgn{flex:1 0 calc(100% - 90px);order:0}.ritem .rbt{order:1}.ritem .rn{order:2;flex:1 1 74px}.ritem>select,.ritem>.choiceBox{order:2;flex:2 1 130px}.rhin{order:3}.ritem .rn{display:flex;align-items:center;gap:5px}#body .rn input{width:58px;flex:1 1 50px;min-width:0}}
+#body .rfoot .rrest{display:inline-flex;align-items:center;flex:0 1 auto;margin:0;line-height:1.2}#body .rfoot .rrest input{flex:0 0 auto}

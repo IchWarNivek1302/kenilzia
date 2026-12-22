@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-53
+- Routen-Editor neu: beginnt mit einer Stadt, weitere per „+ Stadt hinzufügen“. Je Stadt Blöcke Verkaufen, Kontor, Kaufen per Plus, alles auf- und zuklappbar, zugeklappt mit Kurzfassung. Verkaufen schlägt vor, was vorher geladen wurde.
+- Kontor: abladen, einladen, X im Kontor halten, X an Bord halten. Ausbessern als Haken je Stadt mit Prozent. „Route ändern“ öffnet die laufende Route im Editor.
+
 ## 22.12.2026 · kz-52
 - Rotes Lesezeichen „Route“ links am Blatt: im Markt für das gewählte Schiff oder den Konvoi und im Schiffsblatt. In der Route führt „Zurück“ dorthin, woher man kam (`routeShip`, `routeBack`, `#routebtn`).
 
