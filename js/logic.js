@@ -1306,7 +1306,8 @@ const capWhere=c=>{const v=shipOfId(c.ship);return c.train?`in der Lehre in ${T[
 const capHere=t=>S.caps.filter(c=>c.ship==null&&c.t===t&&!c.train);
 // Anheuern: mit Schiff an Bord, sonst wartet er im Hafen
 function hireCap(c,s){if(!S.tav.includes(c)||S.gold<capFee(c))return false;postGold("Personal",-(capFee(c)));S.tav=S.tav.filter(x=>x!==c);delete c.until;S.caps.push(c);ev("kapitaen",c.t);if(s&&s.at===c.t)seatCap(c,s);say(`Kapitän ${c.name} ist angeheuert.`);return true}
-function seatCap(c,s){if(c.train||s.at<0)return false;const o=shipOfId(c.ship);if(o?o.at!==s.at:c.t!==s.at)return false;const old=capOf(s);if(old===c)return true;if(old){old.ship=null;old.t=s.at}c.ship=s.id;return true}
+// Je Schiff nur ein Kapitän: Wer schon einen hat, muss ihn erst an Land schicken
+function seatCap(c,s){if(c.train||s.at<0)return false;const o=shipOfId(c.ship);if(o?o.at!==s.at:c.t!==s.at)return false;const old=capOf(s);if(old)return old===c;c.ship=s.id;return true}
 function landCap(c){const s=shipOfId(c.ship);if(!s||s.at<0)return false;c.ship=null;c.t=s.at;return true}
 const fireCap=c=>{landCap(c);S.caps=S.caps.filter(x=>x!==c)};
 const trainCost=(c,i)=>stars(c,i)?Math.round(900*stars(c,i)**2*(i?1:2.5)):500;

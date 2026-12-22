@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-69
+- Kapitäne: Auf ein Schiff mit Kapitän kommt kein zweiter. Früher wurde der alte still ausgetauscht, jetzt muss er erst an Land.
+- Routen: Balken je Halt, wie voll Schiff oder Konvoi nach dem Laden wäre, mit „… Platz fehlen“. Platzbedarf je Ware. Schritte 1, 5, 10 für alle − und + (auch „bleibt immer“ im Kontor).
+- „Übernehmen aus Lübeck: Verkäufe / Alles“ holt die Einstellungen der Stadt davor, „alle verkaufen“ stellt alles an Bord auf Verkauf. Verkaufte Ware bleibt in den Städten danach als „Vielleicht noch übrig“ sichtbar.
+- Ab 800 px Breite steht die Route auf Wunsch neben dem Markt (Lesezeichen „Route“ im Markt, gemerkt in `kz-duo`).
+
 ## 22.12.2026 · kz-68
 - Routen: Was aus den Städten davor an Bord ist, steht an jedem Halt ganz oben („An Bord aus Lübeck“), auch unter „Eingestellt“. Der Filter „An Bord“ entfällt.
 - Mengen und Preise stehen gerade untereinander. Statt des Pfeils ein Griff zum Ziehen, nur wenn an einem Halt mehrere Waren geladen werden (Reihenfolge bei knappem Platz).

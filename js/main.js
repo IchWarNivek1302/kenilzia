@@ -134,8 +134,8 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.dr!=null){const why=drinkWhy(t,+d.dr);cmd("drink",[t,+d.dr],ok=>{if(ok){sfx("coin");toast(["Prost! Das Bier ist kühl.","Der Wein ist gut. Man grüßt dich freundlich.","Die ganze Schenke jubelt dir zu!"][+d.dr]);save();draw(true)}else toast(why||"Das geht gerade nicht.")})}
  if(d.tip!=null)cmd("buyTip",[t,+d.tip],r=>{if(/^Ein /.test(r)){sfx("coin");say(r)}toast(r);save();dirty=true});
  if(d.el)cmd("runElder",[],ok=>{if(ok)sfx("coin");else toast("Das geht noch nicht.")});
- if(d.ch){const c=S.tav.find(x=>x.id===+d.ch),v=ship().at===t?ship():docked(t).find(x=>!x.lead);if(c)cmd("kapHeuern",[c.id,t,v?.id],ok=>{if(!ok)return;sfx("coin");{const l=CSAY.hire[c.tr]&&(c.pir?PSAY.hire:CSAY.hire[c.tr]);if(l)setTimeout(()=>toast(`${c.name}: „${l[Math.floor(Math.random()*l.length)]}“`),2500)}toast(`${c.name} ist angeheuert${v&&capOf(byId(v.id)||{})?.id===c.id?` und führt jetzt die ${v.name}`:` und wartet in ${T[t][0]}`}.`);save();draw(true)})}
- if(d.cs){const[a,b]=d.cs.split(":"),c=capById(a),v=byId(b);if(c&&v)cmd("kapSetzen",[c.id,v.id],ok=>ok&&toast(`${c.name} führt jetzt die ${v.name}.`))}
+ if(d.ch){const c=S.tav.find(x=>x.id===+d.ch),v=ohneCap(t);if(c)cmd("kapHeuern",[c.id,t,v?.id],ok=>{if(!ok)return;sfx("coin");{const l=CSAY.hire[c.tr]&&(c.pir?PSAY.hire:CSAY.hire[c.tr]);if(l)setTimeout(()=>toast(`${c.name}: „${l[Math.floor(Math.random()*l.length)]}“`),2500)}toast(`${c.name} ist angeheuert${v&&capOf(byId(v.id)||{})?.id===c.id?` und führt jetzt die ${v.name}`:` und wartet in ${T[t][0]}`}.`);save();draw(true)})}
+ if(d.cs){const[a,b]=d.cs.split(":"),c=capById(a),v=byId(b);if(c&&v)cmd("kapSetzen",[c.id,v.id],ok=>toast(ok?`${c.name} führt jetzt die ${v.name}.`:capOf(byId(v.id)||{})?`Die ${v.name} hat schon einen Kapitän. Schick ihn erst an Land.`:`${c.name} kann hier nicht an Bord gehen.`))}
  if(d.cl){const c=capById(d.cl);if(c)cmd("kapLanden",[c.id],ok=>ok&&toast(`${c.name} wartet jetzt in ${T[capById(c.id)?.t??c.t][0]}.`))}
  if(d.cf){const c=capById(d.cf);if(c)cmd("kapEntlassen",[c.id],ok=>ok&&toast(`${c.name} ist entlassen.`))}
  if(d.tr){const[a,i]=d.tr.split(":"),c=capById(a);if(c)cmd("kapLehre",[c.id,+i,t],ok=>{if(ok){sfx("coin");toast(`${c.name} geht 20 Tage in die Lehre.`)}})}
@@ -169,6 +169,9 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.sel!=null){cur=+d.sel;mark=null;part="";centre(pos(ship()));return open(ship().at)}
  if(d.ko!=null&&+d.ko>=0){if(d.tab==="rathaus"&&cityOn!==+d.ko)enterTown(+d.ko);return open(+d.ko,d.tab||"kontor")}
  if(d.kb){const[t,g,n]=d.kb.split(":").map(Number);return cmd("behalten",[t,g,n],()=>{save();draw(true)})}
+ if(d.rq){rQ=+d.rq;lss("kz-rschritt",rQ);return draw(true)}
+ if(d.rkop&&D){const[i,a]=d.rkop.split(":"),n=rKopie(rNorm(D),+i,a==="v"),p=D[(+i+D.length-1)%D.length];toast(n?`${n} ${n>1?"Waren":"Ware"} wie in ${T[p.t][0]} eingestellt.`:"Nichts zu übernehmen.");return draw(true)}
+ if(d.rav&&D){const[i,l]=d.rav.split(":");for(const g of l.split(",").map(Number))if(!D[i].items.some(o=>o.g===g))D[i].items.push({g,a:"w",k:-1,v:rMem("verk",g),l:-1,n:-1,m:-1,p:0});return draw(true)}
  if(d.rfl){rFilt=d.rfl;return draw(true)}
  if(D){rNorm(D);if(d.rx)D.splice(+d.rx,1);if(d.ra)D[+d.ra].load.push(-1);
   if(d.rzu)D[d.rzu].zu=!D[d.rzu].zu;if(d.rall)D.forEach(x=>x.zu=d.rall==="1");
@@ -247,7 +250,7 @@ function pickGame(first){put($("dlgsail"),sailPickHtml(sailNew));$("careerCity")
 for(const id of["fin","ask","dlg"]){const d=$(id);let on=false;const weg=e=>{const r=d.getBoundingClientRect();return Math.max(r.left-e.clientX,e.clientX-r.right,r.top-e.clientY,e.clientY-r.bottom)>=NEBEN};
  d.addEventListener("pointerdown",e=>{on=e.target===d&&weg(e)});
  d.addEventListener("click",e=>{if(!on||e.target!==d||!weg(e))return;on=false;if(id==="fin"&&$("sskip")||id==="dlg"&&$("no").hidden)return;d.close();save()})}
-$("routebtn").onclick=()=>{sfx("page",.7);if(mode==="ship"&&tab==="route"){const b=routeBack;routeBack=null;if(b?.view>=0){open(b.view,b.tab);return}tab="ladung"}
+$("routebtn").onclick=()=>{sfx("page",.7);if(wide()&&mode==="town"&&tab==="markt"){rDuo=!duoS();try{localStorage.setItem("kz-duo",rDuo?"1":"0")}catch{}draw(true);limit();if(rDuo)carUI("schiffblatt");return}if(mode==="ship"&&tab==="route"){const b=routeBack;routeBack=null;if(b?.view>=0){open(b.view,b.tab);return}tab="ladung"}
  else{const s=routeShip();if(!s)return;const b={view:mode==="town"?view:-1,tab};cur=S.ships.indexOf(s);if(b.view>=0)part=pool(s,b.view)?.id||"s"+s.id;mode="ship";view=-1;tab="route";routeBack=b;carUI("schiffblatt")}
  const b=$("body");b.classList.remove("blatt");void b.offsetWidth;b.classList.add("blatt");draw(true);b.scrollTop=0;limit()};
 $("postbtn").onclick=()=>{postSide=!postSide;const b=$("body");b.classList.remove("blatt");void b.offsetWidth;b.classList.add("blatt");sfx("page",.7);draw(true);b.scrollTop=0};
