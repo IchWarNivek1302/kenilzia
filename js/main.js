@@ -282,7 +282,7 @@ $("enc").onclick=e=>{const b=e.target.closest("[data-en]");if(!b||!encNow)return
  $("enc").innerHTML=`<h2>${/Sieg|entkommt|ausgehoben|entert|versenkt|erobert|erbeut/i.test(r)?"Glück gehabt":"Bitter"}</h2>${x.r&&/entert/.test(r)?kaperAnim(s,rk,/gehört jetzt dir/.test(r)):""}<p style="margin-top:8px">${r}</p>${capHtml(s,/Sieg|entkommt|ausgehoben|entert|versenkt|erobert|erbeut/i.test(r)?"win":"lose")}<div class="row"><button class="go" data-en="ok">Weiter</button></div>`;$("enc").querySelector("button").focus();save()})};
 
 // Fenster, wenn etwas fertig gebaut ist
-function showDone(){const a=DONE.splice(0);sfx("build");$("fin").innerHTML=`<h2>Fertig!</h2>${a.map(x=>`<p style="margin-top:8px">${x}</p>`).join("")}<div class="row"><button class="go" id="finok">Schön</button></div>`;$("fin").showModal();$("finok").onclick=()=>$("fin").close();$("finok").focus()}
+function showDone(){const a=DONE.splice(0);sfx("build");$("fin").innerHTML=`<h2>${a.every(x=>/gescheitert|kündigt den Liefervertrag/.test(x))?"Nicht geschafft":"Fertig!"}</h2>${a.map(x=>`<p style="margin-top:8px">${x}</p>`).join("")}<div class="row"><button class="go" id="finok">${a.some(x=>/gescheitert|kündigt den Liefervertrag/.test(x))?"Weiter":"Schön"}</button></div>`;$("fin").showModal();$("finok").onclick=()=>$("fin").close();$("finok").focus()}
 let t0=0,painted=0,lastRank=-1;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S.storms&&S.storms.length>(frame.st||0)){sfx("storm",.6);const st=S.storms[S.storms.length-1],v=S.ships.find(s=>s.at<0&&Math.hypot(here(s)[0]-st.x,here(s)[1]-st.y)<st.r+200);if(v)capToast(v,"storm")}frame.st=S.storms?.length||0;
  if(speed&&!mpGuest()&&(MP.on||!enc.length&&!war)&&!($("ask").open&&$("ask").querySelector(".hullAlert"))){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length;i++)w.push(...advanceAll(dt*speed/1.5/n));dirty=true;
@@ -290,7 +290,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-t0)/1
   if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();if(day>0&&day%7===0&&!MP.on)weekBackup();draw()}}
  if(DONE.length&&!war)bellQuiet();
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
- carTick();bellTick(now);yrPop();linPop();warnHull();
+ carTick();bellTick(now);kartenTick(now);yrPop();linPop();warnHull();
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("rang",.9);toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
  cityStep(dt);KZTIERE.step(dt);KZLEUTE.step(dt);REGUNG.step(dt);if(cityOn>=0&&innerWidth>=800&&now-CV.drag>220&&now-painted>600){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));

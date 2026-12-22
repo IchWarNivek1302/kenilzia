@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-76
+- Karten am linken Rand (`S.abh`, `karte`, `kartenTick`): Geschaffte Aufträge, Bitten, Karriereaufgaben und Geschichten warten dort mit „Belohnung abholen“, erst dann kommt der Lohn in die Kasse (Münzen und Ton). Geplatzte zeigen „Zeit abgelaufen“ oder den Grund und gehen nach 12 Sekunden von allein.
+- Kein Lohn geht verloren: Reicht das Geld am Zahltag nicht oder liegt er 30 Tage, kommt er von allein (`lohnTag`). Er zählt schon vorher zum Vermögen.
+- Geht ein Schiff verloren oder wird verkauft, wird der geplatzte Brief oder Gast jetzt gemeldet, vorher verschwand er still. Gescheiterte Vorhaben heißen im Fenster nicht mehr „Fertig!“.
+- Verwalter: Je Ware steht der Durchschnittspreis der Ware im Lager und der letzten Einkäufe des Verwalters (dieser und voriger Monat, `k.ek`, `mgrEk`; gezählt ab jetzt).
+
 ## 22.12.2026 · kz-75
 - Schiffsblatt: Ladung steht oben, darunter „Schiff und Ziel“ und „Kapitän“, alle drei zum Zuklappen (`sbFold`). Anfangs ist nur Ladung offen, der Zustand wird je Gerät gemerkt (`kz-sbzu`). Warnungen (beschädigt, zu wenig Leute) bleiben immer sichtbar.
 - Esc wählt das Schiff ab (`cur=-1`, `abwahl`): Klicks aufs Meer oder auf Städte schicken dann keins los (`ohneWahl`). `ship()` liefert solange das zuletzt gewählte. Esc räumt der Reihe nach weg: fremdes Schiff, Blatt, Stadt, Auswahl.

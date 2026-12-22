@@ -63,3 +63,23 @@ $("bellbox").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d
 const BELLQ=new Set(["bau","werft","stock","kap","preis","klein","wetter"]);
 function bellQuiet(){const q=DONE.filter(x=>BELLQ.has(thema(x)));if(!q.length)return;const r=DONE.filter(x=>!BELLQ.has(thema(x)));DONE.length=0;DONE.push(...r);
  const z=q.filter(x=>bellOn(thema(x)));if(z.length){toast(z[0]+(z.length>1?` · ${z.length-1} mehr in der Glocke`:""));sfx("build",.6)}}
+/* Karten am Rand (S.abh aus logic.js): geschafft mit Knopf „Belohnung abholen“, geplatzt mit Grund. Geplatzte gehen nach KARTZ Sekunden von allein. */
+const KARTZ=12,karteZeit=new Map(),karteFort=new Set();let karteLast=0,karteSpiel="";
+function kartenTick(now){if(now-karteLast<250)return;const dt=Math.min(1,(now-karteLast)/1000);karteLast=now;const box=$("karten"),A=(S.abh||[]).filter(o=>!karteFort.has(o.id)),zu=!!war||!A.length;box.hidden=zu;
+ const sp=bellGame();if(sp!==karteSpiel){karteSpiel=sp;karteZeit.clear();karteFort.clear()}
+ if(zu){if(!A.length)put(box,"");return}
+ // Neueste zuerst, höchstens drei. Der Rest steckt in „Alle abholen“
+ const L=[...A].reverse().slice(0,3),neu=L.filter(o=>!karteZeit.has(o.id));if(neu.length&&neu.some(o=>S.t-o.d<3))sfx(neu.some(o=>o.ok)?"mini":"horn",neu.some(o=>o.ok)?.7:.35);
+ for(const o of L){const z=(karteZeit.get(o.id)??0)+(document.hidden||$("fin").open||$("dlg").open?0:dt);karteZeit.set(o.id,z);if(!o.ok&&z>KARTZ)karteZu(o.id)}
+ const geld=A.filter(o=>o.ok),alle=geld.length>1?`<button class="kalle" data-lohn="all">Alle ${geld.length} abholen · ${f(sum(geld.map(o=>o.g)))} Taler</button>`:"";
+ put(box,alle+L.filter(o=>!karteFort.has(o.id)).map(o=>`<div class="karte ${o.ok?"gut":"weg"}" data-k="k${o.id}">${o.ok?"":`<button class="kx" data-kweg="${o.id}" aria-label="Schließen">×</button>`}<b>${o.ok?"✓":"⌛"} ${o.ti}</b><p>${o.tx}</p>${o.ok?`<button class="go" data-lohn="${o.id}">${o.g?`Belohnung abholen<strong>${f(o.g)} Taler</strong>`:"Schön"}</button>`:""}</div>`).join(""))}
+function karteZu(id){karteFort.add(id);cmd("karteWeg",[id],()=>save())}
+$("karten").onclick=e=>{const b=e.target.closest("[data-lohn],[data-kweg]");if(!b)return;if(b.dataset.kweg){karteZu(+b.dataset.kweg);karteLast=0;return}
+ const id=b.dataset.lohn,r=b.getBoundingClientRect(),von=[r.left+r.width/2,r.top+r.height/2],ids=(S.abh||[]).filter(o=>o.ok&&(id==="all"||o.id===+id)).map(o=>o.id);for(const i of ids)karteFort.add(i);
+ cmd("lohnHolen",[id==="all"?id:+id],g=>{if(g>0){muenzen(von,g);sfx("sell");for(const ms of[110,230,360])setTimeout(()=>sfx("coin",.9),ms)}save();draw()});karteLast=0};
+// Münzen fliegen vom Knopf zur Kasse, darüber steigt der Betrag auf
+function muenzen([x,y],g){const z=document.createElement("div");z.className="kplus";z.textContent=`+${f(g)}`;z.style.cssText=`left:${x}px;top:${y}px`;document.body.append(z);setTimeout(()=>z.remove(),1300);if(calm.matches)return;
+ const p=$("purse").getBoundingClientRect(),zx=p.width?p.left+16:20,zy=p.width?p.top+p.height/2:20;
+ for(let i=0,n=Math.min(14,6+Math.floor(Math.log10(Math.max(10,g))*2));i<n;i++){const m=document.createElement("i");m.className="kmz";document.body.append(m);const sx=x+(Math.random()-.5)*70,sy=y-20-Math.random()*50;
+  m.animate([{transform:`translate(${x}px,${y}px) scale(.6)`},{transform:`translate(${sx}px,${sy}px) scale(1.1)`,offset:.3,easing:"ease-in"},{transform:`translate(${zx}px,${zy}px) scale(.7)`}],{duration:650+i*35,delay:i*30,fill:"both"}).onfinish=()=>m.remove()}
+ $("purse").animate([{scale:1},{scale:1.12},{scale:1}],{duration:300,delay:700})}

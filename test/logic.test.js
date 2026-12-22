@@ -269,7 +269,7 @@ S.rank=2;assert(found(t0,2)&&!found(t0,2),"Stiftung nur einmal");S.t+=40;tick();
  S.rep[o]=20;const st=S.stock[o][10];assert(buildHouse(o,1),"mit Kontor, Schiff und Ansehen geht es");assert(S.stock[o][10]<st,"Ziegel vom Markt verbaut");S.ships[0].at=HOME}const[x0,y0]=[T[t0][1],T[t0][2]];assert(safe(x0+50,y0));
 ok("Wohnhäuser bringen "+S.led.rent+" Taler Miete am Tag, Leuchtturm schützt");
 fresh();{const o={id:999,type:"lief",t:0,to:5,g:13,n:10,pay:800,rep:0,due:S.t+50,end:S.t+20};S.offers.push(o);assert(typeof accept(o)==="string","Annehmen nur vor Ort");
-const s=S.ships[0];s.at=s.from=s.to=0;assert.equal(accept(o,s),null);s.hold[13]=10;assert(!deliver(S.jobs[0],s),"Abliefern nur in der Zielstadt");s.at=5;const g2=S.gold,reward=S.jobs[0].pay;assert(reward>800&&deliver(S.jobs[0],s)&&S.gold===g2+reward)}
+const s=S.ships[0];s.at=s.from=s.to=0;assert.equal(accept(o,s),null);s.hold[13]=10;assert(!deliver(S.jobs[0],s),"Abliefern nur in der Zielstadt");s.at=5;const g2=S.gold,reward=S.jobs[0].pay;assert(reward>800&&deliver(S.jobs[0],s)&&S.gold===g2&&S.abh.length===1&&lohnHolen(S.abh[0].id)===reward&&S.gold===g2+reward)}
 ok("Aufträge: persönlich abholen, in der Zielstadt abliefern");
 fresh();S.rank=1;S.t=100;assert(newNest());const sh=S.ships[0];sh.arms=[0,2,0,0,0,0,0,0];sh.guns=2;sh.crew=14;const pp=spawnPirate();assert(pp&&S.pir.length===1);const nn=S.nests[0];
 const top=armPow(sh)+sh.crew;assert(pstr(pp)>=top*.3&&pstr(pp)<=top*1.6,"Piraten sind etwas schwächer als du (Güte eingerechnet)");sh.arms=[0,4,12,0,0,0,0,0];sh.guns=16;sh.crew=80;sh.k=4;let won=false;for(let i=0;i<20&&S.nests.length;i++){S.ships=[sh];sh.hp=100;raid(sh,nn)}assert(!S.nests.length,"Versteck lässt sich ausheben");
@@ -367,7 +367,7 @@ CARAUTO=true;freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&
  assert.deepEqual(c.offer,["L01","L02","L05"],"drei Pflichtaufgaben werden angeboten");assert.equal(carMain().length,0,"angenommen wird erst auf Antippen");
  assert(carSide().includes("L11g")&&carSide().includes("L12"),"Vertiefungen von Kapitel 1 laufen nebenbei");
  carAcceptAll();assert.deepEqual(carMain(),["L01","L02","L05"]);assert.equal(c.offer.length,0);
- carUI("ziehen");assert.deepEqual(carStep(),["L01"]);assert(c.done.L01&&S.gold===2020&&c.news.length===1,"L01 fertig, Lohn gezahlt, Meldung für das !");
+ carUI("ziehen");assert.deepEqual(carStep(),["L01"]);assert(c.done.L01&&S.gold===2000&&lohnHolen("all")===20&&S.gold===2020&&c.news.length===1,"L01 fertig, Lohn gezahlt, Meldung für das !");
  assert.deepEqual(c.offer,["L06"],"die nächste Pflichtaufgabe wird nur angeboten");assert.deepEqual(carMain(),["L02","L05"]);
  carUI("weltkarte");assert(carStep().includes("L04")&&carMain().length===2&&c.offer.length===1,"Vertiefung zählt nebenbei, ohne Platz");
  const s=S.ships[0];trade(s,3,5);carGo("L13");assert.deepEqual(carMain(),["L13"]);assert.deepEqual(c.offer,["L13b","L17"]);carAcceptAll();c.c.aushang=0;
@@ -439,7 +439,7 @@ fresh();{const s=S.ships[0],to=s.at===9?8:9;order(s,{t:to});s.jolly=true;s.jolly
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11&&m.id!=="F08"&&!m.branch)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;S.mayor.push(HOME);carFill();assert(c.offer.includes("F08"),"Die volle Kasse wird angeboten");
  assert(!c.offer.includes("F08a")&&!c.offer.includes("F08b"),"Wege werden nicht einzeln angeboten");carAccept("F08");carStep();assert(c.act.F08,"Entscheidung wartet");
  carChoose("F08",0);assert(c.done.F08>0&&c.act.F08a&&c.done.F08b<0,"Ehrlich gewählt");ev("kasse",HOME);carStep();assert(!c.act.F08a&&c.done.F08a<0,"Griff in die Kasse: gescheitert");
- const g0=S.gold,w0=S.houses[1].w;carBegin("F18");carChoose("F18",1);carStep();assert(c.done.F18b>0&&S.gold===g0+3000,"Schweigen zahlt sofort");
+ const g0=S.gold,w0=S.houses[1].w;carBegin("F18");carChoose("F18",1);carStep();lohnHolen("all");assert(c.done.F18b>0&&S.gold===g0+3000,"Schweigen zahlt sofort");
  carBegin("F27");carChoose("F27",0);assert(c.act.F28a&&c.done.F28b<0,"Fehde gewählt");carPay(CARM.F18a);assert(S.houses[1].w<w0,"Melden schadet Grotkop");
  ok("Karriere: Entscheidungen mit zwei Wegen, Scheitern, Sofortlohn")}
 // Preisbuch: Berater findet lohnende Fahrten aus bekannten Preisen
@@ -482,7 +482,7 @@ ok("Heimatstadt wählbar, fernes zweites Kontor")
 // Bitten der Städte und Jahreszeit-Aufgaben
 fresh();S.car=null;{const t=HOME;for(let i=0;i<BIT.length;i++){const b=BIT[i];if(b[4]&&!b[4](t))continue;const m=b[3](t);assert(m.go.length&&m.d>0,"Vorlage "+b[0])}
  S.bit.off[t]={...bitMake(t),n:0,go:[bitV(t,2,20)],pay:500,ware:0,mer:4,rep:2};const promised=scaledReward(500);assert(bitTake(t)===null&&S.bit.act.length===1,"Bitte angenommen");assert.equal(S.bit.act[0].pay,promised);S.gold=2000;const g0=S.gold;
- ev("verkauf",t,2,12);bitDay();assert(S.bit.act.length===1,"noch nicht genug");ev("verkauf",t,2,8);bitDay();assert(!S.bit.act.length&&S.gold===g0+promised,"Auch nach Vermögensänderung gilt der vereinbarte Lohn");
+ ev("verkauf",t,2,12);bitDay();assert(S.bit.act.length===1,"noch nicht genug");ev("verkauf",t,2,8);bitDay();lohnHolen("all");assert(!S.bit.act.length&&S.gold===g0+promised,"Auch nach Vermögensänderung gilt der vereinbarte Lohn");
  S.bit.sn=-1;S.t=Math.max(S.t,10);bitDay();const j=S.bit.act.filter(b=>b.jz);assert(j.length===3&&j.every(b=>b.due>S.t),"drei Aufgaben der Jahreszeit");
  let made=0;for(let i=0;i<400;i++){S.t+=1;bitDay();made=Math.max(made,Object.keys(S.bit.off).length)}assert(made>0,"Städte bitten von selbst");}
 ok("Bitten der Städte und Jahreszeit-Aufgaben")
@@ -836,7 +836,7 @@ new Function("assert",src+`
   const x=S.ships[0];x.hold[o.g]=12;assert(!deliverTogether(S.jobs[0],HOME));
   x.at=o.to;assert(deliverTogether(S.jobs[0],o.to));assert.equal(S.gold,gold);
   upgrade(JSON.parse(JSON.stringify(S)));const j=S.jobs[0];assert.equal(j.n,o.n-12);
-  S.ships[0].hold[o.g]=j.n;assert(deliverTogether(j,o.to));assert.equal(S.gold,gold+pay);
+  S.ships[0].hold[o.g]=j.n;assert(deliverTogether(j,o.to));lohnHolen("all");assert.equal(S.gold,gold+pay);
   assert(!deliverTogether(j,o.to));assert(!S.jobs.length)
  }
 `)(assert);
@@ -889,6 +889,24 @@ new Function("assert",src+`
  assert(blueWaterEstimate(s,360).rations>e.rations);
 `)(assert);
 ok("Verborgene Geschichten, Fortschritt, Einmalzahlung und Reiseplanung");
+new Function("assert",src+`
+ // Karten: geschafft wartet aufs Abholen, geplatzt nennt den Grund, nichts geht verloren
+ fresh();S.car=null;S.pir=[];S.nests=[];S.offers=[];const s=S.ships[0],auf=(o={})=>{const j={id:S.nid++,type:"lief",t:0,to:5,g:13,n:10,pay:800,due:S.t+50,...o};S.jobs.push(j);return j};
+ let j=auf();const g0=S.gold,w0=worth();done(j);assert(S.gold===g0&&S.abh.length===1&&S.abh[0].ok&&S.abh[0].g===800&&worth()===w0+800,"Lohn wartet, zählt aber zum Vermögen");
+ assert.equal(runCmd("karteWeg",[S.abh[0].id]),false,"Karte mit Lohn lässt sich nicht wegklicken");
+ assert.equal(runCmd("lohnHolen",[S.abh[0].id]),800);assert(S.gold===g0+800&&!S.abh.length&&runCmd("lohnHolen",["all"])===0,"nur einmal");
+ auf({due:S.t-1});const r0=S.rep[0];advance(1);assert(!S.jobs.length&&S.rep[0]<r0&&S.abh.some(o=>!o.ok&&o.ti==="Zeit abgelaufen"),"Frist verpasst");
+ const weg=S.abh.find(o=>!o.ok);assert(runCmd("karteWeg",[weg.id])&&!S.abh.includes(weg));
+ const v=newShip(0,HOME);S.ships.push(v);auf({type:"brief",ship:v.id,to:5});lose(v);assert(!S.jobs.length&&S.abh.some(o=>o.ti==="Auftrag geplatzt"),"Schiff weg, Brief weg");
+ S.abh=[];for(let i=0;i<9;i++)karte(0,"x","y");assert(S.abh.length<=4);S.abh=[];const g1=S.gold;for(let i=0;i<LOHNMAX+2;i++)karte(1,"x","y",10);assert(S.abh.length===LOHNMAX&&S.gold===g1+20,"zu viele: die ältesten zahlen sich aus");
+ S.abh=[];karte(1,"x","y",5000);const g2=S.gold;lohnTag(Math.floor(S.t)+LOHNT-1);assert.equal(S.gold,g2);lohnTag(Math.floor(S.t)+LOHNT);assert.equal(S.gold,g2+5000);
+ S.t=Math.ceil(S.t/7)*7-.5;S.gold=0;S.debt=0;S.unpaid=0;karte(1,"x","y",50000);advance(1);assert(!S.abh.length&&!S.unpaid&&S.gold>0,"Löhne gehen vor: das Geld kommt am Zahltag von allein");
+ const alt=JSON.parse(JSON.stringify(S));delete alt.abh;upgrade(alt);advance(1);assert.equal(lohnOffen(),0);
+ // Verwalter: Einkauf dieses und des vorigen Monats, auch wenn die Ware schon weg ist
+ const k=S.kon[HOME]??=newKontor(HOME);S.gold=1e5;S.t=300;k.cap=5000;k.hold.fill(0);k.paid.fill(0);k.mgr[3]=[2,10000,20];work(k);const [n,p]=mgrEk(k,3);assert(n===20&&p===k.paid[3]&&p>0);k.hold[3]=k.paid[3]=0;k.mgr[3]=[0,0,0];
+ S.t=335;assert.deepEqual(mgrEk(k,3),[n,p]);k.mgr[3]=[2,10000,5];work(k);assert(mgrEk(k,3)[0]===25&&mgrEk(k,3)[1]===p+k.paid[3]);S.t=395;assert.deepEqual(mgrEk(k,3),[0,0]);
+`)(assert);
+ok("Karten: Lohn abholen, Zeit abgelaufen, Zahltag; Einkaufspreis des Verwalters");
 {
  const js=n=>fs.readFileSync(path.join(__dirname,"../js/"+n+".js"),"utf8");
  const map=js("mapview"),ctl=js("controls"),st=js("state"),wahl=st.slice(st.indexOf("let vorher=0;"),st.indexOf("\n",st.indexOf("const ohneWahl=")));
@@ -1161,7 +1179,7 @@ new Function("assert",src+`
  // Karriere: Aufwand, Meisterbriefe, Lohn wird beim Annehmen festgelegt
  assert.equal(carTier(CARM.F62),3);assert.equal(carTier(CARM.F106),4);assert.equal(carTier(CARM.L01),0);
  setV(2e6);S.car=carNew();carBegin("F106");assert.equal(S.car.rewards.F106,lohn(50000,4));assert.equal(S.car.briefe.F106,3);
- const j0=S.jokers||0,g0=S.gold;carPay(CARM.F106);assert.equal(S.jokers,j0+3+(CARM.F106.pay.j||0));assert.equal(S.gold-g0,S.car.rewards.F106);
+ S.abh=[];const j0=S.jokers||0,g0=S.gold;carPay(CARM.F106);lohnHolen("all");assert.equal(S.jokers,j0+3+(CARM.F106.pay.j||0));assert.equal(S.gold-g0,S.car.rewards.F106);
  // Lieferauftrag: Warenwert wächst nicht mit dem Vermögen, nur einer je 30 Tage
  setV(5e6);S.offers=[];let o;for(let i=0;i<300&&!o;i++){const x=newOffer0(HOME);if(x?.type==="lief"&&x.to===HOME)o=x}assert(o&&o.ware>0);
  assert.equal(orderReward(o),o.ware+scaledReward(o.pay-o.ware));assert(orderReward(o)<=o.ware+4*(o.pay-o.ware)+10);

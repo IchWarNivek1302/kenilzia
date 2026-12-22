@@ -136,6 +136,8 @@ const CMD={
   buy=a===2||a===3?[m[1],m[2]]:[m[5]||Math.max(1,Math.round(base*.85)),m[6]||40],sell=a===1?[m[1],m[2]]:[m[3]||Math.round(base*1.15),m[4]||0];
   const n=b&&s?[3,...buy,...sell]:b?[2,...buy,...sell]:s?[1,...sell,...sell,...buy]:[0,0,0,...sell,...buy];m.length=0;m.push(...n);return true},
  brief(i){if(S.letters?.[i])delete S.letters[i].hidden;return true},
+ lohnHolen(id){return lohnHolen(id)},
+ karteWeg(id){return karteWeg(id)},
  auftragZeigen(id){const j=S.jobs.find(o=>o.id===+id);if(j)delete j.hiddenQuest;return true},
  // Regeln, die schon nur einfache Werte nehmen (Stadt, Nummer, Menge)
  ownFound,ownQuestSet,ownBau,ownTax,ownMore,vtTake,linieDo,stowDo,maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,

@@ -333,7 +333,7 @@ const maxShips=()=>4+S.rank*2,maxKontor=()=>1+S.rank+ownMine().length;
 const kontors=()=>S.kon.filter(Boolean);
 // Vermögen: Geld minus Schulden plus Besitz zum Marktwert (Kauf ändert das Vermögen kaum). Verkauf bringt SELLF (30 % unter Marktwert).
 const SELLF=.7,shipMarket=s=>Math.round(shipPrice(s.k,s.q||0)*(.5+.5*Math.min(100,s.hp??100)/100))+armVal(s),kontorMarket=k=>KONTOR+Math.max(0,k.cap-300)/200*STOREUP+sum(k.biz.map((n,g)=>n*bizCost(g)));
-const worth=()=>S.gold-S.debt+ownWorth()+sum((S.orders||[]).map(o=>shipPrice(o.s.k,o.s.q||0)))+sum(S.ships.map(s=>shipMarket(s)+sum(s.hold.map((n,g)=>n*G[g][1]))))+sum(kontors().map(k=>kontorMarket(k)+sum(k.hold.map((n,g)=>n*G[g][1]))+sum((k.arms||[]).map((n,i)=>n*WPN[i][1]))))+sum(S.homes.map(a=>sum(a.map((n,i)=>n*HOUSE[i][1]))));
+const worth=()=>S.gold+lohnOffen()-S.debt+ownWorth()+sum((S.orders||[]).map(o=>shipPrice(o.s.k,o.s.q||0)))+sum(S.ships.map(s=>shipMarket(s)+sum(s.hold.map((n,g)=>n*G[g][1]))))+sum(kontors().map(k=>kontorMarket(k)+sum(k.hold.map((n,g)=>n*G[g][1]))+sum((k.arms||[]).map((n,i)=>n*WPN[i][1]))))+sum(S.homes.map(a=>sum(a.map((n,i)=>n*HOUSE[i][1]))));
 const nextRank=()=>RANKS[S.rank+1];
 const rankDays=()=>30*(S.rank+2),rankLeft=()=>Math.max(0,rankDays()-(Math.floor(S.t)-S.rankSince));
 function checkRank(){const nx=nextRank();
@@ -407,7 +407,7 @@ function yardWork(){
  S.orders=S.orders.filter(o=>{if(o.end>S.t)return true;o.s.at=o.t;S.ships.push(o.s);finMsg(`Die ${o.s.name} (${KINDS[o.s.k][0]}) läuft in ${T[o.t][0]} vom Stapel und liegt dort im Hafen, mit Mannschaft an Bord.`);return false});
  for(const s of S.ships)if(s.work&&s.work.w!=="x"&&s.work.end<=S.t){const w=s.work;delete s.work;if(w.w==="repair"){s.hp=Math.min(100,s.hp+w.points);ev("ausbessern",s.at);if(!w.quiet)finMsg(w.conv?`Der Konvoi der ${s.name} ist repariert: ${w.conv} Schiffe sind wieder einsatzbereit.`:`${s.name} ist repariert und wieder einsatzbereit.`)}else if(w.w==="f"){if(s.route&&s.at>=0)depart(s,w.to)}else if(w.w==="u")doUmbau(s,w.k);else if(w.w==="lern")finMsg(`Der Werftmeister gibt die ${s.name} zurück. Sie kann wieder auslaufen.`);else refitRoll(s,w.i,w.r,w.j)}}
 const shipSale=s=>Math.round(shipMarket(s)*SELLF);
-function sellShip(s){if(s.lead||flock(s).length||s.work||S.ships.length<2||s.at<0||load(s)||s.route)return false;postGold("Schiffsverkauf",shipSale(s));ashore(s);S.ships.splice(S.ships.indexOf(s),1);S.jobs=S.jobs.filter(j=>j.ship!==s.id);ev("schiffverkauf",s.at);say(`Die ${s.name} ist verkauft.`);return true}
+function sellShip(s){if(s.lead||flock(s).length||s.work||S.ships.length<2||s.at<0||load(s)||s.route)return false;postGold("Schiffsverkauf",shipSale(s));ashore(s);S.ships.splice(S.ships.indexOf(s),1);jobsWeg(s);ev("schiffverkauf",s.at);say(`Die ${s.name} ist verkauft.`);return true}
 // Reparieren: Heimatstadt am billigsten, mit Kontor billiger, fremde Stadt 20 % teurer
 const yardF=t=>t===HOME?.6:t>=0&&S.kon[t]?.75:1.2;
 const fixPer=s=>KINDS[s.k][3]/260*(s.at>=0&&has(s.at,1)?.7:1)*yardF(s.at),fixCost=s=>Math.ceil((100-s.hp)*fixPer(s));
@@ -480,6 +480,9 @@ function sellBiz(t,g){const k=S.kon[t];if(!k||!k.biz[g])return false;const a=S.l
  if(j<0)return false;
  if(a[j].lv>1)a[j].lv--;else a[j]=null;
  k.biz[g]--;postGold("Betriebsverkauf",Math.round(bizCost(g)*SELLF));return true}
+// Einkäufe des Verwalters je Ware, dieser und der vorige Monat: k.ek[Ware] = [Monat, Stück, Taler, Stück davor, Taler davor]
+function mgrBuch(k,g,n,p){if(!n)return;const m=Math.floor(S.t/30),e=(k.ek??={})[g];if(!e||e[0]!==m)k.ek[g]=[m,0,0,...(e?.[0]===m-1?[e[1],e[2]]:[0,0])];k.ek[g][1]+=n;k.ek[g][2]+=p}
+const mgrEk=(k,g)=>{const e=k.ek?.[g],d=e?Math.floor(S.t/30)-e[0]:9;return d===0?[e[1]+e[3],e[2]+e[4]]:d===1?[e[1],e[2]]:[0,0]};
 const konHands=k=>Math.ceil(load(k)/250),konMgrs=k=>Math.ceil(k.mgr.filter(m=>m[0]).length/6);
 const bizStaff=k=>sum(k.biz.map((n,g)=>n*bizInfo(g).p)),bizUp=k=>sum(k.biz.map((n,g)=>n?n*bizInfo(g).u:0));
 const konStaff=k=>2+konHands(k)+bizStaff(k)+konMgrs(k)*2,kontorCost=k=>konStaff(k)*WORKER+bizUp(k);
@@ -501,7 +504,8 @@ function work(k){const t=k.at,staffed=townLabor(t).rate;
   }
   const arc=S.arcs?.[t];if(arc?.i===2&&CITY_ARCS[t][6]===g)arc.n+=out;
   ev("produziert",t,g,out)});
- MGR=true;try{k.mgr.forEach(([m,p,n,p2,n2],g)=>{if(m===3){if(k.hold[g]<n&&trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300)[0])return;n2=Math.max(n2??0,bleibt(k,g));if(k.hold[g]>n2)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n2)),x=>x>=(p2??1e9));return}if(m===1){n=Math.max(n,bleibt(k,g));if(k.hold[g]>n)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n)),x=>x>=p)};if(m===2&&k.hold[g]<n)trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300)})}finally{MGR=false}
+ const holt=(g,n,p)=>{const r=trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300);mgrBuch(k,g,...r);return r[0]};
+ MGR=true;try{k.mgr.forEach(([m,p,n,p2,n2],g)=>{if(m===3){if(k.hold[g]<n&&holt(g,n,p))return;n2=Math.max(n2??0,bleibt(k,g));if(k.hold[g]>n2)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n2)),x=>x>=(p2??1e9));return}if(m===1){n=Math.max(n,bleibt(k,g));if(k.hold[g]>n)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n)),x=>x>=p)};if(m===2&&k.hold[g]<n)holt(g,n,p)})}finally{MGR=false}
  const full=k.mgr.some(([mode,price,goal],g)=>(mode===2||mode===3)&&k.hold[g]<goal&&!fits(k,g))||load(k)>=k.cap;
  if(full&&!k.fullNotice)finMsg(`Kontor in ${T[t][0]} voll. Verkaufe Ware, lade um oder erweitere das Lager.`);
  k.fullNotice=full
@@ -803,7 +807,19 @@ const dest=j=>j.type==="lief"?j.to??j.t:j.type==="jagd"||j.type==="nest"?-1:j.to
 const jobText=o=>o.type==="nest"?`Hebe das Versteck ${o.name} aus`:o.type==="lief"?`${o.bulk?"Großauftrag · noch ":""}${o.n} ${G[o.g][0]} nach ${T[dest(o)][0]}`:o.type==="jagd"?`Kopfgeld auf ${o.name}`:o.type==="brief"?`Brief nach ${T[o.to][0]}`:`Reisende nach ${T[o.to][0]}`;
 // Lieferung aus einem Schiff oder Kontor in der Auftragsstadt
 function deliver(j,x){if(j.bulk)return deliverTogether(j,x.at,x);if(j.type!=="lief"||x.at!==dest(j)||x.hold[j.g]<j.n)return false;const c=x.paid[j.g]/x.hold[j.g]*j.n;x.hold[j.g]-=j.n;x.paid[j.g]-=c;S.stock[dest(j)][j.g]+=j.n;done(j);return true}
-function done(j){S.jobs=S.jobs.filter(x=>x!==j);ev("auftrag",j.t);if(j.t===S.hanse||j.hanse)ev("auftrag.hanse");if(j.car)ev("auftrag."+j.car,j.t);ev("auftrag."+j.type,j.t);if(j.type==="brief"||j.type==="gast")ev("auftrag.post",j.t);if(j.type==="nest"||j.type==="jagd"||j.eil||j.pay>=2000)award("für einen schweren Auftrag");postGold("Aufträge",+(j.pay));S.turn+=j.pay;fame(j.t,6);merit(j.t,5);S.jobsDone[j.t]=(S.jobsDone[j.t]||0)+1;if(dest(j)>=0&&dest(j)!==j.t)fame(dest(j),4);say(`Auftrag erfüllt: ${jobText(j)}. Lohn ${j.pay} Taler.`)}
+/* Karten am Rand (S.abh, Anzeige in glockui.js): geschafft (ok 1, der Lohn g wartet aufs Abholen) oder geplatzt (ok 0).
+   Verloren geht nichts: Reicht das Geld am Zahltag nicht oder liegt ein Lohn LOHNT Tage, kommt er von allein in die Kasse. */
+const LOHNT=30,LOHNMAX=12;
+function karte(ok,ti,tx,g=0,b="Aufträge"){const A=S.abh??=[];A.push({id:S.nid++,ok:ok?1:0,ti,tx,g:Math.round(g),b,d:Math.floor(S.t)});
+ const w=A.filter(o=>!o.ok);if(w.length>4)karteWeg(w[0].id);const v=S.abh.filter(o=>o.ok);if(v.length>LOHNMAX)lohnHolen(v[0].id)}
+const karteWeg=id=>{const n=S.abh?.length||0;S.abh=(S.abh||[]).filter(o=>o.id!==+id||o.g);return S.abh.length<n};
+// Lohn abholen: eine Karte oder "all", gibt die Taler zurück
+function lohnHolen(id){const L=(S.abh||[]).filter(o=>o.ok&&(id==="all"||o.id===+id));if(!L.length)return 0;S.abh=S.abh.filter(o=>!L.includes(o));for(const o of L)if(o.g)postGold(o.b,o.g);return sum(L.map(o=>o.g))}
+const lohnOffen=()=>sum((S.abh||[]).map(o=>o.g));
+function lohnTag(day){for(const o of[...S.abh||[]])if(day-o.d>=LOHNT)o.ok?lohnHolen(o.id):karteWeg(o.id)}
+// Mit einem Schiff gehen auch die Briefe und Gäste an Bord verloren
+function jobsWeg(s){for(const j of S.jobs.filter(j=>j.ship===s.id)){const x=`${jobText(j)}. Die ${s.name} ist nicht mehr da.`;say("Auftrag geplatzt: "+x);karte(0,"Auftrag geplatzt",x)}S.jobs=S.jobs.filter(j=>j.ship!==s.id)}
+function done(j){S.jobs=S.jobs.filter(x=>x!==j);ev("auftrag",j.t);if(j.t===S.hanse||j.hanse)ev("auftrag.hanse");if(j.car)ev("auftrag."+j.car,j.t);ev("auftrag."+j.type,j.t);if(j.type==="brief"||j.type==="gast")ev("auftrag.post",j.t);if(j.type==="nest"||j.type==="jagd"||j.eil||j.pay>=2000)award("für einen schweren Auftrag");karte(1,"Auftrag erfüllt",jobText(j),+j.pay);S.turn+=j.pay;fame(j.t,6);merit(j.t,5);S.jobsDone[j.t]=(S.jobsDone[j.t]||0)+1;if(dest(j)>=0&&dest(j)!==j.t)fame(dest(j),4);say(`Auftrag erfüllt: ${jobText(j)}. Lohn ${j.pay} Taler.`)}
 function donate(t,x){
  if(!Number.isSafeInteger(x)||x<=0||S.gold<x)return false;
  const gain=civicGain(t,giftPoints(t,x));if(gain>0)S.civic[t].next=S.t+90;
@@ -893,7 +909,7 @@ const loot=(s,k)=>{let n=0;s.hold.forEach((h,g)=>{const m=Math.floor(h*k);if(m){
 function sinkPirate(p){S.pir=S.pir.filter(q=>q!==p);S.calm=S.t+45;S.offers=S.offers.filter(o=>o.pid!==p.id);const j=S.jobs.find(o=>o.pid===p.id);if(j)done(j)}
 // Kapitän ohne Schiff: wartet in der Stadt t oder im nächsten Hafen
 function ashore(s,t=s.at>=0?s.at:nearest(here(s))){const c=S.caps?.find(c=>c.ship===s.id);if(!c)return;c.ship=null;c.t=t;return c}
-function lose(s){if(!S.ships.includes(s))return;const cap=ashore(s);if(cap)say(`Kapitän ${cap.name} rettet sich an Land und wartet in ${T[cap.t][0]}.`);S.ships.splice(S.ships.indexOf(s),1);for(const x of S.ships)if(x.lead===s.id)x.lead=null;S.jobs=S.jobs.filter(j=>j.ship!==s.id);
+function lose(s){if(!S.ships.includes(s))return;const cap=ashore(s);if(cap)say(`Kapitän ${cap.name} rettet sich an Land und wartet in ${T[cap.t][0]}.`);S.ships.splice(S.ships.indexOf(s),1);for(const x of S.ships)if(x.lead===s.id)x.lead=null;jobsWeg(s);
  if(!S.ships.length){const n=newShip(0,HOME);S.ships.push(n);fame(HOME,-8);say(`Der Rat von ${T[HOME][0]} leiht dir die ${n.name}, damit dein Handel weitergeht.`)}}
 // Ausgang eines Kampfes. Die Teile won/lost nutzt auch das selbst gesteuerte Seegefecht.
 const members=s=>[s,...flock(s)];
@@ -1486,6 +1502,7 @@ function tick(){if(S.storms.length){for(const s of S.ships)if(s.route)umfahren(s
  const L=S.led=costPlan();S.cost=fixedSum(L);
  // Löhne und Unterhalt werden einmal pro Woche fällig (Zahltag), Miete und Gehalt kommen täglich
  postGold("Miete",L.rent);postGold("Amtsgehalt",L.pay);if(L.tax)postGold("Steuern der eigenen Stadt",L.tax);
+ lohnTag(day);if(day%7===0&&S.gold<S.cost)lohnHolen("all");
  if(day%7===0){
   const paid=Math.min(S.cost,S.gold);
   let rest=paid;
@@ -1523,8 +1540,8 @@ function tick(){if(S.storms.length){for(const s of S.ships)if(s.route)umfahren(s
  if(!FAMX)S.offers=S.offers.filter(o=>o.end>S.t&&(o.type!=="jagd"||S.pir.some(p=>p.id===o.pid))&&(o.type!=="nest"||S.nests.some(n=>n.id===o.nid)));
  grandOrder(day);
  if(!FAMX&&R()<.5){const t=Math.floor(R()*T.length);if(S.offers.filter(o=>o.t===t).length<2){const o=newOffer(t);if(o)S.offers.push(o)}}
- for(const j of[...S.jobs])if(j.type==="jagd"&&!S.pir.some(p=>p.id===j.pid)||j.type==="nest"&&!S.nests.some(n=>n.id===j.nid)){S.jobs=S.jobs.filter(x=>x!==j);say(`Auftrag hinfällig: ${jobText(j)}. Das hat schon jemand anderes erledigt.`)}
-  else if(j.due<S.t){S.jobs=S.jobs.filter(x=>x!==j);fame(j.t,-5);say(`Auftrag verfehlt: ${jobText(j)}. Dein Ansehen in ${T[j.t][0]} leidet.`)}
+ for(const j of[...S.jobs])if(j.type==="jagd"&&!S.pir.some(p=>p.id===j.pid)||j.type==="nest"&&!S.nests.some(n=>n.id===j.nid)){S.jobs=S.jobs.filter(x=>x!==j);say(`Auftrag hinfällig: ${jobText(j)}. Das hat schon jemand anderes erledigt.`);karte(0,"Auftrag hinfällig",`${jobText(j)}. Das hat schon jemand anderes erledigt.`)}
+  else if(j.due<S.t){S.jobs=S.jobs.filter(x=>x!==j);fame(j.t,-5);say(`Auftrag verfehlt: ${jobText(j)}. Dein Ansehen in ${T[j.t][0]} leidet.`);karte(0,"Zeit abgelaufen",`${jobText(j)}. Dein Ansehen in ${T[j.t][0]} leidet.`)}
  // Piraten (pirOn) kommen erst ab dem vierten Monat und wenn du Krämer bist. In der Karriere erst ab der Übungsaufgabe in Kapitel 6 (S.car.pir = Starttag)
  const p0=pirOn();
  // Vorher kreuzen schon bis zu drei vorsichtige Piraten: die ersten 30 Tage greifen sie nicht an, danach nur jedes zweite Mal
@@ -1750,9 +1767,9 @@ function jzStart(){const sn=season();let left=1;while(left<130&&[3,3,0,0,0,1,1,1
  S.bit.act=S.bit.act.filter(b=>!b.jz);for(const[s,ti,tx,mk,base,d]of JZ)if(s===sn)S.bit.act.push({id:S.nid++,jz:1,t:-1,ti,who:"Jahreszeit",tx,go:mk(),due:S.t+(d||left),pay:base*(1+S.rank),mer:0,rep:0,joker:ti==="Jahresbilanz"?1:0})}
 // Täglich: erfüllte auszahlen, verpasste streichen, neue Angebote, Jahreszeitwechsel
 function bitDay(){if(!S.bit)return;const B=S.bit;if(B.sn!==season()){B.sn=season();if(S.t>5)jzStart()}
- for(const b of[...B.act]){if(bitMet(b)){B.act=B.act.filter(x=>x!==b);postGold("Aufträge",+(b.pay));if(b.t>=0){merit(b.t,b.mer);fame(b.t,b.rep);S.jobsDone[b.t]=(S.jobsDone[b.t]||0)+1;if(b.pop)S.pop[b.t]*=1+b.pop}if(b.joker)S.jokers=(S.jokers||0)+b.joker;ev(b.jz?"jahreszeitaufgabe":"bittefertig",b.t);
+ for(const b of[...B.act]){if(bitMet(b)){B.act=B.act.filter(x=>x!==b);karte(1,b.jz?"Aufgabe der Jahreszeit geschafft":"Bitte erfüllt",`${b.ti}${b.t>=0?` in ${T[b.t][0]}`:""}`,+b.pay);if(b.t>=0){merit(b.t,b.mer);fame(b.t,b.rep);S.jobsDone[b.t]=(S.jobsDone[b.t]||0)+1;if(b.pop)S.pop[b.t]*=1+b.pop}if(b.joker)S.jokers=(S.jokers||0)+b.joker;ev(b.jz?"jahreszeitaufgabe":"bittefertig",b.t);
    say(`${b.jz?"Aufgabe der Jahreszeit":"Bitte erfüllt"}: ${b.ti}${b.t>=0?` in ${T[b.t][0]}`:""}. ${bitPayText(b)}.`)}
-  else if(b.due<=S.t){B.act=B.act.filter(x=>x!==b);if(!b.jz){fame(b.t,-2);say(`Die Bitte „${b.ti}“ in ${T[b.t][0]} ist verstrichen. Man ist enttäuscht.`)}}}
+  else if(b.due<=S.t){B.act=B.act.filter(x=>x!==b);if(!b.jz){fame(b.t,-2);say(`Die Bitte „${b.ti}“ in ${T[b.t][0]} ist verstrichen. Man ist enttäuscht.`);karte(0,"Zeit abgelaufen",`Die Bitte „${b.ti}“ in ${T[b.t][0]}. Man ist enttäuscht.`)}}}
  for(const t in B.off)if(B.off[t].end<=S.t)delete B.off[t];
  if(S.t>20)T.forEach((_,t)=>{if(!B.off[t]&&!B.act.some(b=>b.t===t)&&(B.nx[t]||0)<=S.t&&R()<.05){const b=bitMake(t);if(b)B.off[t]=b;B.nx[t]=S.t+15}})}
 
