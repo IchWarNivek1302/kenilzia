@@ -169,6 +169,8 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
   if(d.rmv){const[i,j]=d.rmv.split(":").map(Number),it=D[i].items;if(j>0)[it[j-1],it[j]]=[it[j],it[j-1]]}
   if(d.rsm){const[i,dir]=d.rsm.split(":").map(Number),k=i+dir;if(k>=0&&k<D.length)[D[i],D[k]]=[D[k],D[i]]}}
  if(d.rsave){const st=d.rsave==="run"?s.route?.stops:D;if(st){const n=(prompt("Name der Route:",st.map(x=>T[x.t][0]).join(" – ").slice(0,40))||"").trim().slice(0,40);if(n){const l=rSaved().filter(x=>x.n!==n);l.unshift({n,stops:JSON.parse(JSON.stringify(st))});lss("kz-routen",l.slice(0,20));toast(`Route „${n}“ gespeichert.`)}}}
+ if(d.rm!=null){const da=r=>{if(r!=="ok"){if(r)toast(r);draw(true);return}if(d.rm==="kauf")sfx("coin",.5);else if(d.rm!=="pruef")toast("Der Rat gilt ab dem nächsten Halt.");save();draw(true)};
+  if(d.rm==="pruef"){b.disabled=true;b.textContent="Er rechnet …";setTimeout(()=>cmd("rmPruef",[s.id],da),40);return}return d.rm==="kauf"?cmd("rmKauf",[s.id],da):cmd("rmNimm",[s.id,+d.rm],da)}
  if(d.act==="end"||d.act==="redit"){if(s.route?.stops.every(x=>x.items))draft[s.id]=rNorm(JSON.parse(JSON.stringify(s.route.stops)));cmd("routeAus",[s.id])}
  if(d.act==="go"&&D)return cmd("routeStart",[s.id,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]}))],r=>{if(r!=="ok"){if(r)toast(r);return}save();shut();setSpeed(speed||last)});
  if(d.df){const[k,v]=d.df.split(":");cmd("schwierig",[k,+v]);carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}

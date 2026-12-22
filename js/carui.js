@@ -180,7 +180,7 @@ function questDraw(){
  const jobs=S.jobs.filter(j=>j.type==="lief"&&!j.hiddenQuest),box=$("quests");
  const ids=carTracked().filter(id=>id!=="L22"||!S.jobs.some(j=>j.type==="lief"));
  const repairs=S.ships.filter(s=>s.trackHull&&s.hp<=40&&s.work?.w!=="repair").slice(0,CARSHOW);
- const tasks=repairs.map(s=>`<div class="questRow"><button data-yardship="${s.id}"><b>Reparatur · ${s.name} · ${Math.round(s.hp)} %</b>${s.at<0?"Hafen anlaufen":s.route?"Route prüfen":"Werft öffnen und ausbessern"}</button><button data-quest-hide="repair" data-hideyard="${s.id}" aria-label="Reparatur ausblenden">×</button></div>`).join("");
+ const tasks=repairs.map(s=>`<div class="questRow"><button data-yardship="${s.id}"><b>Reparatur · ${s.name} · ${Math.round(s.hp)} %</b>${s.at<0?"Hafen anlaufen":s.route?"Route prüfen":"Werft öffnen und reparieren"}</button><button data-quest-hide="repair" data-hideyard="${s.id}" aria-label="Reparatur ausblenden">×</button></div>`).join("");
  const letters=openLetters().filter(i=>!S.letters[i].hidden).slice(0,CARSHOW-repairs.length);
  const notes=letters.map(i=>{
   const {l,t,g,left,take,count,fleet}=letterStep(i);
@@ -289,7 +289,7 @@ function warnHull(){
  const ships=hullAlerts();
  if(!ships.length||document.querySelector("dialog[open]"))return;
  const list=[...ships].sort((a,b)=>a.hp-b.hp).slice(0,6).map(s=>`<b>${s.name} · ${Math.round(s.hp)} %</b>`).join("<br>")+(ships.length>6?`<br>und ${ships.length-6} weitere`:"");
- askBox(`<span class="hullAlert">Zeit für die Werft</span>${list}<br><br>Im Hafen die Werft öffnen und den Rumpf ausbessern. Unter ${NOSAIL} % kann das Schiff nicht mehr auslaufen.${ships.some(s=>s.route)?" Für eine manuelle Reparatur zuerst die Route beenden.":""}`,()=>{
+ askBox(`<span class="hullAlert">Zeit für die Werft</span>${list}<br><br>Im Hafen die Werft öffnen und den Rumpf reparieren. Unter ${NOSAIL} % kann das Schiff nicht mehr auslaufen.${ships.some(s=>s.route)?" Für eine manuelle Reparatur zuerst die Route beenden.":""}`,()=>{
   for(const s of ships)s.trackHull=true;
   $("questRows").hidden=false;$("questToggle").setAttribute("aria-expanded","true");
   save();questDraw()

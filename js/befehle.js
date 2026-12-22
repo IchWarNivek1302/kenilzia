@@ -123,6 +123,7 @@ const CMD={
  xPost,xGuard,xAnswer,xAuto,xSkip,xSupply,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,found,buildTower,requestWall,feast,extraTax,kasSet,forge,paySuit,bribeJudge,
  lend,seize,defer,buildHouse,drink,buyTip,askLookouts,runElder,hireInf,buyShip,sponsorArc,arcAction,letterAction,donate,borrow,repay,
  carDark,carShelve,quickVoyage,carAcceptAll,give,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carKenner,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
+ rmPruef,rmKauf,rmNimm,
  warStart,warPeace,wed,handOver,gift,allyHouse,makePeace,vote,swapAgenda,shadyNo,shadyTake,
 };
 

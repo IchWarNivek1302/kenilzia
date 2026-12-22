@@ -224,7 +224,7 @@ const minCrew=s=>KINDS[s.k][5],short=s=>s.crew<minCrew(s),NOSAIL=15;
 // Warum ein Schiff (mit seinem Geleit) nicht aus dem Hafen auslaufen darf
 function blocker(s){if(s.at<0)return null;for(const m of members(s))if(m.at===s.at&&(m.work||m.hp<NOSAIL||short(m)))return m;return null}
 function dissolve(L){const f=flock(L);for(const x of f)x.lead=null;if(f.length)ev("trennen");return f.length}
-function stuck(s){if(s.at<0)return"";for(const m of members(s)){if(m.at!==s.at)continue;if(m.work)return m.work.w==="x"?`Die ${m.name} ist auf Expedition.`:`${m.name} liegt in der Werft.`;if(m.hp<NOSAIL)return`Die ${m.name} ist zu beschädigt zum Auslaufen (${Math.round(m.hp)} %, nötig ${NOSAIL} %). Erst in der Werft ausbessern.`;if(short(m))return`Auf der ${m.name} fehlen Leute: ${m.crew} von mindestens ${minCrew(m)}. Heuere in Schenke oder Werft Matrosen an.`}return""}
+function stuck(s){if(s.at<0)return"";for(const m of members(s)){if(m.at!==s.at)continue;if(m.work)return m.work.w==="x"?`Die ${m.name} ist auf Expedition.`:`${m.name} liegt in der Werft.`;if(m.hp<NOSAIL)return`Die ${m.name} ist zu beschädigt zum Auslaufen (${Math.round(m.hp)} %, nötig ${NOSAIL} %). Erst in der Werft reparieren.`;if(short(m))return`Auf der ${m.name} fehlen Leute: ${m.crew} von mindestens ${minCrew(m)}. Heuere in Schenke oder Werft Matrosen an.`}return""}
 // Wracks: ab 5 % Warnung, bei 1 % sinkt das Schiff, die Ladung treibt als Treibgut
 function wrecks(){for(const s of[...S.ships]){if(s.hp>5){s.warn5=false;continue}if(s.at>=0)continue;
  if(s.hp<=1){const[x,y]=here(s),goods=s.hold.map((n,g)=>[n,g]).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]),loot=goods[0];const floating=loot&&addDrift({x,y,g:loot[1],n:Math.ceil(loot[0]*.7),wreck:1});
@@ -395,19 +395,19 @@ function yardWork(){
   if(foreign(+k)&&p.end<=S.t&&!p.told){p.told=true;finMsg(`Die Werft in ${T[p.t][0]} hat die Pläne für „${KINDS[k][0]}“ fertiggestellt. Neubau und normale Reparaturen sind nun in allen Werften möglich.`)}
  }
  S.orders=S.orders.filter(o=>{if(o.end>S.t)return true;o.s.at=o.t;S.ships.push(o.s);finMsg(`Die ${o.s.name} (${KINDS[o.s.k][0]}) läuft in ${T[o.t][0]} vom Stapel und liegt dort im Hafen, mit Mannschaft an Bord.`);return false});
- for(const s of S.ships)if(s.work&&s.work.w!=="x"&&s.work.end<=S.t){const w=s.work;delete s.work;if(w.w==="repair"){s.hp=Math.min(100,s.hp+w.points);ev("ausbessern",s.at);if(!w.quiet)finMsg(w.conv?`Der Geleitzug der ${s.name} ist ausgebessert: ${w.conv} Schiffe sind wieder einsatzbereit.`:`${s.name} ist ausgebessert und wieder einsatzbereit.`)}else if(w.w==="f"){if(s.route&&s.at>=0)depart(s,w.to)}else if(w.w==="u")doUmbau(s,w.k);else if(w.w==="lern")finMsg(`Der Werftmeister gibt die ${s.name} zurück. Sie kann wieder auslaufen.`);else refitRoll(s,w.i,w.r,w.j)}}
+ for(const s of S.ships)if(s.work&&s.work.w!=="x"&&s.work.end<=S.t){const w=s.work;delete s.work;if(w.w==="repair"){s.hp=Math.min(100,s.hp+w.points);ev("ausbessern",s.at);if(!w.quiet)finMsg(w.conv?`Der Geleitzug der ${s.name} ist repariert: ${w.conv} Schiffe sind wieder einsatzbereit.`:`${s.name} ist repariert und wieder einsatzbereit.`)}else if(w.w==="f"){if(s.route&&s.at>=0)depart(s,w.to)}else if(w.w==="u")doUmbau(s,w.k);else if(w.w==="lern")finMsg(`Der Werftmeister gibt die ${s.name} zurück. Sie kann wieder auslaufen.`);else refitRoll(s,w.i,w.r,w.j)}}
 const shipSale=s=>Math.round(shipMarket(s)*SELLF);
 function sellShip(s){if(s.lead||flock(s).length||s.work||S.ships.length<2||s.at<0||load(s)||s.route)return false;postGold("Schiffsverkauf",shipSale(s));ashore(s);S.ships.splice(S.ships.indexOf(s),1);S.jobs=S.jobs.filter(j=>j.ship!==s.id);ev("schiffverkauf",s.at);say(`Die ${s.name} ist verkauft.`);return true}
-// Ausbessern: Heimatstadt am billigsten, mit Kontor billiger, fremde Stadt 20 % teurer
+// Reparieren: Heimatstadt am billigsten, mit Kontor billiger, fremde Stadt 20 % teurer
 const yardF=t=>t===HOME?.6:t>=0&&S.kon[t]?.75:1.2;
 const fixPer=s=>KINDS[s.k][3]/260*(s.at>=0&&has(s.at,1)?.7:1)*yardF(s.at),fixCost=s=>Math.ceil((100-s.hp)*fixPer(s));
-// Ausbessern ganz oder in Teilen, höchstens so weit das Geld reicht
-// Ausbessern braucht Holz und Eisen: erst aus Schiff und Kontor, sonst vom Markt der Stadt
+// Reparieren ganz oder in Teilen, höchstens so weit das Geld reicht
+// Reparieren braucht Holz und Eisen: erst aus Schiff und Kontor, sonst vom Markt der Stadt
 const repMat=(s,p)=>[[1,Math.ceil(p*KINDS[s.k][1]/450)],[5,Math.ceil(p*KINDS[s.k][1]/1400)]];
 const repOwn=(s,g)=>s.hold[g]+(S.kon[s.at]?.hold[g]||0),repHave=(s,g)=>repOwn(s,g)+Math.floor(S.stock[s.at]?.[g]||0);
 const repMax=s=>{let p=Math.ceil(100-s.hp);while(p>0&&repMat(s,p).some(([g,n])=>repHave(s,g)<n))p--;return p};
 const repCost=(s,p)=>Math.ceil(p*fixPer(s))+Math.round(sum(repMat(s,p).map(([g,n])=>Math.max(0,n-repOwn(s,g))*buyP(s.at,g))));
-function repWhy(s){if(s.route)return"Für manuelle Reparaturen erst die Route beenden.";if(s.work)return"Das Schiff liegt bereits in der Werft.";if(s.at<0)return"Nur im Hafen.";if(s.hp>=100||repMax(s))return"";const m=repMat(s,1).find(([g,n])=>repHave(s,g)<n);return`Zum Ausbessern fehlt ${G[m[0]][0]}. Bring es her oder lege im Kontor einen Kaufauftrag an.`}
+function repWhy(s){if(s.route)return"Für manuelle Reparaturen erst die Route beenden.";if(s.work)return"Das Schiff liegt bereits in der Werft.";if(s.at<0)return"Nur im Hafen.";if(s.hp>=100||repMax(s))return"";const m=repMat(s,1).find(([g,n])=>repHave(s,g)<n);return`Zum Reparieren fehlt ${G[m[0]][0]}. Bring es her oder lege im Kontor einen Kaufauftrag an.`}
 function useRep(s,p){const k=S.kon[s.at];for(const[g,n]of repMat(s,p)){let m=n;for(const x of[s,k].filter(Boolean)){const u=Math.min(m,x.hold[g]);if(u){x.paid[g]-=x.paid[g]/x.hold[g]*u;x.hold[g]-=u;m-=u}}S.stock[s.at][g]=Math.max(0,S.stock[s.at][g]-m)}}
 function repair(s,pts=100,automatic=false){if(s.work||s.at<0||(!automatic&&s.route))return false;let p=Math.min(Math.ceil(100-s.hp),pts,repMax(s));while(p>0&&repCost(s,p)>S.gold)p--;if(p<1)return false;const own=S.car&&repMat(s,p).every(([g,n])=>s.hold[g]+(S.kon[s.at]?.hold[g]||0)>=n);postGold("Werft",-(repCost(s,p)));useRep(s,p);
  if(automatic){s.hp=Math.min(100,s.hp+p);ev("ausbessern",s.at)}
@@ -501,7 +501,7 @@ if(k===editingOffice)return;
 /* Wohnhäuser und Stiftungen: Name, Preis, Miete am Tag, ab Rang */
 const HOUSE=[["Kate",1000,5,0],["Bürgerhaus",3000,12,1],["Giebelhaus",8000,28,3]];
 // Stiftung: Name, Preis, ab Rang, Wirkung
-const FOUND=[["Brunnen",2500,0,"Frisches Wasser: Die Stadt wächst schneller."],["Hafenkran",4000,1,"Ausbessern 30 % billiger, mehr Seeleute in der Schenke."],["Leuchtturm",5000,2,"Im Umkreis der Stadt keine Sturmschäden, und Piraten lauern hier seltener. Gegen einen Piraten, der wirklich angreift, hilft er nicht."],["Spital",6000,2,"Die Stadt schrumpft kaum, auch wenn Waren fehlen."],["Stadtmauer",12000,5,"Schützt vor Feuer und bringt großes Ansehen."]];
+const FOUND=[["Brunnen",2500,0,"Frisches Wasser: Die Stadt wächst schneller."],["Hafenkran",4000,1,"Reparieren 30 % billiger, mehr Seeleute in der Schenke."],["Leuchtturm",5000,2,"Im Umkreis der Stadt keine Sturmschäden, und Piraten lauern hier seltener. Gegen einen Piraten, der wirklich angreift, hilft er nicht."],["Spital",6000,2,"Die Stadt schrumpft kaum, auch wenn Waren fehlen."],["Stadtmauer",12000,5,"Schützt vor Feuer und bringt großes Ansehen."]];
 const SALARY=60,SAFE=330;
 // Bauplätze: fest verteilt in der Stadt, jeder trägt genau ein Bauwerk (Wohnhaus, Betrieb oder Spital)
 const plots=t=>Math.min(30,isOwn(t)?ownLots(t)+4*(S.wide[t]||0):6+Math.floor(S.pop[t]/1200)+4*(S.wide[t]||0)),usedPlots=t=>(S.lots[t]||[]).filter(Boolean).length;
@@ -869,7 +869,7 @@ function spawnPirate(){const home=pick(S.nests);seaCells??=[...free.keys()].filt
  const p={n,id:S.nid++,name:PIRN.find(n=>!S.pir.some(q=>q.name===n))||"Namenloser Freibeuter",x,y,w:null,dist:0,guns,arms,crew,hp:Math.round(55+R()*30),cool:0,k:hull,q:R()<.45?-Math.round(45*R()):rollQ(),tr:rollTr(),bounty:Math.round((150+armPow({arms})*15+crew*12)/10)*10};if(fineOk(1/150)){makeFine(p,40+Math.round(R()*30));p.arms=p.arms.map(x=>Math.round(x*1.3));p.guns=sum(p.arms);p.bounty=Math.round(p.bounty*2/10)*10}p.hint=hintOf(p);
  S.pir.push(p);say(`Seeleute warnen: ${p.name} kapert Schiffe auf See${n>1?`, im Verband mit ${n} Schiffen`:""}.`);return p}}
 // Piraten denken mit: Sie jagen nur fern der Häfen, lassen starke Schiffe ziehen, bevorzugen volle Laderäume und
-// laufen angeschlagen ins Versteck zum Ausbessern. Ganz heil sind sie nie.
+// laufen angeschlagen ins Versteck zum Reparieren. Ganz heil sind sie nie.
 const nearPort=(x,y,r)=>PORT.some(o=>Math.hypot(xy(o)[0]-x,xy(o)[1]-y)<r);
 function pirMove(p,d){p.hp??=70;if(p.block!=null){p.hp=Math.min(90,p.hp+.3*d);return}const nest=S.nests.length?S.nests.reduce((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)<Math.hypot(b.x-p.x,b.y-p.y)?a:b):null;
  if(p.hp<45)p.mend=1;if(p.mend&&nest){const l=Math.hypot(nest.x-p.x,nest.y-p.y);if(l<90||p.goHome&&p.w&&p.dist>=p.w.len){p.hp=Math.min(85,p.hp+4*d);if(p.hp>=80)p.mend=0;return}
@@ -949,14 +949,17 @@ function doStop(s){const why=routeWhy(s);if(why){s.oldRoute=s.route;s.route=null
 // Routen mit Einstellungen je Ware (st.items, Reihenfolge = Vorrang): a = "kauf" (Markt → Schiff, Höchstpreis p), "verk" (Schiff → Markt, Mindestpreis p),
 // "ein" (Kontor → Schiff), "aus" (Schiff → Kontor); n = Menge (-1 = so viel wie geht; beim Kaufen und Einladen: bis so viel an Bord ist).
 // p = 0 heißt automatisch: Kaufen nur, wenn es am nächsten Halt mehr bringt, Verkaufen nicht unter Einstand. Erst wird verkauft und abgeladen, dann geladen.
-// Halt: "normal", "werft" (nur anlegen, wenn ein Schiff unter RWERFT % ist, dann ausbessern), "aus" (überspringen). Halte ohne Arbeit werden übersprungen.
+// Halt: "normal", "werft" (nur anlegen, wenn ein Schiff unter RWERFT % ist, dann reparieren), "aus" (überspringen). Halte ohne Arbeit werden übersprungen.
 // rest: übrige Ware (nicht in der Liste) wird mit Gewinn verkauft. Waren, die der Kontorverwalter einkauft, bleiben bis zu seiner Zielmenge im Kontor.
 // "konx" hält n Fässer im Kontor (füllt auf, nimmt Überschuss mit), "bordx" hält n Fässer an Bord (lädt Überschuss ab, füllt aus dem Kontor auf).
-// fix = hier ausbessern, wenn ein Schiff unter fix % ist (0 = nie). Hat kein Halt ein fix, gilt s.fixAt wie früher.
+// fix = hier reparieren, wenn ein Schiff unter fix % ist (0 = nie). Hat kein Halt ein fix, gilt s.fixAt wie früher.
 // "w" = alles in einer Zeile: k Höchstpreis beim Kaufen, v Mindestpreis beim Verkaufen (-1 = nicht, 0 = automatisch), l Menge im Kontor (-1 = kein Umladen,
 // -2 = alles Übrige abladen, sonst bis dahin auffüllen, was darüber liegt, darf an Bord), n Menge an Bord (-1 = so viel wie geht). Verarbeitung in wareA (abladen, verkaufen) und wareB (laden).
 // gew = Mindestgewinn in % beim automatischen Verkaufen, ab = was dann noch an Bord ist, kommt ins Kontor.
 const RACT=["kauf","verk","ein","aus","konx","bordx","w"],RHALT=a=>a==="konx"||a==="bordx",RWERFT=90;
+// Ältere Einträge (je Handgriff eine Zeile) zu einer Zeile je Ware zusammenfassen
+function rWaren(it){if(it.every(o=>o.a==="w"))return it;const m=new Map();for(const o of it){if(o.a==="w"){m.set(o.g,o);continue}const w=m.get(o.g)||{g:o.g,a:"w",k:-1,v:-1,l:-1,n:-1,p:0};
+  if(o.a==="kauf"){w.k=o.p||0;w.n=o.n}else if(o.a==="verk")w.v=o.p||0;else if(o.a==="ein"){w.l=0;w.n=o.n}else if(o.a==="aus")w.l=-2;else if(o.a==="konx")w.l=Math.max(0,o.n);else{w.l=-2;w.n=Math.max(0,o.n)}m.set(o.g,w)}return[...m.values()]}
 const konKeep=(k,g)=>{const m=k?.mgr?.[g];return m&&(m[0]===2||m[0]===3)?m[2]||0:0};
 function stopUseful(s,st){if(zuTief(s,st.t)&&s.at!==st.t)return false;if(!st.items)return true;if(st.halt==="aus")return false;const fl=members(s);if(st.halt==="werft")return fl.some(m=>m.hp<RWERFT);if(st.fix>0&&fl.some(m=>m.hp<st.fix))return true;
  if(st.ab&&S.kon[st.t]&&fl.some(v=>load(v)>0))return true;if(st.items.some(o=>o.a==="w"&&(o.k>=0||o.l!==-1&&S.kon[st.t]||o.v>=0&&sum(fl.map(v=>v.hold[o.g]))>0)))return true;
@@ -970,13 +973,15 @@ function doStopX(s,dep=0){const r=s.route,st=r.stops[r.i],t=s.at,k=S.kon[t],fl=m
   const nx0=routeNext(s),nt=nx0>=0?r.stops[nx0].t:t,on=g=>sum(fl.map(v=>v.hold[g]));
   // Feste Menge im Kontor oder an Bord: abladen, was dafür zu viel an Bord ist
   const halt=o=>{const n=Math.max(0,o.n),x=Math.min(on(o.g),o.a==="konx"?n-k.hold[o.g]:on(o.g)-n);if(x>0)shift({conv:fl},k,o.g,x)};
+  const mk={kv:{},un:{},nk:{}},ein=(g,x)=>{const q=shift({conv:fl},k,g,x);if(q<x)mk.kv[g]=Math.round(x-q)};
   const gp=1+(st.gew||0)/100,sold=new Set(),bord=o=>Math.max(0,o.n);
-  const wareA=o=>{const g=o.g;if(k&&o.l>=0){const x=Math.min(on(g),o.l-k.hold[g]);if(x>0)shift({conv:fl},k,g,x)}
-   if(o.v>=0){let left=on(g)-bord(o);for(const v of fl){if(left<=0)break;if(!v.hold[g])continue;const c=v.paid[g]/v.hold[g],[q,w]=trade(v,g,-Math.min(left,v.hold[g]),p=>o.v>0?p>=o.v:p>=c*gp);left-=q;r.earn+=w;if(q)sold.add(g)}}
-   if(k&&o.l===-2){const x=on(g)-bord(o);if(x>0)shift({conv:fl},k,g,x)}};
+  const wareA=o=>{const g=o.g;if(k&&o.l>=0){const x=Math.min(on(g),o.l-k.hold[g]);if(x>0)ein(g,x)}
+   if(o.v>=0){let left=on(g)-bord(o);for(const v of fl){if(left<=0)break;if(!v.hold[g])continue;const c=v.paid[g]/v.hold[g],[q,w]=trade(v,g,-Math.min(left,v.hold[g]),p=>o.v>0?p>=o.v:p>=c*gp);left-=q;r.earn+=w;if(q)sold.add(g)}if(left>0&&!(k&&(o.l===-2||st.ab)))mk.un[g]=left}
+   if(k&&o.l===-2){const x=on(g)-bord(o);if(x>0)ein(g,x)}};
   const wareB=(o,ok)=>{const g=o.g,ziel=o.n>=0?o.n:o.k>=0||o.v<0&&o.l>=0?Infinity:0;
    if(k&&(o.l>=0||o.l===-2&&o.n>=0)){const x=Math.min(ziel-on(g),Math.floor(k.hold[g]-Math.max(0,o.l,konKeep(k,g))));if(x>0)shift({conv:fl},k,g,-x)}
    if(o.k>=0&&!sold.has(g)){const fehlt=k&&o.l>=0?Math.max(0,o.l-k.hold[g]):0;let left=ziel-on(g)+fehlt;for(const v of fl){if(left<=0)break;left-=trade(v,g,Math.min(left,fits(v,g)),ok)[0]}
+    if(left>=1&&fl.every(v=>fits(v,g)<1)){if(ziel<Infinity)mk.nk[g]=[Math.round(left),"platz"]}else if(left>=1&&(ziel<Infinity||on(g)<1)){const p=buyP(t,g);mk.nk[g]=[left===Infinity?1:Math.round(left),S.stock[t][g]<1?"leer":S.gold-p<200?"geld":"teuer"]}
     const x=Math.min(fehlt,on(g));if(x>0)shift({conv:fl},k,g,x)}};
   // 1. Verkaufen und abladen, in der Reihenfolge der Liste
   const g0=S.gold;
@@ -984,13 +989,14 @@ function doStopX(s,dep=0){const r=s.route,st=r.stops[r.i],t=s.at,k=S.kon[t],fl=m
    else if(o.a==="aus"&&k){const n=Math.min(o.n<0?Infinity:o.n,on(o.g));if(n>0)shift({conv:fl},k,o.g,n)}
    else if(RHALT(o.a)&&k)halt(o)}
   if(st.rest){const named=new Set(st.items.map(o=>o.g));for(const v of fl)G.forEach((_,g)=>{if(!v.hold[g]||named.has(g))return;const c=v.paid[g]/v.hold[g];r.earn+=trade(v,g,-v.hold[g],p=>p>=c*gp)[1]})}
-  if(st.ab&&k)G.forEach((_,g)=>{const o=st.items.find(o=>o.g===g),x=on(g)-(o?Math.max(0,o.n):0);if(x>0)shift({conv:fl},k,g,x)});
+  if(st.ab&&k)G.forEach((_,g)=>{const o=st.items.find(o=>o.g===g),x=on(g)-(o?Math.max(0,o.n):0);if(x>0)ein(g,x)});
   famPay(s,S.gold-g0);
   // 2. Laden: aus dem Kontor oder vom Markt, bis die Menge an Bord ist
   for(const o of st.items){if(o.a==="w"){wareB(o,p=>S.gold-p>=200&&(o.k>0?p<=o.k:nt===t||p<S.known[nt].p[o.g]*.92));continue}if(o.a==="konx"&&k){const n=Math.floor(k.hold[o.g]-Math.max(0,o.n,konKeep(k,o.g)));if(n>0)shift({conv:fl},k,o.g,-n);continue}
    const want=(o.n<0?o.a==="bordx"?0:Infinity:o.n)-on(o.g);if(want<=0)continue;
    if((o.a==="ein"||o.a==="bordx")&&k){const n=Math.min(want,Math.max(0,Math.floor(k.hold[o.g]-konKeep(k,o.g))));if(n>0)shift({conv:fl},k,o.g,-n)}
    else if(o.a==="kauf"){let left=want;const ok=p=>S.gold-p>=200&&(o.p>0?p<=o.p:nt===t||p<S.known[nt].p[o.g]*.92);for(const v of fl){if(left<=0)break;left-=trade(v,o.g,Math.min(left,fits(v,o.g)),ok)[0]}}}
+  rmMerk(r,r.i,{fr:Math.round(sum(fl.map(space))),...Object.fromEntries(Object.entries(mk).filter(([,o])=>Object.keys(o).length))});
   // Frisch gekaufte Ware füllt noch das Kontor auf
   if(k)for(const o of st.items)if(RHALT(o.a)&&st.items.some(q=>q.a==="kauf"&&q.g===o.g))halt(o)
  }
@@ -1000,7 +1006,7 @@ function doStopX(s,dep=0){const r=s.route,st=r.stops[r.i],t=s.at,k=S.kon[t],fl=m
  if(st.halt==="werft"&&routeFix(s,nt,RWERFT))return;if(nt===t){if(dep<2)doStopX(s,dep+1);else{s.oldRoute=r;s.route=null}return}
  const fx=r.stops.some(x=>x.fix!=null)?r.stops.some(x=>x.fix>0)?st.fix||25:0:null;
  if(fx===0||!routeFix(s,nt,fx))depart(s,nt)}
-// Werftpause auf Route: Liegt ein Schiff des Verbands unter s.fixAt % (Vorgabe 60, 0 = aus), wird es im Werfthafen ausgebessert.
+// Werftpause auf Route: Liegt ein Schiff des Verbands unter s.fixAt % (Vorgabe 60, 0 = aus), wird es im Werfthafen repariert.
 // Werfthafen: die Heimat, wenn sie auf der Route liegt, sonst Häfen mit eigenem Kontor, sonst jeder Halt. Unter 25 % überall.
 // Das Schiff wartet in der Werft (s.work, 10 Punkte am Tag), danach geht die Route weiter. Kosten zählen gegen den Routengewinn.
 const FIXDEF=60,FIXDAY=10,fixAtOf=s=>s.fixAt??FIXDEF;
@@ -1012,7 +1018,7 @@ function routeFix(s,to,thr){const r=s.route,at=thr||fixAtOf(s);if(!r||!at||s.at<
  const days=Math.max(1,most),end=Math.floor(S.t)+days;s.work={w:"f",to,b:Math.floor(S.t),end};ev("routenwerft",s.at);
  say(`Die ${s.name} geht in ${T[s.at][0]} für ${days} Tag${days>1?"e":""} in die Werft (${cost} Taler). Danach fährt sie ihre Route weiter.`);return true}
 // Runden zählen: nach so vielen Halten, wie die Route hat, ist eine Runde um. Gewinn je Runde für Anzeige und Aufgaben.
-function lapStep(s,wrap){const r=s.route;if(wrap===undefined){r.n=(r.n||0)+1;if(r.n<r.stops.length)return}else if(!wrap)return;r.n=0;{const n=routeFam(s,r)+1;s.rfam={k:famKey(r),n:Math.min(FAMMAX,n)};if(n===FAMMAX)say(`Die Route der ${s.name} ist eingespielt: Die Stammkunden zahlen jetzt ${FAMMAX} % mehr.`)}const lap=Math.round(r.earn-(r.lap0||0));r.lap0=r.earn;r.laps=(r.laps||0)+1;r.last=lap;r.best=Math.max(r.best??-1e9,lap);
+function lapStep(s,wrap){const r=s.route;if(wrap===undefined){r.n=(r.n||0)+1;if(r.n<r.stops.length)return}else if(!wrap)return;r.n=0;{const n=routeFam(s,r)+1;s.rfam={k:famKey(r),n:Math.min(FAMMAX,n)};if(n===FAMMAX)say(`Die Route der ${s.name} ist eingespielt: Die Stammkunden zahlen jetzt ${FAMMAX} % mehr.`)}const lap=Math.round(r.earn-(r.lap0||0));r.lap0=r.earn;rmRunde(s,lap);r.laps=(r.laps||0)+1;r.last=lap;r.best=Math.max(r.best??-1e9,lap);
  const towns=new Set(r.stops.map(x=>x.t)).size;ev("runde");S.lapBy??={};S.lapBy[towns]=Math.max(S.lapBy[towns]??-1e9,lap);if(towns>=15)ev("runde15")}
 // Beste Runde einer Route mit mindestens n verschiedenen Städten
 const lapBest=n=>Math.max(0,...Object.entries(S.lapBy||{}).filter(([k])=>+k>=n).map(([,v])=>v));
@@ -1285,7 +1291,7 @@ function capDay(){for(const c of[...S.caps]){if(c.train&&c.train.end<=S.t){const
 /* Schiffsverkehr: Die Handelshäuser betreiben eigene Flotten. Anfangs 20 Schiffe, nach einem Jahr 30, nach drei 45, nach fünf 60, langfristig bis 80.
    Wer selbst viele Schiffe hat, bekommt Konkurrenz: jedes Haus strebt etwa die Hälfte deiner Flotte an, je nach Geschick und Vermögen, höchstens HOUSECAP.
    Verlorene Schiffe bauen die Häuser in einer Werft nach: kostet Geld, dauert, belegt einen Werftplatz, nie in deiner Heimatstadt.
-   Ausbessern belegt keinen Werftplatz: ein ganzer Verband geht auf einmal hinein und bleibt, bis der Schaden zusammen behoben ist. */
+   Reparieren belegt keinen Werftplatz: ein ganzer Verband geht auf einmal hinein und bleibt, bis der Schaden zusammen behoben ist. */
 const RIVMAX=80,RIVSTART=15,HOUSECAP=16,RICHMAX=2;
 /* Güte fremder Schiffe wirkt wie bei eigenen: Tempo (¼ % je Punkt), Rumpf und Laderaum (1 % je Punkt).
    Prachtschiffe (Güte 140 bis 170): ab 500.000 Vermögen, höchstens 2 zugleich, meist reiche Kauffahrer, selten Piraten.
@@ -1358,7 +1364,7 @@ function newRival(i,t,rich=false,k=null){const h=S.houses[i],fl=!!FLUSS[t];if(fl
 function sinkRival(r){const i=S.riv.indexOf(r);if(i>=0)S.riv.splice(i,1);const h=S.houses[r.house||0];if(h)h.lost=(h.lost||0)+1}
 // Schaden an Händlern (Piraten, Gefecht). Wachen und Frachter nehmen mit.
 function hurtRival(r,x){r.dmg=Math.min(90,(r.dmg||0)+x);for(const e of r.esc||[])e.dmg=Math.min(90,(e.dmg||0)+x*(.4+R()*.6))}
-/* Werften: Ausbaustufe 1 bis 3 = so viele Neubauten gleichzeitig (deine und die der Häuser). Ausbessern zählt nicht. */
+/* Werften: Ausbaustufe 1 bis 3 = so viele Neubauten gleichzeitig (deine und die der Häuser). Reparieren zählt nicht. */
 // Stufe 4 und 5 kosten zusätzlich Meisterbriefe (YARDBRIEF), Handelshäuser bauen nur bis 3
 const YARDUP=[0,0,25000,70000,200000,500000],YARDDAYS=[0,0,60,120,180,240],YARDBRIEF=[0,0,0,0,2,4],YARDMAX=5;
 const yardLv=t=>S.ylv?.[t]||1;
@@ -1386,7 +1392,7 @@ function trafficDay(){
  leichtDay();const g=houseGoals();S.houses.forEach((h,i)=>{if(houseShips(i)<g[i]&&S.riv.length+S.hbuild.length<RIVMAX&&R()<.3)houseBuild(i)});
  if(S.t>30&&S.riv.filter(r=>r.rich).length<RICHMAX&&R()<1/40){const i=S.houses.reduce((b,h,j)=>h.w>S.houses[b].w?j:b,0);newRival(i,richTown(),true)}
  if(R()<.01)S.houses.forEach((h,i)=>{const t=HOUSEX[i]?.[0],lv=yardLv(t)+1;if(t!=null&&t!==HOME&&lv<=3&&!S.yup.some(u=>u.t===t)&&h.w>YARDUP[lv]*4){h.w-=YARDUP[lv];S.yup.push({t,lv,end:Math.floor(S.t)+YARDDAYS[lv]})}})}
-// Ein Händler im Hafen: erst löschen und liegen, dann ausbessern, wenn nötig, dann laden und weiter
+// Ein Händler im Hafen: erst löschen und liegen, dann reparieren, wenn nötig, dann laden und weiter
 function rival(r){
  if(r.work){if(r.work>S.t)return;r.work=0;r.dmg=0;for(const e of r.esc||[])e.dmg=0}
  const a=r.at,h=S.houses[r.house||0];
@@ -2432,7 +2438,7 @@ function xBattle(c,ships,p,foe){const L=ships[0],kor=xdng(p).kor,ch=xwin(ships,f
 function xresupply(c,p,ships){const X=XPL[p],post=!!S.exp.posts[p];if(!X[7]&&!post)return;c.rat=0;c.water=Math.floor(S.t)+30;c.land=Math.floor(S.t);
  const left=Math.max(30,c.est-S.t),need=Math.ceil(xcrew(ships)*left/XEAT)-xhave(ships,XFOOD);
  if(need>0){const unit=post?0:Math.round(G[2][1]*.6),n=Math.min(need,unit?Math.floor(c.cash/unit):need),got=xput(ships,2,n,unit);c.cash-=got*unit;if(got)xlog(c,`${got} Fass Fisch und Früchte als Proviant ${unit?"gekauft":"aus der Niederlassung"}.`)}}
-// Ankunft an einem Ort: entdecken, Schatz, verkaufen, Einkaufsliste, Raritäten, Vorräte, ausbessern
+// Ankunft an einem Ort: entdecken, Schatz, verkaufen, Einkaufsliste, Raritäten, Vorräte, reparieren
 function xArrive(c,p,ships){const sold0=c.sold;xArrive0(c,p,ships);maArrive(c,p,c.sold-sold0)}
 function xArrive0(c,p,ships){const X=XPL[p],L=ships[0],post=!!S.exp.posts[p],st=c.stops[c.si]||{};
  if(!xland(c,p))xlog(c,`Ankunft in ${X[0]}.`);
@@ -2446,10 +2452,10 @@ function xArrive0(c,p,ships){const X=XPL[p],L=ships[0],post=!!S.exp.posts[p],st=
  else if(c.mode!==1){for(const[name,val]of X[4]){const n=Math.min(xrareN(p),Math.floor(c.cash*.25/xrareC(p,val)));if(n>0){c.cash-=n*xrareC(p,val);c.rare[name]=(c.rare[name]||0)+n;xlog(c,`Eingekauft: ${n} ${name}.`)}}
   for(const g of X[3]){const unit=xbuyP(p,g),n=Math.min(Math.floor(c.cash*.45/unit),150+Math.round(xfar(p)/10));if(n<1)continue;const got=xput(ships,g,n,unit);if(got){c.cash-=got*unit;c.bought+=got;xlog(c,`${got} ${G[g][0]} geladen.`)}}}
  xresupply(c,p,ships);
- if(post){let m=0;for(const s of ships){const n=Math.max(0,KINDS[s.k][5]-s.crew);s.crew+=n;m+=n;s.hp=Math.max(s.hp,95)}xlog(c,`Die Niederlassung bessert die Schiffe aus${m?` und schickt ${m} neue Leute an Bord`:""}.`)}
+ if(post){let m=0;for(const s of ships){const n=Math.max(0,KINDS[s.k][5]-s.crew);s.crew+=n;m+=n;s.hp=Math.max(s.hp,95)}xlog(c,`Die Niederlassung repariert die Schiffe${m?` und schickt ${m} neue Leute an Bord`:""}.`)}
  xmend(c,ships,100);
  c.mor=Math.min(100,c.mor+8)}
-// Zimmerleute: mit Holz und Pech der Flotte ausbessern, das schlechteste Schiff zuerst. Im Hafen ganz, auf See nur das Nötigste
+// Zimmerleute: mit Holz und Pech der Flotte reparieren, das schlechteste Schiff zuerst. Im Hafen ganz, auf See nur das Nötigste
 function xmend(c,ships,to){let n=0;for(const s of[...ships].sort((a,b)=>a.hp-b.hp)){const q=Math.min(Math.ceil(to-s.hp),xhave(ships,[1])*2.5,xhave(ships,[17])*8);if(q>=1){xtake(ships,[1],Math.ceil(q/2.5));xtake(ships,[17],Math.ceil(q/8));s.hp=Math.min(100,s.hp+q);n++}}return n}
 // Erste Landung eines Hansefahrers und Schatz: gilt auch, wenn die Flotte nur Wasser fasst
 function xland(c,p){const X=XPL[p],nu=!S.exp.visited.includes(p);if(nu){S.exp.visited.push(p);const g=Math.round(xfar(p)*(c.mode===1?3:2)/50)*50;c.cash+=g;fame(XPORT,4);c.found.push(p);xlog(c,`Anker in ${X[0]}! Zum ersten Mal betritt jemand aus der Hanse diesen Hafen. Die Hanse zahlt ${g} Taler für die Karte.`);say(`Expedition: ${X[0]} ist erreicht.`)}

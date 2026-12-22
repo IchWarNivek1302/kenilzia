@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","logic.js","glocke.js","linien.js","eigen.js","fahrt.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -23,6 +23,8 @@ const ok=m=>console.log("ok  "+m);
  `)(assert);
  ok("Karrierestadt aus der Städteliste, alte Buchungen und frei gewählte Heimat")
 }
+{const dir=path.join(__dirname,"../js"),all=fs.readdirSync(dir).filter(f=>f.endsWith(".js")).map(f=>fs.readFileSync(path.join(dir,f),"utf8")).join("\n"),b=fs.readFileSync(path.join(dir,"befehle.js"),"utf8");
+ for(const[,c]of all.matchAll(/\bcmd\("(\w+)"/g))assert(new RegExp("\\b"+c+"\\b").test(b),"Knopf ruft unbekannten Befehl: "+c);ok("Alle Knöpfe rufen vorhandene Befehle")}
 const run=new Function("assert","ok",src+`
 {
  fresh();const s=S.ships[0],t=s.at,k=S.kon[t],v=newShip(1,t);S.ships.push(v);assert(joinConv(v,s));
@@ -194,6 +196,15 @@ ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen"
  S.car=null;h.route={stops:[{t:s.at,load:[],mode:"sell"},{t:21,load:[],mode:"sell"},{t:22,load:[],mode:"sell"}],i:1,earn:0};assert(routeTief(h)&&h.route.i===2,"Halt wird ausgelassen");h.route.stops.pop();h.route.i=1;assert(!routeTief(h)&&!h.route);
  assert(buildWhy(21,1).includes("flach"));S.ylv[5]=3;stockYard(5);assert(S.yard[5].every(a=>!tiefK(a.k,5)));
  S.pir=[];let an={5:0,21:0};for(let i=0;i<2400;i++){const w=S.riv.map(r=>r.at);advance(.1);S.pir=[];S.riv.forEach((r,j)=>{assert(!(r.at<0&&zuTief(r,r.to)),"Händler zu tief");if(w[j]<0&&FLUSS[r.at])an[r.at]++})}assert(an[5]>0&&an[21]>3,"Flusshäfen werden beliefert "+JSON.stringify(an));assert(S.riv.filter(leichtR).length>=3)}
+{fresh();const s=S.ships[0],w=(g,o)=>({g,a:"w",k:-1,v:-1,l:-1,n:-1,...o});S.gold=6e4;S.caps[0].sk.fill(4);S.caps[0].ship=s.id;assert(rmPruef(s.id).includes("keine Route"));
+ startRoute(s,[{t:HOME,items:[w(27,{k:0,n:20,l:30})]},{t:11,items:[w(0,{k:0,n:10})]}]);assert(s.route&&rmPruef(s.id).includes("ganze Runde"));
+ for(let i=0;i<900&&s.route.laps!==3;i++){S.pir=[];S.storms=[];s.hp=100;s.crew=Math.max(s.crew,minCrew(s));advance(.25)}assert(s.route.laps===3&&s.route.lapL.length===3&&s.route.prot[0].length>=1);
+ const st0=JSON.stringify([S.stock,s.hold,S.kon]),g0=S.gold;assert(rmPruef(s.id)==="ok");assert(JSON.stringify([S.stock,s.hold,S.kon])===st0&&S.gold===g0,"Rechnen verändert nichts");
+ const m=s.rm;assert(m.win>0&&m.tips.length>0&&!m.ok&&m.price>=m.win*RMRUNDEN*.75&&m.price<=m.win*RMRUNDEN*1.25+10,"Lohn rund drei Runden");assert(rmNimm(s.id,-1)!=="ok","erst zahlen");
+ S.gold=m.price-1;assert(rmKauf(s.id).includes("verlangt"));S.gold=g0;assert(rmKauf(s.id)==="ok"&&S.gold===g0-m.price&&rmKauf(s.id)!=="ok");
+ const l0=s.route.stops[0].items[0].l;assert(rmNimm(s.id,-1)==="ok"&&m.tips.every(t=>t.done)&&s.route.stops[0].items.find(o=>o.g===27).l===l0,"Kontor bleibt wie gewollt");
+ assert(m.tips.every(t=>t.ed.every(([i,g,v])=>g==="gew"||v===null||s.route.stops[i].items.some(o=>o.g===g))));S=JSON.parse(JSON.stringify(S));assert(S.ships[0].rm.ok);
+ S.ships[0].route.stops[1].t=12;assert(rmNimm(s.id,0).includes("geändert"));ok("Rechenmeister: Angebot, Lohn, Rat übernehmen")}
 {fresh();const s=S.ships[0];S.gold=3000;let seen5=0;startRoute(s,[{t:10,items:[{g:3,a:"kauf",n:-1,p:0}],rest:true},{t:5,items:[{g:3,a:"verk",n:-1}],halt:"aus"},{t:14,items:[{g:3,a:"verk",n:-1,p:0},{g:12,a:"kauf",n:8,p:999}]}]);
  assert(s.route.stops[0].items[0].a==="kauf"&&s.route.stops[1].halt==="aus");
  for(let i=0;i<400;i++){advance(.25);if(s.at===5)seen5++;assert(!(s.hold[12]>8),"Kauf bis Menge an Bord")}

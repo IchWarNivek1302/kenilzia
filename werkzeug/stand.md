@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-57
+- Rechenmeister in der Routenübersicht (`js/rechner.js`): rechnet die Route mit den echten Marktregeln durch, macht ein Angebot, der Lohn ist nach rund 3 Runden wieder drin (±20 %). Danach Ratschläge zum Übernehmen und Auffälligkeiten je Stadt (Kontor voll, unverkaufte Ware, leerer Laderaum). Neu rechnen geht jederzeit, ohne Fund kostet es nichts. Neues Gesicht `img/karriere/f24.webp`.
+- „Ausbessern“ heißt im Spiel überall „reparieren“ (der interne Ereignisname `ausbessern` bleibt, alte Stände brauchen ihn).
+
 ## 22.12.2026 · kz-56
 - Köln und Nowgorod sind Flusshäfen: nur Schnigge, Ewer und Kaperjolle kommen hin (`FLUSS` in `logic.js`, weitere Städte dort eintragen). Gilt für Kurs, Konvoi, Route, Werft, Umbau und die Händler. Die Häuser halten dafür leichte Verbände aus Ewern und Schniggen.
 - Kölner Glocke fährt jetzt auf einem leichten Schiff.

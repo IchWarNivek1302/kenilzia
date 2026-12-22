@@ -23,7 +23,7 @@ const NREGEL=[
  ["exp",/Expedition|Niederlassung|Logbuch|Übersee|Landfall|Fernreise|Neuland/],
  ["not",/gesunken|sinkt(?! um)|^Achtung|hält ihre Route|^Route (der|angehalten)|fehlen Leute|streift einen Eisberg|über Bord\.$|wütet die Pest|Quarantäne|hat ihr Ziel verloren|gibt die Jagd|verraten\. /],
  ["rang",/Bürgermeister|Eldermann|Skandal|[Ww]ahl |abgewählt|Rangsold/],
- ["werft",/vom Stapel|ausgebessert|umgebaut|Meisterwerk|gibt die .+ zurück|hat die Pläne|Waffenschmiede|auf Stufe \d+ ausgebaut|der Güte|Veredel/],
+ ["werft",/vom Stapel|repariert|umgebaut|Meisterwerk|gibt die .+ zurück|hat die Pläne|Waffenschmiede|auf Stufe \d+ ausgebaut|der Güte|Veredel/],
  ["stock",/stocken|Lager ist voll|^Kontor in .+ voll/],
  ["bau",/ist fertig|feiert deine Stiftung|ist eröffnet|Die ersten Mieter|^Sturmflut/],
  ["preis",/kaum noch|Höchstpreise|quellen die|großes Fest|^Feuer in|(beginnt|hat begonnen).*Händler/],

@@ -27,7 +27,7 @@ const SITES=[
 // Bauwerke: Kennung, Name, Taler, Holz, Ziegel, Tage, ab Stufe, Wirkung
 const BAUTEN=[
  ["markt","Marktplatz",8000,20,10,20,0,"Händler kommen, der Zuzug steigt."],["schenke","Schenke",12000,20,20,25,0,"Matrosen, Kapitäne und Gerüchte."],["kirche","Kirche",25000,30,50,50,0,"Hält die Leute am Ort: Zuzug +15 %."],
- ["rathaus","Rathaus",40000,40,70,60,1,"Erst mit Rathaus darfst du Steuern erheben. Dazu Aushänge, Türme und Feste."],["werft","Werft",35000,80,20,50,1,"Schiffe ausbessern und bauen."],["zunft","Zunfthaus",25000,30,40,40,1,"Du wählst eine vierte Ware, die hier hergestellt wird."],
+ ["rathaus","Rathaus",40000,40,70,60,1,"Erst mit Rathaus darfst du Steuern erheben. Dazu Aushänge, Türme und Feste."],["werft","Werft",35000,80,20,50,1,"Schiffe reparieren und bauen."],["zunft","Zunfthaus",25000,30,40,40,1,"Du wählst eine vierte Ware, die hier hergestellt wird."],
  ["bad","Badehaus",20000,25,40,35,2,"Klatsch und Ratsherren in Plauderlaune."],["pfand","Pfandhaus",20000,20,40,35,2,"Kredite geben und nehmen."],["schmiede","Waffenschmiede",25000,30,40,40,2,"Waffen für deine Schiffe."],
  ["schule","Schule",60000,40,80,70,3,"Zuzug +40 %, denn Eltern schicken ihre Kinder gern hierher."],["dom","Dom",150000,80,160,150,4,"Das Wahrzeichen. Steuern +15 %, und jeder kennt deine Stadt."]];
 const bauOf=id=>BAUTEN.find(b=>b[0]===id);
