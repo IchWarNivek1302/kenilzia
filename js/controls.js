@@ -1,13 +1,15 @@
 // Tippen, lange drücken, Ziehen, Zoomen
 /* Steuerung auf der Karte */
 const HOLD=480;let hold=null,moved=0,lastTap=[0,0,0],mouse=false;const pts=new Map;
-const open=(v,t)=>{if(v>=0&&t&&t!=="markt"&&cityOn!==v){enterTown(v);toast(`Du bist in ${T[v][0]}. Tippe auf das Gebäude, das du brauchst.`);return}mark=null;const was=sheet;sheet=true;tip(-1);
+const open=(v,t)=>{if(v>=0&&t&&t!=="markt"&&cityOn!==v){enterTown(v);toast(`Du bist in ${T[v][0]}. Tippe auf das Gebäude, das du brauchst.`);return}mark=null;const was=sheet;sheet=true;subReset();tip(-1);
  if(v>=0){mode="town";view=v;tab=t||"markt"}else{mode="ship";view=-1;tab=t||"ladung"}carUI(v<0?"schiffblatt":cityOn===v?"gebaeude":"stadtblatt");
  draw(true);if(!was||v>=0)$("body").scrollTop=0;if(v>=0)near({x:T[v][1],y:T[v][2]-20});else limit()};
 const book=t=>{sfx("page",.6);mode="book";view=-1;tab=t||"lage";carUI("buch");carUI("buch."+tab);mark=null;sheet=true;tip(-1);draw(true);$("body").scrollTop=0;limit()};
 const shut=()=>{sheet=false;view=-1;draw(true);limit()};
 // Segeln auf Befehl, auch aus einer Route heraus (die Route wartet dann); schnell = Zeitraffer
 // Nur zum Lesen: ein Knopf zum Schließen
+// Fenster schließen erst mit etwas Abstand: 19 px sind etwa 5 mm
+const NEBEN=19,nearSheet=e=>{const r=$("sheet").getBoundingClientRect();return e.clientX>r.left-NEBEN&&e.clientX<r.right+NEBEN&&e.clientY>r.top-NEBEN&&e.clientY<r.bottom+NEBEN};
 function infoBox(html){const g=$("ask");g.innerHTML=`<p>${html}</p><div class="row"><button class="go" id="askok">Verstanden</button></div>`;g.showModal();$("askok").onclick=()=>g.close();$("askok").focus()}
 function askBox(html,yes,no="Nein",ok="Ja"){const g=$("ask");g.innerHTML=`<p>${html}</p><div class="row"><button id="askno">${no}</button><button class="go" id="askok">${ok}</button></div>`;g.showModal();$("askno").onclick=()=>g.close();$("askok").onclick=()=>{g.close();yes()};$("askok").focus()}
 function sailTo(d,fast){const s=ship();if(s.lead){cur=S.ships.indexOf(convLead(s));if(ship()===s)return;return sailTo(d,fast)}const bl=s.at>=0&&!(d.t>=0&&d.t===s.at)&&blocker(s);if(bl&&bl!==s){askBox(`Der Konvoi kann mit der <b>${bl.name}</b> nicht auslaufen: ${stuck(s)}<br><br>Soll die ${bl.name} aus dem Konvoi ausgegliedert werden? Sie bleibt dann im Hafen.`,()=>cmd("ausgliedern",[bl.id],()=>{save();sailTo(d,fast);draw(true)}),"Nein, warten","Ausgliedern und los");return}if(s.at>=0&&stuck(s)&&!(d.t>=0&&d.t===s.at)){toast(stuck(s));sfx("ground",.4);return}if(s.work&&!(d.t>=0&&d.t===s.at)){toast(`Die ${s.name} liegt in der Werft (${workName(s)}) bis zum ${dstr(s.work.end)}.`);return}if(d.t>=0&&d.t===s.at){open(d.t,"markt");return}cmd("segeln",[s.id,d],r=>{if(r!=="ok"&&r!=="route")return toast(r);const off=r==="route"?" Die Route wartet, bis du sie wieder aufnimmst.":"";
@@ -64,7 +66,7 @@ cv.onpointerup=e=>{drop();$("foe").hidden=true;if(!pts.delete(e.pointerId)||move
  // Der sichtbare Zielpunkt liegt vor Schiffen und der überlappenden Stadtgrafik.
  const d0=dotAt(X,Y);if(!mouse){const dest=townTarget(X,Y);if(dest>=0)return touchPort(dest,d0>=0);clearTownTap()}if(d0>=0)return sailTo({t:d0},false);
  const fh=famHits.find(h=>Math.hypot(h[0]-X,h[1]-Y)<12);if(fh){famShipBox(X,Y,fh[2]);return}
- const ph=portHits.find(h=>Math.hypot(h[0]-X,h[1]-Y)<12);if(ph&&ph[2]>=0){cur=ph[2];open(-1);return}
+ const ph=portHits.find(h=>Math.hypot(h[0]-X,h[1]-Y)<15);if(ph&&ph[2]>=0){cur=ph[2];open(-1);return}
  const lb=labHits.find(([a,b,w])=>X>=a&&X<=a+w&&Y>=b&&Y<=b+20);
  const t=lb?lb[3]:townHit(X,Y),P=spots(),i=P.findIndex((p,k)=>S.ships[k].at<0&&Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z));
  if(!lb&&i>=0){cur=i;carUI("sichtkreis");open(-1);return}
@@ -73,10 +75,12 @@ cv.onpointerup=e=>{drop();$("foe").hidden=true;if(!pts.delete(e.pointerId)||move
  const fv=famShips().find(v=>{if(v.at>=0||v.away||v.lead!=null)return false;const p=pos(v);return Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z)});if(fv&&t<0){famShipBox(X,Y,fv);return}
  if(t<0&&mapSign(x,y))return;
  if(t>=0){const own=S.ships.findIndex(v=>v.at===t);if(own>=0&&ship().at!==t)cur=own;if(sheet)shut();enterTown(t);return}
+ // Offenes Blatt: ein Klick daneben schließt es nur, ganz knapp daneben passiert nichts
+ if(sheet){if(!nearSheet(e))shut();return}
  if(dbl){mark=null;zoom(1.7,X,Y);draw(true);return}
  const sp=seaAt(X,Y);
  if(sp){if(moving(ship()))carUI("umlenken");return sailTo({p:sp},false)}
- if(sheet)shut();else toast("Dort ist Land. Wähle einen Hafenpunkt oder das Meer.")};
+ toast("Dort ist Land. Wähle einen Hafenpunkt oder das Meer.")};
 cv.addEventListener("wheel",e=>{e.preventDefault();tip(-1);zoom(Math.exp(clamp(-e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?300:1)*.002,-.7,.7)),e.offsetX,e.offsetY)},{passive:false});
 $("zi").onclick=()=>zoom(1.35);$("zo").onclick=()=>zoom(1/1.35);
 let placed=false;

@@ -59,7 +59,6 @@ h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;font-size:21px;mar
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center}.kv button{min-height:36px;padding:0 10px}.kv .bar{grid-column:2/3;width:70px}.kv small{display:block}
 .biz,.job{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;border-top:1px solid var(--line);padding:7px 0}.biz button,.job button{min-height:36px}
 .job{grid-template-columns:minmax(0,1fr) auto}.job>div{grid-row:span 3}
-.mgr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) 64px 60px;gap:4px 6px;align-items:center;margin:8px 0;font-size:14px}.mgr select{min-height:36px;font-size:15px;padding:2px 4px}
 input{font:inherit;font-size:16px;min-height:36px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:2px 6px}input:disabled{opacity:.4}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px 12px;margin:6px 0}.stats b{font-size:18px;font-variant-numeric:tabular-nums}
 .spark{width:100%;height:60px;display:block;margin:4px 0;background:light-dark(#f3f7f6,#0f3640);border-radius:8px}
@@ -259,7 +258,7 @@ img.mini{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-alig
 .yswitch{display:flex;align-items:center;gap:8px;margin:6px 0 10px;background:var(--pane);border-radius:10px;padding:4px}.yswitch span{flex:1;text-align:center}.yswitch small{display:block}.yswitch button{min-width:44px}
 .wsc{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;margin:5px 0 3px;font-size:12px}.wsc>span:first-child,.wsc>span:nth-child(3n+1){opacity:.8}.wbar{height:7px;border-radius:4px;background:light-dark(#0001,#fff2);overflow:hidden}.wbar i{display:block;height:100%;background:#2f8a4b;border-radius:4px}.wbar.heavy i{background:#b8452f}.wsc b{font-size:12px;text-align:right;min-width:52px}
 button.danger{display:inline-flex;justify-content:center;background:#8a2a1c;color:#fff;margin:0}button.danger:disabled{opacity:.45}
-#body .top{position:sticky;top:-10px;z-index:4;background:var(--bg);padding:6px 0;margin-top:-6px}
+#body .top{padding:6px 0;margin-top:-6px}
 @media(min-width:800px){#sheet{width:480px}#sheet:has(.mgrid){width:min(560px,62vw)}.mgrid{grid-template-columns:repeat(3,1fr)}}
 .parr{flex:none;margin-left:auto}
 
@@ -446,7 +445,7 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 .mh .wt{margin-left:0}
 .mc.want button:disabled{background:#4b2226;color:#e3c9c7;opacity:1}
 
-.stop select,.stop input,.mgr label input{width:100%;min-height:36px}.stop label{display:block}.mgr label small{display:block}button[data-sh]{min-height:36px;padding:4px 8px}
+.stop select,.stop input{width:100%;min-height:36px}.stop label{display:block}button[data-sh]{min-height:36px;padding:4px 8px}
 
 #purse #netWeek{display:block;color:#ffdf92;font-size:12px}details[data-dt^=ledger] summary{min-height:36px;padding:8px 0;cursor:pointer}
 
@@ -459,18 +458,16 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 #fleet button:has(.cf){padding-right:23px}
 .partners{flex-wrap:wrap;gap:4px}.partners button{padding:4px 7px;min-height:36px}
 .urg{min-height:32px;line-height:24px}.urg.stable{color:var(--soft);background:var(--pane);font-size:13px;font-weight:500}
-.stop select{line-height:normal;padding:4px}.mgr span{overflow-wrap:anywhere}
+.stop select{line-height:normal;padding:4px}
 @media(max-width:420px){#purse{padding:3px 6px}#purse b{font-size:16px}#purse #day,#purse #netWeek{font-size:11px}}
 
 
 #body .top.transfers{flex-wrap:wrap}.transfers .q{margin-left:auto}.transfers button{min-width:40px}
 .halfStar{background:linear-gradient(90deg,#f0b429 50%,#8886 50%);background-clip:text;color:transparent}
-@media(max-width:420px){.mgr{grid-template-columns:1fr 91px 56px 58px;gap:6px 3px}.mgr select{padding:1px;font-size:13px}.mgr .ic{width:15px;margin-right:2px}.mgr input{padding:2px}.mgr label{font-size:13px}}
-.stop select,.mgr select,.fixbox select,.mgr input,.stop input{height:40px;line-height:normal;font-family:system-ui,sans-serif}
+.stop select,.fixbox select,.stop input{height:40px;line-height:normal;font-family:system-ui,sans-serif}
 .choiceBox{position:relative;display:flex;align-items:center;min-height:40px;padding:4px 15px 4px 5px;background:var(--pane);border-radius:8px;font-size:14px;overflow-wrap:anywhere}
 .choiceBox::after{content:"▾";position:absolute;right:4px;pointer-events:none}
 .choiceBox:focus-within{outline:2px solid #e8ab21}.choiceBox select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.mgr .choiceBox{font-size:13px}
 
 /* Die Aufgaben bleiben in der linken Spalte, auch bei vergrößerter Übersicht. */
 #quests{position:absolute;left:8px;top:64px;z-index:2;width:min(254px,53vw);overflow:auto;overscroll-behavior:contain;border:1px solid #deb46599;border-radius:10px;background:#082f39ed;color:#fff8e6;box-shadow:0 3px 9px #001c2855;scrollbar-width:thin}
@@ -573,7 +570,7 @@ dialog::backdrop{background:#160e09a8}
 #fleet button[aria-pressed=true],#speed button[aria-pressed=true]{background:var(--wood);color:#271708}
 #fleet button[aria-pressed=true] small{color:#39210b}
 #sheet #tabs button[aria-pressed=true]{background:var(--action);color:var(--letter);border-bottom-color:#b08137}
-#body .top,.cart{background-color:var(--bg);background-image:var(--paper)}
+.cart{background-color:var(--bg);background-image:var(--paper)}
 :is(dialog,#body,#acts) :where(button,select):not(.go,.danger,.grade,[aria-pressed=true],[class*=carface]){
  border-radius:4px;background:var(--pane) linear-gradient(#fff2,transparent 58%,#48250018);
  color:var(--ink);box-shadow:inset 0 0 0 1px var(--line),inset 0 0 0 2px #ffe4ab45,0 1px 2px #34140036
@@ -658,15 +655,15 @@ dialog::backdrop{background:#160e09a8}
 
 /* Willkommensrolle, Karriere und Nachrichten */
 :is(#dlg,#ask,#fin,#enc){
- background:none;border:0 solid transparent;box-shadow:none;border-radius:0;
+ background:none;border:solid transparent;border-width:44px 25px 48px;box-shadow:none;border-radius:0;
  border-image:var(--rolle) 38% 21% 21% fill / 91px 49px 51px;
- padding:44px 25px 48px;max-width:min(420px,98vw);scrollbar-width:thin;
+ padding:0;max-width:min(420px,98vw);scrollbar-width:thin;scrollbar-color:#8a5a2a #0000;
  filter:drop-shadow(0 5px 5px #140b0780)
 }
 dialog::backdrop{background:#160f09a6}
 #dlg{
  width:min(402px,98vw);border-image-width:116px 62px 65px;
- padding:53px 0 62px;padding-inline:clamp(25px,8vw,35px);text-align:center
+ border-width:53px clamp(25px,8vw,35px) 62px;text-align:center
 }
 #dlg #dlgh{
  font:600 clamp(35px,10.5vw,46px)/.98 'Grenze Gotisch',Georgia,serif;
@@ -686,11 +683,11 @@ dialog::backdrop{background:#160f09a6}
 #dlg #yescar::after{content:"";position:absolute;right:4px;top:50%;transform:translateY(-46%);
  width:41px;height:44px;background:url(img/ui/seal.webp) center/contain no-repeat;filter:drop-shadow(0 2px 1px #46120780)}
 #fin>h2,#ask>h2{padding-inline:20px;text-align:center}
-#fin:has(.carbrief){border-image:var(--seite) 29% fill / 44px;padding:31px;color-scheme:light;--ink:#321e0c;--soft:#593515;color:var(--ink)}
+#fin:has(.carbrief){border-image:var(--seite) 29% fill / 44px;border-width:31px;color-scheme:light;--ink:#321e0c;--soft:#593515;color:var(--ink)}
 #enc,#ask:has(.hullAlert){
  --knopf:url(img/ui/redkey.webp);--letter:#fff7de;
  border-image:var(--schwarz) 22% 16% fill / 51px 39px;
- padding:47px 31px;max-width:min(460px,99vw)
+ border-width:47px 31px;max-width:min(460px,99vw)
 }
 #ask:has(.hullAlert),#enc:has([data-en=sink]){background:none;border-image:var(--warnrolle) 32% 28% fill / 65px 54px}
 #enc>h2{text-align:center;font-size:32px}
@@ -709,7 +706,7 @@ dialog::backdrop{background:#160f09a6}
  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
  border-image:var(--rahmen);filter:drop-shadow(0 3px 4px #16080088) var(--ton)
 }
-#sheet:has(#tabs :is([data-tab=markt],[data-tab=kontor],[data-tab=pfand],[data-tab=lage],[data-tab=besitz],[data-tab=chronik],[data-tab=opt],[data-tab=guide])[aria-pressed=true]){
+#sheet:has(#tabs :is([data-tab=markt],[data-tab=kontor],[data-tab=pfand],[data-tab=lage],[data-tab=besitz],[data-tab=chronik],[data-tab=karriere],[data-tab=atlas],[data-tab=opt],[data-tab=guide])[aria-pressed=true]){
  --rahmen:var(--buch) 48% 22% 45% 22% fill / 168px 48px 149px 48px stretch round;
  --abstand:12px 17px 29px 42px;--ton:var(--dunkel);
  --knopf:url(img/ui/greenkey.webp);--action:var(--forest);--letter:#fff7de
@@ -723,7 +720,7 @@ dialog::backdrop{background:#160f09a6}
  --abstand:34px 20px 36px;--ton:var(--dunkel);
  --paper:linear-gradient(var(--veil),var(--veil)),url(img/ui/tavern.webp)
 }
-#sheet:has(#tabs :is([data-tab=atlas],[data-tab=route])[aria-pressed=true]){
+#sheet:has(#tabs [data-tab=route][aria-pressed=true]){
  --rahmen:var(--karte) 29% 27% fill / 65px 59px;--abstand:24px 16px 27px;--ton:var(--dunkel)
 }
 #sheet #grip{
@@ -822,8 +819,8 @@ dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37
 #body .mc button.go{padding-inline:5px;border-image-width:8px}
 
 /* Die Schrift bleibt innerhalb der ruhigen Mitte, abseits von Bändern und Brandkanten. */
-#ask:not(:has(.hullAlert)){border-image-width:68px 35px 43px;padding:38px 34px 43px}
-#fin{border-image-width:82px 39px 47px;padding:41px 34px 46px}
+#ask:not(:has(.hullAlert)){border-image-width:68px 35px 43px;border-width:38px 34px 43px}
+#fin{border-image-width:82px 39px 47px;border-width:41px 34px 46px}
 #enc .danger .kk small{opacity:1;color:#ffedc8;font-size:13px}
 #enc .vs small{color:#ffebc1;font-size:14px}
 #enc .danger b{color:#ffdc95}
@@ -980,7 +977,7 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 .rin .fa{clip-path:inset(0 calc(94.8% - var(--a)*.893%) 0 5.2%);filter:brightness(1.15) sepia(1) saturate(14) hue-rotate(-28deg) contrast(1.1)}
 .rin .fw{clip-path:inset(0 calc(94.8% - (var(--a) + var(--w))*.893%) 0 calc(5.2% + var(--a)*.893%));filter:brightness(2.3) sepia(1) saturate(4.5) hue-rotate(-8deg)}
 .fass.big{display:block;width:100%}.fass.big .rumpf{width:100%}
-@media (max-width:799px){.mhead .top{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;align-items:center;gap:6px}.mhead .top .rumpf{width:100%}.mhead .top .fass{display:block}.mhead .top .q{display:flex;gap:3px;flex-wrap:nowrap}.mhead .top button{min-width:34px;padding:0 6px}}
+@media (max-width:799px){.mhead .top{display:grid;grid-template-columns:auto minmax(34px,1fr) auto;align-items:center;gap:5px}.mhead .top .rumpf{width:100%}.mhead .top .fass{display:block}.mhead .top .q{display:flex;gap:3px;flex-wrap:nowrap}.mhead .top button{min-width:34px;padding:0 6px}}
 .fassrow{flex-wrap:wrap}
 /* Kopf des Markts: Partner und Laderaum am PC in einer Zeile */
 .lr b{white-space:nowrap}
@@ -1070,3 +1067,59 @@ details[data-dt^="site"]>summary small{margin-left:8px}
 @media(max-width:799px){.sheeton #bellbox{display:none}}
 @media(max-height:500px){#bellbox{top:8px;max-height:calc(100dvh - 16px)}}
 @media (min-width:800px) and (pointer:fine){#bell{zoom:1}#bellbox{right:74px;top:8px;width:360px;font-size:15px}#bellbox .btabs small{font-size:12px}}
+
+/* kz-45: Tempo, Aufgaben und Glocke bleiben immer frei. Am PC steht das Blatt links neben der Spalte, am Handy geht es fast bis oben und die Leiste liegt quer darüber */
+@media(min-width:800px){
+ #sheet{inset:14px 80px 8px auto}#sheet.off{transform:translateX(calc(100% + 90px))}
+ #sheet:has(.mlist){width:min(860px,66vw)}
+}
+@media(max-width:799px){
+ #sheet{top:calc(50px + env(safe-area-inset-top));height:auto;max-height:none}
+ .sheeton #hud>#rcol{flex-direction:row;align-items:center;gap:6px}
+ .sheeton #rcol #speed{flex-direction:row}.sheeton #rcol #zoom{display:none}
+ .sheeton #rcol #car,.sheeton #rcol #bell{margin:0}
+}
+@media(min-width:800px){.intown #tleave{right:auto;left:calc((var(--miniR,238px) + 8px)/.7);bottom:calc(max(86px,var(--dockB,0px))/.7)}}
+/* Schriftrollen: der Rand ist echt, darum läuft nichts mehr über die aufgerollten Enden */
+dialog .fx{position:sticky;top:0;float:right;z-index:3;width:38px;min-height:38px;margin:0 -6px 0 4px;padding:0;font:700 27px/1 Georgia,serif;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;color:var(--ink)}
+/* Aushang: rotes Band am Buch, blättert zum Aushang um */
+#postbtn{position:absolute;z-index:2;width:max-content;white-space:nowrap;display:flex;align-items:center;gap:6px;color:#fff3d6;font:700 15px/1.1 inherit;background:linear-gradient(90deg,#6d1412,#a5241d 30%,#8d1b17);border:1px solid #4a0d0b;box-shadow:0 2px 6px #0007,inset 0 0 0 1px #ffffff1f;text-shadow:0 1px 1px #0008}
+#postbtn[hidden]{display:none}#postbtn b{min-width:22px;height:22px;border-radius:11px;background:#f0b429;color:#2a1405;display:grid;place-items:center;font-size:13px;text-shadow:none}
+@media(min-width:800px){#postbtn{right:calc(100% - 20px);top:118px;min-height:46px;padding:6px 26px 6px 12px;border-radius:8px 0 0 8px;z-index:-2}#postbtn:hover{filter:brightness(1.15)}}
+@media(max-width:799px){#postbtn{left:36px;top:2px;min-height:36px;padding:2px 9px;border-radius:0 0 8px 8px;font-size:14px}#sheet:not(.mitsub):has(#postbtn:not([hidden])) #ttl h2{padding-left:86px}#sheet.mitsub:has(#postbtn:not([hidden])) #grip{padding-top:34px}}
+#postbtn.neu b{animation:pbn 1.6s ease-in-out 4}@keyframes pbn{50%{transform:scale(1.25)}}
+#body.blatt{animation:blatt .32s ease-out;transform-origin:left center}@keyframes blatt{from{transform:perspective(900px) rotateY(-55deg);opacity:.2}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#body.blatt,#postbtn.neu b{animation:none}}
+/* Unterreiter im Kopf (Kontor, Schenke) */
+.subt{display:flex;gap:4px;justify-content:center}#sheet .subt button{flex:1 1 auto;min-width:0;min-height:42px;padding:4px 6px;font-size:16px;background:light-dark(#fff5dc80,#ffffff12);color:var(--ink);border:1px solid var(--line);border-radius:8px 8px 3px 3px}#sheet .subt button[aria-pressed=true]{background:var(--forest,#1f4a34);color:#fff7de;border-color:#d9a94c}
+#sheet.mitsub #grip{padding-bottom:8px}
+/* Kleines i */
+.ibtn{display:inline-grid;place-items:center;width:36px;min-height:36px;padding:0;margin:-6px 0;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;font:italic 700 15px/1 Georgia,serif;color:inherit;vertical-align:middle;position:relative}.ibtn::before{content:"";position:absolute;inset:7px;border:1.6px solid currentColor;border-radius:50%;opacity:.7}.ibtn[aria-expanded=true]::before{background:#f0b42955;opacity:1}
+.itx{margin:4px 0 8px;padding:8px 10px;border-left:3px solid #b8862f;font-size:14px;line-height:1.35}.itx p{margin:4px 0}
+.hinw{display:flex;gap:8px;align-items:center;margin:0 0 8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.3}.hinw button{flex:none}
+.fold{margin:4px 0 8px;border-bottom:1px solid var(--line)}.fold>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;font:600 20px/1.1 "Grenze Gotisch",Georgia,serif}
+.ihead{display:flex;align-items:center;gap:2px;margin:0;font-size:14px;color:var(--soft)}
+/* Kapitänskarten: zu nur Bild, Name und Zeichen */
+.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:6px;margin-bottom:8px;align-items:start}
+details.cap{margin:0;padding:0;border:1px solid var(--line)}details.cap[open]{grid-column:1/-1;padding-bottom:8px}details.cap>summary{list-style:none;cursor:pointer;display:flex;gap:8px;align-items:center;padding:5px 8px;min-height:60px}details.cap>summary::-webkit-details-marker{display:none}details.cap>:not(summary){margin-inline:10px}
+.cap summary .face{float:none;width:50px;height:50px;margin:0;flex:none}.capn{min-width:0;flex:1}.capn b{display:block;line-height:1.1}.skr{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:1px 9px;margin-top:3px;font-size:14px;font-weight:700}.skr>span{display:inline-flex;align-items:center;gap:2px}.skr .nix{opacity:.35}.ski{flex:none;vertical-align:-3px}
+/* Verwalter: je Ware Kaufen und Verkaufen, Zahlen mit Holzknöpfen */
+.lhead{margin-bottom:8px}.lhead{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}.lhead .fb{grid-column:1/-1;grid-row:2}.lhead button{min-height:36px}
+.mwg h4{margin:12px 0 2px;font:600 18px/1.1 "Grenze Gotisch",Georgia,serif}
+.mw{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 6px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--line)}.mw.on{border-left:3px solid #3a7a4a;padding-left:6px}.mwn{display:flex;gap:4px;align-items:center;min-width:0}.mwn b{display:block;line-height:1.15}.mwn small{display:block;opacity:.8;font-size:12px;line-height:1.2}
+#sheet #body .mwt{min-height:38px;padding:4px 9px;font-size:14px}#sheet #body .mwt[aria-pressed=true]{background:#2f6b40;color:#fff7de;border-image:none;border-radius:7px;box-shadow:inset 0 0 0 1px #d9a94c}
+.mwl{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:14px;padding:2px 0 4px 4px}.mwl>span:not(.nu){text-align:right}
+.nu{display:inline-flex;align-items:stretch;gap:2px}.nu input{width:58px;min-height:36px;text-align:center;font-weight:700;padding:2px;border-radius:4px;background:light-dark(#fff8e4,#241509)}#sheet #body .nu button{min-width:36px;min-height:36px;padding:0;border:1px solid #3c2210;border-image:none;border-radius:5px;background:linear-gradient(#9a6a3a,#6b431f);color:#ffe9b8;font:700 20px/1 Georgia,serif;box-shadow:inset 0 1px 0 #ffffff33,0 1px 2px #0005}#sheet #body .nu button:disabled{opacity:.45}
+@media(max-width:520px){#sheet #body .mwt{padding:4px 6px;font-size:13px}}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
+/* Helle Kästen auf dem Pergament */
+#body .urg.stable{background:none;padding-left:0}#sheet .fb.big{background:#3b1f0a2b;box-shadow:inset 0 0 0 1px #3b1f0a40}#body .infn{background:none}
+.mp.up{color:light-dark(#176a34,#8be5ae)}.mp.dn{color:light-dark(#b3200f,#ffa597)}.mp.up,.mp.dn{font-weight:700}
+.wtr{margin:6px 0}.wtr .up{color:light-dark(#17683e,#8be5ae)}.wtr .down{color:light-dark(#a02614,#ffb3a6)}
+/* Aufgaben in der Übersicht aufklappen */
+.questRow{flex-wrap:wrap}.qmehr{order:3;flex:1 0 100%;padding:2px 8px 8px;font-size:13px;line-height:1.3}.qmehr p{margin:4px 0}.qmehr ul{margin:2px 0;padding-left:0;list-style:none}
+#dlgsail .colpick{justify-content:center;margin:6px 0}#dlgsail .colpick button{min-width:46px;min-height:46px;padding:4px}#dlgsail button:not([aria-pressed=true]) small{display:none}
+@media(min-width:800px){#sheet #tabs:has([data-tab=guide]){display:flex}#sheet #tabs:has([data-tab=guide])[hidden]{display:none}#sheet #tabs:has([data-tab=guide]) button{flex:1 1 auto;overflow:visible}}
+@media(max-width:799px){#sheet .subt{gap:3px}#sheet .subt button{font-size:13px;padding:3px 2px;white-space:nowrap}}
+@media(max-width:799px){#postbtn i{display:none}}#postbtn i{font-style:normal}
+#sheet .inf,#sheet .yswitch,#sheet .fixbox{background:none;border:1px solid var(--line)}

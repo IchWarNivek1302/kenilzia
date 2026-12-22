@@ -290,12 +290,12 @@ upgrade(JSON.parse(JSON.stringify(S)));assert.deepEqual(carProg("L09").map(row=>
 carUI("stadtraus");assert(carStep().includes("L09"));assert(S.car.done.L09>0);ok("Teilziele der Stadtmission bleiben beim Laden erhalten");
 CARAUTO=true;freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&&c.intro,"Karriere startet klein, ohne Kontor, mit Vorgeschichte");
  assert.deepEqual(c.offer,["L01","L02","L05"],"drei Pflichtaufgaben werden angeboten");assert.equal(carMain().length,0,"angenommen wird erst auf Antippen");
- assert(carSide().includes("L03")&&carSide().includes("L12"),"Vertiefungen von Kapitel 1 laufen nebenbei");
+ assert(carSide().includes("L11g")&&carSide().includes("L12"),"Vertiefungen von Kapitel 1 laufen nebenbei");
  carAcceptAll();assert.deepEqual(carMain(),["L01","L02","L05"]);assert.equal(c.offer.length,0);
  carUI("ziehen");assert.deepEqual(carStep(),["L01"]);assert(c.done.L01&&S.gold===2020&&c.news.length===1,"L01 fertig, Lohn gezahlt, Meldung für das !");
  assert.deepEqual(c.offer,["L06"],"die nächste Pflichtaufgabe wird nur angeboten");assert.deepEqual(carMain(),["L02","L05"]);
  carUI("weltkarte");assert(carStep().includes("L04")&&carMain().length===2&&c.offer.length===1,"Vertiefung zählt nebenbei, ohne Platz");
- const s=S.ships[0];trade(s,3,5);carGo("L13");assert.deepEqual(carMain(),["L13"]);assert.deepEqual(c.offer,["L15","L17"]);carAcceptAll();
+ const s=S.ships[0];trade(s,3,5);carGo("L13");assert.deepEqual(carMain(),["L13"]);assert.deepEqual(c.offer,["L13b","L17"]);carAcceptAll();c.c.aushang=0;
  assert.equal(carStep().length,0,"Kauf vor Aufgabenbeginn zählt nicht");trade(s,3,10);assert(carStep().includes("L13"),"zehn Salz in der Karrierestadt erfüllen L13");
  assert(!carShelve("L01")&&!carShelve("L05"),"Fertiges und Feste lassen sich nicht ablegen");
  const a=carMain()[0];assert(carShelve(a)&&c.shelf.includes(a)&&!c.act[a]&&carMain().length+c.offer.length===3,"Später legt in die Mappe, der Platz wird neu angeboten");
@@ -426,7 +426,7 @@ ok("Messen und Sundzoll")
 // Informanten
 {fresh();S.car=null;assert(S.been.includes(HOME),"Heimat gilt als besucht");assert(hireInf(9)!=="ok"&&!S.inf.length,"nie dort gewesen");
  const s=S.ships[0];s.at=-1;s.from=HOME;s.to=13;s.w=null;s.dist=0;let n=0;while(!move(s,.2)&&n++<5000);assert(S.been.includes(13),"Rostock besucht");
- assert(hireInf(13)==="ok"&&S.inf.includes(13),"Informant angeheuert");S.stock[13][3]=777;S.t=Math.floor(S.t)+1;tick();assert(S.known[13].s[3]>0&&S.known[13].d===Math.floor(S.t)-0||S.known[13].d>=Math.floor(S.t)-1,"meldet täglich");assert(S.led.inf===5,"kostet 5 die Woche");
+ assert(hireInf(HOME)!=="ok"&&infoLive(HOME),"in der Heimat unnötig");s.at=-1;assert(hireInf(13)!=="ok","nur mit Schiff im Hafen");s.at=13;assert(hireInf(13)==="ok"&&S.inf.includes(13),"Informant angeheuert");S.stock[13][3]=777;S.t=Math.floor(S.t)+1;tick();assert(S.known[13].s[3]>0&&S.known[13].d===Math.floor(S.t)-0||S.known[13].d>=Math.floor(S.t)-1,"meldet täglich");assert(S.led.inf===5,"kostet 5 die Woche");
  assert(hireInf(13)==="fire"&&!S.inf.length,"entlassen");{const o=JSON.parse(JSON.stringify(S));delete o.inf;delete o.been;S=o;defaults();assert(Array.isArray(S.inf)&&S.been.includes(HOME),"alter Spielstand")}}
 ok("Informanten")
 // Werftpause auf Routen und Runden über viele Städte
@@ -591,23 +591,22 @@ run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 new Function("assert",src+`
  fresh();assert.deepStrictEqual(carTracked(),[]);
  S.car=carNew();
- for(const id of ["L01","L02","L03","L13"])carBegin(id);
- assert.deepStrictEqual(carTracked(),["L01","L02","L03"]);
- delete S.car.tracked;
- assert.deepStrictEqual(carTracked(),["L01","L02","L03"]);
- assert(carPin("L01"));assert.deepStrictEqual(carTracked(),["L13","L02","L03"]);
+ const zeigt=(...x)=>assert.deepStrictEqual(carTracked(),x);
+ for(const id of ["L04","L01","L02","L05","L06","L13"])carBegin(id);
+ zeigt("L01","L02","L05","L06","L13");
+ delete S.car.tracked;zeigt("L01","L02","L05","L06","L13");
+ assert(carPin("L01"));zeigt("L04","L02","L05","L06","L13");
  assert(S.car.act.L01);
  S.car=JSON.parse(JSON.stringify(S.car));
- carBegin("L07");assert.deepStrictEqual(carTracked(),["L13","L02","L03"]);
+ carBegin("L09");zeigt("L04","L02","L05","L06","L13");
  carUI("zoomrein");assert.match(carNext("L02")[0],/oben rechts auf −/);
  ev("kauf",10,3,4);assert.deepStrictEqual(carNext("L13").slice(1),[4,10]);
- carFinish("L02");assert.deepStrictEqual(carTracked(),["L13","L07","L03"]);
- assert(carPin("L01"));assert.deepStrictEqual(carTracked(),["L13","L07","L01"]);
- assert(carPin("L01"));assert.deepStrictEqual(carTracked(),["L13","L07","L03"]);
+ carFinish("L02");zeigt("L04","L09","L05","L06","L13");
+ assert(carPin("L01"));zeigt("L04","L09","L05","L06","L01");
+ assert(carPin("L01"));zeigt("L04","L09","L05","L06","L13");
  for(let i=Object.keys(S.car.act).length;i>0&&carTracked().length;i--)carPin(carTracked()[0]);
- assert.deepStrictEqual(carTracked(),[]);
- carBegin("L09");assert.deepStrictEqual(carTracked(),["L09"]);
- carPin("L03");assert.deepStrictEqual(carTracked(),["L09","L03"]);
+ zeigt();carBegin("L07");zeigt("L07");
+ carPin("L04");zeigt("L07","L04");
 `)(assert);
 ok("Älteste Aufgaben rücken nach, ausgeblendete bleiben aktiv und verborgen");
 {
@@ -1394,3 +1393,18 @@ new Function("assert",src+`
  assert(forgeWhy(HOME,1,-5));
 `)(assert);
 ok("Kenner-Start, Aufgaben nach Rangaufstieg, Piraten nach dem Überspringen");
+new Function("assert",src+`
+// Neue Aufgaben und alte Stände (kz-45)
+{CARAUTO=false;freshCareer();const c=S.car;assert(!CARM.L14&&!CARM.L15&&!CARM.L03);
+ c.act.L15={b:{},t:0};c.offer=["L14"];c.shelf=["L03"];c.post.L14={t:HOME,p:"markt",d:0};c.tracked=["L15",null,null];S=JSON.parse(JSON.stringify(S));defaults();
+ assert(!S.car.act.L15&&!S.car.offer.length&&!S.car.shelf.length&&!S.car.post.L14&&!S.car.tracked[0],"gestrichene Aufgaben verschwinden aus alten Ständen");
+ S.car.kap[2]=5;defaults();assert(S.car.done.L13b<0&&!S.car.done.L11g,"neue Übung nur, solange das Kapitel läuft");
+ freshCareer();ev("ankunft",13);carBegin("L06");assert(carStep().includes("L06"),"schon in Rostock gewesen zählt");
+ freshCareer();carGo("L13b");const id=Object.keys(S.car.post).find(x=>S.car.post[x].t===HOME);assert(id&&!S.car.done.L13b,"ein Aushang hängt da");assert(carPick(id,HOME));assert(carStep().includes("L13b"),"Aushang abgeholt");
+ freshCareer();carGo("L31");carAcceptAll();assert(!S.car.offer.includes("L32")&&!S.car.act.L32,"Kapitän erst mit zweitem Schiff");S.ships.push(newShip(0,HOME));S.car.act={};S.car.offer=[];carFill();assert(S.car.offer.includes("L32"));
+ // Verwalter: Kaufen und Verkaufen einzeln schalten
+ fresh();S.car=null;const k=S.kon[HOME],art=(b,s)=>runCmd("verwalterArt",[HOME,3,b,s]);art(1,0);assert(k.mgr[3][0]===2&&k.mgr[3][1]>0);k.mgr[3][1]=99;k.mgr[3][2]=33;art(1,1);assert(k.mgr[3][0]===3&&k.mgr[3][1]===99&&k.mgr[3][2]===33&&k.mgr[3][3]>0);k.mgr[3][3]=77;k.mgr[3][4]=5;
+ art(0,1);assert.deepEqual(k.mgr[3].slice(0,3),[1,77,5]);art(1,1);assert.deepEqual(k.mgr[3].slice(0,5),[3,99,33,77,5]);art(0,0);assert.equal(k.mgr[3][0],0);art(1,0);assert.deepEqual(k.mgr[3].slice(0,3),[2,99,33]);
+ k.mgr[3]=[3,0,50,1,2];k.hold[3]=20;k.paid[3]=100;work(k);assert.equal(k.hold[3],2,"zu teuer zum Kaufen: verkauft trotzdem")}
+`)(assert);
+ok("Aushang, zweites Schiff, Verwalter kauft und verkauft")

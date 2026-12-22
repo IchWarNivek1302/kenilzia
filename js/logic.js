@@ -198,14 +198,16 @@ function quote(x,g,n){const t=x.at,st0=S.stock[t][g];let k=0,tot=0;
  S.stock[t][g]=st0;return[k,tot]}
 const see=t=>{const u=urgent(t);S.known[t]={d:Math.floor(S.t),p:G.map((_,g)=>sellP(t,g)),b:G.map((_,g)=>buyP(t,g)),s:S.stock[t].map(Math.round),u:u?.g??-1,ud:u?.d??0}};
 // Wissen über fremde Städte: live nur mit Informant, Kontor oder eigenem Schiff im Hafen. Sonst gilt der letzte Stand, nach KNOWDAYS Tagen ist er vergessen.
-const KNOWDAYS=60,infoLive=t=>S.inf.includes(t)||!!S.kon[t]||S.ships.some(s=>s.at===t&&!s.away),
+const KNOWDAYS=60,infoLive=t=>t===HOME||S.inf.includes(t)||!!S.kon[t]||S.ships.some(s=>s.at===t&&!s.away),
  knownOk=t=>!!S.known[t]&&(infoLive(t)||S.t-S.known[t].d<=KNOWDAYS),
  knownUrg=t=>infoLive(t)?urgent(t):knownOk(t)&&S.known[t].u>=0?{g:S.known[t].u,d:S.known[t].ud||1}:null;
 // Informanten: in Städten, in denen du schon warst, melden sie jeden Tag Preise und Lager. INFPAY Taler die Woche
 // Lohn je Informant und Woche nach Vermögen (Stufen INFSTEP: [ab Vermögen, Taler])
 const INFSTEP=[[0,5],[1e5,10],[2e5,20],[4e5,30],[1e6,50],[5e6,80],[2e7,100],[6e7,200]];
 const INFPAY=5,infPay=()=>{const w=worth();let p=INFPAY;for(const[a,v]of INFSTEP)if(w>=a)p=v;return p},beenAt=t=>{if(!S.been.includes(t))S.been.push(t)};
-function hireInf(t){if(S.inf.includes(t)){S.inf=S.inf.filter(x=>x!==t);return"fire"}if(!S.been.includes(t))return`In ${T[t][0]} warst du noch nie. Fahr einmal hin, dann findet sich dort jemand.`;S.inf.push(t);see(t);ev("informant",t);return"ok"}
+// Warum hier kein Informant möglich ist: Heimat und Kontor melden selbst, sonst muss ein Schiff im Hafen liegen
+const infWhy=t=>t===HOME?`${T[t][0]} ist deine Heimat, hier hörst du alles auch so.`:S.kon[t]?"Dein Kontor meldet hier schon alles.":!S.ships.some(s=>s.at===t&&!s.away)?`Anheuern geht nur mit einem Schiff im Hafen von ${T[t][0]}.`:"";
+function hireInf(t){if(S.inf.includes(t)){S.inf=S.inf.filter(x=>x!==t);return"fire"}if(!S.been.includes(t))return`In ${T[t][0]} warst du noch nie. Fahr einmal hin, dann findet sich dort jemand.`;const w=infWhy(t);if(w)return w;S.inf.push(t);see(t);ev("informant",t);return"ok"}
 // Versorgung einer Stadt mit den Waren, die sie braucht (0 bis 1)
 // Wichtigkeit der Waren für die Leute (Gewicht in der Versorgung): Grundbedarf zählt am meisten, dann Alltagsware, dann Feines, Rohstoffe wenig.
 // Getreide, Fisch, Bier und Holz braucht jede Stadt (GRUND), dazu ihre eigenen Bedarfswaren T[t][4].
@@ -476,7 +478,7 @@ function work(k){const t=k.at,staffed=townLabor(t).rate;
   const arc=S.arcs?.[t];if(arc?.i===2&&CITY_ARCS[t][6]===g)arc.n+=out;
   ev("produziert",t,g,out)});
 if(k===editingOffice)return;
- MGR=true;try{k.mgr.forEach(([m,p,n,p2,n2],g)=>{if(m===3){if(k.hold[g]<n)trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300);else if(k.hold[g]>(n2??0))trade(k,g,-Math.min(30,Math.floor(k.hold[g]-(n2??0))),x=>x>=(p2??1e9));return}if(m===1&&k.hold[g]>n)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n)),x=>x>=p);if(m===2&&k.hold[g]<n)trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300)})}finally{MGR=false}
+ MGR=true;try{k.mgr.forEach(([m,p,n,p2,n2],g)=>{if(m===3){if(k.hold[g]<n&&trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300)[0])return;if(k.hold[g]>(n2??0))trade(k,g,-Math.min(30,Math.floor(k.hold[g]-(n2??0))),x=>x>=(p2??1e9));return}if(m===1&&k.hold[g]>n)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n)),x=>x>=p);if(m===2&&k.hold[g]<n)trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300)})}finally{MGR=false}
  const full=k.mgr.some(([mode,price,goal],g)=>(mode===2||mode===3)&&k.hold[g]<goal&&!fits(k,g))||load(k)>=k.cap;
  if(full&&!k.fullNotice)finMsg(`Kontor in ${T[t][0]} voll. Verkaufe Ware, lade um oder erweitere das Lager.`);
  k.fullNotice=full
@@ -1392,7 +1394,7 @@ function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:neare
  T.forEach((_,t)=>{if(!FAMX){G.forEach((_,g)=>{const s=S.stock[t][g];S.stock[t][g]=Math.max(0,s+(natural(t,g)-s)*.08+(R()-.5)*.02*baseT(t,g))});
   for(const e of S.ev)if(e.t===t){const ratio=S.stock[t][e.g]/baseT(t,e.g);e.signal=e.k<1?ratio<(e.signal?.55:.5):ratio>(e.signal?1.22:1.3)}}
   settleHomes(t);if(S.arcs?.[t]?.guild)guildDay(t);const k=S.kon[t];if(!FAMX){if(!isOwn(t))S.pop[t]=clamp(S.pop[t]*(1+.0015*Math.max(has(t,3)?-.08:-1,supply(t)-.55)+(k?sum(k.biz)*.00008:0)+(has(t,0)?.0004:0)),1500,25000);S.sail[t]=Math.min(30,S.sail[t]+(has(t,1)?.9:.4))}else if(k&&!isOwn(t))S.pop[t]=Math.min(25000,S.pop[t]*(1+sum(k.biz)*.00008));fame(t,S.rep[t]>0?-.004:0)});
- for(const k of kontors()){work(k);see(k.at)}for(const t of S.inf)see(t);
+ for(const k of kontors()){work(k);see(k.at)}if(!S.kon[HOME])see(HOME);if(S.inf.some(t=>t===HOME||S.kon[t]))S.inf=S.inf.filter(t=>t!==HOME&&!S.kon[t]);for(const t of S.inf)see(t);
  if(!FAMX&&(day%30===0||S.yard.some(a=>!a.length)))T.forEach((_,t)=>{if(day%30===0||!S.yard[t].length)stockYard(t)});
  // Türme: fertig werden, Bürgermeister der anderen Städte bauen im Spätspiel
  if(!FAMX)T.forEach((_,t)=>{const w=S.tow[t];if(w.b&&day>=w.b){w.lv=Math.max(w.lv,w.bl);w.b=0;w.bl=0;(mayor(t)?finMsg:say)(`${T[t][0]} hat einen neuen ${TOWER[w.lv][0]}.`)}

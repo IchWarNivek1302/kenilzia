@@ -1,6 +1,6 @@
 // Kamera und Zeichnen der Karte
 /* Kartenansicht. Das offene Blatt verdeckt einen Teil, darum zählt nur die freie Fläche. */
-const wide=()=>V.w>=800,pad=()=>sheet?(wide()?[398,0]:[0,$("sheet").offsetHeight]):[0,0];
+const wide=()=>V.w>=800,pad=()=>sheet&&wide()?[Math.min($("sheet").offsetWidth+86,V.w*.6),0]:[0,0];// am Handy deckt das Blatt fast alles, die Karte bleibt, wo sie ist
 const clampAxis=(v,vis,world)=>vis>=world?(world-vis)/2:Math.min(world-vis,Math.max(0,v));
 const mapScale=z=>clamp(z,Math.min(6,Math.max(V.w/W,V.h/H*.68)),6);
 const limit=()=>{const[a,b]=pad();V.z=mapScale(V.z);V.x=clampAxis(V.x,(V.w-a)/V.z,W);V.y=clampAxis(V.y,(V.h-b)/V.z,H);dirty=true};
@@ -108,7 +108,9 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  // Verband: kleine Zahl über dem Führungsschiff
  const hat=(x,y,r)=>{cx.fillStyle="#f0b429";cx.strokeStyle="#10272d";cx.lineWidth=1.2;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();cx.fillStyle="#10272d";cx.beginPath();cx.ellipse(x,y+r*.28,r*.72,r*.2,0,0,7);cx.fill();cx.beginPath();cx.moveTo(x-r*.42,y+r*.25);cx.quadraticCurveTo(x-r*.45,y-r*.5,x,y-r*.5);cx.quadraticCurveTo(x+r*.45,y-r*.5,x+r*.42,y+r*.25);cx.fill()};
  const capHat=(v,p,k)=>{if(members(v).some(capOf))hat(p.x-15*k,p.y-44*k,6)};
- const badge=(p,n,k)=>{if(n<2)return;const x=p.x+14*k,y=p.y-44*k;cx.fillStyle="#10272d";cx.strokeStyle="#f0b429";cx.lineWidth=1.2;cx.beginPath();cx.roundRect(x-6,y-6,12,12,3);cx.fill();cx.stroke();cx.fillStyle="#fff";cx.font='700 9px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";cx.fillText(n,x,y+.5);cx.textBaseline="alphabetic"};
+ const badge=(p,n,k)=>{if(n<2)return;const x=p.x+14*k,y=p.y-44*k;cx.fillStyle="#10272d";cx.strokeStyle="#f0b429";cx.lineWidth=1;cx.beginPath();cx.roundRect(x-5,y-5,10,10,2.5);cx.fill();cx.stroke();cx.fillStyle="#fff";cx.font='700 8px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="alphabetic";const m=cx.measureText(n);cx.fillText(n,x,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)};
+ // Platz für die Schiffe im Hafen: neben oder unter der Stadt, dort wo am wenigsten Wasser ist
+ const portSpot=(a,b,wd)=>{const nass=(x,y)=>{let n=0;for(let i=0;i<4;i++)for(const d of[-9,9])if(isFree([V.x+(x+wd*(i+.5)/4)/V.z,V.y+(y+d)/V.z]))n++;return n},r=clamp(20*V.z,14,38),L=[[a+r,b-3],[a-wd/2,b+46],...(S.fams?[]:[[a-r-wd,b-3]])];let m=L[0],k=99;for(const q of L){const w=nass(q[0],q[1])+(q[0]<4||q[0]+wd>V.w-4||q[1]>V.h-20?9:0);if(w<k){k=w;m=q}}return m};
  const boat=(o,p,k,i,img,owner,mine=false,sail=null)=>{
   k*=SHIPK;cx.save();cx.translate(p.x,p.y+bob(i*1.7)*1.2);
   if(owner.silver)img="silberflotte";
@@ -165,13 +167,13 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
   if(S.car?.post&&Object.values(S.car.post).some(q=>q.t===i)){cx.font='15px system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";cx.fillText("📜",a-15,b-13)}
   if(i===sel){cx.strokeStyle="#ffe08a";cx.lineWidth=2.5;cx.beginPath();cx.arc(a,b,15,0,7);cx.stroke()}
   // Deine Schiffe im Hafen neben dem Punkt, ab sechs nur die Zahl
-  const hb=S.ships.filter(v=>v.at===i&&!v.away),n=hb.length;if(n&&n<6)hb.forEach((v,k)=>{const bx=a+21+k*21,by=b-4,j=S.ships.indexOf(v);cx.fillStyle="#10272dd0";cx.beginPath();cx.arc(bx,by,10,0,7);cx.fill();if(j===cur){cx.strokeStyle="#f0b429";cx.lineWidth=2.5;cx.stroke()}if(foreign(v.k)){cx.save();cx.translate(bx,by+6);drawHullView(cx,MAPSHIP[v.k],.27,19,shipTier(grade(v)));cx.restore()}else if(!picDraw(cx,"karte/schiffe/"+(v.jolly?"pirat":MAPSHIP[v.k]),bx,by+7,19))stamp(boats[0],bx-6,by-6,.17);if(capOf(v))hat(bx-7,by-8,4.5);portHits.push([bx,by,j])});
+  const hb=S.ships.filter(v=>v.at===i&&!v.away),n=hb.length;pw=n<6?n*27:50,sp=n?portSpot(a,b,pw):null;if(n&&n<6)hb.forEach((v,k)=>{const bx=sp[0]+13.5+k*27,by=sp[1],j=S.ships.indexOf(v);cx.fillStyle="#f3e4bf";cx.strokeStyle=j===cur?"#f0b429":"#4a2c12";cx.lineWidth=j===cur?3:1.8;cx.beginPath();cx.arc(bx,by,12.5,0,7);cx.fill();cx.stroke();if(foreign(v.k)){cx.save();cx.translate(bx,by+8);drawHullView(cx,MAPSHIP[v.k],.27,24,shipTier(grade(v)));cx.restore()}else if(!picDraw(cx,"karte/schiffe/"+(v.jolly?"pirat":MAPSHIP[v.k]),bx,by+9,24,.5,1,v.jolly?null:shipCol(v)))stamp(boats[0],bx-8,by-8,.22);if(capOf(v))hat(bx-9,by-10,4.5);portHits.push([bx,by,j])});
   // Schiffe der anderen Familien im Hafen: links vom Punkt, Ring in ihrer Farbe; Heimat eines Partners mit Ring
   if(S.fams){const fb=famShips().filter(v=>v.at===i&&!v.away);(fb.length<5?fb:fb.slice(0,1)).forEach((v,k)=>{const bx=a-21-k*21,by=b-4;cx.fillStyle="#10272dd0";cx.strokeStyle=plCol(v.pl)+"c0";cx.lineWidth=2;cx.beginPath();cx.arc(bx,by,10,0,7);cx.fill();cx.stroke();
     if(foreign(v.k)){cx.save();cx.translate(bx,by+6);drawHullView(cx,MAPSHIP[v.k],.27,19,shipTier(grade(v)));cx.restore()}else if(!picDraw(cx,"karte/schiffe/"+MAPSHIP[v.k],bx,by+7,19,.5,1,shipCol(v)))stamp(boats[0],bx-6,by-6,.17);famHits.push([bx,by,v])});
    if(fb.length>=5){cx.fillStyle="#fff";cx.font='700 11px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.fillText(fb.length,a-21,b+14)}
    S.fams.forEach((f,fi)=>{if(f&&fi!==S.fi&&f.home===i&&pactOf(fi).st==="partner"){cx.strokeStyle=plCol(fi)+"b0";cx.lineWidth=2;cx.setLineDash([4,3]);cx.beginPath();cx.arc(a,b,19,0,7);cx.stroke();cx.setLineDash([])}})}
-  if(n>=6){const bx=a+11,by=b-3;cx.fillStyle="#10272d";cx.beginPath();cx.roundRect(bx,by-9,34,18,9);cx.fill();stamp(boats[0],bx+10,by+5,.17);cx.fillStyle="#fff";cx.font='700 12px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.fillText(n,bx+26,by+1);portHits.push([bx+17,by,S.ships.indexOf(hb.find(v=>S.ships.indexOf(v)===cur)||hb[0]),i])}}
+  if(n>=6){const bx=sp[0],by=sp[1];cx.fillStyle="#f3e4bf";cx.strokeStyle="#4a2c12";cx.lineWidth=1.8;cx.beginPath();cx.roundRect(bx,by-12.5,50,25,12.5);cx.fill();cx.stroke();if(!picDraw(cx,"karte/schiffe/"+MAPSHIP[0],bx+15,by+9,24,.5,1,shipCol(hb[0])))stamp(boats[0],bx+7,by-8,.22);cx.fillStyle="#2a1707";cx.font='700 15px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";cx.fillText(n,bx+36,by+1);portHits.push([bx+25,by,S.ships.indexOf(hb.find(v=>S.ships.indexOf(v)===cur)||hb[0]),i])}}
  cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";
  for(const i of order){const[n0,x,y]=T[i],n=(i===HOME?"🏠 ":"")+n0+(ICY.includes(i)?" ❄":""),w=cx.measureText(n).width+12,a=(x-V.x)*V.z-w/2,b=(y-V.y)*V.z+11;if(a+w<0||b<-25||a>V.w||b>V.h||used.some(u=>a<u[0]+u[2]+3&&u[0]<a+w+3&&Math.abs(u[1]-b)<22))continue;used.push([a,b,w]);labHits.push([a,b,w,i]);
   cx.fillStyle=i===sel?"#b92f1dee":"#10272dcc";cx.beginPath();cx.roundRect(a,b,w,19,5);cx.fill();cx.fillStyle="#fff";cx.fillText(n,a+w/2,b+10)}

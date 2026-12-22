@@ -19,7 +19,7 @@ function partner(t,p){p=String(p||"");const k=S.kon[t],ds=docked(t),own=id=>ds.f
 
 const CMD={
  // Segelfarbe im Einzelspiel (im Mehrspieler beim Eröffnen oder Beitreten gewählt)
- segel(c){if(S.players||!SEGEL[c])return false;S.col=c;return true},
+ segel(c){if(S.players||!SEGEL[c]||S.colFix)return false;S.col=c;S.colFix=1;return true},
  // Markt: Ergebnis {k: Fässer, v: Geld, das die Kasse verlassen hat (Verkauf negativ)}
  kauf(t,p,g,n){const d=partner(t,p);if(!d||d.m==="x")return{k:0,v:0};const g0=S.gold,[k]=d.m==="c"?tradeConv(d.x.conv,g,n):trade(d.x,g,n);return{k:k||0,v:g0-S.gold}},
  zurueck(t,p,g,m,money){const d=partner(t,p);if(!d||d.m==="x")return false;return!!(d.m==="c"?undoConv(d.x.conv,g,m,money):undoTrade(d.x,g,m,money))},
@@ -111,6 +111,11 @@ const CMD={
  merken(g){S.favs??=[];S.favs=S.favs.includes(g)?S.favs.filter(i=>i!==g):[...S.favs,g];return true},
  verwalter(t,g,i,v){const k=S.kon[t];if(!k?.mgr?.[g])return false;const m=k.mgr[g];m[i]=v;
   if(i===0){if(v&&!m[1]){m[1]=Math.round(G[g][1]*(v===1?1.05:.8));m[2]=v===1?0:40}if(v===3){m[1]=Math.round(G[g][1]*.85);m[2]=70;m[3]=Math.round(G[g][1]*1.15);m[4]=50}}return true},
+ // Verwalter: Kaufen und Verkaufen je Ware einzeln an oder aus. Zeile: [Art, Preis, Menge, Verkaufspreis, Rest], bei Art 1 stehen Verkaufspreis und Rest vorn.
+ // Ausgeschaltetes merkt sich die Zeile (Verkauf in 3 und 4, Kauf in 5 und 6)
+ verwalterArt(t,g,b,s){const m=S.kon[t]?.mgr?.[g];if(!m)return false;const base=G[g][1],a=m[0],
+  buy=a===2||a===3?[m[1],m[2]]:[m[5]||Math.max(1,Math.round(base*.85)),m[6]||40],sell=a===1?[m[1],m[2]]:[m[3]||Math.round(base*1.15),m[4]||0];
+  const n=b&&s?[3,...buy,...sell]:b?[2,...buy,...sell]:s?[1,...sell,...sell,...buy]:[0,0,0,...sell,...buy];m.length=0;m.push(...n);return true},
  brief(i){if(S.letters?.[i])delete S.letters[i].hidden;return true},
  auftragZeigen(id){const j=S.jobs.find(o=>o.id===+id);if(j)delete j.hiddenQuest;return true},
  // Regeln, die schon nur einfache Werte nehmen (Stadt, Nummer, Menge)

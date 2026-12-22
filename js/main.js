@@ -33,10 +33,9 @@ $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.val
  if(D&&d.rh)D[d.rh].halt=el.value;if(D&&d.rr!=null)D[d.rr].rest=el.checked;
  if(D&&d.limit){const [i,g]=d.limit.split(":"),limits=D[i].limits??={};if(el.value==="")delete limits[g];else limits[g]=Math.max(0,Math.floor(v||0))}
  if(D){if(d.rt)D[d.rt].t=v;if(d.rm)D[d.rm].mode=el.value;if(d.rl){const[i,j]=d.rl.split(":");D[i].load[j]=v}D.forEach(x=>{if(!S.kon[x.t])x.mode="sell"})}
- if(k){const w=Math.max(0,v||0);if(d.mm!=null)cmd("verwalter",[view,+d.mm,0,v]);if(d.mq!=null)cmd("verwalter",[view,+d.mq,3,w]);if(d.mo!=null)cmd("verwalter",[view,+d.mo,4,w]);
- if(d.mp!=null)cmd("verwalter",[view,+d.mp,1,w]);if(d.mn!=null)cmd("verwalter",[view,+d.mn,2,w])}
+ if(k&&d.mx){const[g,i]=d.mx.split(":").map(Number);cmd("verwalter",[view,g,i,Math.max(0,Math.floor(v)||0)])}
  el.blur();save();draw(true)});
-$("ttl").onclick=e=>{const b=e.target.closest(".goin");if(b){shut();enterTown(+b.dataset.to)}};
+$("ttl").onclick=e=>{const u=e.target.closest("[data-sub]");if(u){const[a,b]=u.dataset.sub.split(":");SUB[a]=b;postSide=false;sfx("page",.4);draw(true);$("body").scrollTop=0;return}const b=e.target.closest(".goin");if(b){shut();enterTown(+b.dataset.to)}};
 $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!sheet)return;const d=b.dataset,s=ship(),D=draft[s.id],t=view;
  if(d.mgt!=null||d.mgn!=null||d.mgr!=null||d.mgd!=null||d.mgreset!=null||d.mge!=null){mGroupAct(d,b);return draw(true)}
  if(d.member){cur=S.ships.indexOf(byId(d.member));part="";return open(-1)}
@@ -75,7 +74,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  const fine=r=>{if(r==="caught")sfx("boom");else if(r)sfx("coin")};if(d.run!=null)cmd("runFor",[+d.run],r=>r&&sfx("coin"));if(d.buyv!=null)cmd("buyVotes",[+d.buyv],fine);if(d.skim!=null)cmd("skim",[+d.skim],fine);
  if(d.g!=null)mTrade(t,+d.g,q>=999?d.d*Math.max(1,maxN(t,+d.g,+d.d,deal(t)?.x||{})):d.d*q,k=>{if(k){sfx(d.d>0?"sell":"coin");save();draw(true)}});if(d.refund!=null)mUndo(t,+d.refund,q,k=>{if(k){sfx("coin");save();draw(true)}});
  if(d.sh!=null){const x=deal(t);if(x&&x.m==="x")cmd("umladen",[t,part,+d.sh,d.d*(q>=999?1e9:q)])}
- if(d.act==="kontor")cmd("buildKontor",[t],r=>r&&sfx("ach"));if(d.act==="store")cmd("storeUp",[t]);if(d.act==="mgr")mgrOpen=!mgrOpen;
+ if(d.act==="kontor")cmd("buildKontor",[t],r=>r&&sfx("ach"));if(d.act==="store")cmd("storeUp",[t]);
  if(d.bz!=null){const up=+d.d>0;cmd(up?"buildBiz":"sellBiz",[t,+d.bz],r=>{if(r){sfx(up?"build":"coin");if(up)toast(S.log[0][1])}else if(up)toast(whyNot(t,"b",+d.bz)||"Das geht gerade nicht.");save();draw(true)})}
  const own=byId(d.rp??d.cr??d.gn??d.sl);
  if(d.rp&&own)cmd("ausbessern",[own.id,+(d.pt||100)],ok=>{if(!ok)toast(repWhy(own)||"Dafür fehlt das Geld.")});if(d.bribe!=null)cmd("bribe",[+d.bribe],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}else toast("Das reicht nicht für die Ratsherren.")});if(d.rumor!=null)cmd("rumor",[+d.rumor],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}else toast("Dafür fehlt das Geld.")});if(d.cr&&own)cmd("heuern",[own.id,+d.n]);if(d.kn)cmd("messer",[+d.kn,+d.n],ok=>{if(!ok)toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")});if(d.gn&&own)cmd("waffen",[own.id,+d.n,+(d.w??1)]);if(d.sl&&own)cmd("verkaufen",[own.id],ok=>{if(!ok)return;sfx("coin");cur=0;save();draw(true)});
@@ -90,7 +89,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  const built=w=>{if(w)toast(w);else{sfx("build");toast(S.log[0][1])}save();draw(true)};
  if(d.xsell!=null)cmd("xSellRare",[],g=>{if(g){sfx("coin");toast(`Raritäten verkauft für ${f(g)} Taler.`)}});
  if(d.xpost!=null)cmd("xPost",[+d.xpost],built);if(d.xguard!=null)cmd("xGuard",[+d.xguard],built);
- if(d.segel!=null)cmd("segel",[+d.segel],ok=>{if(!ok)return;toast(`Deine Segel sind jetzt ${SEGEL[+d.segel][0]}.`);dirty=true;save();draw(true);if(cityOn>=0)enterTown(cityOn)});
+ if(d.segel!=null)askBox(`Segel in <b>${SEGEL[+d.segel][0]}</b>?<br><small>Das gilt für den Rest dieses Spiels.</small>`,()=>cmd("segel",[+d.segel],ok=>{if(!ok)return;toast(`Deine Segel sind ab jetzt ${SEGEL[+d.segel][0]}.`);dirty=true;save();draw(true);if(cityOn>=0)enterTown(cityOn)}),"Doch nicht","Nehmen");
  if(d.xauto!=null){const[k,v]=d.xauto.split(":").map(Number);if(k<0)XP.auto=v;else cmd("xAuto",[k,v],()=>{save();draw(true)})}
  if(d.xskip!=null&&xcur())cmd("xSkip",[xruns().indexOf(xcur())],ok=>{if(ok)toast("Der nächste Halt wird ausgelassen.");save();draw(true)});
  if(d.xsup!=null)cmd("xSupply",[XP.ships,XP.stops,XP.mode],x=>{toast(x);sfx("coin");save();draw(true)});
@@ -163,7 +162,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.df){const[k,v]=d.df.split(":");cmd("schwierig",[k,+v]);carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
  if(d.act==="lay"){shut();layEdit(true);return}
  if(d.act==="snd"){carUI("einstellung");try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}
- if(d.act==="new")return MP.on?toast("Erst den Mehrspieler beenden."):pickGame(false);if(d.act==="mp")return mpBox();
+ if(d.act==="tmenge"){try{localStorage.setItem("kz-tipp-menge","1")}catch{}return draw(true)}if(d.act==="new")return MP.on?toast("Erst den Mehrspieler beenden."):pickGame(false);if(d.act==="mp")return mpBox();
  if(d.act==="xout")return codeOut();if(d.act==="xin")return codeIn();if(d.act==="xsave")return saveFile().then(()=>draw(true));if(d.act==="xsnap")return snapBox();
  save();draw(true)};
 // Überseekarte: bekannten Ort antippen nimmt ihn in die Route auf oder heraus, aufs Meer tippen setzt einen Wegpunkt, Ziehen verschiebt, Mausrad zoomt
@@ -203,12 +202,20 @@ function codeIn(){const g=$("ask");g.innerHTML=`<p><b>Spielstand-Code einfügen<
  $("xload").onclick=()=>unpackState(ta.value).then(o=>{if(!o)return err("Dieser Code passt nicht. Bitte ganz kopieren, er beginnt mit KZ1.");g.close();askBox(`Stand vom <b>${standOf(o)}</b> laden?<br><small>Dein jetziger Stand (${standOf(S)}) wird ersetzt.</small>`,()=>useState(o),"Abbrechen","Laden")})}
 function useState(o){resetDesk();upgrade(o);if(cityOn>=0)leaveTown();cur=0;part="";enc=[];draft={};save();shut();centre(pos(ship()));draw(true);toast("Spielstand geladen.")}
 function firstTip(){let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast(dv("{{Stadt halten öffnet sie. Doppeltippen startet die Schnellreise. Einmal auf den roten Punkt tippen segelt mit 1×.|Stadtbild anklicken öffnet die Stadt. Linksklick auf den Punkt segelt mit 1×, Rechtsklick im Zeitraffer.}}"))}
-function newGame(car,gold,home){const first=$("purse").style.visibility==="hidden";$("purse").style.visibility="";resetDesk();$("dlg").close();if(cityOn>=0)leaveTown();if(car){freshCareer();if(car===2){S.gold=3000;carKenner()}}else{fresh(home);if(gold)S.gold=gold;S.cash=[]}sailPick=HOME;cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;bellFresh();save();shut();centre(pos(ship()));if(first)setTimeout(firstTip,500)}
+function newGame(car,gold,home){const first=$("purse").style.visibility==="hidden";$("purse").style.visibility="";resetDesk();$("dlg").close();if(cityOn>=0)leaveTown();if(car){freshCareer();if(car===2){S.gold=3000;carKenner()}}else{fresh(home);if(gold)S.gold=gold;S.cash=[]}S.col=sailNew;S.colFix=1;sailPick=HOME;cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;bellFresh();save();shut();centre(pos(ship()));if(first)setTimeout(firstTip,500)}
 $("no").onclick=()=>$("dlg").close();$("yescar").onclick=()=>newGame(true);$("yeskenn").onclick=()=>newGame(2);
-$("dlg").addEventListener("click",e=>{const b=e.target.closest("[data-free]");if(b)newGame(false,+b.dataset.free,+$("homesel").value)});
+// Segelfarbe für das neue Spiel, gewählt im Startfenster
+let sailNew=0;
+$("dlg").addEventListener("click",e=>{const c=e.target.closest("[data-segel]");if(c){sailNew=+c.dataset.segel;return put($("dlgsail"),sailPickHtml(sailNew))}const b=e.target.closest("[data-free]");if(b)newGame(false,+b.dataset.free,+$("homesel").value)});
 // Beim ersten Start ohne Abbrechen (Esc schließt dann nicht)
 $("dlg").addEventListener("cancel",e=>{if($("no").hidden)e.preventDefault()});
-function pickGame(first){$("careerCity").textContent=CAREER_CITY;$("dlgh").textContent=first?"Willkommen in Kenilzia!":"Neu anfangen?";$("dlgw").textContent=first?"Wie willst du spielen? Beides lässt sich später neu beginnen.":"Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?";$("no").hidden=first;put($("homesel"),T.map(([n],i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([n,i])=>`<option value="${i}" ${i===CAREER_HOME?"selected":""}>${n}${ICY.includes(i)?" (eisig)":""}</option>`).join(""));$("dlg").showModal()}
+function pickGame(first){put($("dlgsail"),sailPickHtml(sailNew));$("careerCity").textContent=CAREER_CITY;$("dlgh").textContent=first?"Willkommen in Kenilzia!":"Neu anfangen?";$("dlgw").textContent=first?"Wie willst du spielen? Beides lässt sich später neu beginnen.":"Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?";$("no").hidden=first;put($("homesel"),T.map(([n],i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([n,i])=>`<option value="${i}" ${i===CAREER_HOME?"selected":""}>${n}${ICY.includes(i)?" (eisig)":""}</option>`).join(""));$("dlg").showModal()}
+
+// Fenster schließen durch Klick daneben, aber erst ab etwa 5 mm Abstand (NEBEN). Begegnungen (#enc), Vorgeschichte und erster Start bleiben offen
+for(const id of["fin","ask","dlg"]){const d=$(id);let on=false;const weg=e=>{const r=d.getBoundingClientRect();return Math.max(r.left-e.clientX,e.clientX-r.right,r.top-e.clientY,e.clientY-r.bottom)>=NEBEN};
+ d.addEventListener("pointerdown",e=>{on=e.target===d&&weg(e)});
+ d.addEventListener("click",e=>{if(!on||e.target!==d||!weg(e))return;on=false;if(id==="fin"&&$("sskip")||id==="dlg"&&$("no").hidden)return;d.close();save()})}
+$("postbtn").onclick=()=>{postSide=!postSide;const b=$("body");b.classList.remove("blatt");void b.offsetWidth;b.classList.add("blatt");sfx("page",.7);draw(true);b.scrollTop=0};
 
 /* Begegnungen auf See: Piraten, Verstecke, Händler unter schwarzer Flagge */
 let encNow=null;
@@ -242,7 +249,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-t0)/1
  if(DONE.length&&!war)bellQuiet();
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
  carTick();bellTick(now);yrPop();linPop();warnHull();
- if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("up");toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
+ if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("rang",.9);toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
  cityStep(dt);KZTIERE.step(dt);if(cityOn>=0&&innerWidth>=800&&now-CV.drag>220&&now-painted>600){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));
 try{last=+localStorage.getItem("bk-tempo")||.1}catch{}if(last===2)last=5;if(![.1,.5,5].includes(last))last=.1;

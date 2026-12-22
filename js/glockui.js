@@ -43,7 +43,7 @@ function bellListHtml(t){const L=bellRows(t).slice(-60).reverse();if(!L.length)r
    return`${day}<details class="bi${neu?" neu":""}" data-n="${n}"><summary><span>${date(m.m*30).replace(/^\d+\. /,"")} ${year(m.m*30)}: <b class="${m.in>=m.out?"up":"down"}">${m.in>=m.out?"+":""}${f(m.in-m.out)} Taler</b><small>Einnahmen ${f(m.in)} · Ausgaben ${f(m.out)}</small></span></summary>${M.map(r).join("")}<div class="kv">Vermögen<b>${f(m.w)}${m.dw!=null?` (${m.dw>=0?"+":""}${f(m.dw)})`:""}</b></div><button data-bcash>Zum Finanzbericht</button></details>`}
   const z=bellZiel(x);return`${day}<${z?`button data-bz="${n}"`:"div"} class="bi${neu?" neu":""}"><span>${x}</span>${z?'<em aria-hidden="true">›</em>':""}</${z?"button":"div"}>`}).join("")}
 function bellSet(){return NTAB.map(([t,n])=>`<h4>${n}</h4>${Object.entries(NTHEMA).filter(([,v])=>v[0]===t).map(([k,v])=>`<button class="bsw" data-bs="${k}" role="switch" aria-checked="${bellOn(k)}"><span>${v[1]}</span><i></i></button>`).join("")}`).join("")+`<p class="bnone">Ausgeschaltetes wird nicht gezählt und nicht oben eingeblendet. Im Logbuch steht weiter alles.</p>`}
-function bellShow(on,t){bellLoad();bellOpen=on;if(on){if(sheet&&!wide())shut();bellTodo=todo().filter(o=>bellOn(o.k));bellTab=t||(bellNew("tun")?"tun":NTAB.find(([x])=>bellNew(x))?.[0]||(bellTab==="rad"?"tun":bellTab));bellFrom=bellSeen[bellTab]||0;$("bellbox")._k="";bellSee(bellTab);sfx("page",.4)}bellDraw()}
+function bellShow(on,t){bellLoad();bellOpen=on;if(on){if(sheet&&!wide())shut();bellTodo=todo().filter(o=>bellOn(o.k));bellTab=t||(bellNew("tun")?"tun":NTAB.find(([x])=>bellNew(x))?.[0]||(bellTab==="rad"?"tun":bellTab));bellFrom=bellSeen[bellTab]||0;$("bellbox")._k="";bellSee(bellTab);sfx("page",.4);carUI("glocke")}bellDraw()}
 function bellGo(g){if(!g)return;if(!wide())bellOpen=false;
  if(g.car){carNews();bellDraw();return}
  if(g.b){if(cityOn>=0)leaveTown();book(g.b)}
@@ -54,7 +54,7 @@ function bellGo(g){if(!g)return;if(!wide())bellOpen=false;
 $("bell").onclick=()=>bellShow(!bellOpen);
 $("bellbox").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if("bx"in d)return bellShow(false);
- if(d.bt){if(d.bt==="rad"&&bellTab==="rad")d.bt="tun";bellTab=d.bt;if(bellTab!=="rad"){bellFrom=bellSeen[bellTab]||0;bellSee(bellTab)}sfx("click",.4);return bellDraw()}
+ if(d.bt){if(d.bt==="rad"&&bellTab==="rad")d.bt="tun";bellTab=d.bt;if(bellTab==="rad")carUI("glocke.rad");if(bellTab!=="rad"){bellFrom=bellSeen[bellTab]||0;bellSee(bellTab)}sfx("click",.4);return bellDraw()}
  if(d.bs){bellOff[d.bs]=bellOn(d.bs)?0:1;try{localStorage.setItem("kz-glockefilter",JSON.stringify(bellOff))}catch{}bellTodo=todo().filter(o=>bellOn(o.k));return bellDraw()}
  if(d.bgo)return bellGo(bellTodo[+d.bgo]?.go);
  if(d.bz){const m=S.box.find(x=>x[0]===+d.bz);return bellGo(m&&bellZiel(m[2]))}

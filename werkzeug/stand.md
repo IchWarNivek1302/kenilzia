@@ -1,6 +1,18 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-45
+Wunschliste aus dem Testspiel (Word-Datei), alles umgesetzt:
+- Fenster: Tempo, Aufgaben und Glocke bleiben immer sichtbar. Am PC steht das Blatt links neben der Spalte, am Handy geht jedes Blatt fast bis oben und die Leiste liegt quer darüber. Klick daneben schließt (erst ab etwa 5 mm), × an den Schriftrollen, Text läuft nicht mehr über die Rollen-Enden, Kontorbuch überall gleich.
+- Aufgaben: bis zu 5 in der Übersicht, einzeln aufklappbar. Gestrichen: „Näher heran, weiter weg“ L03, Günstiges L14, Menge L15 (jetzt einmaliger Hinweis im Markt), „Einstellung ändern“. Neu: Glocke einstellen, Der Aushang. Rostock und Fisch zählen rückwirkend, Kapitän erst mit zweitem Schiff. Segelfarbe beim Start, danach fest (alte Stände wählen einmal).
+- Karte: Schiffe im Hafen größer und auf der Landseite, Konvoi-Zahl kleiner und mittig, „Dringend gesucht“ in Rot mit Rand.
+- Markt: Aushang als rotes Band zum Umblättern, Waren nach Namen, Durchschnittspreis grün oder rot.
+- Kontor mit Reitern Verwalter, Lager, Betriebe. Verwalter kauft und verkauft je Ware auch zugleich, Holzknöpfe, kein Springen mehr.
+- Schenke mit Reitern Schankraum, Dunkle Ecke, Ecktisch, Kapitäne als Klappkarten mit Zeichen, Erklärungen hinter „i“. Informant nur mit Schiff im Hafen, nicht in der Heimat, nicht neben dem Kontor.
+- Töne: kleiner Ton für kleine Aufgaben, eigener Ton für den Rang. Vermögen in Worten statt Linie.
+- Spielzeit laut Spieler: 10 Minuten 6.100 Vermögen (30. Mai 1400), 22 Minuten 7.223 (7. Juli 1400).
+- Offen: Klang der beiden neuen Töne im Spiel beurteilen.
+
 ## 22.12.2026 · kz-44
 - Glocke in der rechten Spalte: kleines, durchscheinendes Fenster mit sechs Reitern (Zu tun, Aufgaben, Geld, Bauten, Flotte, Welt), Zahl für Neues, rot für Dringendes, Abrechnung jeden Monat, Sprung zum Schiff oder zur Stadt, Filter je Thema am Zahnrad. Ankünfte, eigene Befehle und Stürme sind anfangs aus. Bau, Werft, Lager und Kapitäne öffnen kein Fenster „Fertig!“ mehr.
 - Karriere „Ich kenne das Spiel“: 61 Übungen weg, echte Ziele bleiben, Start mit 3.000 Talern. Auch später im Kontorbuch („Nur Übungen überspringen“).

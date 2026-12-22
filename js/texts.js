@@ -5,10 +5,10 @@ const blow=(w,s,d=0)=>{const k=(w.len-d)/(SPEED*s.spd)/(sailT(w,s.spd,d)||1);ret
 const trip=(w,s,d=0)=>`${tage(etaW(w,eff(s),d))}, ${blow(w,s,d)}`;
 const flag=t=>{if(!knownOk(t))return'<span class="urg stable">Kein aktueller Bedarf bekannt</span>';const u=knownUrg(t);return u?`<span class="urg ${u.d>0?"want":""}">${ico(u.g)}${u.d>0?"Dringend gesucht: ":"Überschuss: "}${G[u.g][0]}</span>`:'<span class="urg stable">Kein dringender Bedarf oder Überschuss</span>'};
 // Woher das Wissen über eine Stadt kommt, und deutlich, was ohne Informanten fehlt
-function infoNote(t){if(infoLive(t))return`<small class="infn live">${S.inf.includes(t)?"Dein Informant meldet jeden Tag Preise, Lager und Bedarf.":S.kon[t]?"Dein Kontor meldet jeden Tag Preise, Lager und Bedarf.":"Dein Schiff liegt im Hafen: Preise und Bedarf sind aktuell."}</small>`;
+function infoNote(t){if(infoLive(t))return`<small class="infn live">${S.inf.includes(t)?"Dein Informant meldet jeden Tag Preise, Lager und Bedarf.":S.kon[t]?"Dein Kontor meldet jeden Tag Preise, Lager und Bedarf.":t===HOME?"Deine Heimat: Hier erfährst du Preise, Lager und Bedarf jeden Tag.":"Dein Schiff liegt im Hafen: Preise und Bedarf sind aktuell."}</small>`;
  const k=S.known[t],left=k?KNOWDAYS-Math.floor(S.t-k.d):0,head=`<b>Kein Informant in ${T[t][0]} angeheuert</b>`;
  return knownOk(t)?`<small class="infn">${head}: Daher keine Live-Infos, was gerade knapp ist oder zu viel da ist. Du kennst nur den Stand vom ${date(k.d)}, in ${left} ${left===1?"Tag":"Tagen"} hast du ihn vergessen.</small>`
-  :`<small class="infn none">${head}: Daher keine Infos über Preise, Lager und Bedarf. Dein letzter Stand ist über ${KNOWDAYS} Tage alt und vergessen. Fahr hin oder heuere dort einen Informanten an.</small>`}
+  :`<small class="infn none">${head}: Daher keine Infos über Preise, Lager und Bedarf. Dein letzter Stand ist über ${KNOWDAYS} Tage alt und vergessen. Fahr hin, dort kannst du auch einen Informanten anheuern.</small>`}
 const rows=(a,p)=>a.map(g=>`<div class="pl"><span>${ico(g)}${G[g][0]}</span><b>${p[g]}</b></div>`).join("");
 const bar=(v,max=100,cls="")=>`<span class="bar ${cls}" role="img" aria-label="${Math.round(v/max*100)} Prozent"><i style="width:${clamp(v/max*100,0,100)}%"></i></span>`;
 const repWord=r=>r<5?"unbekannt":r<15?"bekannt":r<30?"geachtet":r<50?"angesehen":r<70?"geschätzt":r<85?"verehrt":"gefeiert";
@@ -20,8 +20,8 @@ let toastT;function toastPos(){const e=$("toast"),H=e.offsetParent?.getBoundingC
 const toast=x=>{const e=$("toast");e.innerHTML="";const i=document.createElement("span");i.textContent=x;e.append(i);toastPos();e.classList.remove("off");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add("off"),Math.min(6000,2600+String(x).length*25))};
 
 /* Ton: Klänge aus snd/ (mehrere Varianten je Ton), Umgebung und Musik je nach Ort */
-const SNDN={"01":4,"02":2,"03":2,"04":4,"05":3,"06":3,"07":4,"08":4,"09":4,"10":4,"11":4,"12":2,"13":6,"14":3,"15":3,"16":5,"17":5,"18":2,"19":2,"20":6,"21":4,"22":5};
-const SND={coin:"01",sell:"02",bell:"03",boom:"04",hit:"05",splash:"06",sail:"07",sink:"08",board:"09",horn:"10",up:"11",ach:"12",build:"13",click:"14",page:"15",gull:"16",storm:"17",ground:"18"};
+const SNDN={"01":4,"02":2,"03":2,"04":4,"05":3,"06":3,"07":4,"08":4,"09":4,"10":4,"11":4,"12":2,"13":6,"14":3,"15":3,"16":5,"17":5,"18":2,"19":2,"20":6,"21":4,"22":5,"23":3,"24":1};
+const SND={coin:"01",sell:"02",bell:"03",boom:"04",hit:"05",splash:"06",sail:"07",sink:"08",board:"09",horn:"10",up:"11",ach:"12",build:"13",click:"14",page:"15",gull:"16",storm:"17",ground:"18",mini:"23",rang:"24"};
 const muted=()=>{try{return localStorage.getItem("bk-ton")==="0"}catch{return false}};
 let VOL={fx:.5,amb:.4,mus:.01,sig:.2};try{Object.assign(VOL,JSON.parse(localStorage.getItem("kz-vol2")||"{}"))}catch{}
 // Einmalig leiser starten, spätere Anpassungen und Stummschaltung behalten.

@@ -279,7 +279,7 @@ function hover(cx,cy){const h=cx==null||cityMv?null:pickHit(cx,cy,cityEdit?"[dat
   if(pts.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>8){CV.x-=(n[0]-o[0])/k;CV.y-=(n[1]-o[1])/k;CV.drag=performance.now();moveCity()}}
   else{const m=[...pts].find(p=>p[0]!==e.pointerId)[1];cityPinch+=Math.log(Math.max(1,Math.hypot(n[0]-m[0],n[1]-m[1]))/Math.max(1,Math.hypot(o[0]-m[0],o[1]-m[1])));
    if(Math.abs(cityPinch)>.16){cityZoom(Math.sign(cityPinch),(n[0]+m[0])/2,(n[1]+m[1])/2);cityPinch=0}}pts.set(e.pointerId,n)});
- tsv.addEventListener("pointerup",e=>{if(!pts.delete(e.pointerId)||moved>8)return;if(cityEdit)return cityEditTap(e);const hit=pickHit(e.clientX,e.clientY);if(hit)return cityTap(hit);if(cityCall(e))return;if(sheet)shut()});
+ tsv.addEventListener("pointerup",e=>{if(!pts.delete(e.pointerId)||moved>8)return;if(cityEdit)return cityEditTap(e);const hit=pickHit(e.clientX,e.clientY);if(hit)return cityTap(hit);if(cityCall(e))return;if(sheet&&!nearSheet(e))shut()});
  tsv.addEventListener("pointercancel",e=>pts.delete(e.pointerId));
  // Rechtsklick ins Hafenwasser: das gewählte Schiff verholt sich dorthin (nur fürs Auge)
  tsv.addEventListener("contextmenu",e=>{e.preventDefault();if(cityCall(e))return;const{P,ax,ay,j}=cityXY(e);

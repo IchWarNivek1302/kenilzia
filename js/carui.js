@@ -47,7 +47,7 @@ function carCard(id,how){const m=CARM[id],w=carWho(m),c=S.car,run=c.act[id];
  const btn=how==="act"&&m.choice?m.choice.map(([l],k)=>`<button class="${k?"":"go"}" data-carch="${id}:${k}">${l}</button>`).join(""):how==="act"?`${m.sel||m.town!=null?`<button data-carshow="${id}">Zeig mir</button>`:""}${m.fix?"":`<button data-carx="${id}">Später</button>`}`
   :how==="offer"?`<button class="go" data-carok="${id}">Annehmen</button>${m.fix?"":`<button data-carx="${id}">Später</button>`}`
   :how==="pop"&&!m.fix?`<button data-carx="${id}">Später</button>`:how==="side"&&(m.sel||m.town!=null)?`<button data-carshow="${id}">Zeig mir</button>`:"";
- return dv(`${how==="pop"||how==="offer"?qpic(id):""}<div class="carcard${m.opt?" side":""}">${carFace(w)}<div><small>${m.opt?"Vertiefung · ":""}Kapitel ${m.kap}: ${CARKAP[m.kap]}</small><h4>${m.ti}</h4>${run&&T[run.origin]?`<small>Ausgangspunkt · ${T[run.origin][0]}</small>`:""}<p class="carwho"><b>${w[0]}</b> · ${w[1]}</p><p>„${m.tx}“</p><ul class="cargoal">${carGoals(id)}</ul><details class="carhi"><summary>Tipp</summary>${m.hi}</details>${m.choice?"<small>Entscheide dich, der Lohn hängt vom Weg ab.</small>":`<small>Lohn: ${carPayText(m)}${m.frist?run?` · bis ${dstr(run.t+m.frist)}`:` · ${m.frist} Tage Zeit`:""}</small>`}${run&&(how==="act"||how==="side")?`<button data-carpin="${id}" aria-pressed="${carTracked().includes(id)}">${carTracked().includes(id)?"Aus Übersicht entfernen":carTracked().length===3?"Auf Platz 3 anzeigen":"In Übersicht anzeigen"}</button>`:""}${btn?`<div class="row">${btn}</div>`:""}</div></div>`)}
+ return dv(`${how==="pop"||how==="offer"?qpic(id):""}<div class="carcard${m.opt?" side":""}">${carFace(w)}<div><small>${m.opt?"Vertiefung · ":""}Kapitel ${m.kap}: ${CARKAP[m.kap]}</small><h4>${m.ti}</h4>${run&&T[run.origin]?`<small>Ausgangspunkt · ${T[run.origin][0]}</small>`:""}<p class="carwho"><b>${w[0]}</b> · ${w[1]}</p><p>„${m.tx}“</p><ul class="cargoal">${carGoals(id)}</ul><details class="carhi"><summary>Tipp</summary>${m.hi}</details>${m.choice?"<small>Entscheide dich, der Lohn hängt vom Weg ab.</small>":`<small>Lohn: ${carPayText(m)}${m.frist?run?` · bis ${dstr(run.t+m.frist)}`:` · ${m.frist} Tage Zeit`:""}</small>`}${run&&(how==="act"||how==="side")?`<button data-carpin="${id}" aria-pressed="${carTracked().includes(id)}">${carTracked().includes(id)?"Aus Übersicht entfernen":carTracked().length>=CARSHOW?"Auf dem letzten Platz anzeigen":"In Übersicht anzeigen"}</button>`:""}${btn?`<div class="row">${btn}</div>`:""}</div></div>`)}
 // Kurzform im Kontorbuch: Titel und nächstes Ziel, antippen klappt die ganze Karte auf (gemerkt in carOpenId)
 let carOpenId=null;
 function carMini(id,how){const m=CARM[id],w=carWho(m),p=carProg(id),g=p.find(x=>x[0]<x[1])||p[p.length-1]||[0,1,"Entscheide dich"];
@@ -101,7 +101,7 @@ function carNews(start){const c=S.car,d=$("fin");if(!c||d.open)return;const ne=c
  for(const e of ne)if(e.late&&CARM[e.late])h+=`<p>Zu spät für „${CARM[e.late].ti}“. Sie liegt jetzt in der Mappe im Rathaus von ${T[HOME][0]}, ohne Nachteil.</p>`;
  const offers=()=>S.car.offer.length?`<h3>${start?"Deine ersten Aufgaben":S.car.offer.length>1?"Neue Aufgaben":"Neue Aufgabe"}</h3>${S.car.offer.map(x=>carCard(x,"pop")).join("")}`:dn.length&&!carMain().length?`<p><small>Mehr Kapitel kommen mit den nächsten Updates.</small></p>`:"";
  h+=`<div id="caroff">${offers()}</div><div class="row">${start?"":`<button id="cartab">Alle Aufgaben</button>`}<button class="go" id="carok"></button></div>`;
- d.innerHTML=h;const lab=()=>$("carok").textContent=S.car.offer.length?start?"Los geht's":"Annehmen":"Weiter";lab();sfx("page",.6);d.showModal();
+ d.innerHTML=`<button class="fx" id="carx" aria-label="Schließen">×</button>`+h;$("carx").onclick=()=>{d.close();save()};const lab=()=>$("carok").textContent=S.car.offer.length?start?"Los geht's":"Annehmen":"Weiter";lab();sfx("page",.6);d.showModal();
  d.onclick=e=>{const q=e.target.closest("[data-cardark]");if(q){e.stopPropagation();cmd("carDark",[q.dataset.cardark==="1"]);$("cardq").innerHTML=`<p>${S.car.dark?"Mette nickt: „Gut. Wir sehen uns in der Schenke.“":"Mette zuckt mit den Schultern: „Dann eben nicht. Du weißt, wo du mich findest.“"}</p>`;$("caroff").innerHTML=offers();lab();save();return}const b=e.target.closest("[data-carx]");if(b)cmd("carShelve",[b.dataset.carx],ok=>{if(ok){sfx("page",.5);$("caroff").innerHTML=offers();lab();save()}})};
  // Ein verspätetes „close“ vom vorigen Inhalt (z. B. der Geschichte) nicht mitzählen: nur wenn wirklich zu und noch dieses Fenster
  const gen=d._g=(d._g||0)+1;d.addEventListener("close",function h(){if(d._g!==gen||d.open)return;d.removeEventListener("close",h);d.onclick=null;draw(true)});
@@ -134,7 +134,7 @@ function carTick(){
   }
  });
  if(!out.length&&updates.length){questDraw();save();toast(dv(updates.join(" · ")));if(sheet&&mode==="book"&&tab==="karriere")draw(true)}
- if(out.length){const m=CARM[out[0]];toast(dv(`✓ ${m.opt?"Vertiefung":"Aufgabe"} geschafft: ${m.ti}${out.length>1?` und ${out.length-1} weitere`:""}. {{Tipp|Klick}} auf die Schriftrolle mit !`));sfx("up",.5);save();draw()}
+ if(out.length){const m=CARM[out[0]];toast(dv(`✓ ${m.opt?"Vertiefung":"Aufgabe"} geschafft: ${m.ti}${out.length>1?` und ${out.length-1} weitere`:""}. {{Tipp|Klick}} auf die Schriftrolle mit !`));{const big=out.some(id=>carTier(CARM[id])>=2)||c.news.some(e=>e.kap);sfx(big?"up":"mini",big?.55:.6)}save();draw()}
  if(c.intro&&carDlgFree()){delete c.intro;save();carStory(0,()=>carNews(true))}}
 $("car").onclick=()=>{const c=S.car;if(c&&(c.offer.length||c.news.length))return carNews();sheet&&mode==="book"&&tab==="karriere"?shut():book("karriere")};
 // Knöpfe im Blatt (main.js speichert und zeichnet danach)
@@ -152,7 +152,7 @@ $("body").addEventListener("click",e=>{const b=e.target.closest("[data-give],[da
  save();draw(true)});
 // Aushänge: Vertiefungen, die man vor Ort abholt
 function carPosts(t,p){const c=S.car;if(!c?.post)return"";const ids=Object.keys(c.post).filter(id=>c.post[id].t===t&&c.post[id].p===p&&CARM[id]);if(!ids.length)return"";
- return`<h3>📜 Aushang</h3>${ids.map(id=>{const m=CARM[id],w=carWho(m),why=carPostWhy(id,t);return`${qpic(id)}<div class="carcard side">${carFace(w)}<div><small>Vertiefung · Kapitel ${m.kap}: ${CARKAP[m.kap]}</small><h4>${m.ti}</h4><small>Aushang in ${T[t][0]}</small><p class="carwho"><b>${w[0]}</b> · ${w[1]}</p><p>„${m.tx}“</p><div class="row"><button class="go" data-cpost="${id}" data-cpt="${t}" ${why?"disabled":""}>Annehmen</button></div>${why?`<small>${why}</small>`:""}</div></div>`}).join("")}`}
+ return`<h3>📜 Aushang in ${T[t][0]}</h3>${ids.map(id=>{const m=CARM[id],w=carWho(m),why=carPostWhy(id,t);return`${qpic(id)}<div class="carcard side">${carFace(w)}<div><small>Vertiefung · Kapitel ${m.kap}: ${CARKAP[m.kap]}</small><h4>${m.ti}</h4><small>Aushang in ${T[t][0]}</small><p class="carwho"><b>${w[0]}</b> · ${w[1]}</p><p>„${m.tx}“</p><div class="row"><button class="go" data-cpost="${id}" data-cpt="${t}" ${why?"disabled":""}>Annehmen</button></div>${why?`<small>${why}</small>`:""}</div></div>`}).join("")}`}
 const carPostList=()=>{const c=S.car,ids=Object.keys(c?.post||{}).filter(id=>CARM[id]);return ids.length?`<h3>Aushänge zum Abholen</h3><ul class="carmap">${ids.map(id=>{const q=c.post[id],m=CARM[id];return`<li><span>${m.ti}<small>${CARF[m.who][0]} · ${PLACEN[q.p]} von ${T[q.t][0]}</small></span></li>`}).join("")}</ul><small>Hinfahren und im Gebäude annehmen. Höchstens ${CARSIDE} Vertiefungen laufen gleichzeitig.</small>`:""};
 // Der Vorstoß: Kasten im Markt der Stadt, wo der Geleitzug wartet
 function vorBox(t){if(!S.vor||S.vor.t!==t)return"";const s=ship(),why=s?vorWhy(s):"Kein Schiff gewählt";return`<div class="carmini vor"><b>⚓ Der Geleitzug der Hanse wartet</b><p>Zwei Händler wollen durch den Sund, draußen lauern die Seewölfe mit drei Schiffen. Nur selbst gesteuert.</p><p class="tip">Tipp: Schick ein schnelles Schiff vor, das zuerst Schaden macht. Beschädigte Schiffe werden langsamer, dann holt der Rest sie ein.</p><button class="go" data-vor="1" ${why?"disabled":""}>Mit dem Geleitzug auslaufen</button>${why?`<small>${why}</small>`:""}</div>`}
@@ -174,28 +174,31 @@ $("body").addEventListener("click",e=>{const b=e.target.closest("[data-carx],[da
  if(d.carshow){const m=CARM[d.carshow];shut();if(m.town!=null){if(cityOn>=0&&cityOn!==m.town)leaveTown();if(cityOn<0)centre({x:T[m.town][1],y:T[m.town][2]})}toast(dv(m.hi))}});
 
 // Offene Schritte auf See und in der Stadt, unabhängig von der Schriftrolle.
+// Aufgeklappte Aufgabe in der Übersicht (eine zur Zeit)
+let questOpen=null;
 function questDraw(){
  const jobs=S.jobs.filter(j=>j.type==="lief"&&!j.hiddenQuest),box=$("quests");
  const ids=carTracked().filter(id=>id!=="L22"||!S.jobs.some(j=>j.type==="lief"));
- const repairs=S.ships.filter(s=>s.trackHull&&s.hp<=40&&s.work?.w!=="repair").slice(0,3);
+ const repairs=S.ships.filter(s=>s.trackHull&&s.hp<=40&&s.work?.w!=="repair").slice(0,CARSHOW);
  const tasks=repairs.map(s=>`<div class="questRow"><button data-yardship="${s.id}"><b>Reparatur · ${s.name} · ${Math.round(s.hp)} %</b>${s.at<0?"Hafen anlaufen":s.route?"Route prüfen":"Werft öffnen und ausbessern"}</button><button data-quest-hide="repair" data-hideyard="${s.id}" aria-label="Reparatur ausblenden">×</button></div>`).join("");
- const letters=openLetters().filter(i=>!S.letters[i].hidden).slice(0,3-repairs.length);
+ const letters=openLetters().filter(i=>!S.letters[i].hidden).slice(0,CARSHOW-repairs.length);
  const notes=letters.map(i=>{
   const {l,t,g,left,take,count,fleet}=letterStep(i);
   const step=left?(take?`Rathaus ${T[t][0]} · ${take} abgeben`:`${left} ${G[g][0]} nach ${T[t][0]}`):fleet<count?`London · ${fleet}/${count} Schiffe ab 80 %`:"Flotte im Rathaus vorzeigen";
   return `<div class="questRow"><button data-note="${i}"><b>${l.title}</b>${step}</button><button data-hidenote="${i}" aria-label="Brief ausblenden">×</button></div>`
  }).join("");
- const deliveries=jobs.slice(0,3-repairs.length-letters.length).map(j=>{
+ const deliveries=jobs.slice(0,CARSHOW-repairs.length-letters.length).map(j=>{
   const t=dest(j),local=sum(deliverySources(t).map(x=>x.hold[j.g])),have=sum(S.ships.map(x=>x.hold[j.g]))+(S.kon[t]?.hold[j.g]||0);
   const step=j.bulk&&local>0&&local<j.n?"Teillieferung im Rathaus abgeben":local>=j.n?"Rathaus öffnen und abliefern":have>=j.n?`Roten Punkt von ${T[t][0]} wählen`:`Kaufe noch ${j.n-have} ${G[j.g][0]} im Markt`;
   return `<div class="questRow"><button data-delivery="${j.id}"><b>${jobText(j)}</b>${step} · ${due(j.due)}</button><button data-quest-hide="delivery" data-hidejob="${j.id}" aria-label="Lieferung ausblenden">×</button></div>`
  }).join("");
  box.hidden=!notes&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
  if(box.hidden)return;
- put($("questRows"),tasks+notes+deliveries+ids.slice(0,Math.max(0,3-repairs.length-letters.length-jobs.length)).map(id=>{
+ put($("questRows"),tasks+notes+deliveries+ids.slice(0,Math.max(0,CARSHOW-repairs.length-letters.length-jobs.length)).map(id=>{
   const [step,v,n]=carNext(id);
-  return dv(`<div class="questRow"><button data-quest="${id}"><b>${CARM[id].ti}</b><span>${step}${CARM[id].kap<=10&&!CARSTEPS[id]&&id!=="L22"?`<small>${CARM[id].hi}</small>`:""}${n>1?` <strong>${f(v)}/${f(n)}</strong>`:""}</span></button><button data-quest-hide="${id}" aria-label="Aufgabe ausblenden: ${CARM[id].ti}" title="Ausblenden">×</button></div>`)
- }).join("")+(ids.length+repairs.length+letters.length+jobs.length<3&&S.car&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':""))
+  const m=CARM[id],o=questOpen===id;
+  return dv(`<div class="questRow${o?" auf":""}"><button data-qauf="${id}" aria-expanded="${o}"><b><i aria-hidden="true">${o?"▾":"▸"}</i> ${m.ti}</b><span>${step}${n>1?` <strong>${f(v)}/${f(n)}</strong>`:""}</span></button>${o?`<div class="qmehr"><ul class="cargoal">${carGoals(id)}</ul><p>${m.hi}</p>${m.choice?"":`<small>Lohn: ${carPayText(m)}${m.frist?` · bis ${dstr(S.car.act[id].t+m.frist)}`:""}</small>`}<button data-quest="${id}">Ganze Aufgabe öffnen</button></div>`:""}<button data-quest-hide="${id}" aria-label="Aufgabe ausblenden: ${CARM[id].ti}" title="Ausblenden">×</button></div>`)
+ }).join("")+(ids.length+repairs.length+letters.length+jobs.length<CARSHOW&&S.car&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':""))
 }
 if(matchMedia("(max-width:799px), (pointer:coarse)").matches){$("questRows").hidden=true;$("questToggle").setAttribute("aria-expanded","false")}
 $("questToggle").onclick=()=>{
@@ -235,6 +238,7 @@ $("questRows").onclick=e=>{
   if(carTracked().includes(hide))cmd("carPin",[hide],()=>{save();draw(true)})
   return
  }
+ const auf=e.target.closest("[data-qauf]")?.dataset.qauf;if(auf){questOpen=questOpen===auf?null:auf;questDraw();if(questOpen)$("questRows").querySelector(".auf")?.scrollIntoView({block:"nearest"});return}
  if(e.target.closest("[data-quest-add]"))return book("karriere");
  const id=e.target.closest("[data-quest]")?.dataset.quest;
  if(!S.car?.act[id])return;
@@ -263,11 +267,11 @@ const questLayout=new ResizeObserver(()=>{
  if(!town&&mb&&!mb.hidden)top=Math.max(top,Math.ceil(mb.getBoundingClientRect().bottom+8));
  // Wind sitzt rund unten rechts, knapp über Flottenleiste oder Seekarten-Knopf.
  const dk=$("dock").getBoundingClientRect(),tl=$("tleave").getBoundingClientRect();
- const low=Math.min(innerHeight,dk.height?dk.top:innerHeight,town&&tl.height?tl.top:innerHeight);
+ const low=Math.min(innerHeight,dk.height?dk.top:innerHeight,town&&tl.height&&tl.left>innerWidth/2?tl.top:innerHeight);
  document.body.style.setProperty("--windB",Math.max(8,innerHeight-low+6)+"px");
  const end=town&&!short&&mini.width?mini.top:$("dock").getBoundingClientRect().top;
  const box=$("quests");
- box.style.setProperty("--miniRight",mini.right+"px");
+ box.style.setProperty("--miniRight",mini.right+"px");document.body.style.setProperty("--miniR",mini.right+"px");document.body.style.setProperty("--dockB",(dk.height?innerHeight-dk.top+8:0)+"px");
  if(end-top<100&&!short){
   box.style.top=Math.max(64,end-180)+"px";
   box.style.left=(mini.right+box.offsetWidth+8<innerWidth?mini.right+6:8)+"px"
