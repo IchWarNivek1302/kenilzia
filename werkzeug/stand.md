@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-44
+- Glocke in der rechten Spalte: kleines, durchscheinendes Fenster mit sechs Reitern (Zu tun, Aufgaben, Geld, Bauten, Flotte, Welt), Zahl für Neues, rot für Dringendes, Abrechnung jeden Monat, Sprung zum Schiff oder zur Stadt, Filter je Thema am Zahnrad. Ankünfte, eigene Befehle und Stürme sind anfangs aus. Bau, Werft, Lager und Kapitäne öffnen kein Fenster „Fertig!“ mehr.
+- Karriere „Ich kenne das Spiel“: 61 Übungen weg, echte Ziele bleiben, Start mit 3.000 Talern. Auch später im Kontorbuch („Nur Übungen überspringen“).
+- Behoben: Nach dem Überspringen des Lernteils kamen keine Aufgaben, keine Piraten und kein Sundzoll mehr. Falsche Artikel („die Heringsmarkt“, „eine Ewer“, „wird Gewürze knapp“), Text der Kapitänsaufgabe.
+- Gemessen mit einem Karriere-Testspieler (22 s je Hafenbesuch, mit Routen, ohne Betriebe), Vermögen nach 30 / 60 / 90 / 120 / 180 / 240 Minuten: Kenner 34 bis 46 / 69 bis 74 / 95 bis 134 / 144 bis 193 / 420 bis 455 / 510 bis 560 Tausend, neu etwa 26 / 45 / 65 bis 89 / 65 bis 142 / 90 bis 266 / 141 bis 579 Tausend. Nach 2 Stunden ist etwa Jahr 1,6 bis 2 vorbei. Betriebe, deren Ware liegen bleibt, fressen den Gewinn von zehn kleinen Schiffen auf.
+- Übungsgefechte: Lorenz, Kalle, Hein mit Schnigge oder Kogge immer zu schaffen, Klaas und der Graue Abt mit einer Orlogkogge 94 bis 100 %, der Schwarze Ulf mit einem Schiff etwa 10 %, mit dreien 80 bis 95 %.
+- Offen: Der Spieler testet eine lange Runde und notiert nach 30, 60, 90 und 120 Minuten Jahr, Geld, Vermögen, zu schwer, zu leicht. Danach gemeinsam nachstellen.
+
 ## 22.12.2026 · kz-43
 - Entern Mann gegen Mann in Runden: Beide Seiten verlieren Leute, Entermesser helfen. Bis zu fünf (und mehr) eigene Schiffe legen gemeinsam an einem Gegner an, neuer Befehl „Entern“ für die Begleiter, Knopf „Rückzug“ oder „Losmachen“, Balken über dem Kampf. Zu fünft gegen 30 Piraten fallen im Schnitt etwa 15 Leute. Auch im Schnellkampf kostet Entern Leute.
 - Gegner wehren sich: Piraten entern selbst (auch gemeinsam), fahren Schlangenlinien und zielen mit Vorhalt. Vorher zeigen Ausrufezeichen und rote Bahn, wohin sie feuern. Im Test treffen sie Ausweichende mit 11 bis 51 % der Kugeln, andere mit 41 bis 90 %.

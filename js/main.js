@@ -203,8 +203,8 @@ function codeIn(){const g=$("ask");g.innerHTML=`<p><b>Spielstand-Code einfügen<
  $("xload").onclick=()=>unpackState(ta.value).then(o=>{if(!o)return err("Dieser Code passt nicht. Bitte ganz kopieren, er beginnt mit KZ1.");g.close();askBox(`Stand vom <b>${standOf(o)}</b> laden?<br><small>Dein jetziger Stand (${standOf(S)}) wird ersetzt.</small>`,()=>useState(o),"Abbrechen","Laden")})}
 function useState(o){resetDesk();upgrade(o);if(cityOn>=0)leaveTown();cur=0;part="";enc=[];draft={};save();shut();centre(pos(ship()));draw(true);toast("Spielstand geladen.")}
 function firstTip(){let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast(dv("{{Stadt halten öffnet sie. Doppeltippen startet die Schnellreise. Einmal auf den roten Punkt tippen segelt mit 1×.|Stadtbild anklicken öffnet die Stadt. Linksklick auf den Punkt segelt mit 1×, Rechtsklick im Zeitraffer.}}"))}
-function newGame(car,gold,home){const first=$("purse").style.visibility==="hidden";$("purse").style.visibility="";resetDesk();$("dlg").close();if(cityOn>=0)leaveTown();if(car)freshCareer();else{fresh(home);if(gold)S.gold=gold;S.cash=[]}sailPick=HOME;cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()));if(first)setTimeout(firstTip,500)}
-$("no").onclick=()=>$("dlg").close();$("yescar").onclick=()=>newGame(true);
+function newGame(car,gold,home){const first=$("purse").style.visibility==="hidden";$("purse").style.visibility="";resetDesk();$("dlg").close();if(cityOn>=0)leaveTown();if(car){freshCareer();if(car===2){S.gold=3000;carKenner()}}else{fresh(home);if(gold)S.gold=gold;S.cash=[]}sailPick=HOME;cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;bellFresh();save();shut();centre(pos(ship()));if(first)setTimeout(firstTip,500)}
+$("no").onclick=()=>$("dlg").close();$("yescar").onclick=()=>newGame(true);$("yeskenn").onclick=()=>newGame(2);
 $("dlg").addEventListener("click",e=>{const b=e.target.closest("[data-free]");if(b)newGame(false,+b.dataset.free,+$("homesel").value)});
 // Beim ersten Start ohne Abbrechen (Esc schließt dann nicht)
 $("dlg").addEventListener("cancel",e=>{if($("no").hidden)e.preventDefault()});
@@ -239,8 +239,9 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-t0)/1
  if(speed&&!mpGuest()&&(MP.on||!enc.length&&!war)&&!($("ask").open&&$("ask").querySelector(".hullAlert"))){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length;i++)w.push(...advanceAll(dt*speed/1.5/n));dirty=true;
   if(w.length&&MP.on){mark=null;mpEvents(w)}else if(w.length){speed=.1;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
   if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();if(day>0&&day%7===0&&!MP.on)weekBackup();draw()}}
+ if(DONE.length&&!war)bellQuiet();
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
- carTick();yrPop();linPop();warnHull();
+ carTick();bellTick(now);yrPop();linPop();warnHull();
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("up");toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
  cityStep(dt);KZTIERE.step(dt);if(cityOn>=0&&innerWidth>=800&&now-CV.drag>220&&now-painted>600){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));

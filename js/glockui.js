@@ -1,0 +1,65 @@
+// Glocke: Knopf in der rechten Spalte und kleines, durchscheinendes Fenster mit Reitern. Inhalt aus glocke.js (S.box, todo).
+// Gelesen und Filter merkt sich das Gerät: kz-glocke-<Spiel> = {Reiter: letzte gesehene Nummer}, kz-glockefilter = {Thema: 0|1}
+const BELLI={tun:'<path d="M5 4h14v17H5zM9 2.500h6V6H9z"/><path d="m8.500 13 2.500 2.500 4.500-5"/>',auf:'<path d="M6 3h11v14a3 3 0 0 0 3 3H9a3 3 0 0 1-3-3zM9.500 8h4M9.500 12h4"/>',geld:'<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.700 3.100 3 7 3s7-1.300 7-3V7M5 12v5c0 1.700 3.100 3 7 3s7-1.300 7-3v-5"/>',bau:'<path d="M3.500 11 12 4l8.500 7M6 9.500V20h12V9.500M10 20v-6h4v6"/>',see:'<path d="M3 15h18l-3 5H6zM12 15V3M12 4c4 2 6 5 6 8h-6M12 6c-3 1-5 3.500-5 6h5"/>',welt:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+ rad:'<circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/>'};
+const bellIc=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BELLI[k]}</svg>`;
+let bellOpen=false,bellTab="tun",bellFrom=0,bellLast=0,bellSeen=null,bellKey="",bellOff=null,bellTodo=[],bellDone=new Set();
+const bellGame=()=>MP.on?"mp":gameAct().key;
+function bellLoad(){const k=bellGame();if(k!==bellKey||!bellSeen){bellKey=k;bellDone.clear();try{bellSeen=JSON.parse(localStorage.getItem("kz-glocke-"+k))}catch{}
+  // Zum ersten Mal: das Alte gilt als gelesen
+  if(!bellSeen){bellSeen={};for(const[t]of NTAB)bellSeen[t]=S.boxN||0;bellStore()}}
+ for(const t in bellSeen)if(bellSeen[t]>(S.boxN||0))bellSeen[t]=0;
+ if(!bellOff){try{bellOff=JSON.parse(localStorage.getItem("kz-glockefilter"))}catch{}bellOff??={}}}
+// Neues Spiel: alles bis hier gilt als gelesen
+function bellFresh(){bellLoad();for(const[t]of NTAB)bellSeen[t]=S.boxN||0;bellDone.clear();bellOpen=false;bellStore()}
+const bellStore=()=>{try{localStorage.setItem("kz-glocke-"+bellKey,JSON.stringify(bellSeen))}catch{}};
+// Will man dieses Thema sehen?
+const bellOn=k=>{if(!bellOff)bellLoad();return bellOff[k]!=null?!!bellOff[k]:!NTHEMA[k]?.[2]};
+const bellRows=t=>(S.box||[]).filter(e=>NTHEMA[e[3]]?.[0]===t&&bellOn(e[3]));
+const bellId=o=>o.x.replace(/\d+/g,"");
+const bellNew=t=>t==="tun"?bellTodo.filter(o=>o.u&&!bellDone.has(bellId(o))).length:bellRows(t).filter(e=>e[0]>(bellSeen[t]||0)).length;
+// Im Spieltakt, höchstens zweimal in der Sekunde
+function bellTick(now){if(now-bellLast<500||war)return;bellLast=now;bellLoad();bellTodo=todo().filter(o=>bellOn(o.k));if(bellOpen&&!(sheet&&!wide()))bellSee(bellTab);bellDraw()}
+const bellSee=t=>{if(t==="tun")for(const o of bellTodo)bellDone.add(bellId(o));else if(bellSeen[t]!==(S.boxN||0)){bellSeen[t]=S.boxN||0;bellStore()}};
+// „Welt“ zählt nur am eigenen Reiter, sonst stünde ständig eine Zahl an der Glocke
+function bellDraw(){const b=$("bell"),n=NTAB.reduce((a,[t])=>a+(t==="welt"?0:bellNew(t)),0),red=bellNew("tun")>0,l=n?`Nachrichten, ${n} neu`:"Nachrichten";
+ put(b,`<svg viewBox="0 0 56 56" width="46" height="46" aria-hidden="true"><path d="M28 9q3.500 0 3.500 3.500 9 2.500 9 13.500 0 9 4.500 13H11q4.500-4 4.500-13 0-11 9-13.500Q24.500 9 28 9Z" fill="#ffdd89" stroke="#975519" stroke-width="2" stroke-linejoin="round"/><path d="M23 42a5 5 0 0 0 10 0Z" fill="#eda943" stroke="#975519" stroke-width="2"/><path d="M21 24q1-6 5-7.500" stroke="#fff6d8" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>${n?`<b class="bang${red?"":" gold"}">${n>99?"99":n}</b>`:""}`);
+ b.title=l;b.setAttribute("aria-label",l);b.setAttribute("aria-expanded",bellOpen);
+ const w=$("bellbox");w.hidden=!bellOpen;if(!bellOpen)return;
+ const set=bellTab==="rad",body=w.querySelector(".blist"),y=body?.scrollTop||0,k=bellTab;
+ const h=`<div class="bhead"><b>${set?"Was soll die Glocke melden?":NTAB.find(x=>x[0]===bellTab)[1]}</b><button data-bt="rad" aria-pressed="${set}" aria-label="Filter einstellen" title="Filter einstellen">${bellIc("rad")}</button><button data-bx aria-label="Schließen">×</button></div>
+ <div class="btabs" role="group" aria-label="Nachrichten">${NTAB.map(([t,nm])=>{const c=t===bellTab?0:bellNew(t);return`<button data-bt="${t}" aria-pressed="${t===bellTab}">${bellIc(t)}<small>${nm}</small>${c?`<i class="${t==="tun"?"red":""}">${c>99?"99":c}</i>`:""}</button>`}).join("")}</div>
+ <div class="blist">${set?bellSet():bellTab==="tun"?bellTodoHtml():bellListHtml(bellTab)}</div>`;
+ if(w._h!==h){const o=[...w.querySelectorAll("details[open]")].map(d=>d.dataset.n);put(w,h);for(const d of w.querySelectorAll("details"))if(o.includes(d.dataset.n))d.open=true;const nb=w.querySelector(".blist");if(w._k===k)nb.scrollTop=y;w._k=k}
+}
+function bellTodoHtml(){if(!bellTodo.length)return`<p class="bnone">Alles erledigt. Gerade wartet nichts auf dich.</p>`;
+ return bellTodo.map((o,i)=>`<button class="bi${o.u?" u":""}" data-bgo="${i}"><span>${o.x}<small>${o.h||""}</small></span><em aria-hidden="true">›</em></button>`).join("")}
+// Wohin eine Nachricht führt: zuerst ein eigenes Schiff mit diesem Namen, sonst die genannte Stadt
+function bellZiel(x){const s=S.ships.find(v=>new RegExp(`(^|[^\\wäöüß])${v.name.replace(/[^\wäöüßÄÖÜ ]/g,".")}($|[^\\wäöüß])`).test(x));if(s)return{s:s.id};
+ let b=-1,p=1e9;T.forEach(([n],i)=>{const j=x.indexOf(n);if(j>=0&&j<p){p=j;b=i}});return b>=0?{c:b}:null}
+function bellListHtml(t){const L=bellRows(t).slice(-60).reverse();if(!L.length)return`<p class="bnone">Noch keine Nachricht.</p>`;let dd=-1;
+ return L.map(e=>{const[n,d,x,k,m]=e,neu=n>bellFrom,day=d!==dd?`<h4>${date(d)} ${year(d)}</h4>`:"";dd=d;
+  if(m&&k==="monat"){const M=m.up.concat(m.dn),r=([l,v])=>`<div class="kv">${l}<b class="${v>0?"up":"down"}">${v>0?"+":""}${f(v)}</b></div>`;
+   return`${day}<details class="bi${neu?" neu":""}" data-n="${n}"><summary><span>${date(m.m*30).replace(/^\d+\. /,"")} ${year(m.m*30)}: <b class="${m.in>=m.out?"up":"down"}">${m.in>=m.out?"+":""}${f(m.in-m.out)} Taler</b><small>Einnahmen ${f(m.in)} · Ausgaben ${f(m.out)}</small></span></summary>${M.map(r).join("")}<div class="kv">Vermögen<b>${f(m.w)}${m.dw!=null?` (${m.dw>=0?"+":""}${f(m.dw)})`:""}</b></div><button data-bcash>Zum Finanzbericht</button></details>`}
+  const z=bellZiel(x);return`${day}<${z?`button data-bz="${n}"`:"div"} class="bi${neu?" neu":""}"><span>${x}</span>${z?'<em aria-hidden="true">›</em>':""}</${z?"button":"div"}>`}).join("")}
+function bellSet(){return NTAB.map(([t,n])=>`<h4>${n}</h4>${Object.entries(NTHEMA).filter(([,v])=>v[0]===t).map(([k,v])=>`<button class="bsw" data-bs="${k}" role="switch" aria-checked="${bellOn(k)}"><span>${v[1]}</span><i></i></button>`).join("")}`).join("")+`<p class="bnone">Ausgeschaltetes wird nicht gezählt und nicht oben eingeblendet. Im Logbuch steht weiter alles.</p>`}
+function bellShow(on,t){bellLoad();bellOpen=on;if(on){if(sheet&&!wide())shut();bellTodo=todo().filter(o=>bellOn(o.k));bellTab=t||(bellNew("tun")?"tun":NTAB.find(([x])=>bellNew(x))?.[0]||(bellTab==="rad"?"tun":bellTab));bellFrom=bellSeen[bellTab]||0;$("bellbox")._k="";bellSee(bellTab);sfx("page",.4)}bellDraw()}
+function bellGo(g){if(!g)return;if(!wide())bellOpen=false;
+ if(g.car){carNews();bellDraw();return}
+ if(g.b){if(cityOn>=0)leaveTown();book(g.b)}
+ else if(g.s!=null){const i=S.ships.findIndex(v=>v.id===g.s);if(i<0)return;if(cityOn>=0)leaveTown();cur=i;mark=null;part="";open(-1);centre(pos(ship()))}
+ else if(g.c!=null){if(cityOn>=0)leaveTown();shut();centre({x:T[g.c][1],y:T[g.c][2]})}
+ else if(g.t>=0){if(g.tab!=="markt"&&cityOn!==g.t)enterTown(g.t);open(g.t,g.tab)}
+ bellDraw()}
+$("bell").onclick=()=>bellShow(!bellOpen);
+$("bellbox").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if("bx"in d)return bellShow(false);
+ if(d.bt){if(d.bt==="rad"&&bellTab==="rad")d.bt="tun";bellTab=d.bt;if(bellTab!=="rad"){bellFrom=bellSeen[bellTab]||0;bellSee(bellTab)}sfx("click",.4);return bellDraw()}
+ if(d.bs){bellOff[d.bs]=bellOn(d.bs)?0:1;try{localStorage.setItem("kz-glockefilter",JSON.stringify(bellOff))}catch{}bellTodo=todo().filter(o=>bellOn(o.k));return bellDraw()}
+ if(d.bgo)return bellGo(bellTodo[+d.bgo]?.go);
+ if(d.bz){const m=S.box.find(x=>x[0]===+d.bz);return bellGo(m&&bellZiel(m[2]))}
+ if("bcash"in d){openD.add("cash");bellGo({b:"lage"})}};
+// Fertiges aus Werft und Bau kommt nur kurz oben und in die Glocke, das Fenster „Fertig!“ bleibt für Großes
+const BELLQ=new Set(["bau","werft","stock","kap","preis","klein","wetter"]);
+function bellQuiet(){const q=DONE.filter(x=>BELLQ.has(thema(x)));if(!q.length)return;const r=DONE.filter(x=>!BELLQ.has(thema(x)));DONE.length=0;DONE.push(...r);
+ const z=q.filter(x=>bellOn(thema(x)));if(z.length){toast(z[0]+(z.length>1?` · ${z.length-1} mehr in der Glocke`:""));sfx("build",.6)}}

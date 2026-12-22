@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","logic.js","linien.js","eigen.js","fahrt.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","logic.js","glocke.js","linien.js","eigen.js","fahrt.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -1367,3 +1367,30 @@ new Function("assert",src+`
  assert(!T.some(t=>OLDNAMES[t[0]])&&!XPL.some(x=>OLDNAMES[x[0]])&&!SITES.some(x=>OLDNAMES[x.n]),"nur echte Namen");
 `)(assert);
 ok("Entscheidungen unterwegs: alle Fragen und Antworten, Warten, Kapitän entscheidet; echte Städtenamen auch in alten Ständen");
+// Glocke: jede Meldung hat ein Thema, Monatsabrechnung, Liste „Zu tun“, alte Stände
+new Function("assert",src+`
+ const TH={"Saline in Lübeck ist fertig und arbeitet für Salz.":"bau","Die Möwe ist in Lübeck angekommen.":"klein","Die Expedition ist nach 186 Tagen und 4.612 km zurück in London.":"exp","Die Möwe (Kogge) läuft in Lübeck vom Stapel und liegt dort im Hafen.":"werft","Auftrag erfüllt: Brief nach Bremen.":"aufg","Ein Großvorhaben wartet: „Die Rabenflotte“.":"neu","Ehrentafel: „Millionär“ (Vermögen eine Million Taler).":"rang","Betriebe in Stettin stocken: das Lager ist voll.":"stock","Die Möwe ist gesunken!":"not","Lütte Lorenz überfällt Bergen. Die Speicher sind geplündert.":"kampf","In Riga gibt es kaum noch Holz.":"preis"};
+ for(const x in TH)assert.equal(thema(x),TH[x],x);
+ for(const[k]of NREGEL)assert(NTHEMA[k],k);for(const v of Object.values(NTHEMA))assert(NTAB.some(t=>t[0]===v[0]));
+ fresh(10);assert(S.box.length>=1);const n=S.boxN;say("Probe");assert.equal(S.boxN,n+1);assert.equal(S.box.at(-1)[2],"Probe");
+ for(let i=0;i<400;i++)say("Probe "+i);assert(S.box.length<=NBOX+40);assert.equal(S.box.at(-1)[0],n+401);
+ // Monatsabrechnung am Monatswechsel, genau eine je Monat
+ S.box=[];S.monN=null;S.t=5;boxDay(5);S.cash=[];postGold("Handel von Hand",500);postGold("Matrosen",-120);S.t=30;boxDay(30);boxDay(31);
+ const m=S.box.filter(e=>e[3]==="monat");assert.equal(m.length,1);assert.equal(m[0][4].in,500);assert.equal(m[0][4].out,120);assert.deepEqual(m[0][4].up,[["Handel von Hand",500]]);
+ // Zu tun: untätiges Schiff, Klage, volles Kontor
+ fresh(10);S.car=null;const s=S.ships[0];s.crew=10;s.hp=100;assert(todo().some(o=>o.k==="tfrei"&&o.go.s===s.id));s.hp=20;assert(todo()[0].u&&todo()[0].k==="tnot");
+ S.suits.push({t:3,amt:900,due:S.t+8});assert(todo().some(o=>o.k==="tfrist"&&/Klage/.test(o.x)));order(s,{t:0});assert(!todo().some(o=>o.k==="tfrei"));
+ // Alter Stand ohne Glocke
+ const o=JSON.parse(JSON.stringify(S));delete o.box;delete o.boxN;upgrade(o);assert.equal(S.box.length,S.log.length);assert.equal(S.box.at(-1)[2],S.log[0][1]);
+`)(assert);
+ok("Glocke: Themen, Eingang, Monatsabrechnung, Zu tun, alte Stände");
+// „Ich kenne das Spiel“: nur Übungen weg, es kommen weiter Aufgaben, Piraten und Sundzoll auch ohne Übungsgefecht
+new Function("assert",src+`
+ freshCareer();S.gold=3000;carKenner();const c=S.car;assert.equal(c.kenn,1);assert(!c.done.L19&&!c.done.L53&&c.done.L01);assert(c.offer.length+Object.keys(c.act).length>0);assert.equal(S.gold,3000,"kein Lohn fürs Überspringen");
+ assert(KENNER.size>10&&[...KENNER].every(id=>CARM[id]));
+ // Alles erledigt, Rang fehlt noch: nach dem Aufstieg kommt von selbst Neues
+ freshCareer();carSkip();S.car.offer=[];S.car.shelf=[];for(const id in S.car.act)delete S.car.act[id];S.rank=0;S.t=100;carStep();const a=S.car.offer.length;S.rank=4;S.t=102;carStep();assert(S.car.offer.length>=a&&S.car.offer.length>0,"nach dem Rangaufstieg kommen neue Aufgaben");
+ assert.equal(pirOn()>0,true);S.t=20;S.rank=0;S.car.pir=0;delete S.car.done.L53;assert.equal(!!pirOn(),false);
+ assert(forgeWhy(HOME,1,-5));
+`)(assert);
+ok("Kenner-Start, Aufgaben nach Rangaufstieg, Piraten nach dem Überspringen");

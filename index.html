@@ -14,12 +14,13 @@
 <div id="trow"><div><b id="tname"></b><small id="trep"></small><small id="tinfo"></small></div></div><div class="citytools"><button id="toffice">Kontor</button><button id="thouse" title="Eigene Gebäude ausblenden oder einblenden" aria-pressed="false">Ausblenden</button><button id="tedit" title="Gebäude, Bauplätze und Bäume verschieben" aria-pressed="false">Umbauen</button><button id="tundo" hidden>Zurück</button><button id="treset" hidden>Grundplan</button></div></div><button id="tleave" title="Zur Seekarte (Esc)" aria-label="Stadt verlassen und Seekarte öffnen"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#126076" stroke="#ffda83" stroke-width="2"/><path d="M3 16Q20 10 37 16M3 24Q20 30 37 24M20 2C7 8 7 32 20 38C33 32 33 8 20 2Z" fill="none" stroke="#a9e3dd"/><path d="M6 11L14 5 19 9 15 16 9 17ZM12 19L22 20 24 24 17 34 15 26ZM24 8L34 13 30 20 24 17Z" fill="#ffda83"/></svg>Seekarte</button></div>
 <div id="hud"><h1>Kenilzia</h1><button id="purse" title="Kontorbuch öffnen (B)"><b id="gold"></b><small id="netWeek"></small><small id="day"></small><small id="rank"></small></button>
 <div id="wind" role="img" aria-label="Wind"><svg width="28" height="28" viewBox="-15 -15 30 30" aria-hidden="true"><g id="arrow"><path d="M-11 0H8M2-6 9 0 2 6" stroke="#f0b429" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
-<div id="rcol"><div id="speed" role="group" aria-label="Spieltempo"><button id="sp0" data-s="0" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.500v12H2zM8.500 1H12v12H8.500z" fill="currentColor"/></svg></button><button id="sp1" data-s="0.1">1×</button><button id="sp5" data-s="0.5">5×</button><button id="sp20" data-s="2">20×</button><button id="sp50" data-s="5">50×</button></div><button id="car" hidden aria-label="Aufgaben"></button><div id="zoom"><button id="zi" aria-label="Näher heran">+</button><button id="zo" aria-label="Weiter weg">−</button></div></div></div>
+<div id="rcol"><div id="speed" role="group" aria-label="Spieltempo"><button id="sp0" data-s="0" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.500v12H2zM8.500 1H12v12H8.500z" fill="currentColor"/></svg></button><button id="sp1" data-s="0.1">1×</button><button id="sp5" data-s="0.5">5×</button><button id="sp20" data-s="2">20×</button><button id="sp50" data-s="5">50×</button></div><button id="car" hidden aria-label="Aufgaben"></button><button id="bell" aria-label="Nachrichten" aria-expanded="false" aria-controls="bellbox"></button><div id="zoom"><button id="zi" aria-label="Näher heran">+</button><button id="zo" aria-label="Weiter weg">−</button></div></div></div>
 <div id="minibox"><canvas id="mini" width="128" height="151" aria-label="Übersichtskarte: tippen springt hin, Schiff antippen wählt es, Rechtsklick oder lange drücken segelt hin"></canvas><div id="mzoom"><button id="mzi" aria-label="Übersicht näher">+</button><button id="mzo" aria-label="Übersicht weiter">−</button></div><div id="mgrip" title="Größe ziehen" aria-hidden="true"></div></div>
 <aside id="quests" hidden aria-label="Verfolgte Aufgaben">
 <button id="questToggle" aria-expanded="true" aria-controls="questRows">Aufgaben</button>
 <div id="questRows"></div></aside>
 
+<div id="bellbox" hidden role="dialog" aria-label="Nachrichten"></div>
 <div id="foe" hidden role="dialog" aria-label="Fremdes Schiff"></div><div id="toast" class="off" aria-live="polite"></div>
 <div id="dock"><div id="acts"></div><div id="fleet" role="group" aria-label="Deine Schiffe"></div></div>
 <div id="tip" hidden></div>
@@ -38,7 +39,7 @@
  <button id="wauto" aria-pressed="false" title="Zwischen Auto und Manuell wechseln">Manuell</button>
 </div>
 <div id="warend" hidden></div></div>
-<dialog id="dlg"><h2 id="dlgh">Neu anfangen?</h2><p id="dlgw" style="margin-top:8px">Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?</p><div class="pick"><p><b>Karriere</b><br><small>Mit 2.000 Talern, einer Geschichte und Leuten aus <span id="careerCity"></span>, die dir Schritt für Schritt alles zeigen.</small></p><div class="row"><button class="go" id="yescar">Karriere starten</button></div><p><b>Freies Spiel</b><br><small>Ohne Aufgaben, mit dem Kontor deines Vaters. Wo liegt deine Heimat, und wie viel Startgeld?</small></p><label class="homepick">Heimatstadt <select id="homesel" aria-label="Heimatstadt"></select></label><div class="row"><button data-free="2000">2.000 (empfohlen)</button><button data-free="10000">10.000</button><button data-free="25000">25.000</button></div></div><div class="row"><button id="no">Abbrechen</button></div></dialog>
+<dialog id="dlg"><h2 id="dlgh">Neu anfangen?</h2><p id="dlgw" style="margin-top:8px">Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?</p><div class="pick"><p><b>Karriere</b><br><small>Mit 2.000 Talern, einer Geschichte und Leuten aus <span id="careerCity"></span>, die dir Schritt für Schritt alles zeigen.</small></p><div class="row"><button class="go" id="yescar">Karriere starten</button><button id="yeskenn">Ich kenne das Spiel</button></div><p><small>„Ich kenne das Spiel“ lässt alle Übungen weg. Es bleiben die echten Ziele, und du startest mit 3.000 Talern.</small></p><p><b>Freies Spiel</b><br><small>Ohne Aufgaben, mit dem Kontor deines Vaters. Wo liegt deine Heimat, und wie viel Startgeld?</small></p><label class="homepick">Heimatstadt <select id="homesel" aria-label="Heimatstadt"></select></label><div class="row"><button data-free="2000">2.000 (empfohlen)</button><button data-free="10000">10.000</button><button data-free="25000">25.000</button></div></div><div class="row"><button id="no">Abbrechen</button></div></dialog>
 <dialog id="enc" aria-label="Piraten"></dialog>
 <dialog id="fin" aria-label="Fertig gebaut"></dialog>
 <dialog id="ask" aria-label="Frage"></dialog>
@@ -46,6 +47,7 @@
 <script src="js/world.js"></script>
 <script src="js/welt.js"></script>
 <script src="js/logic.js"></script>
+<script src="js/glocke.js"></script>
 <script src="js/linien.js"></script>
 <script src="js/eigen.js"></script>
 <script src="js/fahrt.js"></script>
@@ -64,6 +66,7 @@
 <script src="js/panels.js"></script>
 <script src="js/battle.js"></script>
 <script src="js/carui.js"></script>
+<script src="js/glockui.js"></script>
 <script src="js/net.js"></script>
 <script src="js/main.js"></script>
 <script src="js/layout.js"></script>

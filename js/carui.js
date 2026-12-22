@@ -67,7 +67,7 @@ function carTab(){const c=S.car;if(!c)return`<p>Dieses Spiel läuft ohne Karrier
  ${c.kap[8]&&c.dark==null?`<h3>Eine Frage im Hafen</h3>${carDarkAsk()}`:""}
  ${carBrief()?`<h3>Dein Lehrbrief</h3>${carLehr()}`:""}
  <h3>Kapitel</h3><ul class="carkap">${kaps}</ul>${learnt?`<h3>Das hast du gelernt</h3>${learnt}`:""}
- <div class="row"><button data-carstory="1">Vorgeschichte ansehen</button>${c.dark===0?`<button data-cardark="1">Dunkle Seite lernen</button>`:""}${carBrief()?"":`<button data-carskip="1">Lernteil überspringen</button>`}</div>`}
+ <div class="row"><button data-carstory="1">Vorgeschichte ansehen</button>${c.dark===0?`<button data-cardark="1">Dunkle Seite lernen</button>`:""}${carBrief()?"":!c.kenn&&!c.kap[8]?`<button data-carskip="2">Nur Übungen überspringen</button>`:`<button data-carskip="1">Lernteil überspringen</button>`}</div>`}
 // In den Einstellungen und im Reiter: Karriere im laufenden Spiel zuschalten
 const carOpt=()=>S.car?"":HOME!==CAREER_HOME?`<h3>Karriere</h3><p>Die Karriere spielt in ${CAREER_CITY}. Mit ${T[HOME][0]} als Heimat gibt es sie nicht, starte dafür ein neues Spiel als Karriere.</p>`:`<h3>Karriere</h3><p>Schalte die Karriere zu: Aufgaben von Leuten aus ${T[HOME][0]}, die dir das Spiel Stück für Stück zeigen. Was du schon kannst, wird abgehakt, ohne Taler und mit halbem Ansehen.</p><div class="row"><button data-carjoin="1">Karriere zuschalten</button></div>`;
 // Mappe des Stadtschreibers im Rathaus der Heimatstadt
@@ -165,6 +165,7 @@ $("body").addEventListener("click",e=>{const b=e.target.closest("[data-carx],[da
  const page=r=>{if(r)toast(r);else sfx("page",.6);save();draw(true)};
  if(d.carch){const[id,k]=d.carch.split(":");cmd("carChoose",[id,+k],ok=>{if(ok){sfx("page",.6);save();carTick();draw(true)}});return}
  if(d.cardark){cmd("carDark",[d.cardark==="1"],()=>{sfx("page",.6);save();draw(true);if(S.car.offer.length)carNews()});return}
+ if(d.carskip==="2"){askBox(`Alle Übungen aus Kapitel 1 bis 8 abhaken?<br><small>Für alle, die das Spiel schon kennen. Die echten Ziele bleiben: erster Gewinn, Kontor, Schiffe, Route, erste Gefechte, Betrieb, Haus und Umbau. Abgehakte Übungen bringen keinen Lohn.</small>`,()=>cmd("carKenner",[],n=>{toast(`${n} Übungen abgehakt.`);save();draw(true)}),"Lieber nicht","Abhaken");return}
  if(d.carskip){askBox(`Den ganzen Lernteil (Kapitel 1 bis 10) abhaken?<br><small>Ohne Lohn. Danach geht es mit den nächsten Kapiteln weiter, sobald es sie gibt.</small>`,()=>cmd("carSkip",[],n=>{toast(`${n} Aufgaben abgehakt.`);save();draw(true)}),"Lieber nicht","Abhaken");return}
  if(d.carx)cmd("carShelve",[d.carx],ok=>{if(ok){sfx("page",.6);save();draw(true)}});
  if(d.carok)cmd("carAccept",[d.carok],page);

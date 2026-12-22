@@ -1,6 +1,6 @@
 // Bedienelemente selbst anordnen: in den Einstellungen „Bedienelemente anpassen“, dann ziehen und speichern.
 // Gespeichert wird nur eine Verschiebung je Element (CSS translate), getrennt für Handy und PC.
-const LAYEL=[["purse","Taler"],["rcol","Tempo und Aufgabensymbol"],["quests","Aufgaben"],["minibox","Übersichtskarte"],["dock","Flotte und Handeln"],["wind","Wind"],["tleave","Seekarte-Knopf"]];
+const LAYEL=[["purse","Taler"],["rcol","Tempo, Aufgaben und Glocke"],["quests","Aufgaben"],["minibox","Übersichtskarte"],["dock","Flotte und Handeln"],["wind","Wind"],["tleave","Seekarte-Knopf"]];
 const layKey=()=>"bk-lay-"+(matchMedia("(pointer:coarse)").matches?"handy":"pc");
 let layOn=false,layDrag=null,layTmp={};
 const layGet=()=>{try{return JSON.parse(localStorage.getItem(layKey())||"{}")}catch{return{}}};
