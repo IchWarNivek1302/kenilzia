@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-80
+- Goldene Ringe auf der Seekarte sind jetzt erklärt: `goalWhy` liefert je Stadt den Grund. Er steht in der Aufgabenübersicht (auch ohne Karriereaufgabe), im Stadtschild beim Zeigen mit der Maus und oben im Markt (`zielBox`). × blendet aus, dann leuchtet die Stadt nicht mehr (`kz-zielweg`, nur im Browser).
+- Neue Aufgaben der Jahreszeit werden im Logbuch gemeldet.
+
 ## 22.12.2026 · kz-79
 - Hafen zeigt die gemalten Schiffe (8 Richtungen, weich überblendet) statt der gerechneten Modelle. Fremde Bauarten und Hulk mit ihrem gemalten Porträt. „Schiffsbilder“ in den Einstellungen gilt nur noch für Seekarte und Gefecht.
 - Segelfarbe auf gemalten Schiffen deckt gleichmäßig (`sailPic` nach Sättigung), Gischt bleibt weiß.

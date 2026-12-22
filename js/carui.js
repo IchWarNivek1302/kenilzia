@@ -176,6 +176,19 @@ $("body").addEventListener("click",e=>{const b=e.target.closest("[data-carx],[da
 // Offene Schritte auf See und in der Stadt, unabhängig von der Schriftrolle.
 // Aufgeklappte Aufgabe in der Übersicht (eine zur Zeit)
 let questOpen=null;
+/* Goldene Ringe auf der Karte (goalWhy): Warum leuchtet die Stadt? Steht in der Übersicht, im Stadtschild und oben im Markt.
+   Ausgeblendetes (×) leuchtet nicht mehr, gemerkt nur in diesem Browser (kz-zielweg) */
+let zielWeg=[],zielLast=-1e9,zielM=new Map();try{const a=JSON.parse(localStorage.getItem("kz-zielweg"));if(Array.isArray(a))zielWeg=a}catch{}
+const zielKey=k=>bellGame()+"|"+k;
+function zielAn(k){if(zielWeg.includes(zielKey(k)))return false;const[a,id]=k.split(":");if(a==="car")return carTracked().includes(id);if(a==="lief")return!S.jobs.find(j=>j.id===+id)?.hiddenQuest;return true}
+function zielMap(){const n=performance.now();if(n-zielLast>400){zielLast=n;const M=new Map(),an=new Map();for(const[t,L]of goalWhy()){const l=L.filter(o=>{if(!an.has(o.k))an.set(o.k,zielAn(o.k));return an.get(o.k)});if(l.length)M.set(t,l)}zielM=M}return zielM}
+const zielOrte=()=>zielMap().keys();
+const zielBox=t=>{const L=zielMap().get(t);return L?`<div class="zielbox">${L.map(o=>dv(`<p><i aria-hidden="true"></i><span><b>${o.ti}</b> <small>${o.art}</small><br>${o.l}</span></p>`)).join("")}</div>`:""};
+function zielWegTun(k){zielWeg=[...zielWeg.filter(x=>x!==zielKey(k)),zielKey(k)].slice(-80);try{localStorage.setItem("kz-zielweg",JSON.stringify(zielWeg))}catch{}zielLast=-1e9;questDraw();toast("Ausgeblendet, die Städte leuchten dafür nicht mehr. Die Aufgabe läuft weiter und steht im Kontorbuch.")}
+// Zeilen für alles, was Städte leuchten lässt und nicht schon als Lieferung oder Karriereaufgabe in der Übersicht steht
+function zielRows(){const A=new Map();for(const[t,L]of zielMap())for(const o of L){if(/^(car|lief):/.test(o.k))continue;const a=A.get(o.k)||{...o,ts:[],ls:new Set()};if(!a.ts.includes(t))a.ts.push(t);a.ls.add(o.l);A.set(o.k,a)}
+ return[...A.values()].map(o=>{const auf=questOpen===o.k,b=o.k.startsWith("bit:")&&S.bit.act.find(x=>"bit:"+x.id===o.k);
+  return dv(`<div class="questRow${auf?" auf":""}"><button data-qauf="${o.k}" aria-expanded="${auf}"><b><i aria-hidden="true">${auf?"▾":"▸"}</i> ${o.ti}</b><span>${o.art}: ${[...o.ls].join(", ")}</span></button>${auf?`<div class="qmehr">${b?`<p>„${b.tx}“</p>${b.jz?"<p>Läuft von selbst mit, du musst sie nicht machen.</p>":""}<small>Lohn: ${bitPayText(b)} · bis ${dstr(b.due)}</small>`:""}<p>Goldener Ring um:</p><div class="row">${o.ts.slice(0,8).map(t=>`<button data-zielort="${t}">${T[t][0]}</button>`).join("")}</div><button data-zielbuch="${o.k}">Im Kontorbuch öffnen</button></div>`:""}<button data-zielweg="${o.k}" aria-label="Ausblenden: ${o.ti}" title="Ausblenden, Städte leuchten nicht mehr">×</button></div>`)}).join("")}
 function questDraw(){
  const jobs=S.jobs.filter(j=>j.type==="lief"&&!j.hiddenQuest),box=$("quests");
  const ids=carTracked().filter(id=>id!=="L22"||!S.jobs.some(j=>j.type==="lief"));
@@ -192,13 +205,14 @@ function questDraw(){
   const step=j.bulk&&local>0&&local<j.n?"Teillieferung im Rathaus abgeben":local>=j.n?"Rathaus öffnen und abliefern":have>=j.n?`Roten Punkt von ${T[t][0]} wählen`:`Kaufe noch ${j.n-have} ${G[j.g][0]} im Markt`;
   return `<div class="questRow"><button data-delivery="${j.id}"><b>${jobText(j)}</b>${step} · ${due(j.due)}</button><button data-quest-hide="delivery" data-hidejob="${j.id}" aria-label="Lieferung ausblenden">×</button></div>`
  }).join("");
- box.hidden=!notes&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
+ const ziele=zielRows();
+ box.hidden=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
  if(box.hidden)return;
  put($("questRows"),tasks+notes+deliveries+ids.slice(0,Math.max(0,CARSHOW-repairs.length-letters.length-jobs.length)).map(id=>{
   const [step,v,n]=carNext(id);
   const m=CARM[id],o=questOpen===id;
   return dv(`<div class="questRow${o?" auf":""}"><button data-qauf="${id}" aria-expanded="${o}"><b><i aria-hidden="true">${o?"▾":"▸"}</i> ${m.ti}</b><span>${step}${n>1?` <strong>${f(v)}/${f(n)}</strong>`:""}</span></button>${o?`<div class="qmehr"><ul class="cargoal">${carGoals(id)}</ul><p>${m.hi}</p>${m.choice?"":`<small>Lohn: ${carPayText(m)}${m.frist?` · bis ${dstr(S.car.act[id].t+m.frist)}`:""}</small>`}<button data-quest="${id}">Ganze Aufgabe öffnen</button></div>`:""}<button data-quest-hide="${id}" aria-label="Aufgabe ausblenden: ${CARM[id].ti}" title="Ausblenden">×</button></div>`)
- }).join("")+(ids.length+repairs.length+letters.length+jobs.length<CARSHOW&&S.car&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':""))
+ }).join("")+(ids.length+repairs.length+letters.length+jobs.length<CARSHOW&&S.car&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':"")+ziele)
 }
 if(matchMedia("(max-width:799px), (pointer:coarse)").matches){$("questRows").hidden=true;$("questToggle").setAttribute("aria-expanded","false")}
 $("questToggle").onclick=()=>{
@@ -231,6 +245,13 @@ $("questRows").onclick=e=>{
   cur=S.ships.indexOf(s);
   if(s.at>=0&&!s.route){if(cityOn!==s.at)enterTown(s.at);open(s.at,"werft")}
   else{if(cityOn>=0)leaveTown();centre(pos(s));open(-1,s.route?"route":"ladung")}
+  return
+ }
+ const zd=e.target.closest("[data-zielweg],[data-zielort],[data-zielbuch]")?.dataset;
+ if(zd){
+  if(zd.zielweg)zielWegTun(zd.zielweg);
+  else if(zd.zielort){if(cityOn>=0)leaveTown();shut();centre({x:T[+zd.zielort][1],y:T[+zd.zielort][2]})}
+  else book(zd.zielbuch.startsWith("tale:")?"karriere":"lage");
   return
  }
  const hide=e.target.closest("[data-quest-hide]")?.dataset.questHide;

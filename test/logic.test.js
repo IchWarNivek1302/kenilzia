@@ -496,6 +496,7 @@ fresh();S.car=null;{const t=HOME;for(let i=0;i<BIT.length;i++){const b=BIT[i];if
  S.bit.off[t]={...bitMake(t),n:0,go:[bitV(t,2,20)],pay:500,ware:0,mer:4,rep:2};const promised=scaledReward(500);assert(bitTake(t)===null&&S.bit.act.length===1,"Bitte angenommen");assert.equal(S.bit.act[0].pay,promised);S.gold=2000;const g0=S.gold;
  ev("verkauf",t,2,12);bitDay();assert(S.bit.act.length===1,"noch nicht genug");ev("verkauf",t,2,8);bitDay();lohnHolen("all");assert(!S.bit.act.length&&S.gold===g0+promised,"Auch nach Vermögensänderung gilt der vereinbarte Lohn");
  S.bit.sn=-1;S.t=Math.max(S.t,10);bitDay();const j=S.bit.act.filter(b=>b.jz);assert(j.length===3&&j.every(b=>b.due>S.t),"drei Aufgaben der Jahreszeit");
+ {const alt=S.bit.act;S.bit.act=[{id:77,jz:1,t:-1,ti:"Weinlese",go:[bitG("verkauf",[0,3,4,5],13,40,"Wein verkaufen")],due:S.t+50}];const w=goalWhy();for(const t of[0,3,4,5])assert(w.get(t).some(o=>o.k==="bit:77"&&o.ti==="Weinlese"&&/0 von 40/.test(o.l)),"Grund für den Ring");assert(goalTowns().has(3));S.bit.act[0].go[0].c=40;assert(![...goalWhy().values()].flat().some(o=>o.k==="bit:77"),"fertig leuchtet nicht");S.bit.act=alt}
  let made=0;for(let i=0;i<400;i++){S.t+=1;bitDay();made=Math.max(made,Object.keys(S.bit.off).length)}assert(made>0,"Städte bitten von selbst");}
 ok("Bitten der Städte und Jahreszeit-Aufgaben")
 // Ehrenaufgaben ab Ratsherr

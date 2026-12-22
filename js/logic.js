@@ -1793,7 +1793,7 @@ function bitTake(t){const b=S.bit?.off[t];if(!b)return"Hier gibt es gerade keine
 function bitLoot(t){const[cx,cy]=[T[t][1],T[t][2]];for(let i=0;i<200;i++){const a=R()*6.283,d=40+R()*90,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;const g=pick(T[t][4]);S.loot.push({x,y,g,n:8+Math.floor(R()*10),quest:true,tip:tipAt(x,y,TIPFRIST)});return}}
 // Jahreszeit beginnt: die drei Aufgaben dieser Jahreszeit laufen bis zu ihrem Ende
 function jzStart(){const sn=season();let left=1;while(left<130&&[3,3,0,0,0,1,1,1,2,2,2,3][Math.floor((S.t+left+60)/30)%12]===sn)left++;
- S.bit.act=S.bit.act.filter(b=>!b.jz);for(const[s,ti,tx,mk,base,d]of JZ)if(s===sn)S.bit.act.push({id:S.nid++,jz:1,t:-1,ti,who:"Jahreszeit",tx,go:mk(),due:S.t+(d||left),pay:base*(1+S.rank),mer:0,rep:0,joker:ti==="Jahresbilanz"?1:0})}
+ S.bit.act=S.bit.act.filter(b=>!b.jz);for(const[s,ti,tx,mk,base,d]of JZ)if(s===sn)S.bit.act.push({id:S.nid++,jz:1,t:-1,ti,who:"Jahreszeit",tx,go:mk(),due:S.t+(d||left),pay:base*(1+S.rank),mer:0,rep:0,joker:ti==="Jahresbilanz"?1:0});const L=S.bit.act.filter(b=>b.jz);if(L.length)say(`Neue Aufgaben der Jahreszeit: ${L.map(b=>`„${b.ti}“`).join(", ")}. Sie laufen von selbst mit und stehen im Kontorbuch unter Lage.`)}
 // Täglich: erfüllte auszahlen, verpasste streichen, neue Angebote, Jahreszeitwechsel
 function bitDay(){if(!S.bit)return;const B=S.bit;if(B.sn!==season()){B.sn=season();if(S.t>5)jzStart()}
  for(const b of[...B.act]){if(bitMet(b)){B.act=B.act.filter(x=>x!==b);karte(1,b.jz?"Aufgabe der Jahreszeit geschafft":"Bitte erfüllt",`${b.ti}${b.t>=0?` in ${T[b.t][0]}`:""}`,+b.pay,"Aufträge",bitInfo(b));if(b.t>=0){merit(b.t,b.mer);fame(b.t,b.rep);S.jobsDone[b.t]=(S.jobsDone[b.t]||0)+1;if(b.pop)S.pop[b.t]*=1+b.pop}if(b.joker)S.jokers=(S.jokers||0)+b.joker;ev(b.jz?"jahreszeitaufgabe":"bittefertig",b.t);
@@ -1802,13 +1802,17 @@ function bitDay(){if(!S.bit)return;const B=S.bit;if(B.sn!==season()){B.sn=season
  for(const t in B.off)if(B.off[t].end<=S.t)delete B.off[t];
  if(S.t>20)T.forEach((_,t)=>{if(!B.off[t]&&!B.act.some(b=>b.t===t)&&(B.nx[t]||0)<=S.t&&R()<.05){const b=bitMake(t);if(b)B.off[t]=b;B.nx[t]=S.t+15}})}
 
-// Wegweiser: Städte, in denen eine laufende Aufgabe etwas verlangt (Karte zeigt einen goldenen Ring)
-function goalTowns(){const o=new Set(),add=t=>{if(typeof t==="number"&&t>=0&&t<T.length)o.add(t)};
- for(const j of S.jobs||[])add(dest(j));
- for(const b of S.bit?.act||[])for(const g of b.go)if(!(bitHave(g)>=g.x))(g.ts||[]).forEach(add);
- const c=S.car;if(c?.act&&typeof CARM!=="undefined")for(const id of Object.keys(c.act)){const m=CARM[id];if(!m)continue;add(m.town);for(const g of m.go||[])add(g.t)}
- if(c?.tales?.runs&&typeof taleStep!=="undefined")for(const[id,r]of Object.entries(c.tales.runs))add(taleStep(id,r)?.t);
- for(const a of S.gv?.act||[])add(a.t);for(const v of S.vtr?.act||[])add(v.t);if(S.linie?.st==="an")add(S.linie.t);return o}
+/* Wegweiser: Städte, in denen eine laufende Aufgabe etwas verlangt (Karte zeigt einen goldenen Ring), mit Grund.
+   Stadt → [{k Kennung der Aufgabe, art, ti Name, l was dort zu tun ist}] */
+function goalWhy(){const M=new Map(),add=(t,k,art,ti,l)=>{if(typeof t!=="number"||!(t>=0&&t<T.length))return;const a=M.get(t)||[];if(!a.some(x=>x.k===k&&x.l===l))a.push({k,art,ti,l});M.set(t,a)};
+ for(const j of S.jobs||[])add(dest(j),(j.type==="lief"?"lief:":"job:")+j.id,"Auftrag",jobText(j),j.type==="lief"?"Ware im Rathaus abgeben":"Hier anlegen");
+ for(const b of S.bit?.act||[])for(const g of b.go)if(g.ts&&bitHave(g)<g.x)for(const t of g.ts)add(t,"bit:"+b.id,b.jz?"Jahreszeit":"Bitte",b.ti,g.x>1?`${g.l} (${f0(bitHave(g))} von ${f0(g.x)})`:g.l);
+ const c=S.car;if(c?.act&&typeof CARM!=="undefined")for(const id of Object.keys(c.act)){const m=CARM[id];if(!m)continue;add(m.town,"car:"+id,"Karriere",m.ti,m.go?.[0]?.l||"");for(const g of m.go||[])add(g.t,"car:"+id,"Karriere",m.ti,g.l||"")}
+ if(c?.tales?.runs&&typeof taleStep!=="undefined")for(const[id,r]of Object.entries(c.tales.runs)){const q=taleStep(id,r);if(q)add(q.t,"tale:"+id,"Geschichte",TALE_TEXT[id][0],q.txt||"")}
+ for(const a of S.gv?.act||[]){const g=gvDef(a.id);add(a.t,"gv:"+a.id,"Großvorhaben",gvTi(g,a),"Mehr dazu im Kontorbuch unter Lage")}
+ for(const v of S.vtr?.act||[])add(v.t,"vt:"+v.id,"Liefervertrag",`${v.n} ${G[v.g][0]} im Monat`,`Nach ${T[v.t][0]} liefern`);
+ if(S.linie?.st==="an")add(S.linie.t,"linie:"+S.linie.id,"Linie gegen Linie",`Du gegen ${S.houses[S.linie.h].n}`,"Hier mehr Ware abliefern");return M}
+const goalTowns=()=>new Set(goalWhy().keys());
 // ---------- Großvorhaben: schwere Aufgaben ab einem Vermögen, Lohn in Prozent der Schwelle ----------
 // Drei Gruppen: "hanse" steht offen im Kontorbuch (Lage), "pirat" und "see" sind geheim: Davon erzählen erst die Informanten
 // in der Schenke der Heimatstadt (gvTip). Je Gruppe läuft höchstens eins. Festungen sind starke Verstecke (n.gv), die nur dafür entstehen.
