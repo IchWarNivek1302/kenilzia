@@ -80,7 +80,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.rtip!=null){const p=routeTips(s)[+d.rtip];if(p)draft[s.id]=tipStops(p);return draw(true)}
  if(d.gvi)return cmd("gvTip",[d.gvi],e=>{if(e)toast(e);else{sfx("coin",.6);toast(S.log[0][1])}save();draw(true)});
  if(d.bit!=null)return cmd("bitTake",[+d.bit],e=>{if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true)});
- if(d.office){const ds=docked(t),v=ds.includes(s)?s:ds[0];part=d.office==="x"&&v?"x"+v.id:"k";tradeFilter="all";return open(t,"markt")}
+ if(d.office){const ds=docked(t),v=ds.includes(s)?s:ds[0];part=d.office==="x"&&v?"x"+v.id:"k";tradeFilter="all";if(kDuoGeht()){kDuoSet(true);draw(true);return limit()}return open(t,"markt")}
  if(d.ptl!=null){pickOpen=pickOpen===+d.ptl?-1:+d.ptl;return draw(true)}
  if(d.ysid){const i=S.ships.findIndex(v=>v.id===+d.ysid);if(i>=0)cur=i;pickOpen=-1;return draw(true)}
  if(d.pt!=null&&!d.rp){pickOpen=-1;part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}
@@ -250,6 +250,7 @@ function pickGame(first){put($("dlgsail"),sailPickHtml(sailNew));$("careerCity")
 for(const id of["fin","ask","dlg"]){const d=$(id);let on=false;const weg=e=>{const r=d.getBoundingClientRect();return Math.max(r.left-e.clientX,e.clientX-r.right,r.top-e.clientY,e.clientY-r.bottom)>=NEBEN};
  d.addEventListener("pointerdown",e=>{on=e.target===d&&weg(e)});
  d.addEventListener("click",e=>{if(!on||e.target!==d||!weg(e))return;on=false;if(id==="fin"&&$("sskip")||id==="dlg"&&$("no").hidden)return;d.close();save()})}
+$("mktbtn").onclick=()=>{sfx("page",.7);kDuoSet(!duoK());draw(true);limit()};
 $("routebtn").onclick=()=>{sfx("page",.7);if(wide()&&mode==="town"&&tab==="markt"){rDuo=!duoS();try{localStorage.setItem("kz-duo",rDuo?"1":"0")}catch{}draw(true);limit();if(rDuo)carUI("schiffblatt");return}if(mode==="ship"&&tab==="route"){const b=routeBack;routeBack=null;if(b?.view>=0){open(b.view,b.tab);return}tab="ladung"}
  else{const s=routeShip();if(!s)return;const b={view:mode==="town"?view:-1,tab};cur=S.ships.indexOf(s);if(b.view>=0)part=pool(s,b.view)?.id||"s"+s.id;mode="ship";view=-1;tab="route";routeBack=b;carUI("schiffblatt")}
  const b=$("body");b.classList.remove("blatt");void b.offsetWidth;b.classList.add("blatt");draw(true);b.scrollTop=0;limit()};
