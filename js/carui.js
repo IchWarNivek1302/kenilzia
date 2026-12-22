@@ -288,7 +288,7 @@ function warnHull(){
  if(!carDlgFree()||S.car?.intro)return;
  const ships=hullAlerts();
  if(!ships.length||document.querySelector("dialog[open]"))return;
- const list=ships.map(s=>`<b>${s.name} · ${Math.round(s.hp)} %</b>`).join("<br>");
+ const list=[...ships].sort((a,b)=>a.hp-b.hp).slice(0,6).map(s=>`<b>${s.name} · ${Math.round(s.hp)} %</b>`).join("<br>")+(ships.length>6?`<br>und ${ships.length-6} weitere`:"");
  askBox(`<span class="hullAlert">Zeit für die Werft</span>${list}<br><br>Im Hafen die Werft öffnen und den Rumpf ausbessern. Unter ${NOSAIL} % kann das Schiff nicht mehr auslaufen.${ships.some(s=>s.route)?" Für eine manuelle Reparatur zuerst die Route beenden.":""}`,()=>{
   for(const s of ships)s.trackHull=true;
   $("questRows").hidden=false;$("questToggle").setAttribute("aria-expanded","true");

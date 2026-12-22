@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-46
+- Aushang-Band nur noch Schriftrolle und Zahl, zurück mit geschwungenem Pfeil, beides ohne Text.
+- Schiffsleiste ab 9 Einträgen zur Übersicht ausklappbar, mit Filtern (Alle, Im Hafen, Auf See, Ohne Route, Beschädigt), geprüft mit 101 Schiffen. Mausrad schiebt die Leiste, Namen am Handy liegen nicht mehr übereinander. Werft-Warnung nennt höchstens 6 Schiffe.
+
 ## 22.12.2026 · kz-45
 Wunschliste aus dem Testspiel (Word-Datei), alles umgesetzt:
 - Fenster: Tempo, Aufgaben und Glocke bleiben immer sichtbar. Am PC steht das Blatt links neben der Spalte, am Handy geht jedes Blatt fast bis oben und die Leiste liegt quer darüber. Klick daneben schließt (erst ab etwa 5 mm), × an den Schriftrollen, Text läuft nicht mehr über die Rollen-Enden, Kontorbuch überall gleich.

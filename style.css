@@ -1083,10 +1083,10 @@ details[data-dt^="site"]>summary small{margin-left:8px}
 /* Schriftrollen: der Rand ist echt, darum läuft nichts mehr über die aufgerollten Enden */
 dialog .fx{position:sticky;top:0;float:right;z-index:3;width:38px;min-height:38px;margin:0 -6px 0 4px;padding:0;font:700 27px/1 Georgia,serif;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;color:var(--ink)}
 /* Aushang: rotes Band am Buch, blättert zum Aushang um */
-#postbtn{position:absolute;z-index:2;width:max-content;white-space:nowrap;display:flex;align-items:center;gap:6px;color:#fff3d6;font:700 15px/1.1 inherit;background:linear-gradient(90deg,#6d1412,#a5241d 30%,#8d1b17);border:1px solid #4a0d0b;box-shadow:0 2px 6px #0007,inset 0 0 0 1px #ffffff1f;text-shadow:0 1px 1px #0008}
+#postbtn{position:absolute;z-index:2;width:max-content;white-space:nowrap;display:flex;align-items:center;gap:6px;color:#fff3d6;font-size:20px;line-height:1;background:linear-gradient(90deg,#6d1412,#a5241d 30%,#8d1b17);border:1px solid #4a0d0b;box-shadow:0 2px 6px #0007,inset 0 0 0 1px #ffffff1f;text-shadow:0 1px 1px #0008}
 #postbtn[hidden]{display:none}#postbtn b{min-width:22px;height:22px;border-radius:11px;background:#f0b429;color:#2a1405;display:grid;place-items:center;font-size:13px;text-shadow:none}
-@media(min-width:800px){#postbtn{right:calc(100% - 20px);top:118px;min-height:46px;padding:6px 26px 6px 12px;border-radius:8px 0 0 8px;z-index:-2}#postbtn:hover{filter:brightness(1.15)}}
-@media(max-width:799px){#postbtn{left:36px;top:2px;min-height:36px;padding:2px 9px;border-radius:0 0 8px 8px;font-size:14px}#sheet:not(.mitsub):has(#postbtn:not([hidden])) #ttl h2{padding-left:86px}#sheet.mitsub:has(#postbtn:not([hidden])) #grip{padding-top:34px}}
+@media(min-width:800px){#postbtn{right:calc(100% - 20px);top:118px;min-width:74px;min-height:46px;padding:6px 26px 6px 10px;border-radius:8px 0 0 8px;z-index:-2}#postbtn:hover{filter:brightness(1.15)}}
+@media(max-width:799px){#postbtn{left:36px;top:2px;min-width:52px;justify-content:center;min-height:38px;padding:2px 8px;border-radius:0 0 8px 8px}#sheet.mitsub:has(#postbtn:not([hidden])) #grip{padding-top:34px}}
 #postbtn.neu b{animation:pbn 1.6s ease-in-out 4}@keyframes pbn{50%{transform:scale(1.25)}}
 #body.blatt{animation:blatt .32s ease-out;transform-origin:left center}@keyframes blatt{from{transform:perspective(900px) rotateY(-55deg);opacity:.2}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){#body.blatt,#postbtn.neu b{animation:none}}
@@ -1121,5 +1121,8 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 #dlgsail .colpick{justify-content:center;margin:6px 0}#dlgsail .colpick button{min-width:46px;min-height:46px;padding:4px}#dlgsail button:not([aria-pressed=true]) small{display:none}
 @media(min-width:800px){#sheet #tabs:has([data-tab=guide]){display:flex}#sheet #tabs:has([data-tab=guide])[hidden]{display:none}#sheet #tabs:has([data-tab=guide]) button{flex:1 1 auto;overflow:visible}}
 @media(max-width:799px){#sheet .subt{gap:3px}#sheet .subt button{font-size:13px;padding:3px 2px;white-space:nowrap}}
-@media(max-width:799px){#postbtn i{display:none}}#postbtn i{font-style:normal}
 #sheet .inf,#sheet .yswitch,#sheet .fixbox{background:none;border:1px solid var(--line)}
+/* Flottenleiste: Spalten nie übereinander, ausgeklappt als Übersicht */
+#fleet.two{grid-auto-columns:max-content}#fleet.two [data-flg]{grid-row:span 2}#fleet [data-flg]{min-width:36px;justify-content:center;padding:0 8px;font-size:19px}
+#dock.gross{z-index:5}#dock.gross #fleet{display:grid;grid-auto-flow:row;grid-auto-columns:auto;grid-template:none;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));width:min(980px,100%);max-height:58dvh;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#c99a4a #0000;align-content:start}
+#dock.gross #fleet>button{grid-row:auto;min-width:0}#dock.gross #fleet>button>span{min-width:0;overflow:hidden}#dock.gross #fleet>[data-flz]{display:none}#dock.gross #fleet .flf{grid-column:1/-1;order:-1;margin:2px;flex-wrap:wrap;overflow:visible}#fleet [data-fl]{white-space:nowrap}#dock.gross #fleet .flf button{border:1px solid #cf9a4366;border-radius:7px;min-height:36px;padding:3px 9px;gap:5px}#dock.gross #fleet>[data-fl],#dock.gross #fleet>[data-flg]{order:-2}#dock.gross #fleet>[data-flg]{justify-self:end;width:48px;grid-column:-2/-1}#dock.gross #fleet .flf button[aria-pressed=true]{background:#e8bc5c;color:#271708;border-image:none}#fleet [data-fl]{min-width:max-content}#fleet svg{flex:none}#fleet.two [data-fl]{padding-right:12px}
