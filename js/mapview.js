@@ -61,7 +61,7 @@ $("mgrip").onpointerdown=e=>{e.preventDefault();carUI("minigross");const g=$("mg
  g.onpointermove=ev=>{bx.style.width=clamp(w0+ev.clientX-x0,110,Math.min(innerWidth*.7,520))+"px";mini()};g.onpointerup=()=>{g.onpointermove=null;miniSave();mini()}};
 let portHits=[],labHits=[],famHits=[],seeShow=null;
 function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V.y-40,E=V.y+V.h/V.z+120,on=(x,y)=>x>A&&x<B&&y>D&&y<E,s=ship(),still=calm.matches;
- cx.setTransform(1,0,0,1,0,0);cx.fillStyle="#1d3a5e";cx.fillRect(0,0,cv.width,cv.height);
+ cx.setTransform(1,0,0,1,0,0);cx.fillStyle="#1f5482";cx.fillRect(0,0,cv.width,cv.height);
  cx.setTransform(z,0,0,z,-V.x*z,-V.y*z);cx.lineJoin="round";cx.lineCap="round";
  if(TERR.complete&&TERR.naturalWidth)cx.drawImage(TERR,0,-480,W,H+960);else{cx.fillStyle="#7d8f55";cx.fill(L,"evenodd")}
  tiles(z);
@@ -249,6 +249,6 @@ function decorInit(){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/214
  const near=(k,t,w,d0=70,d1=150,sea=0)=>{const[,tx,ty]=T[t];for(let i=0;i<300;i++){const a=rnd()*7,d=d0+rnd()*(d1-d0),x=tx+Math.cos(a)*d,y=ty+Math.sin(a)*d;if((sea?isFree([x,y]):shore(x,y))&&out.every(o=>Math.hypot(o[1]-x,o[2]-y)>70)&&T.every(([,a2,b2],j)=>j===t||Math.hypot(a2-x,b2-y)>90)){out.push([k,x,y,w,sea]);return[x,y]}}return null};
  sea("vogelfels",5,46,(x,y)=>coast(x,y));sea("robben",5,46,(x,y)=>coast(x,y));
  sea("walflosse",3,40,(x,y)=>openSea[(y/C|0)*NX+(x/C|0)]===1&&y<1100);sea("wal",1,56,(x,y)=>coast(x,y)&&y<900);
- [9,17,20].forEach(t=>near("ruderboot",t,20,40,75,1));
+ [9,17,18].forEach(t=>near("ruderboot",t,20,40,75,1));
  // Robben und Wale gibt es nur noch als seltene Sichtungen (tiere.js); die Plätze der übrigen bleiben gleich
  return out.filter(o=>!["robben","walflosse","wal"].includes(o[0]))}

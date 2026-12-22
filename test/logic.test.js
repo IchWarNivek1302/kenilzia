@@ -1436,7 +1436,7 @@ new Function("assert",src+`
 {// Gewitter: Routen weichen aus, Schaden etwa fünfmal so hoch wie im alten Sturm. Nebel verbirgt fremde Schiffe
  fresh();S.car=null;S.pir=[];S.nests=[];const s=S.ships[0],w=(g,o)=>({g,a:"w",k:-1,v:-1,l:-1,n:-1,...o});S.gold=6e4;S.caps[0].sk.fill(4);S.caps[0].ship=s.id;S.wind=1;S.fog=[];S.storms=[];
  s.at=11;s.from=s.to=11;const st=[{t:11,items:[w(0,{k:0,n:5})]},{t:9,items:[w(27,{k:0,n:5})]}];let gut=0,n=0;
- for(const[a,b]of[[11,9],[10,4],[13,7],[2,14],[11,6]]){const q=way(a,b);for(const u of[.35,.5,.65]){const p=along(q,q.len*u);if(!openSea[(p.y/C|0)*NX+(p.x/C|0)])continue;n++;S.storms=[{x:p.x-Math.cos(S.wind)*STZUG*q.len*u/(SPEED*eff(s)),y:p.y-Math.sin(S.wind)*STZUG*q.len*u/(SPEED*eff(s)),r:110,end:S.t+60}];
+ for(const[a,b]of[[11,9],[10,4],[13,7],[2,14],[11,6],[18,14],[23,15],[0,19]]){const q=way(a,b);for(const u of[.35,.5,.65]){const p=along(q,q.len*u);if(!openSea[(p.y/C|0)*NX+(p.x/C|0)])continue;n++;S.storms=[{x:p.x-Math.cos(S.wind)*STZUG*q.len*u/(SPEED*eff(s)),y:p.y-Math.sin(S.wind)*STZUG*q.len*u/(SPEED*eff(s)),r:110,end:S.t+60}];
   s.at=s.from=a;s.to=a;s.w=s.anchor=null;s.route=null;depart(s,b);const l0=stormLen(s,wayOf(s));assert(!s.w,"von Hand gefahren: gerader Kurs");s.at=s.from=a;s.to=a;s.route={stops:st,i:0,earn:0};depart(s,b);const l1=stormLen(s,wayOf(s));assert(l1<=l0&&s.to===b);const q1=wayOf(s);for(let d=0;d<q1.len;d+=15){const x=along(q1,d),z=[x.x,x.y];assert(isFree(z)||riverAt(z),"auf dem Wasser")}if(l0>=40&&l1<l0*.3)gut++}}
  assert(n>5&&gut>=n*.8,"Routen fahren herum: "+gut+" von "+n);
  assert(hullWear(s,1,true,0)>hullWear(s,1,false,0)*5&&Math.abs(hullWear({...s,id:-1},1,true,0)-.35)<.01);

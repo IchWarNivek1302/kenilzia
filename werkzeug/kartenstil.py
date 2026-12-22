@@ -61,7 +61,7 @@ def baum(t,v,tinte=False):
     d.line([(cx,b-2*q),(cx,b)],fill=ink,width=q);return im.resize((w//q,h//q),Image.LANCZOS)
   d.ellipse([cx-2.6*q,b-1.8*q,cx+6*q,b+1.2*q],fill=(20,28,14,85))
   if t==0:
-    c=np.array([[44,74,46],[52,84,50],[38,66,48]][v%3]);d.line([(cx,b-3*q),(cx,b)],fill=(62,46,30,255),width=q)
+    c=np.array([[48,78,46],[62,92,52],[40,70,52]][v%3]);d.line([(cx,b-3*q),(cx,b)],fill=(62,46,30,255),width=q)
     for k in range(4):
       y=(2+k*3)*q;ww=(1.5+k*.95)*q;hh=4.6*q;d.polygon([(cx,y),(cx-ww,y+hh),(cx+ww,y+hh)],fill=tuple((c*.72).astype(int))+(255,));d.polygon([(cx,y),(cx-ww,y+hh),(cx+ww*.1,y+hh*.9)],fill=tuple((c*(1.12+.05*k)).astype(int))+(255,))
   else:
@@ -72,7 +72,7 @@ def baum(t,v,tinte=False):
       a=r.random()*6.28;ra=R*math.sqrt(r.random())*.8;x=cx+math.cos(a)*ra;y=Yc+math.sin(a)*ra*(1 if t==1 else 1.5);s=R*(.34+r.random()*.16);l=np.clip(1-(x-cx)/R*.24-(y-Yc)/R*.34+(r.random()-.5)*.16,.55,1.45);d.ellipse([x-s,y-s,x+s,y+s],fill=tuple(np.clip(c*l,0,255).astype(int))+(255,))
   return im.resize((w//q,h//q),Image.LANCZOS)
 def render(G,M,st,tx0,ty0,tx1,ty1):
-  P=ST[st];LAND,LAKES,RIV=G;pad=160;px0,py0=tx0*TS-pad,ty0*TS-pad;w,h=(tx1-tx0)*TS+2*pad,(ty1-ty0)*TS+2*pad
+  P=ST[st];LAND,LAKES,RIV=G;pad=480;px0,py0=tx0*TS-pad,ty0*TS-pad;w,h=(tx1-tx0)*TS+2*pad,(ty1-ty0)*TS+2*pad
   X=(np.arange(w,dtype=np.float32)+px0)[None,:].repeat(h,0);Y=(np.arange(h,dtype=np.float32)+py0)[:,None].repeat(w,1);wx,wy=X/S,Y/S+Y0
   bx=box(px0/S-20,py0/S+Y0-20,(px0+w)/S+20,(py0+h)/S+Y0+20)
   def mask(g):
@@ -83,7 +83,7 @@ def render(G,M,st,tx0,ty0,tx1,ty1):
     return np.asarray(m.resize((w,h),Image.BOX)).astype(np.float32)/255
   sdf=lambda m:(ni.distance_transform_edt(m>.5)-ni.distance_transform_edt(m<=.5)).astype(np.float32)
   # Küste: Abstand weichzeichnen und mit feinem Rauschen ausfransen, so wirkt sie weder glatt noch eckig
-  sd=ni.gaussian_filter(sdf(mask(LAND)),1.6)+((fbm(X,Y,70,3,1)-.5)*13+(fbm(X,Y,17,3,2)-.5)*6)
+  roh=mask(LAND);sd=ni.gaussian_filter(sdf(roh),1.6)-1.3+((fbm(X,Y,70,3,1)-.5)*13+(fbm(X,Y,17,3,2)-.5)*6)
   sl=ni.gaussian_filter(sdf(mask(LAKES)),1.2)+(fbm(X,Y,22,3,3)-.5)*4
   land=sm(-.9,.9,sd);lake=sm(-.8,.8,sl)*land;dl=sdf(land);inn=np.maximum(dl,0);out=np.maximum(-dl,0)
   rv=Image.new('L',(w*2,h*2),0);d=ImageDraw.Draw(rv)
@@ -92,7 +92,9 @@ def render(G,M,st,tx0,ty0,tx1,ty1):
     for ln in lines(g.intersection(bx)):
       c=np.array(ln.coords);n=max(2,int(ln.length/2.5));c=np.array([ln.interpolate(k/n,normalized=True).coords[0] for k in range(n+1)]);ox=(fbm(c[:,0]*2,c[:,1]*2,26,2,4)-.5)*5;oy=(fbm(c[:,0]*2,c[:,1]*2,26,2,5)-.5)*5
       d.line([((x*S-px0)*2+a*2,((y-Y0)*S-py0)*2+e*2) for (x,y),a,e in zip(c,ox,oy)],fill=255,width=max(3,int(b*3)),joint='curve')
-  riv=np.asarray(rv.resize((w,h),Image.LANCZOS)).astype(np.float32)/255*land*(1-lake)
+  riv=np.asarray(rv.resize((w,h),Image.LANCZOS)).astype(np.float32)/255
+  # Schmale Mündungen (Elbe, Weser, Themse, Fjorde), die der weiche Küstensaum zuschüttet, bleiben als Fluss offen
+  rinne=ni.gaussian_filter(ni.binary_dilation((roh<.5)&(land>.5)&(ni.distance_transform_edt(roh<.5)<9),iterations=1).astype(np.float32),.8);riv=np.maximum(riv,np.clip(rinne*1.4,0,1))*land*(1-lake)
   # Höhen und Relief
   lon=wx/KX+LO0;lat=LA0-wy/KY;n=128;mx=((lon+180)/360*n-60)*256;rr=np.radians(lat);my=((1-np.log(np.tan(rr)+1/np.cos(rr))/np.pi)/2*n-27)*256
   E=np.maximum(ni.map_coordinates(M,[my,mx],order=1,mode='nearest'),0)*(land>.4);Es=ni.gaussian_filter(E,2.2);gy,gx=np.gradient(Es)
@@ -107,7 +109,7 @@ def render(G,M,st,tx0,ty0,tx1,ty1):
     for k in (7,14,22,31):W=mix(W,C(96,112,104),np.exp(-((out-k-(fbm(X,Y,40,2,9)-.5)*3)/.85)**2)*(.5-.012*k)*(out>1))
   else:
     foam=np.exp(-((out-3.4-(fbm(X,Y,26,2,9)-.5)*5)/1.5)**2)*sm(.35,.6,fbm(X,Y,34,2,10));W=mix(W,C(236,244,236),foam*.5)
-    W=mix(W,C(206,214,176),np.exp(-out/4.5)*(.5 if P['strand'] else .2))
+    W=mix(W,C(206,214,176),np.exp(-out/3.2)*(.34 if P['strand'] else .2))
   # Land
   n1=fbm(X,Y,150,4,20);n2=fbm(X,Y,46,3,21);g=mix(np.broadcast_to(C(*P['g'][0]),o.shape),C(*P['g'][1]),sm(.3,.7,n1*.65+n2*.35))
   nord=sm(55.4,59.4,lat+(n1-.5)*2.4);sued=1-sm(54.5,57.5,lat+(n1-.5)*2);trock=sm(.5,.72,fbm(X,Y,210,3,22))
@@ -134,9 +136,9 @@ def render(G,M,st,tx0,ty0,tx1,ty1):
     fu=np.minimum(s1-i1,1-(s1-i1));F=F*(1-(1-sm(.02,.16,fu))*.10+(rnd*9%1-.5)*.10)[...,None];hedge=1-sm(1.2,4.2,d2-d1);F=mix(F,C(104,122,64),hedge*.85)
     kern=fbm(X,Y,130,3,32)+sued*.1-nord*.3+(1-sm(8,13,lon))*sued*.05;fz=sm(.545,.60,kern)*(1-fell)*(1-sm(6,16,slope))*sm(5,11,inn)*(1-hd)*P['feld'];g=mix(g,F,fz*.72)
   # Wald: Boden dunkler, Bäume darauf
-  dich=fbm(X,Y,120,4,40)+nord*.10-sued*.02;wald=sm(.60-P['baum']*.18,.66-P['baum']*.18,dich)*(1-sm(700,1000,E))*(1-fz)*sm(4,9,inn)*(1-lake) if P['baum'] else sm(.5,.62,dich)*(1-fell)*(1-fz)*.8
+  dich=fbm(X,Y,120,4,40)+nord*.03-sued*.02+(fbm(X,Y,30,2,42)-.5)*.2;misch=fbm(X,Y,85,3,43);wald=sm(.60-P['baum']*.18,.66-P['baum']*.18,dich)*(1-sm(700,1000,E))*(1-fz)*sm(4,9,inn)*(1-lake) if P['baum'] else sm(.5,.62,dich)*(1-fell)*(1-fz)*.8
   if st=='seekarte':g=mix(g,mix(np.broadcast_to(C(176,174,112),o.shape),C(148,160,116),nord),wald*.75)
-  elif P['baum']:g=mix(g,mix(np.broadcast_to(C(84,104,52),o.shape),C(58,82,54),nord),wald*.8)
+  elif P['baum']:g=mix(g,mix(np.broadcast_to(C(84,104,52),o.shape),C(66,88,54),nord*sm(.36,.5,misch)),wald*.8)
   else:g=mix(g,mix(np.broadcast_to(C(74,94,50),o.shape),C(52,74,52),nord)*(1+(fbm(X,Y,5,2,41)-.5)*.5)[...,None],wald*.85)
   g=g*(1+hill)[...,None];
   if st!='seekarte':g=mix(g,C(238,240,240)*np.clip(1+hill*.6,.7,1.05)[...,None],schnee*.9)
@@ -161,7 +163,7 @@ def render(G,M,st,tx0,ty0,tx1,ty1):
         if inn[v,u]<9 or riv[max(0,v-6):v+3,u-4:u+5].max()>.15 or lake[max(0,v-10):v+3,u-6:u+7].max()>.1:continue
         dd=wald[v,u];einzel=r3<.018*(1-fz[v,u])*(1-fell[v,u]) or (fz[v,u]>.4 and r3<.02)
         if dd<.35+r3*.6 and not einzel:continue
-        N=nord[v,u]+(E[v,u]>420)*.6+(r2-.5)*.7;os_=sm(20.5,24,np.float32(lon[v,u]));t=0 if N>.45 else 2 if r1<.16+os_*.45+nord[v,u]*.3 else 1
+        N=nord[v,u]+(E[v,u]>420)*.6+(r2-.5)*.7+(misch[v,u]-.5)*2.8*(E[v,u]<700);os_=sm(20.5,24,np.float32(lon[v,u]));t=0 if N>.45 else 2 if r1<.16+os_*.45+nord[v,u]*.3 else 1
         L.append((y,x,B[(t,int(r3*997)%3)],.82+.36*r1))
     L.sort(key=lambda e:e[0])
     for y,x,b_,k in L:
