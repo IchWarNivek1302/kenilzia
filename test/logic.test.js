@@ -187,6 +187,10 @@ ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen"
  if(capOf(a)){assert(CMD.konvoi(a.id,[b.id,c.id])==="ok"&&flock(a).length===2,"Konvoi in einem Schritt");assert(CMD.konvoi(a.id,[c.id,d.id])==="ok"&&!b.lead&&d.lead===a.id,"Mitfahrer tauschen");
   assert(CMD.konvoi(b.id,[c.id])!=="ok"&&c.lead===a.id,"ohne Kapitän ändert sich nichts");kap(c);assert(capOf(c)&&CMD.konvoi(c.id,[a.id,d.id])==="ok"&&a.lead===c.id&&!c.lead&&d.lead===c.id&&flock(a).length===0,"Führung wechseln");
   b.at=(a.at+1)%5;assert(CMD.konvoi(c.id,[a.id,b.id])!=="ok"&&d.lead===c.id,"anderer Hafen: nichts geändert");ok("Konvoi bilden, ändern, Führung wechseln")}else throw Error("kein Kapitän im Test")}
+// Routengewinn je Ware und Kosten nach Art
+{fresh();const s=S.ships[0],t=s.at;s.route={stops:routeStops([{t,items:[{g:3,a:"w",k:-1,v:1,l:-1,n:-1}],halt:"normal",rest:false},{t:(t+1)%5,items:[{g:0,a:"w",k:0,v:-1,l:-1,n:3}],halt:"normal",rest:false}]),i:0,earn:0,since:0};
+ s.hold.fill(0);s.paid.fill(0);s.hold[3]=5;s.paid[3]=99999;const r=s.route;doStop(s);assert(r.wg.a[3][0]===5&&r.wg.a[3][1]<0&&Math.abs(r.wg.a[3][1]-r.earn)<1,"Verlust steht bei der Ware");const n0=r.books[0].net;routeEntry({route:r},-8,"Zoll");assert(r.books[0].art.Zoll===-8&&r.books[0].net===n0-8);
+ r.wg.m-=1;rWin(r,2,1,4);assert(r.wg.b[3][0]===5&&r.wg.a[2][1]===4,"Vormonat bleibt");ok("Routengewinn je Ware und Kosten nach Art")}
 // Route im Konvoi: Das Führungsschiff übernimmt sie vom Mitfahrer, egal ob geplant, pausiert oder laufend
 {fresh();const a=S.ships[0],b=JSON.parse(JSON.stringify(a)),t=a.at,z=(t+1)%5;b.id=S.nid++;b.name="B";b.lead=null;b.route=null;S.ships.push(b);if(!capOf(a))S.caps[0].ship=a.id;capOf(a).sk.fill(4);const q=JSON.parse(JSON.stringify(capOf(a)));q.id=S.nid++;q.ship=b.id;S.caps.push(q);
  const D=t2=>[{t,items:[{g:0,a:"w",k:0,v:-1,l:-1,n:5}],halt:"normal",rest:true},{t:t2,items:[{g:0,a:"w",k:-1,v:0,l:-1,n:-1}],halt:"normal",rest:true}],los=()=>{for(const x of[a,b]){x.lead=null;x.route=null;delete x.oldRoute;delete x.rplan;Object.assign(x,{at:t,from:t,to:-1,w:null,anchor:null,dist:0,work:null})}};
@@ -214,6 +218,8 @@ ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen"
  const lauf=(...st)=>{s.route=null;s.work=null;s.at=t;s.to=-1;s.hp=100;startRoute(s,[...st.map(items=>({t,items,rest:false})),{t:5,items:[w(12,{k:999})],rest:false}])};
  // Fester Bestand im Kontor
  leer();k.hold[3]=30;k.paid[3]=90;assert(runCmd("behalten",[t,3,12])&&bleibt(k,3)===12);lauf([w(3,{l:0})]);assert(k.hold[3]===12&&on(3)===18,"12 bleiben im Kontor");
+ leer();k.hold[3]=30;k.paid[3]=90;k.mgr[3]=[2,0,50];lauf([w(3,{l:0})]);assert(k.hold[3]===12&&on(3)===18,"Einkaufsmenge des Verwalters sperrt die Route nicht: "+k.hold[3]+"/"+on(3));k.mgr[3]=[0,0,0];
+ {const R=i=>({stops:[{t,items:i},{t:5,items:[w(3,{k:0})]}]});k.paid[3]=9000;k.hold[3]=30;assert(routeLiegt(R([]))[0][1][0][1]===18,"18 liegen fest");assert(!routeLiegt(R([w(3,{l:0})])).length);k.hold[3]=12}
  k.mgr[3]=[1,0,4];work(k);assert(k.hold[3]===12,"Verwalter lässt den Bestand liegen");k.mgr[3]=[3,0,0,0,0];work(k);assert(k.hold[3]===12);k.mgr[3]=[0,0,0];runCmd("behalten",[t,3,0]);assert(!(3 in k.keep));assert(!runCmd("behalten",[5,3,9]),"nur mit Kontor");
  // Menge beim Abladen und Verkaufen
  leer();s.hold[2]=20;s.paid[2]=200;lauf([w(2,{l:-2,m:7})]);assert(k.hold[2]===7&&on(2)===13,"nur 7 ins Kontor");leer();s.hold[2]=20;s.paid[2]=20;lauf([w(2,{v:1,m:6})]);assert(on(2)===14,"nur 6 verkauft");

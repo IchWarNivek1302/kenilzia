@@ -933,7 +933,7 @@ function doStop(s){const why=routeWhy(s);if(why){s.oldRoute=s.route;s.route=null
  // Die Ankunft des Führers wird vor der Positionsübernahme der Begleiter ausgewertet.
  for(const v of fleet.slice(1))Object.assign(v,{at:t,from:t,to:t,w:null,anchor:null,dist:0});
  for(const v of fleet)if(short(v))hire(v,minCrew(v)-v.crew);
- routeEntry(s,S.gold-cashBefore);
+ routeEntry(s,S.gold-cashBefore,"Mannschaft");
  if(st.mode==="kontor"){
   if(k)for(const v of fleet)G.forEach((_,g)=>shift(v,k,g,v.hold[g]));
   if(!k||fleet.some(v=>load(v)>0)){
@@ -970,9 +970,9 @@ const RACT=["kauf","verk","ein","aus","konx","bordx","w"],RHALT=a=>a==="konx"||a
 // Ältere Einträge (je Handgriff eine Zeile) zu einer Zeile je Ware zusammenfassen
 function rWaren(it){if(it.every(o=>o.a==="w"))return it;const m=new Map();for(const o of it){if(o.a==="w"){m.set(o.g,o);continue}const w=m.get(o.g)||{g:o.g,a:"w",k:-1,v:-1,l:-1,n:-1,p:0};
   if(o.a==="kauf"){w.k=o.p||0;w.n=o.n}else if(o.a==="verk"){w.v=o.p||0;if(o.n>=0)w.m=o.n}else if(o.a==="ein"){w.l=0;w.n=o.n}else if(o.a==="aus"){w.l=-2;if(o.n>=0&&w.v<0)w.m=o.n}else if(o.a==="konx")w.l=Math.max(0,o.n);else{w.l=-2;w.n=Math.max(0,o.n)}m.set(o.g,w)}return[...m.values()]}
-// Fester Bestand k.keep {Ware: Menge}: Das bleibt immer im Kontor, Routen und Verwalter rühren es nicht an (Betriebe und du selbst schon)
+// Fester Bestand k.keep {Ware: Menge}: Das bleibt immer im Kontor, Routen und Verwalter rühren es nicht an (Betriebe und du selbst schon).
+// Die Einkaufsmenge des Verwalters sperrt nichts: Er kauft auf Vorrat, die Route holt ab, er füllt wieder auf
 const bleibt=(k,g)=>k?.keep?.[g]||0;
-const konKeep=(k,g)=>{const m=k?.mgr?.[g];return Math.max(bleibt(k,g),m&&(m[0]===2||m[0]===3)?m[2]||0:0)};
 function stopUseful(s,st){if(zuTief(s,st.t)&&s.at!==st.t)return false;if(!st.items)return true;if(st.halt==="aus")return false;const fl=members(s);if(st.halt==="werft")return fl.some(m=>m.hp<RWERFT);if(st.fix>0&&fl.some(m=>m.hp<st.fix))return true;
  if(st.ab&&S.kon[st.t]&&fl.some(v=>load(v)>0))return true;if(st.items.some(o=>o.a==="w"&&(o.k>=0||o.l!==-1&&S.kon[st.t]||o.v>=0&&sum(fl.map(v=>v.hold[o.g]))>0)))return true;
  if(st.items.some(o=>o.a==="kauf"||(o.a==="ein"||RHALT(o.a))&&S.kon[st.t]))return true;if(st.items.some(o=>(o.a==="verk"||o.a==="aus"&&S.kon[st.t])&&sum(fl.map(v=>v.hold[o.g]))>0))return true;return!!st.rest&&fl.some(v=>load(v)>0)}
@@ -990,7 +990,7 @@ function routeZiel(s){const r=s.route,n=r.stops.length;for(let k=1;k<n;k++){cons
 function doStopX(s,dep=0){const r=s.route,st=r.stops[r.i],t=s.at,k=S.kon[t],fl=members(s),earn0=r.earn,cash0=S.gold;
  for(const v of fl.slice(1))Object.assign(v,{at:t,from:t,to:t,w:null,anchor:null,dist:0});
  for(const v of fl)if(short(v))hire(v,minCrew(v)-v.crew);
- routeEntry(s,S.gold-cash0);
+ routeEntry(s,S.gold-cash0,"Mannschaft");
  if(st.halt!=="werft"){if(!dep)ev("routenhalt",t);
   const nt=routeZiel(s),on=g=>sum(fl.map(v=>v.hold[g]));
   // Feste Menge im Kontor oder an Bord: abladen, was dafür zu viel an Bord ist
@@ -998,25 +998,25 @@ function doStopX(s,dep=0){const r=s.route,st=r.stops[r.i],t=s.at,k=S.kon[t],fl=m
   const mk={kv:{},un:{},nk:{}},ein=(g,x)=>{const q=shift({conv:fl},k,g,x);if(q<x)mk.kv[g]=Math.round(x-q)};
   const gp=1+(st.gew||0)/100,sold=new Set(),bord=o=>Math.max(0,o.n);
   const wareA=o=>{const g=o.g;if(k&&o.l>=0){const x=Math.min(on(g),o.l-k.hold[g]);if(x>0)ein(g,x)}
-   if(o.v>=0){let left=Math.min(on(g)-bord(o),o.m>=0?o.m:Infinity);for(const v of fl){if(left<=0)break;if(!v.hold[g])continue;const c=v.paid[g]/v.hold[g],[q,w]=trade(v,g,-Math.min(left,v.hold[g]),p=>o.v>0?p>=o.v:p>=c*gp);left-=q;r.earn+=w;if(q)sold.add(g)}if(left>0&&!(k&&(o.l===-2||st.ab)))mk.un[g]=left}
+   if(o.v>=0){let left=Math.min(on(g)-bord(o),o.m>=0?o.m:Infinity);for(const v of fl){if(left<=0)break;if(!v.hold[g])continue;const c=v.paid[g]/v.hold[g],[q,w]=trade(v,g,-Math.min(left,v.hold[g]),p=>o.v>0?p>=o.v:p>=c*gp);left-=q;rWin(r,g,q,w);if(q)sold.add(g)}if(left>0&&!(k&&(o.l===-2||st.ab)))mk.un[g]=left}
    if(k&&o.l===-2){const x=Math.min(on(g)-bord(o),o.v<0&&o.m>=0?o.m:Infinity);if(x>0)ein(g,x)}};
   const wareB=(o,ok)=>{const g=o.g,ziel=o.n>=0?o.n:o.k>=0||o.v<0&&o.l>=0?Infinity:0;
-   if(k&&(o.l>=0||o.l===-2&&o.n>=0)){const x=Math.min(ziel-on(g),Math.floor(k.hold[g]-Math.max(0,o.l,konKeep(k,g))));if(x>0)shift({conv:fl},k,g,-x)}
+   if(k&&(o.l>=0||o.l===-2&&o.n>=0)){const x=Math.min(ziel-on(g),Math.floor(k.hold[g]-Math.max(0,o.l,bleibt(k,g))));if(x>0)shift({conv:fl},k,g,-x)}
    if(o.k>=0&&!sold.has(g)){const fehlt=k&&o.l>=0?Math.max(0,o.l-k.hold[g]):0;let left=ziel-on(g)+fehlt;for(const v of fl){if(left<=0)break;left-=trade(v,g,Math.min(left,fits(v,g)),ok)[0]}
     if(left>=1&&fl.every(v=>fits(v,g)<1)){if(ziel<Infinity)mk.nk[g]=[Math.round(left),"platz"]}else if(left>=1&&(ziel<Infinity||on(g)<1)){const p=buyP(t,g);mk.nk[g]=[left===Infinity?1:Math.round(left),S.stock[t][g]<1?"leer":S.gold-p<200?"geld":"teuer"]}
     const x=Math.min(fehlt,on(g));if(x>0)shift({conv:fl},k,g,x)}};
   // 1. Verkaufen und abladen, in der Reihenfolge der Liste
   const g0=S.gold;
-  for(const o of st.items){if(o.a==="w")wareA(o);else if(o.a==="verk"){let left=o.n<0?Infinity:o.n;for(const v of fl){if(left<=0)break;if(!v.hold[o.g])continue;const c=v.paid[o.g]/v.hold[o.g],[q,w]=trade(v,o.g,-Math.min(left,v.hold[o.g]),p=>o.p>0?p>=o.p:p>=c);left-=q;r.earn+=w}}
+  for(const o of st.items){if(o.a==="w")wareA(o);else if(o.a==="verk"){let left=o.n<0?Infinity:o.n;for(const v of fl){if(left<=0)break;if(!v.hold[o.g])continue;const c=v.paid[o.g]/v.hold[o.g],[q,w]=trade(v,o.g,-Math.min(left,v.hold[o.g]),p=>o.p>0?p>=o.p:p>=c);left-=q;rWin(r,o.g,q,w)}}
    else if(o.a==="aus"&&k){const n=Math.min(o.n<0?Infinity:o.n,on(o.g));if(n>0)shift({conv:fl},k,o.g,n)}
    else if(RHALT(o.a)&&k)halt(o)}
-  if(st.rest){const named=new Set(st.items.map(o=>o.g));for(const v of fl)G.forEach((_,g)=>{if(!v.hold[g]||named.has(g))return;const c=v.paid[g]/v.hold[g];r.earn+=trade(v,g,-v.hold[g],p=>p>=c*gp)[1]})}
+  if(st.rest){const named=new Set(st.items.map(o=>o.g));for(const v of fl)G.forEach((_,g)=>{if(!v.hold[g]||named.has(g))return;const c=v.paid[g]/v.hold[g];rWin(r,g,...trade(v,g,-v.hold[g],p=>p>=c*gp))})}
   if(st.ab&&k)G.forEach((_,g)=>{const o=st.items.find(o=>o.g===g);if(o?.m>=0)return;const x=on(g)-(o?Math.max(0,o.n):0);if(x>0)ein(g,x)});
   famPay(s,S.gold-g0);
   // 2. Laden: aus dem Kontor oder vom Markt, bis die Menge an Bord ist
-  for(const o of st.items){if(o.a==="w"){wareB(o,p=>S.gold-p>=200&&(o.k>0?p<=o.k:nt===t||p<S.known[nt].p[o.g]*.92));continue}if(o.a==="konx"&&k){const n=Math.floor(k.hold[o.g]-Math.max(0,o.n,konKeep(k,o.g)));if(n>0)shift({conv:fl},k,o.g,-n);continue}
+  for(const o of st.items){if(o.a==="w"){wareB(o,p=>S.gold-p>=200&&(o.k>0?p<=o.k:nt===t||p<S.known[nt].p[o.g]*.92));continue}if(o.a==="konx"&&k){const n=Math.floor(k.hold[o.g]-Math.max(0,o.n,bleibt(k,o.g)));if(n>0)shift({conv:fl},k,o.g,-n);continue}
    const want=(o.n<0?o.a==="bordx"?0:Infinity:o.n)-on(o.g);if(want<=0)continue;
-   if((o.a==="ein"||o.a==="bordx")&&k){const n=Math.min(want,Math.max(0,Math.floor(k.hold[o.g]-konKeep(k,o.g))));if(n>0)shift({conv:fl},k,o.g,-n)}
+   if((o.a==="ein"||o.a==="bordx")&&k){const n=Math.min(want,Math.max(0,Math.floor(k.hold[o.g]-bleibt(k,o.g))));if(n>0)shift({conv:fl},k,o.g,-n)}
    else if(o.a==="kauf"){let left=want;const ok=p=>S.gold-p>=200&&(o.p>0?p<=o.p:nt===t||p<S.known[nt].p[o.g]*.92);for(const v of fl){if(left<=0)break;left-=trade(v,o.g,Math.min(left,fits(v,o.g)),ok)[0]}}}
   rmMerk(r,r.i,{fr:Math.round(sum(fl.map(space))),...Object.fromEntries(Object.entries(mk).filter(([,o])=>Object.keys(o).length))});
   // Frisch gekaufte Ware füllt noch das Kontor auf
@@ -1036,7 +1036,7 @@ const FIXDEF=60,FIXDAY=10,fixAtOf=s=>s.fixAt??FIXDEF;
 const fixPerAt=(s,t)=>KINDS[s.k][3]/260*(has(t,1)?.7:1)*yardF(t);
 function fixPorts(s,stops=s.route.stops){const ts=[...new Set(stops.map(x=>x.t))];if(s.fixT>=0&&ts.includes(s.fixT))return[s.fixT];if(ts.includes(HOME))return[HOME];const k=ts.filter(t=>S.kon[t]);return k.length?k:ts}
 function routeFix(s,to,thr){const r=s.route,at=thr||fixAtOf(s);if(!r||!at||s.at<0)return false;const here=thr?true:fixPorts(s).includes(s.at),ms=members(s).filter(m=>m.hp<at&&(here||m.hp<25));if(!ms.length)return false;
- let most=0,cost=0;for(const m of ms){const h=m.hp,g0=S.gold;if(repair(m,100,true)){most=Math.max(most,repairDays(m,m.hp-h));cost+=g0-S.gold}}if(!most)return false;r.earn-=cost;routeEntry(s,-cost,1);r.fixC=(r.fixC||0)+cost;
+ let most=0,cost=0;for(const m of ms){const h=m.hp,g0=S.gold;if(repair(m,100,true)){most=Math.max(most,repairDays(m,m.hp-h));cost+=g0-S.gold}}if(!most)return false;r.earn-=cost;routeEntry(s,-cost,"Reparatur");r.fixC=(r.fixC||0)+cost;
  const days=Math.max(1,most),end=Math.floor(S.t)+days;s.work={w:"f",to,b:Math.floor(S.t),end};ev("routenwerft",s.at);
  say(`Die ${s.name} geht in ${T[s.at][0]} für ${days} Tag${days>1?"e":""} in die Werft (${cost} Taler). Danach fährt sie ihre Route weiter.`);return true}
 // Runden zählen: nach so vielen Halten, wie die Route hat, ist eine Runde um. Gewinn je Runde für Anzeige und Aufgaben.
@@ -1497,7 +1497,7 @@ function tick(){if(S.storms.length){for(const s of S.ships)if(s.route)umfahren(s
    const portion=(total,weight)=>total*sum(group.map(weight))/(sum(S.ships.map(weight))||1);
    const wages=x=>capOf(x)?capWage(capOf(x)):0;
    const cost=portion(L.crew,x=>x.crew)+portion(L.hulls,x=>x.cap)+portion(L.htag,()=>1)+sum(group.map(wages))*L.caps/(sum(S.caps.map(c=>c.train?0:capWage(c)))||1);
-   routeEntry(s,-cost*(S.cost?paid/S.cost:0),1)
+   routeEntry(s,-cost*(S.cost?paid/S.cost:0),"Mannschaft")
   }
   if(paid<S.cost)S.shortPay=true
  }
@@ -1959,10 +1959,10 @@ const pirOn=()=>{const c=S.car,on=S.t>90&&S.rank>=1;return c?c.pir||(c.done.L53&
 function sund(s){if(taleDone("S10"))return;if(S.car&&!S.car.sund&&!pirOn())return;const v=cargoV(s),fee=Math.round(v*ZOLL*zollF());if(fee<5)return;
  if(s.smug){const risk=Math.max(.08,SMUGP-.06*(sk(s,4)-1)-.03*(sk(s,0)-1));
   if(R()<risk){let n=0;for(const m of members(s))m.hold.forEach((h,g)=>{const k=Math.floor(h/2);if(k){m.paid[g]-=m.paid[g]/h*k;m.hold[g]-=k;n+=k}});
-   const fine=Math.min(S.gold,fee*3);postGold("Schmuggelstrafe",-fine);flow(s,-fine);routeEntry(s,-fine,1);fame(SUNDT,-5);ev("erwischt",SUNDT,null,1);
+   const fine=Math.min(S.gold,fee*3);postGold("Schmuggelstrafe",-fine);flow(s,-fine);routeEntry(s,-fine,"Zoll");fame(SUNDT,-5);ev("erwischt",SUNDT,null,1);
    say(`Die Zöllner am Sund erwischen die ${s.name} beim Schmuggeln! ${n} Fass beschlagnahmt, ${fine} Taler Strafe. Kopenhagen ist verärgert.`);return}
   ev("schmuggel",SUNDT,null,1);ev("sundzoll",SUNDT,null,1);ev("zollgespart",SUNDT,null,fee);say(`Die ${s.name} schlüpft im Dunkeln am Sund vorbei. Gespart: ${fee} Taler Zoll.`);return}
- const pay=Math.min(S.gold,fee);postGold("Sundzoll",-pay);flow(s,-pay);routeEntry(s,-pay,1);S.zollSum=(S.zollSum||0)+pay;ev("sundzoll",SUNDT,null,1);ev("zoll",SUNDT,null,pay);
+ const pay=Math.min(S.gold,fee);postGold("Sundzoll",-pay);flow(s,-pay);routeEntry(s,-pay,"Zoll");S.zollSum=(S.zollSum||0)+pay;ev("sundzoll",SUNDT,null,1);ev("zoll",SUNDT,null,pay);
  say(`Die ${s.name} zahlt am Sund ${pay} Taler Zoll (${zollTxt()} % der Ladung).`)}
 
 // ---------- Monopol: eine Ware in einer Stadt beherrschen (S.mono={t,g,n,d,best}) ----------
@@ -2031,12 +2031,14 @@ function cashBook(o){
   book[delta>0?"income":"expense"]+=Math.abs(delta)
  }})
 }
-// Routenbuch: net ist alles zusammen, cost nur Schiffskosten (Mannschaft, Rumpf, Reparatur, Zoll); Ware = net - cost
+// Routenbuch: net ist alles zusammen, cost nur Schiffskosten (Mannschaft samt Rumpf, Reparatur, Zoll, aufgeteilt in art); Ware = net - cost
+// Verkauf einer Ware auf der Route: q Fass mit w Gewinn. r.wg = {m Monat, a: dieser, b: voriger Monat} mit {Ware: [Fass, Gewinn]}
+function rWin(r,g,q,w){r.earn+=w;if(!q)return;const m=Math.floor(S.t/30);if(r.wg?.m!==m)r.wg={m,a:{},b:r.wg?.m===m-1?r.wg.a:{}};const e=r.wg.a[g]??=[0,0];e[0]+=q;e[1]+=w}
 function routeEntry(s,amount,cost){
  const r=s.route;if(!r||!amount)return;
  const rows=r.books??=[],month=Math.floor(S.t/30);
  if(rows[0]?.month!==month){rows.unshift({month,net:0,cost:0});rows.length=Math.min(12,rows.length)}
- rows[0].net+=amount;r.leg=(r.leg||0)+amount;if(cost){rows[0].cost=(rows[0].cost||0)+amount;r.legC=(r.legC||0)+amount}
+ rows[0].net+=amount;r.leg=(r.leg||0)+amount;if(cost){rows[0].cost=(rows[0].cost||0)+amount;const a=rows[0].art??={};a[cost]=(a[cost]||0)+amount;r.legC=(r.legC||0)+amount}
 }
 function routeArrival(s){
  const r=s.route;

@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-73
+- Route: Unter „An Bord“ steht heller „⚒ … stellt her“, was die Stadt selbst herstellt, auch wenn gerade nichts da ist.
+- Routengewinn: „Warum Minus?“ nennt den Grund, dazu Gewinn je Ware und Kosten nach Art (`rGrund`, `r.wg`, `books[].art`, gezählt ab jetzt). Handgeld zählt jetzt bei Mannschaft statt bei Ware.
+- Fehler behoben: Mit + und − landete der Mindestpreis schnell bei 1 Taler (alles ging mit Verlust weg), jetzt springt er zurück auf „auto“. Vertippte alte Mindestpreise werden nicht mehr vorgeschlagen. Im Editor warnt eine rote Zeile bei Preisen, die Verlust bringen (`rVerlust`).
+- Handelssaldo zählt bei Konvois alle Schiffe, vorher nur das Führungsschiff.
+- Fehler behoben: Die Einkaufsmenge des Verwalters sperrte die Ware für Routen (`konKeep` entfällt). „aus Kontor“ holt jetzt alles bis auf „bleibt immer“ (`k.keep`), der Verwalter kauft nach.
+- Routengewinn „Das bremst die Route“: Ware, die sich im Kontor sammelt und die niemand abholt (`routeLiegt`), und Einkäufe, für die das Geld fehlte. Finanzbericht nennt den Einkaufswert aller Ware im Lager und an Bord.
+
 ## 22.12.2026 · kz-72
 - Konvoi und Route: Die Route gehört jetzt dem ganzen Konvoi. Hat das Führungsschiff keine, übernimmt es die eines Mitfahrers, eine laufende fährt ohne Halt weiter. Vorher blieb sie beim alten Schiff liegen. Im Konvoi-Fenster steht, wessen Route gilt.
 - Route: „Route von einem anderen Schiff nehmen“ kopiert die Route von z. B. Seestern, auch für einen Konvoi. Der Reiter Route zeigt bei Mitfahrern immer die Route des Konvois.
@@ -238,7 +246,7 @@ Wunschliste aus dem Testspiel (Word-Datei), alles umgesetzt:
 - Wichtigkeit der Waren `WICHT` (Gewicht in `supply`), Grundbedarf `GRUND` (Getreide, Fisch, Bier, Holz) zählt in jeder Stadt; Anzeige `wichtBox` unter Versorgung.
 - Markt als Liste in Gruppen (`mList`, `mGroups`, Vorgaben `MGRP0`, eigene Gruppen in localStorage `kz-mgrp`), am PC zwei Spalten, Schiffswahl mit ◀ ▶, Filter Alle/An Bord/Günstig/★, Zeilen mit Ware an Bord dunkler. Hinweistext und Filter „Gewinn“ entfernt.
 - Laderaum als Schiffsrumpf (`fass`, Bild `img/dinge/rumpf.webp`): rot Waffen und Mannschaft, orange Ware, dunkles Holz frei. „Stadt betreten“ im Pergament-Stil.
-- Routen je Ware (`st.items` mit `a` kauf/verk/ein/aus, Menge `n`, Preisgrenze `p`, Reihenfolge = Vorrang), Halt `normal`/`werft`/`aus`, `rest` (übrige Ware mit Gewinn verkaufen), sinnlose Halte überspringen (`stopUseful`, `routeNext`, `doStopX`), Verwalter-Zielmenge bleibt im Kontor (`konKeep`). Gemerkte Preise `kz-rpreis`, gespeicherte Routen `kz-routen`. Alte Routen fahren unverändert.
+- Routen je Ware (`st.items` mit `a` kauf/verk/ein/aus, Menge `n`, Preisgrenze `p`, Reihenfolge = Vorrang), Halt `normal`/`werft`/`aus`, `rest` (übrige Ware mit Gewinn verkaufen), sinnlose Halte überspringen (`stopUseful`, `routeNext`, `doStopX`), Verwalter-Zielmenge blieb im Kontor (bis kz-72). Gemerkte Preise `kz-rpreis`, gespeicherte Routen `kz-routen`. Alte Routen fahren unverändert.
 
 ## 21.12.2026 · bk-156
 - Bilder für Handelskrieg und Familie eingebaut: Kopfbilder `krieg_szene`/`hochzeit_szene` in `warBox`/`famBox`, Symbole `kriegsflagge`, `kriegsbrief`, `hochzeit`, `wiege` (Klassen `kzscene`, `kzico`). Kinder heißen nie wie der Ehepartner.

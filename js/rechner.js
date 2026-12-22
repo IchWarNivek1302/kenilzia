@@ -26,7 +26,7 @@ function rmSim(s,stops,R=6,W=3,eta0={}){
    for(const o of its){const g=o.g,b=Math.max(0,o.n);if(c&&o.l>=0)um(c,g,Math.min(H[g],o.l-c.h[g]));if(o.v>=0&&H[g]>b){const e=P[g]/H[g];if(verk(t,g,Math.min(H[g]-b,o.m>=0?o.m:1e6),p=>o.v>0?p>=o.v:p>=e*gp))sold.add(g)}if(c&&o.l===-2&&H[g]>b)um(c,g,Math.min(H[g]-b,o.v<0&&o.m>=0?o.m:1e6))}
    if(x.rest!==false)for(let g=0;g<NG;g++)if(H[g]>0&&!its.some(o=>o.g===g)){const e=P[g]/H[g];verk(t,g,H[g],p=>p>=e*gp)}
    if(x.ab&&c)for(let g=0;g<NG;g++)if(H[g]>0){const o=its.find(o=>o.g===g),b=o?Math.max(0,o.n):0;if(H[g]>b&&!(o?.m>=0))um(c,g,H[g]-b)}
-   for(const o of its){const g=o.g,ziel=o.n>=0?o.n:o.k>=0||o.v<0&&o.l>=0?1e6:0;if(c&&(o.l>=0||o.l===-2&&o.n>=0)){const q=Math.min(ziel-H[g],Math.floor(c.h[g]-Math.max(0,o.l,konKeep(c.k,g))));if(q>0)um(c,g,-q)}
+   for(const o of its){const g=o.g,ziel=o.n>=0?o.n:o.k>=0||o.v<0&&o.l>=0?1e6:0;if(c&&(o.l>=0||o.l===-2&&o.n>=0)){const q=Math.min(ziel-H[g],Math.floor(c.h[g]-Math.max(0,o.l,bleibt(c.k,g))));if(q>0)um(c,g,-q)}
     if(o.k>=0&&!sold.has(g)){const f=c&&o.l>=0?Math.max(0,o.l-c.h[g]):0,kp=(KN[nz]?.[g]??S.known[nz].p[g])*.92;kauf(t,g,ziel-H[g]+f,p=>o.k>0?p<=o.k:nz===t||p<kp);if(f)um(c,g,Math.min(f,H[g]))}}
    const kn=KN[t]??={};for(const y of akt)for(const o of y.items){st(t,o.g);kn[o.g]=sellP(t,o.g)}
    if(nx.t!==t)day+=(eta0[t+"-"+nx.t]??=eta(t,nx.t,sp))}}
@@ -88,3 +88,8 @@ function rmNimm(id,i){const s=byId(id),m=s?.rm;if(!m?.ok)return"Kein Rat da.";if
  s.route.stops=rmKopie(s.route.stops);m.tips.forEach((t,j)=>{if(t.done||i>=0&&j!==i)return;rmEin(s.route.stops,t.ed);t.done=1});return"ok"}
 // Nach jeder Runde: hat sich sein Rat gelohnt? Die angefangene Runde zählt nicht
 function rmRunde(s,lap){const r=s.route,l=r.lapL??=[];l.unshift(lap);if(l.length>3)l.length=3;const m=s.rm;if(m?.ok&&m.base!=null){m.n++;if(m.n>0)m.sum+=lap}}
+// Ware, die eine Route einkauft, die sich aber im Kontor sammelt, weil sie dort niemand abholt oder verkauft: [[Stadt, [[Ware, Menge, Einkauf], …]], …]
+function routeLiegt(r){const st=r.stops,aus=[];for(const t of new Set(st.map(x=>x.t))){const k=S.kon[t];if(!k)continue;const W=[];
+  G.forEach((_,g)=>{const q=Math.floor(k.hold[g]-bleibt(k,g)),w=q>0?k.paid[g]/k.hold[g]*q:0,m=k.mgr?.[g]?.[0]||0;
+   if(w<200||m===1||m===3||!st.some(x=>x.items?.some(o=>o.g===g&&o.k>=0))||st.some(x=>x.t===t&&x.items?.some(o=>o.g===g&&o.l>=0&&o.k<0&&o.v<0)))return;W.push([g,q,w])});
+  if(W.length)aus.push([t,W.sort((a,b)=>b[2]-a[2])])}return aus}
