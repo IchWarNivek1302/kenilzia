@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-40
+- Eigene Städte (`js/eigen.js`, ohne DOM): 19 feste Bauorte `SITES` an den Küsten, jeder mit eigenen Waren, Vor- und Nachteil. Voraussetzung `ownNeed`: Rang Ratsältester, 120 Tage im Amt als Bürgermeister (`S.mayDays`), Ansehen 50 in der Hauptstadt, Gründungsbrief 60.000 (zweite 120.000, dritte 200.000), 2 Meisterbriefe, Ladung `OWNLOAD` an Bord. Höchstens drei, die nächste erst, wenn die letzte eine Stadt ist.
+- Aufbau als Mega-Quest in fünf Schritten (`OSTAGE`, `ownGoals`): Bauwerke `BAUTEN`, Stiftungen, Türme, Einwohner, Versorgung. Lohn Taler, Meisterbriefe, Ansehen. Einwohner `ownGrow` begrenzt durch Wohnraum und Arbeit (`ownRoom`). Steuern `OTAX` erst mit Rathaus, Gehalt je Stufe. Amt für immer.
+- Gemessen (Zeitraffer, gut versorgt): fertig nach 1,7 bis 2,8 Jahren, Baukosten 480.000 bis 690.000 Taler ohne Türme, Häuser und Betriebe, am Ende etwa 550 bis 700 Taler am Tag aus Steuern und Gehalt.
+- Städte ab Nummer `T0` (24) stehen in `S.own`, `ownSync` baut daraus `T`, `PORT`, `ICY` neu auf, `ownPad` verlängert die Listen je Stadt. Mehrspieler: `own` liegt in der Welt (`FAMW`), regieren darf nur die Gründerfamilie (`isMine`).
 ## 21.12.2026 · kz-39
 - Neue Datei `js/linien.js` (ohne DOM): Nachbarschaftsbonus (`nbBonus`, 6 % je Zulieferer, 3 % je gleichem Betrieb nebenan, höchstens 15 %), Routen auf einen Blick (`routeState`, Anzeige `routeDesk` unter Flotte), Routenvorschlag nur mit Einstellung „Handel: Leicht“ (`routeTips`, `tipBox`), Lieferverträge (`S.vtr`, Rathaus und Lage), Wettstreit „Linie gegen Linie“ (`S.linie`, 90 Tage, Sieg macht die Stadt zum Stammkunden `S.cust`, +3 % beim Verkauf), blinder Passagier (`S.stow`, vier Leute mit je drei Entscheidungen, Folgen nach 2 bis 4 Jahren, Fenster `linPop`).
 - Ehrenaufgaben zahlen die Hälfte.

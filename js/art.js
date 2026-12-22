@@ -39,7 +39,7 @@ function picDraw(c,p,x,y,w,ax=.5,ay=1,sail=null){const t=sail&&sailPic(p,sail);i
 const SHIPIMG=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","hulk","orlog","windlaeufer","kriegsholk","sturmschwalbe","eisenkrone","sonnenfalke","walruecken","seegurke","nachtrochen"];
 const MAPSHIP=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","hulk","orlog","windlaeufer","kriegsholk","sturmschwalbe","eisenkrone","sonnenfalke","walruecken","seegurke","nachtrochen"];
 // Ort auf der Karte nach Größe und Lage
-const townImg=i=>i===HOME?"heimat":ICY.includes(i)?"schneestadt":[19,20,21].includes(i)?"flussstadt":T[i][5]>=6000?"grossstadt":T[i][5]>=4400?"mauerstadt":T[i][5]>=3000?"hafen":"dorf";
+const townImg=i=>i===HOME?"heimat":isOwn(i)&&!ICY.includes(i)?["dorf","dorf","hafen","mauerstadt","grossstadt","grossstadt"][own(i)?.st||0]:ICY.includes(i)?"schneestadt":[19,20,21].includes(i)?"flussstadt":T[i][5]>=6000?"grossstadt":T[i][5]>=4400?"mauerstadt":T[i][5]>=3000?"hafen":"dorf";
 // Treibgut: Bernstein, Pelz und Kostbares bekommen eigene Bilder
 const lootImg=l=>l.rich?"truhe":/Bernstein/.test(G[l.g][0])?"bernstein":/Pelz/.test(G[l.g][0])?"pelz":l.g%2?"kiste":"fass";
 

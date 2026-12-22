@@ -10,7 +10,7 @@ const TREES=["eiche","buche","linde","birke","fichte","kiefer","tanne_k","apfel"
 // Felder zu je 2 × 2 Flächen
 const FARMS=[["weizen","weizen","weizen","weizen"],["hof","gemuese","weizen","weizen"],["schafe","schafe","obst","obst"],["obst","obst","obst","obst"],["muehle","weizen","weizen","weizen"],["hof","kuehe","kuehe","gemuese"],["hanf","hanf","hanf","hanf"],["hof","schafe","gemuese","obst"],["wein","wein","wein","wein"]];
 const CP=new Map;
-function cityPlan(t){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringify(pos),old=CP.get(t);if(old?.ck===ck&&old.S===S)return old.P;
+function cityPlan(t){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringify(pos)+(isOwn(t)?ownKey(t):""),old=CP.get(t);if(old?.ck===ck&&old.S===S)return old.P;
  const r=seeded(t*977+31),n=26,mi=12,Q=18,WT=Q+1,h=T[t][5]>=5000?7:6;// h: halbe Breite der Altstadt
  // Erweiterungen je drei Felder: erst Osten, dann Westen, dann Norden. R und DR: äußerste Mauerlinie, dahinter beginnt das Umland
  const bl=h+(w>1?3:0),br=h+(w>0?3:0),top=10+(w>2?3:0),R=h+4,DR=14,a=mi-bl,b=mi+br,c=Q-top,mj=Q-5;
@@ -70,6 +70,7 @@ function cityPlan(t){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringif
  const side=r()<.5?-1:1;P.yard=mi+side*(h-1);put(P.yard,Q,{img:"geb/werft",go:"werft",name:"Werft",pin:1,w:1.5});put(mi+2,Q,{img:"geb/kran",found:1});
  for(let u=-h;u<=h;u+=3)if(!g[mi+u][Q].o)put(mi+u,Q,{img:pick2(r,["gasse/poller","gasse/saecke","bau/faesser","gasse/anker","gasse/netze"]),deco:1,w:.7});
  P.light=[mi-side*(h+2),WT+1];put(mi-h+1,WT+1,{img:"gasse/ruderboot",w:.8});
+ if(isOwn(t))ownPlan(t,P);
  // Mauer, Tore, Plätze der Wehrtürme (neben Straßen, damit nichts verdeckt wird)
  P.wall=[];for(let i=a-1;i<=b+1;i++)P.wall.push([i,c-1,"x"]);for(let j=c;j<Q;j++){P.wall.push([a-1,j,"y"]);P.wall.push([b+1,j,"y"])}
  P.gates=[[mi,c-1],[a-1,mj],[b+1,mj]];P.tow=[[a-1,Q-8],[b+1,Q-8],[mi+3,c-1],[a-1,Q-2],[b+1,Q-2]];
@@ -96,3 +97,11 @@ function cityMove(t,key,i,j){if(!S.kon[t])return"Umbauen kannst du nur, wo du ei
  const p=(S.cpos??={})[t]??={},set=(x,a,b)=>{if(x.d0[0]===a&&x.d0[1]===b)delete p[x.key];else p[x.key]=[a,b]},from=[o.i,o.j];
  set(o,i,j);if(q)set(q,...from);return"ok"}
 const cityReset=t=>{if(!S.kon[t])return false;delete S.cpos?.[t];return true};
+
+// Eigene Stadt: Was noch nicht steht, ist ein Bauplatz (öffnet das Rathaus-Blatt), Bürgerhäuser kommen mit den Einwohnern
+const OBJB={Rathaus:"rathaus",Kirche:"kirche",Markt:"markt","Schenke · Kapitäne":"schenke",Badehaus:"bad",Pfandhaus:"pfand",Zunfthaus:"zunft",Schule:"schule",Waffenschmiede:"schmiede",Werft:"werft"};
+const ownKey=t=>{const o=own(t);return[o?.s,o?.n,o?.more,o?.st,o?.b,o?.w.map(w=>w.id),Math.floor(S.pop[t]/110)].join(":")};
+function ownPlan(t,P){let k=0;const n=Math.floor(S.pop[t]/110);P.objs=P.objs.filter(o=>{const id=OBJB[o.name];
+  if(id&&!built(t,id)){if(!o.deco){const w=ownBusy(t,id);Object.assign(o,{img:w?"bau/bau2":"bau/bauplatz",go:"rathaus",name:w?`${bauOf(id)[1]}: fertig am ${dstr(w.end)}`:"Bauplatz: "+bauOf(id)[1],pin:1});delete o.say;delete o.bath;delete o.pawn;return true}}
+  else if(o.house&&k++<n||!o.house&&!(o.say&&/der Stadt: /.test(o.say)&&own(t).st<1))return true;
+  if(P.g[o.i]?.[o.j]?.o===o)P.g[o.i][o.j].o=null;return false})}

@@ -31,6 +31,7 @@ function mpApply(d){for(const k in d){const v=d[k];
   if(v&&v["~del"]){delete S[k];continue}
   if(v&&v["~"]&&S[k]&&typeof S[k]==="object"){const o=S[k];for(const i in v.ch)o[i]=v.ch[i];for(const i of v.rm)delete o[i];if(Array.isArray(o)&&v.len!=null)o.length=v.len}
   else S[k]=v}
+ ownSync();
  // Alte Verweise der Oberfläche auf neue Gegenstände umbiegen
  const fix=e=>e&&{...e,s:byId(e.s?.id)||e.s,p:e.p&&(S.pir.find(x=>x.id===e.p.id)||e.p),n:e.n&&(S.nests.find(x=>x.id===e.n.id)||e.n),r:e.r&&(S.riv.find(x=>x.id===e.r.id)||e.r)};
  const was=encNow&&enc[0]===encNow;for(let i=0;i<enc.length;i++)enc[i]=fix(enc[i]);if(was)encNow=enc[0];
@@ -104,7 +105,7 @@ function mpHostMsg(o){const p=MP.peers.get(o.von);
  if(o.typ==="voll"){mpAs(p.pl,()=>{p.snap={};mpDiff(true,p.snap);mpSend({an:o.von,typ:"stand",d:S,full:1})});return}}
 
 function mpGuestMsg(o){
- if(o.typ==="willkommen"){MP.pl=o.pl;MP.mode=o.mode||"koop";MP.hostId=o.von;S=o.s;resetDesk();enc=[];draft={};part="";const mine=S.ships.findIndex(s=>mpOwner(s)===MP.pl);cur=Math.max(0,mine);
+ if(o.typ==="willkommen"){MP.pl=o.pl;MP.mode=o.mode||"koop";MP.hostId=o.von;S=o.s;ownSync();resetDesk();enc=[];draft={};part="";const mine=S.ships.findIndex(s=>mpOwner(s)===MP.pl);cur=Math.max(0,mine);
   if(cityOn>=0)leaveTown();shut();centre(pos(ship()));mpStatus("");$("mpd")?.open&&$("mpd").close();{const gc=S.players?.[MP.pl]?.col;toast(`Du spielst mit ${S.players?.[0]?.name||"dem Gastgeber"}.${gc!=null&&gc!==MP.col?` ${SEGEL[MP.col]?.[0]||"Deine Farbe"} war schon vergeben, deine Segel sind ${SEGEL[gc][0]}.`:""}`)}sfx("bell",.5);draw(true);mpBar();return}
  if(o.typ==="stand"){if(MP.hold)return;if(o.full)S=o.d;else mpApply(o.d);if(o.full)mpApply({});draw();return}
  if(o.typ==="antw"){const f=MP.wait.get("k"+o.k);MP.wait.delete("k"+o.k);f?.(o.r??undefined);return}

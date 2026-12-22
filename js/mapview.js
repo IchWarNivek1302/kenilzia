@@ -85,6 +85,9 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  
  // Orte als Bild unter dem Stadtpunkt
  if(V.z>.32)T.forEach(([,x,y],i)=>{if(on(x,y))picDraw(cx,"karte/orte/"+townImg(i),x,y+12,i===HOME||T[i][5]>=6000?56:46)});
+ // Bauorte für eigene Städte: kleine Fahne am Ufer, erst ab Rang Ratsherr und nur nah
+ if(V.z>.32&&ownOpen())SITES.forEach((q,i)=>{if(!siteFree(i)||!on(q.x,q.y))return;cx.fillStyle="#f4ead2cc";cx.strokeStyle="#6b4a1c";cx.lineWidth=2;cx.setLineDash([5,4]);cx.beginPath();cx.ellipse(q.x,q.y,17,10,0,0,7);cx.fill();cx.stroke();cx.setLineDash([]);cx.beginPath();cx.moveTo(q.x,q.y);cx.lineTo(q.x,q.y-24);cx.stroke();cx.fillStyle="#f0b429";cx.beginPath();cx.moveTo(q.x,q.y-24);cx.lineTo(q.x+15,q.y-19);cx.lineTo(q.x,q.y-13);cx.fill();
+  if(V.z>.6){cx.font=`600 ${12/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.lineWidth=3/V.z;cx.strokeStyle="#10272dcc";cx.fillStyle="#f4ead2";cx.strokeText(q.n,q.x,q.y+24/V.z);cx.fillText(q.n,q.x,q.y+24/V.z)}});
  // Wegweiser: Städte mit Aufgabenziel
  {const gt=goalTowns(),pz=still?0:Math.sin(now/400)*3;cx.lineWidth=3/V.z;cx.strokeStyle="#ffd34d";cx.setLineDash([]);gt.forEach(t=>{const[,x,y]=T[t];if(!on(x,y))return;cx.globalAlpha=.85;cx.beginPath();cx.arc(x,y,30+pz,0,7);cx.stroke();cx.globalAlpha=1})}
  // Piratenverstecke: gefundene als Totenkopfhütte, gesuchte als Suchgebiet

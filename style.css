@@ -1027,3 +1027,6 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 /* Routen auf einen Blick, Entscheidungen */
 .rtl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;margin:6px 0;padding:8px 10px;border-left:5px solid #7a8b8e}.rtl.gut{border-left-color:#3f8f4f}.rtl.warn{border-left-color:#c0392b}.rtl small{display:block}.rtl .rn{text-align:right}.rtl .rw{color:light-dark(#a02614,#ffb3a6)}
 .lpb{display:grid;gap:8px;margin:10px 0}.lpb button{min-height:44px}
+
+/* Eigene Stadt */
+.spl{color:light-dark(#2c6b36,#a9dfb0)}.smi{color:light-dark(#8a2a1a,#e8a08a)}#ask #siten{width:100%;min-height:40px;margin:4px 0 8px}#ask .need{margin:6px 0;padding-left:0;list-style:none}#ask:has(#siteno){max-height:88dvh;overflow:auto}

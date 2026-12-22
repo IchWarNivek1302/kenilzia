@@ -59,6 +59,10 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.mag)return cmd("maGive",[d.mag],e=>{toast(e||"Das Schiff ist übergeben.");save();draw(true)});
  if(d.gv)return cmd("gvTake",[d.gv],e=>{if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true)});
  if(d.vt!=null)return cmd("vtTake",[+d.vt],e=>{if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true)});
+ if(d.obau)return cmd("ownBau",[t,d.obau],e=>{toast(e||S.log[0][1]);if(!e)sfx("build",.5);save();draw(true)});
+ if(d.otax!=null)return cmd("ownTax",[t,+d.otax],()=>{save();draw(true)});
+ if(d.omore!=null)return cmd("ownMore",[t,+d.omore],e=>{toast(e||S.log[0][1]);save();draw(true)});
+ if(d.osee!=null){const s=SITES[+d.osee];if(cityOn>=0)leaveTown();shut();V.z=Math.max(V.z,.7);centre({x:s.x,y:s.y});dirty=true;return}
  if(d.rgo!=null){cur=+d.rgo;mode="ship";tab="route";return draw(true)}
  if(d.rtip!=null){const p=routeTips(s)[+d.rtip];if(p)draft[s.id]=tipStops(p);return draw(true)}
  if(d.gvi)return cmd("gvTip",[d.gvi],e=>{if(e)toast(e);else{sfx("coin",.6);toast(S.log[0][1])}save();draw(true)});

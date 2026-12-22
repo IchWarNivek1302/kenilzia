@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","logic.js","linien.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","logic.js","linien.js","eigen.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -1288,3 +1288,26 @@ new Function("assert",src+`
  upgrade(JSON.parse(JSON.stringify(S)));assert(S.vtr&&S.cust[14]);
 `)(assert);
 ok("Feste Linien: Nachbarschaft, Liefervertrag, Wettstreit, blinder Passagier, Routenvorschlag nur auf Leicht");
+// Eigene Städte: Voraussetzungen, Gründung mit Ladung, Bau, Wachstum, Speichern, zwei Familien
+new Function("assert",src+`
+ fresh(10);S.rank=6;S.gold=5e6;S.jokers=20;S.rep[S.hanse]=80;assert(/Bürgermeister/.test(ownWhy(1,S.ships[0].id)));S.mayDays=200;
+ SITES.forEach((x,i)=>{assert(free[x.p],x.n+" ohne Wasser");assert(isLand(x.x,x.y),x.n+" nicht an Land");assert(T.every(t=>Math.hypot(t[1]-x.x,t[2]-x.y)>90),x.n+" zu nah");
+  assert(find(x.p,PORT[10],xy(x.p),xy(PORT[10])).len>0);assert(!x.make.some(g=>x.need.includes(g)||x.opt.includes(g)));assert(SITES.every((y,j)=>i===j||Math.hypot(y.x-x.x,y.y-x.y)>100),x.n+" zu nah an anderem Bauort")});
+ const s=S.ships[0];s.cap=500;s.crew=20;const lay=i=>{s.at=-1;s.w=null;s.to=-1;s.anchor=xy(SITES[i].p);s.hold.fill(0);for(const[g,n]of OWNLOAD)s.hold[g]=n};
+ lay(1);s.hold[0]=0;assert(/Getreide/.test(ownWhy(1,s.id)));lay(1);assert.equal(ownFound(1,s.id,"Neu<b>stadt"),"");
+ const t=T0;assert.equal(T.length,25);assert.equal(T[t][0],"Neubstadt");assert(mayor(t)&&S.kon[t]&&s.at===t&&!siteFree(1));assert(way(10,t).len>0&&way(t,10).len>0);
+ assert(cityPlan(t).objs.some(o=>/^Bauplatz: Rathaus/.test(o.name)));assert(ownBauWhy(t,"rathaus"));
+ const k=S.kon[t];k.cap=5000;const fill=()=>{k.hold[1]=600;k.hold[10]=600;k.paid[1]=k.paid[10]=100;S.stock[t]=G.map((_,g)=>baseT(t,g));S.gold=5e6};
+ fill();assert.equal(ownBau(t,"markt"),"");assert.equal(ownBau(t,"schenke"),"");assert(/zwei/.test(ownBauWhy(t,"kirche")));
+ // Ein ganzes Stadtleben im Zeitraffer: alle Stufen, dann Steuern und Gehalt
+ for(let i=0;i<4000&&own(t).st<5;i++){fill();for(const b of BAUTEN)ownBau(t,b[0]);OSTAGE[own(t).st][4].forEach(f=>found(t,f));if(own(t).st>2)buildTower(t);if(freeLot(t)>=0){if(ownRoom(t).wohn<ownRoom(t).arbeit)buildHouse(t,2);else buildBiz(t,T[t][3][i%3])}S.t+=1;finishWork();for(const x of S.tow)if(x.b&&S.t>=x.b){x.lv=x.bl;x.b=0}ownDay()}
+ assert.equal(own(t).st,5,"Stufe "+own(t).st+" "+JSON.stringify(ownGoals(t))+JSON.stringify(ownRoom(t)));assert.equal(ownMore(t,SITES[1].opt[0]),"");assert(T[t][3].includes(SITES[1].opt[0]));
+ const L=costPlan();assert(L.tax>300&&L.pay>=350);assert(cityPlan(t).objs.every(o=>!/^Bauplatz: /.test(o.name||"")));
+ S.rep[t]=0;elections();assert(mayor(t),"eigenes Amt bleibt");assert(!skim(t));
+ // Spielen, speichern, laden; ein Spiel ohne eigene Stadt räumt die Liste wieder auf
+ S.gold=1e5;for(let i=0;i<300;i++)advance(.5);const sv0=JSON.parse(JSON.stringify(S));fresh(10);assert.equal(T.length,T0);assert.equal(S.pop.length,T0);upgrade(sv0);assert.equal(T.length,25);assert.equal(T[24][0],"Neubstadt");assert(S.known[24].p.every(Number.isFinite));
+ // Zwei Familien sehen dieselbe Stadt, aber nur eine regiert sie
+ famAdd("Anna",3);assert.equal(T.length,25);famUse(1);assert(!isMine(24)&&!mayor(24)&&S.kon.length===25);assert(/andere/.test(buildRight(24,"h")));famUse(0);assert(isMine(24));for(let i=0;i<40;i++)advanceAll(.5);
+ fresh(10);assert.equal(T.length,T0);
+`)(assert);
+ok("Eigene Städte: Bauorte, Voraussetzungen, Gründung, Bauwerke, Stufen, Steuern, Speichern, zwei Familien");
