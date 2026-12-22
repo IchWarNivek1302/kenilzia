@@ -271,7 +271,7 @@ const questLayout=new ResizeObserver(()=>{
  document.body.style.setProperty("--windB",Math.max(8,innerHeight-low+6)+"px");
  const end=town&&!short&&mini.width?mini.top:$("dock").getBoundingClientRect().top;
  const box=$("quests");
- box.style.setProperty("--miniRight",mini.right+"px");document.body.style.setProperty("--miniR",mini.right+"px");document.body.style.setProperty("--dockB",(dk.height?innerHeight-dk.top+8:0)+"px");
+ box.style.setProperty("--miniRight",mini.right+"px");document.body.style.setProperty("--miniR",mini.right+"px");document.body.style.setProperty("--miniT",mini.top+"px");document.body.style.setProperty("--dockB",(dk.height?innerHeight-dk.top+8:0)+"px");
  if(end-top<100&&!short){
   box.style.top=Math.max(64,end-180)+"px";
   box.style.left=(mini.right+box.offsetWidth+8<innerWidth?mini.right+6:8)+"px"

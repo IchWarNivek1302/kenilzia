@@ -11,7 +11,7 @@ const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal cr
  "stadt/voegel":"ente m1 m3 moewe pfahl schwan taube taube_pick",
  "stadt/tiere":"esel hahn huhn hund hund_sitz katze katze_sitz kuh kuh_grast pferd pferdewagen schaf schaf_grast schwein ziege",
  "stadt/w/haus":"brauerei eck fischer haus_back haus_blau haus_creme haus_ocker haus_rot kate muehle patrizier raeucherei saege schmiede weberei werkstatt ziegelei",
- "stadt/w/land":"gemuese hanf hof kuehe obst schafe wein weizen",
+ "stadt/w/land":"gemuese hanf hof kuehe kuehe_leer obst schafe schafe_leer wein weizen",
  "stadt/w/werk":"bernstein boettcher flachs gerber glas gold hering imker kaese kerzen kuerschner lehm leinen met metzger mine pech salz schneider seiler",
  "stadt/w/geb":"bad brunnen kirche kontor kran lager leuchtturm markt pfand rathaus schenke schule tor werft zunft",
  "karte/orte":"dorf hafen mauerstadt grossstadt flussstadt schneestadt heimat nest walfang fischerdorf festung zollturm kapelle markt",
@@ -26,12 +26,11 @@ const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal cr
  "stadt/gasse":"anker netze poller ruderboot saecke st_fisch st_gemuese st_tuch",
  "stadt/geb":"bad brunnen kirche kontor kontor_gold kran lager leuchtturm markt pfand rathaus schenke schule tor werft zunft",
  "stadt/haus":"brauerei eck fischer haus_back haus_blau haus_creme haus_fach haus_ocker haus_rot kate muehle patrizier raeucherei saege schmiede weberei werkstatt ziegelei",
- "stadt/land":"birken fels gemuese hanf hof holz kuehe obst schafe teich wein weizen",
+ "stadt/land":"birken fels gemuese hanf hof holz kuehe kuehe_leer obst schafe schafe_leer teich wein weizen",
  "stadt/werk":"glas kerzen flachs leinen bernstein boettcher gerber gold hering imker kaese kuerschner lehm met metzger mine pech salz schneider seiler",
  "stadt/schnee":"bau_bau1 bau_bau2 bau_bau3 bau_bauplatz bau_faesser bau_karren",
  "stadt/leute":"moench",
- "stadt/turm":"t1 t2 t3 t4 t5 w_t1 w_t2 w_t3 w_t4 w_t5",
- "stadt/stein":"gang turm w_gang w_turm",
+ "stadt/stein":"n0 n1 n2 n3 w0 w1 w2 w3 o0 o1 o2 o3 torn torw toro t0 t1 t2 t3 w_n0 w_n1 w_n2 w_n3 w_w0 w_w1 w_w2 w_w3 w_o0 w_o1 w_o2 w_o3 w_torn w_torw w_toro w_t0 w_t1 w_t2 w_t3",
  "stadt/baum":"apfel birke buche busch eiche fichte h_apfel h_birke h_buche h_eiche h_fichte h_kiefer h_kirsche h_linde h_tanne_k h_weide kiefer kirsche linde tanne_k w_apfel w_birke w_buche w_eiche w_fichte w_kiefer w_kirsche w_linde w_tanne_k w_weide weide",
  "quests":"q-vorstoss q-haus q-hansetag q-sund q-messe q-werft q-runde q-raub q-geleit q-armada q-informant q-wette q-monopol q-spekulant q-schiffbruch q-blockade q-erbe q-hunger q-verrat q-pest q-koenig",
  "karriere":"f0 f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 f13 f14 f15 f16 f17 f18 f19 f20 f21 f22 f23 haus0 haus1 haus2 haus3 haus4 haus5",
@@ -44,9 +43,9 @@ const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal cr
  "stadt/boden":"eis gras pflaster pflaster_w planken schnee wasser",
  "karte/meerestiere":"buckelwal seehund kegelrobbe riesenhai",
  "stadt/gaeste":"katze_schwarz katze_gefleckt hund gans eichhoernchen igel hausratte dohle"};
-const VERSION="kz-50",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="kz-51",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
- ...["wasser","world","welt","logic","glocke","linien","eigen","fahrt","career","befehle","stadtplan","state","icons","art","mapview","texts","controls","city","tiere","deckprof","panels","battle","carui","glockui","net","main","layout"].map(n=>`js/${n}.js`)];
+ ...["wasser","world","welt","logic","glocke","linien","eigen","fahrt","career","befehle","stadtplan","state","icons","art","mapview","texts","controls","city","tiere","leute","deckprof","panels","battle","carui","glockui","net","main","layout"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("kz-")&&n!==VERSION).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;

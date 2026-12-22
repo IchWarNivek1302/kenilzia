@@ -98,7 +98,7 @@ const KZTIERE=(()=>{
  let layers=null;
  const scr=r=>{const vb=tsv.viewBox?.baseVal,b=tsv.getBoundingClientRect();if(!vb||!vb.width||!b.width)return null;const s=b.width/vb.width;return[b.left+(r[0]-vb.x)*s,b.top+(r[1]-vb.y)*s,b.left+(r[2]-vb.x)*s,b.top+(r[3]-vb.y)*s]};
  const cityLayers=()=>{if(layers)return layers;const mk={},imgs=[];let n=0;
-  for(const e of tsv.querySelectorAll(".kzz,image")){n++;if(e.classList.contains("kzz")){mk[e.dataset.z]=n;continue}if(e.closest("pattern,#kzgast"))continue;const r=e.getBoundingClientRect();if(r.width&&r.height)imgs.push([n,e,r])}
+  for(const e of tsv.querySelectorAll(".kzz,image")){n++;if(e.classList.contains("kzz")){mk[e.dataset.z]=n;continue}if(e.closest("pattern,#kzgast,.akt"))continue;const r=e.getBoundingClientRect();if(r.width&&r.height)imgs.push([n,e,r])}
   return layers={mk,imgs}};
  const after=z=>{const L=cityLayers(),k=Object.keys(L.mk).map(Number).filter(v=>v>=z).sort((a,b)=>a-b)[0];return k==null?Infinity:L.mk[k]};
  // Liegt an einer Stelle des Tiers ein sichtbarer Pixel von etwas, das davor gezeichnet wird?

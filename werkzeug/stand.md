@@ -1,6 +1,16 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-51
+- Stadtmauer, Tore und Türme neu: Backstein auf Feldstein, aus einem Modell gerechnet (`werkzeug/mauer.py`), Mauer läuft in Ecktürme, Hafentürme und Tore. Bilder aus ChatGPT können das ersetzen: `werkzeug/prompt_mauer.md`.
+- Türme einzeln: acht Plätze je Stadt, je drei Stufen (4.000, 7.000, 11.000 Taler, je 20 Tage), Liste im Rathaus beim Bürgermeister. Alte Stände werden umgerechnet.
+- Leute und Tiere laufen zufällige Wege (`js/leute.js`), Schafe und Kühe laufen auf der Weide. Antippen: Leute reden je nach Ansehen, Tiere geben Laut. Laufende Animationen in Lübeck 464 → 66.
+- Betriebe antippen zeigt Besitzer, Ware und Menge pro Woche.
+- Pflaster unter den Häusern, Schotterstraßen bis ans Pflaster, Bauplätze ohne Nummer nur abgesteckt, am Anfang mehr kleine Häuser, die mit den Einwohnern wachsen. In der Stadt kein + und − mehr, Seekarte-Knopf oben an der Übersichtskarte, kein blaues Aufblitzen über Land.
+- Seeenge: Alles südlich davon ist gesperrt, bis man in zwei Städten Bürgermeister ist (oder das Logbuch schon hat).
+- Schiffsfenster zeigen den Rumpf mit Füllung und Fasszahl, auch bei fremden Schiffen und Konvois.
+- Offen: Bilder aus ChatGPT einsetzen, falls sie kommen.
+
 ## 22.12.2026 · kz-50
 - Lehre von 0 auf 1 Stern kostet 500 Taler (war aus Versehen gratis).
 

@@ -50,7 +50,7 @@ function cityPlan(t){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringif
  // Gewerbe der Stadt im Nordosten, Höfe und Weiden draußen an der Weststraße
  def(4,9,{img:"haus/schmiede",go:"schmiede",name:"Waffenschmiede",pin:1});
  const biz=[[5,9],[6,9],[4,10],[5,10],...(h>6?[[7,9],[6,10]]:[])],farm=[[-R-1,4],[-R-1,6],[-R-1,3],[-R-1,7],[-R-1,2]];
- for(const x of T[t][3].filter(x=>x!==33)){const o={img:BIZIMG[x],go:"info",name:bizName(x),say:`${bizName(x)} der Stadt: ${G[x][0]} gibt es hier auf dem Markt günstig.`};
+ for(const x of T[t][3].filter(x=>x!==33)){const o={img:BIZIMG[x],biz:x,go:"info",name:bizName(x),say:`${bizName(x)} der Stadt: ${G[x][0]} gibt es hier auf dem Markt günstig.`};
   if(o.img.startsWith("land/")||!biz.length){const[u,d]=farm.shift();put(mi+u,Q-d,o)}else def(...biz.shift(),o)}
  // Bauplätze: Handwerkerviertel im Osten, Hafen, dann die Wiesen im Osten, Norden und Westen
  const lots=[];for(const[p,q]of[[4,3],[7,6]])for(let u=4;u<=h;u++)lots.push([u,p],[u,q]);
@@ -73,9 +73,10 @@ function cityPlan(t){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringif
  if(isOwn(t))ownPlan(t,P);
  // Mauer, Tore, Plätze der Wehrtürme (neben Straßen, damit nichts verdeckt wird)
  P.wall=[];for(let i=a-1;i<=b+1;i++)P.wall.push([i,c-1,"x"]);for(let j=c;j<Q;j++){P.wall.push([a-1,j,"y"]);P.wall.push([b+1,j,"y"])}
- P.gates=[[mi,c-1],[a-1,mj],[b+1,mj]];P.tow=[[a-1,Q-8],[b+1,Q-8],[mi+3,c-1],[a-1,Q-2],[b+1,Q-2]];
+ P.gates=[[mi,c-1],[a-1,mj],[b+1,mj]];// Turmplätze: Ecken, Hafen, Seiten, neben dem Landtor. Reihenfolge fest, S.tow[t].at zählt danach
+ P.tow=[[a-1,c-1],[b+1,c-1],[a-1,Q-1],[b+1,Q-1],[a-1,Q-8],[b+1,Q-8],[mi-3,c-1],[mi+3,c-1]];
  // Wege vor den Toren
- P.roads=[[[a-1,mj],[-20,mj]],[[b+1,mj],[n+20,mj]],[[mi,c-1],[mi,-24]]];
+ P.roads=[[[a,mj],[-20,mj]],[[b,mj],[n+20,mj]],[[mi,c],[mi,-24]]];
  // Ausschnitt der Kamera, dann das Umland darin: Felder in Blöcken, am Rand Wald
  P.W=n*128;P.H=n*64+360;P.E=14;P.bx=[(n-22)*64,(n+22)*64];P.by=[2*32+300-128,45*32+300+64];
  P.out=[];const cold=T[t][2]<950,wood=cold?["fichte","fichte","kiefer","tanne_k","birke"]:["eiche","buche","fichte","linde","birke","kiefer"];

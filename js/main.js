@@ -105,7 +105,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.improve!=null)cmd("improveHouse",[t,+d.improve],ok=>{if(!ok)toast("Baurecht, Rang oder Geld fehlt.")});
  if(d.tear!=null){const lot=+d.tear,old=S.lots[t][lot];return askBox("Gebäude wirklich abreißen? Nur der Bauplatz wird frei, du bekommst kein Geld zurück.",()=>{if(S.lots[t][lot]===old)cmd("tearDown",[t,lot]);save();draw(true)},"Abbrechen","Abreißen")}
  if(d.fd!=null)cmd("found",[t,+d.fd],r=>r&&sfx("ach"));
- if(d.tw)cmd("buildTower",[t],r=>r&&sfx("build"));if(d.wd)cmd("requestWall",[t],r=>r&&sfx("ach"));if(d.fs)cmd("feast",[t],r=>r&&sfx("ach"));
+ if(d.tw!=null)cmd("buildTower",[t,+d.tw],r=>r&&sfx("build"));if(d.wd)cmd("requestWall",[t],r=>r&&sfx("ach"));if(d.fs)cmd("feast",[t],r=>r&&sfx("ach"));
  if(d.rk!=null)fit.r=+d.rk;
  if(d.ys){const ds=docked(t);if(ds.length){const i=ds.indexOf(ship()),n=ds[((i<0?0:i)+ +d.ys+ds.length)%ds.length];cur=S.ships.indexOf(n);part="s"+n.id}}
  if(d.fn)forgeN=+d.fn;if(d.fg!=null)cmd("forge",[t,+d.fg,forgeN],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(forgeWhy(t,+d.fg,forgeN)||"Das geht gerade nicht.")});
@@ -255,7 +255,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-t0)/1
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
  carTick();bellTick(now);yrPop();linPop();warnHull();
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("rang",.9);toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
- cityStep(dt);KZTIERE.step(dt);if(cityOn>=0&&innerWidth>=800&&now-CV.drag>220&&now-painted>600){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}}
+ cityStep(dt);KZTIERE.step(dt);KZLEUTE.step(dt);if(cityOn>=0&&innerWidth>=800&&now-CV.drag>220&&now-painted>600){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));
 try{last=+localStorage.getItem("bk-tempo")||.1}catch{}if(last===2)last=5;if(![.1,.5,5].includes(last))last=.1;
 const start=d=>{let x=d?.s,o;let alt=false;try{const key=gameAct().key;x??=localStorage.getItem(key);if(x==null&&key==="kenilzia"){x=localStorage.getItem("bernsteinkurs");alt=x!=null}}catch{}try{o=JSON.parse(x)}catch{}

@@ -201,7 +201,7 @@ const s=S.ships[0];s.at=s.from=s.to=0;assert.equal(accept(o,s),null);s.hold[13]=
 ok("Aufträge: persönlich abholen, in der Zielstadt abliefern");
 fresh();S.rank=1;S.t=100;assert(newNest());const sh=S.ships[0];sh.arms=[0,2,0,0,0,0,0,0];sh.guns=2;sh.crew=14;const pp=spawnPirate();assert(pp&&S.pir.length===1);const nn=S.nests[0];
 const top=armPow(sh)+sh.crew;assert(pstr(pp)>=top*.3&&pstr(pp)<=top*1.6,"Piraten sind etwas schwächer als du (Güte eingerechnet)");sh.arms=[0,4,12,0,0,0,0,0];sh.guns=16;sh.crew=80;sh.k=4;let won=false;for(let i=0;i<20&&S.nests.length;i++){S.ships=[sh];sh.hp=100;raid(sh,nn)}assert(!S.nests.length,"Versteck lässt sich ausheben");
-S.mayor=[HOME];S.gold=1e6;assert(buildTower(HOME)&&!buildTower(HOME));S.t+=TOWERDAYS+1;tick();assert.equal(S.tow[HOME].lv,1);
+S.mayor=[HOME];S.gold=1e6;assert(buildTower(HOME)&&!buildTower(HOME));S.t+=TOWERDAYS+1;tick();assert.equal(S.tow[HOME].lv,1);{const w=S.tow[HOME];assert.equal(sum(w.at),1);for(let i=0;i<23;i++){assert(buildTower(HOME,w.at.findIndex(x=>x<3)));towerDone(HOME)}assert(w.lv===5&&!buildTower(HOME)&&towerStr(HOME)>200,"alle Türme voll");delete w.at;w.lv=3;towFix();assert.equal(towLv(towPts(w)),3,"alter Stand");w.at=[1,0,0,0,0,0,0,0];w.lv=1}
 ok("Piratenverstecke, Stärke wie der Spieler, Wehrtürme");
 fresh();{const s=S.ships[0];S.gold=1e6;s.hold[32]=200;s.hold[33]=200;let ok2=0;for(let i=0;i<10;i++){upgradeShip(s,0,0);assert(s.work&&!order(s,{t:0})&&s.at>=0,"in der Werft fährt keiner los");S.t=s.work.end;yardWork();if(s.up.spd>0)ok2++}assert(ok2>0&&s.spd>KINDS[0][2],"Veredelung macht schneller");assert(plus(s)<=100);
  const n=newShip(1,HOME,100,"cap");assert.equal(n.cap,180);assert(label(n).endsWith(" 200"))}
@@ -767,23 +767,17 @@ new Function("assert",src+`
 `)(assert);
 ok("Werftpreise je Bereich und Großaufträge mit gespeicherten Teillieferungen");
 {
- const city=fs.readFileSync(path.join(__dirname,"../js/city.js"),"utf8");
- new Function("assert",city.slice(city.indexOf("function stoneDef("))+`
- const seeded=()=>()=>.45;
+ const city=fs.readFileSync(path.join(__dirname,"../js/city.js"),"utf8"),dir=path.join(__dirname,"../");
+ new Function("assert","fs","dir",city.slice(city.indexOf("const STEINBOX="),city.indexOf("\n}\n",city.indexOf("function stoneWall("))+3)+`
  for(const sn of [false,true]){
-  const P={a:2,b:13,Q:11,gates:[[7,1],[1,5],[14,5]],wall:[]};
+  const P={a:2,b:13,c:2,mi:7,Q:11,gates:[[7,1],[1,5],[14,5]],wall:[]};
   for(let i=1;i<=14;i++)P.wall.push([i,1,"x"]);
   for(let j=2;j<11;j++)P.wall.push([1,j,"y"],[14,j,"y"]);
-  const parts=[];stoneWall(P,(i,j)=>(i-j)*64,(i,j)=>(i+j)*32,(i,j,s,d)=>parts.push({i,j,s,d}),sn);
-  assert.equal(parts.filter(p=>p.d).length,4);
-  assert.equal(parts.length,P.wall.length+4);
-  for(const {i,j,s,d} of parts)if(!d){
-   const dir=j===1?1:-1;
-   assert(s.includes("matrix(1 "+dir*.5+" 0 1 "+(i-j)*64+" "+((i+j)*32+9)+")"));
-  }
-  assert(!/NaN|undefined/.test(stoneDef(sn)+parts.map(p=>p.s).join("")))
+  const parts=[];stoneWall(P,(i,j)=>(i-j)*64,(i,j)=>(i+j)*32,(i,j,s)=>parts.push(s),sn);
+  assert.equal(parts.length,P.wall.length+2,"Ecken aus zwei halben Stücken");
+  for(const s of [...parts,...[0,1,2,3].map(k=>stein("t"+k,0,0,sn))]){assert(!/NaN|undefined/.test(s));assert(fs.existsSync(dir+s.match(/href="([^"]+)"/)[1]),s)}
  }
- `)(assert)
+ `)(assert,fs,dir)
 }
 ok("Stadtmauer im Sommer und Winter mit vier Turmanschlüssen und Rasterachsen");
 new Function("assert",src+`
@@ -1324,7 +1318,7 @@ new Function("assert",src+`
  const k=S.kon[t];k.cap=5000;const fill=()=>{k.hold[1]=600;k.hold[10]=600;k.paid[1]=k.paid[10]=100;S.stock[t]=G.map((_,g)=>baseT(t,g));S.gold=5e6};
  fill();assert.equal(ownBau(t,"markt"),"");assert.equal(ownBau(t,"schenke"),"");assert(/zwei/.test(ownBauWhy(t,"kirche")));
  // Ein ganzes Stadtleben im Zeitraffer: alle Stufen, dann Steuern und Gehalt
- for(let i=0;i<4000&&own(t).st<5;i++){fill();for(const b of BAUTEN)ownBau(t,b[0]);OSTAGE[own(t).st][4].forEach(f=>found(t,f));if(own(t).st>2)buildTower(t);if(freeLot(t)>=0){if(ownRoom(t).wohn<ownRoom(t).arbeit)buildHouse(t,2);else buildBiz(t,T[t][3][i%3])}S.t+=1;finishWork();for(const x of S.tow)if(x.b&&S.t>=x.b){x.lv=x.bl;x.b=0}ownDay()}
+ for(let i=0;i<4000&&own(t).st<5;i++){fill();for(const b of BAUTEN)ownBau(t,b[0]);OSTAGE[own(t).st][4].forEach(f=>found(t,f));if(own(t).st>2)buildTower(t);if(freeLot(t)>=0){if(ownRoom(t).wohn<ownRoom(t).arbeit)buildHouse(t,2);else buildBiz(t,T[t][3][i%3])}S.t+=1;finishWork();for(const x of S.tow)if(x.b&&S.t>=x.b)towerDone(S.tow.indexOf(x));ownDay()}
  assert.equal(own(t).st,5,"Stufe "+own(t).st+" "+JSON.stringify(ownGoals(t))+JSON.stringify(ownRoom(t)));assert.equal(ownMore(t,SITES[1].opt[0]),"");assert(T[t][3].includes(SITES[1].opt[0]));
  const L=costPlan();assert(L.tax>300&&L.pay>=350);assert(cityPlan(t).objs.every(o=>!/^Bauplatz: /.test(o.name||"")));
  S.rep[t]=0;elections();assert(mayor(t),"eigenes Amt bleibt");assert(!skim(t));
