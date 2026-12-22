@@ -84,7 +84,7 @@ const run=new Function("assert","ok",src+`
 {
  fresh();const t=HOME,s=S.ships[0];s.crew=0;s.arms[1]=3;assert.equal(strength(s),0);
  const before=room(s);s.crew=10;assert.equal(room(s),before-1);
- S.rank=4;S.gold=1e5;const lot=freeLot(t);assert(buildHouse(t,0,lot));S.t+=10;finishWork();
+ S.rank=4;S.gold=1e5;S.kas[t]=1e5;const lot=freeLot(t);assert(buildHouse(t,0,lot));S.t+=10;finishWork();
  assert.equal(townLabor(t).beds,5);assert(improveHouse(t,lot));S.t+=18;finishWork();assert.equal(townLabor(t).beds,12);
  const gold=S.gold;assert(tearDown(t,lot));assert.equal(S.gold,gold);assert(lotOk(t,lot));
  for(const g of T[t][4])S.stock[t][g]=0;
@@ -206,7 +206,7 @@ const s=S.ships[0];s.at=s.from=s.to=0;assert.equal(accept(o,s),null);s.hold[13]=
 ok("Aufträge: persönlich abholen, in der Zielstadt abliefern");
 fresh();S.rank=1;S.t=100;assert(newNest());const sh=S.ships[0];sh.arms=[0,2,0,0,0,0,0,0];sh.guns=2;sh.crew=14;const pp=spawnPirate();assert(pp&&S.pir.length===1);const nn=S.nests[0];
 const top=armPow(sh)+sh.crew;assert(pstr(pp)>=top*.3&&pstr(pp)<=top*1.6,"Piraten sind etwas schwächer als du (Güte eingerechnet)");sh.arms=[0,4,12,0,0,0,0,0];sh.guns=16;sh.crew=80;sh.k=4;let won=false;for(let i=0;i<20&&S.nests.length;i++){S.ships=[sh];sh.hp=100;raid(sh,nn)}assert(!S.nests.length,"Versteck lässt sich ausheben");
-S.mayor=[HOME];S.gold=1e6;assert(buildTower(HOME)&&!buildTower(HOME));S.t+=TOWERDAYS+1;tick();assert.equal(S.tow[HOME].lv,1);{const w=S.tow[HOME];assert.equal(sum(w.at),1);for(let i=0;i<23;i++){assert(buildTower(HOME,w.at.findIndex(x=>x<3)));towerDone(HOME)}assert(w.lv===5&&!buildTower(HOME)&&towerStr(HOME)>200,"alle Türme voll");delete w.at;w.lv=3;towFix();assert.equal(towLv(towPts(w)),3,"alter Stand");w.at=[1,0,0,0,0,0,0,0];w.lv=1}
+S.mayor=[HOME];S.gold=1e6;S.kas[HOME]=0;assert(!buildTower(HOME),"leere Kasse baut nicht");S.kas[HOME]=1e6;assert(buildTower(HOME)&&!buildTower(HOME));S.t+=TOWERDAYS+1;tick();assert.equal(S.tow[HOME].lv,1);{const w=S.tow[HOME];assert.equal(sum(w.at),1);for(let i=0;i<23;i++){assert(buildTower(HOME,w.at.findIndex(x=>x<3)));towerDone(HOME)}assert(w.lv===5&&!buildTower(HOME)&&towerStr(HOME)>200,"alle Türme voll");delete w.at;w.lv=3;towFix();assert.equal(towLv(towPts(w)),3,"alter Stand");w.at=[1,0,0,0,0,0,0,0];w.lv=1}
 ok("Piratenverstecke, Stärke wie der Spieler, Wehrtürme");
 fresh();{const s=S.ships[0];S.gold=1e6;s.hold[32]=200;s.hold[33]=200;let ok2=0;for(let i=0;i<10;i++){upgradeShip(s,0,0);assert(s.work&&!order(s,{t:0})&&s.at>=0,"in der Werft fährt keiner los");S.t=s.work.end;yardWork();if(s.up.spd>0)ok2++}assert(ok2>0&&s.spd>KINDS[0][2],"Veredelung macht schneller");assert(plus(s)<=100);
  const n=newShip(1,HOME,100,"cap");assert.equal(n.cap,180);assert(label(n).endsWith(" 200"))}
@@ -238,7 +238,10 @@ ok("Ausbessern in Teilen, Badehaus");
 {fresh();const t=HOME,s=S.ships[0];S.gold=1e6;assert(!runFor(t),"ohne Verdienste keine Wahl");S.merit[t]=200;S.rep[t]=80;S.jobsDone[t]=3;S.rank=3;assert(runFor(t)&&S.vote[t],"Kandidatur");
  assert(buyVotes(t)!==false||!S.vote[t]);if(S.vote[t]){S.t=S.vote[t].end+.1;let won=false;for(let i=0;i<1;i++){elections()}won=mayor(t);assert(won||!S.vote[t],"Wahl wird ausgezählt")}
  S.mayor=[t];const g0=S.gold;const r=skim(t);assert(r==="caught"?!mayor(t):S.gold>g0,"Stadtkasse");
- for(const x of[...S.ships,S.kon[t]].filter(Boolean))x.hold[1]=0;S.stock[t][1]=Math.max(S.stock[t][1],100);const h0=S.stock[t][1],n0=S.ships.length;const nb=buyShip(t,0);assert(S.stock[t][1]<h0,"Schiffbau verbraucht Holz");assert(S.ships.length===n0&&S.orders.length===1,"neues Schiff braucht Bauzeit");S.t=S.orders[0].end;yardWork();assert(S.ships.includes(nb)&&nb.at===t,"Stapellauf");const k=S.kon[t];delete S.kon[t];assert(!arm(s,1,1),"Waffen nur mit Kontor");S.kon[t]=k}
+ S.mayor=[t];S.kas[t]=2000;{const g1=S.gold,k1=S.kas[t];assert(donate(t,500)&&S.kas[t]===k1+500&&S.gold===g1-500,"Einzahlen");assert(feast(t)&&!feast(t)&&S.gold===g1-500,"Fest aus der Kasse")}
+ {S.kas[t]=S.pop[t]*9;assert(xTaxP(t)<.1);S.kas[t]=0;S.kasX[t]=0;assert(towerStr(t)<=towStr(towPts(S.tow[t])));const r2=extraTax(t);assert(r2==="nein"||S.kas[t]>=xTaxSum(t),"Sondersteuer");assert(!extraTax(t),"nicht zweimal");assert(kasSet(t,2)&&kasIn(t)>S.pop[t]*.025);kasSet(t,1);S.kas[t]=1e4;assert(kasRaub(t,.5,300)===300&&S.kas[t]===9700,"Raub begrenzt durch die Leute")}
+ {const q0=popPlan(t).ziel;S.kon[t]??=newKontor(t);const b0=[...S.kon[t].biz];S.kon[t].biz[T[t][3][0]]+=20;const q1=popPlan(t);assert(q1.arbeit>popPlan(t).wohn&&q1.ziel>=q0,"Arbeit allein reicht nicht");S.homes[t][2]+=6;assert(popPlan(t).ziel>q1.ziel,"mit Wohnraum wächst die Stadt");S.homes[t][2]-=6;S.kon[t].biz=b0}
+ S.mayor=[t];for(const x of[...S.ships,S.kon[t]].filter(Boolean))x.hold[1]=0;S.stock[t][1]=Math.max(S.stock[t][1],100);const h0=S.stock[t][1],n0=S.ships.length;const nb=buyShip(t,0);assert(S.stock[t][1]<h0,"Schiffbau verbraucht Holz");assert(S.ships.length===n0&&S.orders.length===1,"neues Schiff braucht Bauzeit");S.t=S.orders[0].end;yardWork();assert(S.ships.includes(nb)&&nb.at===t,"Stapellauf");const k=S.kon[t];delete S.kon[t];assert(!arm(s,1,1),"Waffen nur mit Kontor");S.kon[t]=k}
 ok("Bürgermeister: Verdienste, Wahl, Stimmenkauf, Stadtkasse; Bauen braucht Ware");
 
 fresh();for(let i=0;i<4000;i++){const out=advance(.25);for(const e of out)if(e.p)fight(e.s,e.p)}

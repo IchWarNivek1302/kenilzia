@@ -547,9 +547,40 @@ function buyTip(t,k){if(!atTown(t))return"Gerüchte hörst du nur vor Ort: mit e
  const n=S.nests.find(n=>!n.found&&!S.tipNest.includes(n.id));if(!n)return"Von Verstecken weiß hier keiner etwas Neues.";
  postGold("Hinweise",-(TIPCOST[1]));S.tipT[t]=S.t+7;ev("tipp1",t);S.tipNest.push(n.id);return`Ein Matrose mit einer Narbe raunt: „${n.name} liegt irgendwo bei ${T[n.hint.t][0]}.“ Auf der Karte ist die Gegend markiert.`}
 // Griff in die Stadtkasse, höchstens einmal im Monat
-const skimSum=t=>Math.round(S.pop[t]*.3/100)*100;
-function skim(t){if(!mayor(t)||isOwn(t)||(S.skim[t]||0)>S.t)return false;postGold("Stadtkasse",+(skimSum(t)));S.skim[t]=S.t+30;ev("kasse",t);
- if(R()<.25){S.mayor=S.mayor.filter(x=>x!==t);fame(t,-30);merit(t,-40);say(`Die Stadtkasse von ${T[t][0]} stimmt nicht! Der Rat setzt dich als Bürgermeister ab.`);return"caught"}fame(t,-2);say(`${f0(skimSum(t))} Taler aus der Stadtkasse von ${T[t][0]} wandern in deine Tasche. Noch merkt es keiner.`);return true}
+const skimSum=t=>Math.floor(Math.min(S.pop[t]*.3,kasOf(t)*.3)/50)*50;
+/* Stadtkasse (S.kas je Stadt): Kopfsteuer rein, Wache und Türme raus. Mauer, Türme, Erweiterung und Fest bezahlt die Stadt.
+   Eigene Städte haben keine eigene Kasse, dort ist es deine Börse (Steuern gehen direkt an dich). */
+const KASKOPF=2.5,KASMAX=10,WACHSOLD=3,TURMSOLD=1.2,FESTDAYS=30,FESTREST=60,XTAXREST=180;
+// Kopfsteuer: Name, Taler je Einwohner und Tag, Zuzug, Zufriedenheit, Ansehen am Tag
+const KTAX=[["Niedrig",.012,.03,4,.02],["Normal",.02,0,0,0],["Hoch",.03,-.06,-7,-.03]];
+const kasOf=t=>isOwn(t)?S.gold:S.kas?.[t]||0,kTax=t=>isOwn(t)?1:S.ktax?.[t]??1,kasLeer=t=>!isOwn(t)&&S.kas?.[t]<=0;
+function kasPay(t,x,src="Bau"){if(kasOf(t)<x)return false;if(isOwn(t))postGold(src,-x);else S.kas[t]-=x;return true}
+const festGeld=t=>S.pop[t]*.012*clamp(supply(t)*1.4,.3,1.4);
+const kasIn=t=>S.pop[t]*KTAX[kTax(t)][1],kasOut=t=>(8+4*(S.tow[t]?.lv||0))*WACHSOLD+towPts(S.tow[t])*TURMSOLD;
+function kasSet(t,v){if(!mayor(t)||isOwn(t)||!KTAX[v])return false;S.ktax[t]=v;return true}
+// Sondersteuer: Der Rat stimmt nur zu, wenn die Kasse knapp ist. Es zahlen alle mit Besitz in der Stadt, auch du.
+const xTaxOwn=t=>Math.round((sum((S.kon[t]?.biz||[]).map((n,g)=>n*bizCost(g)))+sum(S.homes[t].map((n,i)=>n*HOUSE[i][1])))*.03/10)*10,xTaxSum=t=>Math.round(S.pop[t]*.7/100)*100,xTaxP=t=>{const m=S.kas[t]/S.pop[t];return m<1?.9:m<2?.6:m<4?.25:.05};
+function extraTax(t){if(!mayor(t)||isOwn(t)||S.kasX[t]>S.t)return false;const own=Math.min(Math.max(0,S.gold),xTaxOwn(t)),p=xTaxP(t);
+ if(R()>=p){S.kasX[t]=S.t+45;fame(t,-2);say(`Der Rat von ${T[t][0]} lehnt die Sondersteuer ab: Die Kasse sei voll genug.`);return"nein"}
+ S.kasX[t]=S.t+XTAXREST;if(own)postGold("Stadtkasse",-own);S.kas[t]+=own+xTaxSum(t);S.houses.forEach((h,i)=>{if(h.t===t)h.w=Math.round(h.w*.985)});fame(t,-5);ev("sondersteuer",t);
+ say(`Sondersteuer in ${T[t][0]}: ${f0(own+xTaxSum(t))} Taler für die Stadtkasse${own?`, davon ${f0(own)} von dir`:""}. Die Kaufleute murren.`);return true}
+// Was Räuber mitnehmen: ein Teil der Kasse, begrenzt durch die Leute, die tragen
+function kasRaub(t,teil,max=1e9){if(isOwn(t))return 0;const x=Math.round(Math.min(S.kas[t]*teil,max));S.kas[t]-=x;return x}
+// Fremde Räte bauen aus ihrer Kasse: Kosten der Turmstufen bis zur Wehranlage bl
+const towCost=(w,n)=>{const at=[...w.at];let c=0;while(sum(at)<Math.min(24,n)){const k=at.indexOf(Math.min(...at));c+=TSTAGE[++at[k]][1]}return c};
+function kasDay(){T.forEach((_,t)=>{if(isOwn(t))return;const amt=mayor(t)||otherMayor(t);if(!amt)S.ktax[t]=1;const v=S.kas[t];S.kas[t]=Math.max(0,v+kasIn(t)-kasOut(t)+(S.fest[t]>S.t?festGeld(t):0));
+  if(!amt)S.kas[t]=Math.min(S.kas[t],S.pop[t]*KASMAX);if(v>0&&!S.kas[t]&&mayor(t))finMsg(`Die Stadtkasse von ${T[t][0]} ist leer. Die Wache bekommt keinen Sold und kämpft nur halbherzig.`)})}
+/* Einwohner: Arbeit und Wohnraum gehören zusammen. Jede Stelle in einem Betrieb und jeder Wohnplatz trägt JOBP Leute (Familie, Gesinde, Krämer).
+   S.pb[t] = Leute, die von den alten Gewerben der Stadt leben. Die Stadt wächst bis zum kleineren von beidem, mal Versorgung und Steuern. */
+const JOBP=12,WIDEP=1200;
+function popPlan(t){const all=[S,...famOthers()],jobs=sum(all.map(F=>F.kon?.[t]?bizStaff(F.kon[t]):0)),beds=sum(all.map(F=>sum((F.homes?.[t]||[]).map((n,i)=>n*HOUSE[i][2]))))+(S.arcs?.[t]?.publicBeds||0),pb=S.pb[t];
+ const arbeit=pb*(has(t,1)?1.02:1)+jobs*JOBP,wohn=pb*1.08+beds*JOBP+(S.wide[t]||0)*WIDEP,su=supply(t),gut=(.7+.5*su)*(1+KTAX[kTax(t)][2])*(has(t,0)?1.03:1)*(has(t,3)?1.02:1);
+ return{jobs,beds,arbeit,wohn,gut,su,ziel:clamp(Math.min(arbeit,wohn)*gut,1500,25000)}}
+function popDay(t){const q=popPlan(t),p=S.pop[t];S.pb[t]=clamp(S.pb[t]*(1+.0004*(q.su-.55)),T[t][5]*.8,T[t][5]*2.5);
+ S.pop[t]=clamp(p+clamp((q.ziel-p)*.006,-p*(has(t,3)?.0002:.001),p*.0025),1500,25000)}
+function popInit(){S.pb??=T.map((x,t)=>t>=T0?0:Math.max(x[5]*.8,(S.pop[t]||x[5])-(S.kon?.[t]?bizStaff(S.kon[t])*JOBP:0)));S.kas??=T.map((_,t)=>t>=T0?0:Math.round(S.pop[t]*KASKOPF));S.ktax??=T.map(()=>1);S.kasX??=T.map(()=>0)}
+function skim(t){const x=skimSum(t);if(!mayor(t)||isOwn(t)||(S.skim[t]||0)>S.t||x<=0)return false;postGold("Stadtkasse",x);S.kas[t]-=x;S.skim[t]=S.t+30;ev("kasse",t);
+ if(R()<.25){S.mayor=S.mayor.filter(x=>x!==t);fame(t,-30);merit(t,-40);say(`Die Stadtkasse von ${T[t][0]} stimmt nicht! Der Rat setzt dich als Bürgermeister ab.`);return"caught"}fame(t,-2);say(`${f0(x)} Taler aus der Stadtkasse von ${T[t][0]} wandern in deine Tasche. Noch merkt es keiner.`);return true}
 // Belegung: Arme ziehen fast immer ein, Reiche nur in gut versorgte Städte
 // Öffentliche Stellen binden zunächst die örtlichen Arbeitskräfte. Wohnungen ziehen Fachkräfte an.
 function townLabor(t,lv=rentLv(t)){
@@ -563,7 +594,7 @@ function townLabor(t,lv=rentLv(t)){
  const available=locals+tenants+publicPeople,missing=Math.max(0,jobs-available);
  return{jobs,beds,available,publicPeople,militia,smiths,fish,shops,tenants,missing,locals,rate:clamp((available-militia-smiths)/Math.max(1,fish+shops),0,1)}
 }
-const satisfaction=t=>Math.round(clamp(10+80*supply(t)+Math.min(10,S.found[t].length*2)-Math.min(20,townLabor(t).missing)+(S.fest[t]>S.t?5:0),0,100));
+const satisfaction=t=>Math.round(clamp(10+80*supply(t)+Math.min(10,S.found[t].length*2)-Math.min(20,townLabor(t).missing)+(S.fest[t]>S.t?5:0)+KTAX[kTax(t)][3]-(!isOwn(t)&&S.kasX?.[t]-S.t>XTAXREST-60?6:0),0,100));
 const occ=(t,i,lv)=>{const a=townLabor(t,lv);return a.beds?a.tenants/a.beds:0};
 // Miethöhe je Stadt: niedrig bringt Ansehen und volle Häuser, hoch bringt Geld und Ärger. Normal deckt die Kosten mit etwas Gewinn.
 // Stufe: Name, Faktor auf die Grundmiete, Belegung, Ansehen am Tag
@@ -595,7 +626,9 @@ function tearDown(t,lot){
  S.lots[t][lot]=null;return true
 }
 function sellHouse(t,i){if(!S.homes[t][i])return false;S.homes[t][i]--;dropLot(t,"h",i);postGold("Hausverkauf",Math.round(HOUSE[i][1]*SELLF));return true}
-function found(t,i,lot){const F=FOUND[i],c=foundCost(t,i);if(i===3&&lot==null)lot=freeLot(t);if(has(t,i)||building(t,"f",i)||S.rank<F[2]||buildRight(t,"f")||(i===3&&!lotOk(t,lot))||S.gold<c+matCost(t,"f",i))return false;return startWork(t,"f",i,i===3?lot:-1,c)}
+// Die Stadtmauer bezahlt die Stadt, wenn du Bürgermeister bist. Andere Stiftungen sind dein Geschenk
+const wallKas=(t,i)=>i===4&&mayor(t)&&!isOwn(t);
+function found(t,i,lot){const F=FOUND[i],c=foundCost(t,i);if(wallKas(t,i)){if(has(t,4)||building(t,"f",4)||!kasPay(t,F[1]))return false;S.fwork[t].push({i,end:Math.floor(S.t)+bplan("f",i)[0],b:Math.floor(S.t)});say(`${T[t][0]} baut eine Stadtmauer, bezahlt aus der Stadtkasse.`);return true}if(i===3&&lot==null)lot=freeLot(t);if(has(t,i)||building(t,"f",i)||S.rank<F[2]||buildRight(t,"f")||(i===3&&!lotOk(t,lot))||S.gold<c+matCost(t,"f",i))return false;return startWork(t,"f",i,i===3?lot:-1,c)}
 
 // Stadtgespräch: was man sich auf dem Markt erzählt, wechselt täglich
 function gossip(t){const day=Math.floor(S.t),a=[];
@@ -615,14 +648,14 @@ const TOWER=[["keine",0,0],["Wachturm",6000,35],["Wehrturm",12000,70],["Steintur
 const TOWN=["Eckturm Nordwest","Eckturm Nordost","Hafenturm West","Hafenturm Ost","Westturm","Ostturm","Landturm links","Landturm rechts"],TSTAGE=[["kein Ausbau",0],["Wachturm",4000],["Geschützturm",7000],["Bastion",11000]],TPTS=[0,1,4,8,13,18];
 const towPts=w=>sum(w.at),towLv=n=>TPTS.reduce((l,x,i)=>n>=x?i:l,0),towFill=(at,n)=>{while(sum(at)<Math.min(24,n))at[at.indexOf(Math.min(...at))]++;return at},towDrop=(at,n)=>{while(sum(at)>n)at[at.lastIndexOf(Math.max(...at))]--;return at};
 const towFix=()=>{for(const w of S.tow)if(!Array.isArray(w.at)||w.at.length!==8)w.at=towFill([0,0,0,0,0,0,0,0],TPTS[w.lv||0])};
-const towStr=n=>{const l=towLv(n);return Math.round(l<5?TOWER[l][2]+(TOWER[l+1][2]-TOWER[l][2])*(n-TPTS[l])/(TPTS[l+1]-TPTS[l]):200+(n-18)*8)},towerStr=t=>towStr(towPts(S.tow[t]));
-function buildTower(t,k){const w=S.tow[t];k??=w.at.indexOf(Math.min(...w.at));if(!mayor(t)||w.b||!(w.at[k]<3)||S.gold<TSTAGE[w.at[k]+1][1])return false;const q=TSTAGE[w.at[k]+1];postGold("Bau",-q[1]);w.b=Math.floor(S.t)+TOWERDAYS;w.bk=k;w.bl=0;say(`In ${T[t][0]} beginnt der Bau: ${TOWN[k]}, ${q[0]}. Fertig am ${dstr(w.b)}.`);return true}
+const towStr=n=>{const l=towLv(n);return Math.round(l<5?TOWER[l][2]+(TOWER[l+1][2]-TOWER[l][2])*(n-TPTS[l])/(TPTS[l+1]-TPTS[l]):200+(n-18)*8)},towerStr=t=>Math.round(towStr(towPts(S.tow[t]))*(kasLeer(t)?.6:1));
+function buildTower(t,k){const w=S.tow[t];k??=w.at.indexOf(Math.min(...w.at));if(!mayor(t)||w.b||!(w.at[k]<3))return false;const q=TSTAGE[w.at[k]+1];if(!kasPay(t,q[1]))return false;w.b=Math.floor(S.t)+TOWERDAYS;w.bk=k;w.bl=0;say(`In ${T[t][0]} beginnt der Bau: ${TOWN[k]}, ${q[0]}. Fertig am ${dstr(w.b)}.`);return true}
 // Bau fertig: am gewählten Platz (bk) oder bei fremden Städten bis zur nächsten Stufe der Wehranlage (bl)
 function towerDone(t){const w=S.tow[t],k=w.bk;if(k!=null)w.at[k]=Math.min(3,w.at[k]+1);else towFill(w.at,TPTS[Math.min(5,w.bl)]);w.lv=towLv(towPts(w));w.b=0;w.bl=0;delete w.bk;return k!=null?`${T[t][0]}: ${TOWN[k]} ist jetzt ${TSTAGE[w.at[k]][0]} (Stufe ${w.at[k]} von 3).`:`${T[t][0]} hat seine Türme ausgebaut: ${TOWER[w.lv][0]}.`}
 // Weitere Vorhaben des Bürgermeisters
-const WIDEN=8000,FEAST=1500;
+const WIDEN=8000,FEAST=1500,wideCost=t=>WIDEN*((S.wide[t]||0)+1);
 function requestWall(t){
- if(!present(t)||S.gold<WIDEN*((S.wide[t]||0)+1)||S.wallPoll?.[t]||(S.wide[t]||0)>=3||plots(t)>=30)return false;
+ if(!present(t)||kasOf(t)<wideCost(t)||S.wallPoll?.[t]||(S.wide[t]||0)>=3||plots(t)>=30)return false;
  (S.wallPoll??={})[t]={end:Math.floor(S.t)+14,total:0,days:0};return true
 }
 function wallDay(){
@@ -630,17 +663,17 @@ function wallDay(){
   const t=+id,q=S.wallPoll[t];q.total+=satisfaction(t);q.days++;
   if(S.t<q.end)continue;
   const yes=Math.round(q.total/q.days);delete S.wallPoll[t];
-  const msg=yes<65||satisfaction(t)<65?"Versorgung reicht noch nicht.":widen(t,yes)?"Mauer erweitert.":"Nicht genug Geld oder Platz.";
+  const msg=yes<65||satisfaction(t)<65?"Versorgung reicht noch nicht.":widen(t,yes)?"Mauer erweitert.":"In der Stadtkasse fehlt Geld oder es fehlt Platz.";
   finMsg(`Bürgerentscheid in ${T[t][0]} · ${yes} % Zustimmung. ${msg}`)
  }
 }
-function widen(t,yes=0){if(yes<65||satisfaction(t)<65||(S.wide[t]||0)>=3||S.gold<WIDEN*((S.wide[t]||0)+1))return false;postGold("Bau",-(WIDEN*((S.wide[t]||0)+1)));S.wide[t]=(S.wide[t]||0)+1;fame(t,4);ev("erweitern",t);say(`${T[t][0]} wächst über die alte Grenze hinaus, die Mauer rückt nach ${["Osten","Westen","Norden"][S.wide[t]-1]}: vier neue Bauplätze.`);return true}
-function feast(t){if(!mayor(t)||S.gold<FEAST||(S.fest[t]||0)>S.t)return false;postGold("Stadtfest",-(FEAST));S.fest[t]=S.t+30;fame(t,6);ev("fest",t);say(`Ganz ${T[t][0]} feiert dein Stadtfest. Neue Bürger strömen herbei.`);return true}
+function widen(t,yes=0){if(yes<65||satisfaction(t)<65||(S.wide[t]||0)>=3||!kasPay(t,wideCost(t)))return false;S.wide[t]=(S.wide[t]||0)+1;fame(t,4);ev("erweitern",t);say(`${T[t][0]} wächst über die alte Grenze hinaus, die Mauer rückt nach ${["Osten","Westen","Norden"][S.wide[t]-1]}: vier neue Bauplätze.`);return true}
+function feast(t){if(!mayor(t)||(S.fest[t]||0)+FESTREST>S.t&&S.fest[t]>0||!kasPay(t,FEAST,"Stadtfest"))return false;S.fest[t]=S.t+FESTDAYS;fame(t,6);ev("fest",t);say(`Ganz ${T[t][0]} feiert dein Stadtfest. Neue Bürger strömen herbei, und die Standgelder füllen die Stadtkasse.`);return true}
 // Überfall auf eine Stadt: Türme gegen Piraten
 function assault(t,p){const a=towerStr(t)*(.8+R()*.4),b=pstr(p),w=S.tow[t];
  if(a&&R()<winChance(a,b)){sinkPirate(p);say(`Die Türme von ${T[t][0]} schlagen ${p.name} in die Flucht. Der Pirat ist versenkt.`);return true}
  if(w.lv){if(mayor(t)){const k=w.at.lastIndexOf(Math.max(...w.at));w.at[k]--;if(!w.b){w.b=Math.floor(S.t)+TOWERDAYS*2;w.bk=k}}else{towDrop(w.at,TPTS[w.lv-1]);if(!w.b){w.b=Math.floor(S.t)+AITOWER*2;w.bl=w.lv}}w.lv=towLv(towPts(w))}
- T[t][3].forEach(g=>S.stock[t][g]*=.6);S.pop[t]*=.96;p.cool=S.t+5;say(`${p.name} überfällt ${T[t][0]}${a?" und zerstört einen Turm":""}. Die Speicher sind geplündert.`);return false}
+ const beute=kasRaub(t,.2+R()*.4);p.raub=(p.raub||0)+beute;T[t][3].forEach(g=>S.stock[t][g]*=.6);S.pop[t]*=.96;p.cool=S.t+5;say(`${p.name} überfällt ${T[t][0]}${a?" und zerstört einen Turm":""}. Die Speicher sind geplündert${beute?`, und aus der Stadtkasse fehlen ${f0(beute)} Taler. Wer ihn versenkt, bekommt sie`:""}.`);return false}
 
 /* Kapern: Piratenschiffe immer, Handelsschiffe anderer Häuser nur unter Piratenflagge */
 /* Piraterie: nur mit Kapitän, nur ungesehen (weit weg von Häfen und fremden Schiffen), eine Woche lang, danach drei Tage Ruhe */
@@ -696,8 +729,8 @@ function rumor(t){
  ev("geruecht",t);say(`Das Ansehen von ${h.n} sinkt um ${drop} auf ${h.rep}.`);return true
 }
 function townWon(s,t){const ms=members(s);let n=0;for(const m of ms){m.hp=Math.max(5,m.hp);const goods=G.map((_,g)=>g).sort((a,b)=>G[b][1]-G[a][1]);for(const g of goods){const k=Math.min(Math.floor(S.stock[t][g]*.6),fits(m,g));if(k>0){m.hold[g]+=k;S.stock[t][g]-=k;n+=k}}}
- const gold=Math.round(Math.min(12000,S.pop[t]*.6)*(.6+R()*.4));postGold("Beute",+(gold));S.rep[t]=0;T.forEach((_,i)=>fame(i,-8));S.ban[t]=S.t+180;S.pop[t]*=.95;S.raids=(S.raids||0)+1;
- const r=`Die ${s.name} plündert ${T[t][0]}: ${f0(gold)} Taler und ${n} Fässer Waren. Die Stadt ächtet dich für ein halbes Jahr, überall spricht man schlecht über dich.`;say(r);return r}
+ const kas0=S.kas[t],gold=kasRaub(t,.35+R()*.65,sum(ms.map(m=>m.crew||0))*200);postGold("Beute",gold);S.rep[t]=0;T.forEach((_,i)=>fame(i,-8));S.ban[t]=S.t+180;S.pop[t]*=.95;S.raids=(S.raids||0)+1;
+ const r=`Die ${s.name} plündert ${T[t][0]}: ${gold?`${f0(gold)} Taler aus der Stadtkasse (${gold>=kas0*.9?"fast alles":gold>=kas0*.5?"mehr als die Hälfte":"ein Teil, mehr konnten deine Leute nicht tragen oder finden"})`:"Die Stadtkasse ist leer"} und ${n} Fässer Waren. Die Stadt ächtet dich für ein halbes Jahr, überall spricht man schlecht über dich.`;say(r);return r}
 function townLost(s,t){for(const m of members(s)){loot(m,.3);m.crew=Math.ceil(m.crew*.5)}fame(t,-15);S.ban[t]=S.t+90;const gone=members(s).filter(m=>m.hp<=0);for(const m of members(s))m.hp=Math.max(m.hp,1);gone.forEach(m=>{say(`Die ${m.name} sinkt vor ${T[t][0]}.`);lose(m)});
  const r=`Der Überfall auf ${T[t][0]} ist gescheitert. Die Stadtwache hat die ${s.name} zurückgeschlagen.`;say(r);return r}
 function assaultTown(s,t){if(isOwn(t))return"";const a=fleetStr(s),b=defense(t),win=R()<winChance(a,b);S.fights++;if(win){hurt(s,a,b,10,30,.15);return townWon(s,t)}hurt(s,a,b,30,40,.35);return townLost(s,t)}
@@ -754,8 +787,8 @@ function done(j){S.jobs=S.jobs.filter(x=>x!==j);ev("auftrag",j.t);if(j.t===S.han
 function donate(t,x){
  if(!Number.isSafeInteger(x)||x<=0||S.gold<x)return false;
  const gain=civicGain(t,giftPoints(t,x));if(gain>0)S.civic[t].next=S.t+90;
- postGold("Spenden",-x);ev("spende",t,null,x);merit(t,gain);
- say(`${T[t][0]} dankt für ${f0(x)} Taler. ${gain?"Ansehen +"+gain.toFixed(1):"Das Ansehen bleibt unverändert."}`);return true
+ postGold("Spenden",-x);if(!isOwn(t))S.kas[t]+=x;ev("spende",t,null,x);merit(t,gain);
+ say(`${T[t][0]} dankt für ${f0(x)} Taler in der Stadtkasse. ${gain?"Ansehen +"+gain.toFixed(1):"Das Ansehen bleibt unverändert."}`);return true
 }
 const loanMax=()=>Math.max(0,Math.round((1500+S.rank*4000+Math.max(0,worth())*.25)/100)*100-S.debt);
 // Pfandhaus: Bürger leihen sich Geld bei dir. Zahlen sie nicht, pfändest du ihr Pfand.
@@ -847,8 +880,8 @@ const members=s=>[s,...flock(s)];
 const hurt=(s,a,b,base,spread,crew)=>{for(const m of members(s)){m.hp=Math.round(m.hp-(base+spread*R()*b/(a+b))/tough(m));m.crew=Math.max(0,m.crew-Math.ceil(m.crew*crew*R()));loseArm(m)}};
 // Schwer beschädigt geht ab und zu eine Waffe verloren
 function loseArm(m){if(!(m.guns>0)||m.hp>=35||R()>(35-m.hp)/70)return;const i=pick(m.arms.map((n,i)=>n>0?i:-1).filter(i=>i>=0));m.arms[i]--;m.guns=sum(m.arms);say(`Auf der ${m.name} geht eine ${WPN[i][0]} über Bord.`)}
-function pirateWon(s,p,take){gvPir(p);maPir(p);if(p.block!=null){ev("blockade",p.block);say(`Die Blockade vor ${T[p.block][0]} ist gebrochen! Die Stadt atmet auf.`);fame(p.block,8)}const pz=take?prize(s,p):null;if(p.legend&&S.leg)S.leg.end=pz?"taken":"sunk";if(p.war)warAdd(5);fear(1);ev("sieg");if(p.name==="Der Graue Abt")ev("abt");if(pz)ev("prise");for(const m of members(s))m.hp=Math.max(5,m.hp);postGold("Kopfgeld",+(p.bounty));S.bounty+=p.bounty;S.wins++;const g=Math.floor(R()*NG),n=Math.max(0,Math.min(fits(s,g),Math.round(80/G[g][1]*(1+R()*2)*(take?2:1))));if(n>0)s.hold[g]+=n;
- learn(s,2,.25);const t=nearest(here(s));fame(t,4);fame(HOME,2);sinkPirate(p);const r=`Sieg! ${pz?`Die ${s.name} entert ${p.name}. Das Schiff gehört jetzt dir: die ${pz.name} (${label(pz)}), schwer beschädigt, im Geleit der ${s.name}`:take?`Die ${s.name} entert ${p.name}, aber für ein weiteres Schiff fehlt dir der Rang, ihr versenkt es`:`Die ${s.name} versenkt ${p.name}`}. Kopfgeld ${f0(p.bounty)} Taler${n>0?`, erbeutet: ${n} ${G[g][0]}`:""}.`;say(r);return r}
+function pirateWon(s,p,take){gvPir(p);maPir(p);if(p.block!=null){ev("blockade",p.block);say(`Die Blockade vor ${T[p.block][0]} ist gebrochen! Die Stadt atmet auf.`);fame(p.block,8)}const pz=take?prize(s,p):null;if(p.legend&&S.leg)S.leg.end=pz?"taken":"sunk";if(p.war)warAdd(5);fear(1);ev("sieg");if(p.name==="Der Graue Abt")ev("abt");if(pz)ev("prise");for(const m of members(s))m.hp=Math.max(5,m.hp);postGold("Kopfgeld",+(p.bounty));if(p.raub)postGold("Beute",p.raub);S.bounty+=p.bounty;S.wins++;const g=Math.floor(R()*NG),n=Math.max(0,Math.min(fits(s,g),Math.round(80/G[g][1]*(1+R()*2)*(take?2:1))));if(n>0)s.hold[g]+=n;
+ learn(s,2,.25);const t=nearest(here(s));fame(t,4);fame(HOME,2);sinkPirate(p);const r=`Sieg! ${pz?`Die ${s.name} entert ${p.name}. Das Schiff gehört jetzt dir: die ${pz.name} (${label(pz)}), schwer beschädigt, im Geleit der ${s.name}`:take?`Die ${s.name} entert ${p.name}, aber für ein weiteres Schiff fehlt dir der Rang, ihr versenkt es`:`Die ${s.name} versenkt ${p.name}`}. Kopfgeld ${f0(p.bounty)} Taler${p.raub?`, dazu ${f0(p.raub)} Taler geraubtes Stadtgeld`:""}${n>0?`, erbeutet: ${n} ${G[g][0]}`:""}.`;say(r);return r}
 function pirateLost(s,p){if(p.war)warAdd(-4);p.hp=Math.max(20,(p.hp??70)-10-R()*20);let n=0;for(const m of members(s))n+=loot(m,.7);p.cool=S.t+5;if(p.guns<14){p.arms[1]++;p.guns++}
  const gone=members(s).filter(m=>m.hp<=0);for(const m of members(s))m.hp=Math.max(m.hp,1);gone.forEach(m=>{say(`Die ${m.name} wurde von ${p.name} gekapert.`);lose(m)});
  const r=gone.includes(s)?`Die ${s.name} wurde von ${p.name} gekapert und ist verloren.`:`Niederlage gegen ${p.name}. Die ${s.name} ist schwer beschädigt${n?`, ${n} Fässer Ladung sind fort`:""}.`;say(r);return r}
@@ -1171,7 +1204,7 @@ function expandGoods(){
 function defaults(){S.nm=1;boxInit();ownInit();S.rankSince??=S.rank?Math.floor(S.t):0;expandGoods();cashBook(S);S.home??=CAREER_HOME;houseInit();S.laws??={};slotFix();S.inf??=[];S.been??=[...new Set([S.home,...S.ships.filter(s=>s.at>=0).map(s=>s.at),...S.kon.map((k,t)=>k?t:-1).filter(t=>t>=0)])];S.bit??=bitNew();HOME=S.home;S.tot??={};S.hon??={};S.chron??=[];S.yr??=yrNew();newMap();S.shady??={o:{},j:[],k:{}};S.car??=null;if(S.car)carFix();S.suits??=[];S.rentLv??=T.map(()=>2);S.orders??=[];if(S.tav&&!S.tav3){S.tav3=1;const n=S.tav.filter(c=>!c.pir).slice(0,3),p=S.tav.filter(c=>c.pir).slice(0,1);S.tav=[...n,...p]}S.drink??={};S.diff??={kampf:1,pir:1,kost:1};if(S.pop)S.hanse??=T.reduce((b,_,t)=>S.pop[t]>S.pop[b]?t:b,0);S.elder??={me:false,name:"Hinrik Westphal"};S.tipT??={};S.tipNest??=[];S.caps??=[];S.tav??=[];for(const c of[...S.caps,...S.tav])c.sk[5]??=capErk();if(!S.capInit){S.capInit=1;for(const v of S.ships){const c=newCap(v.at>=0?v.at:HOME);c.sk=c.sk.map(x=>Math.min(x,2.6));c.sk[3]=Math.max(c.sk[3],2.1);c.sk[4]=1.3;c.tr=0;delete c.until;c.ship=v.id;S.caps.push(c)}for(let k=0;k<10;k++)S.tav.push(newCap(Math.floor(R()*T.length)))}S.merit??=T.map(()=>0);S.mayor??=[];S.vote??={};S.jobsDone??=T.map(()=>0);linInit();S.skim??={};maInit();for(const a of S.yard||[])for(const o of a||[])o.q=Math.min(o.q,QMAX);for(const x of[...(S.riv||[]),...(S.pir||[])])if(x.q>QMAX)x.q=QMAX;for(const r of S.riv||[])r.spd=.9*npcSpdF(r);S.leg??={};S.fear??=0;S.mem??=[];S.fam??=null;S.war??=null;S.nests??=[];if(!S.gv){S.gv={act:[],done:{},fail:{},tip:{},off:{}};S.nests=S.nests.filter(n=>n.gv||n.name==="Nebelschlund"||nestWant());S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id))}for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}trafficInit();xinit();for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;delete S.ph;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));towFix();S.wide??=T.map(()=>0);S.cpos??={};S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);if(!S.pirNerf){S.pirNerf=1;for(const p of S.pir){p.hp=Math.round(55+R()*30);p.crew=Math.max(6,Math.round(p.crew*.6));p.arms=p.arms.map(n=>Math.floor(n*.6));p.guns=sum(p.arms)}}if(!S.wallInit){S.wallInit=1;T.forEach((x,t)=>{if(x[5]>=5500&&!S.found[t].includes(4))S.found[t].push(4)})}S.rigs??={};S.loot??=[];S.lootNext??=S.t+DRIFT_WAIT;
  // Alte Suchgebiete können Questfunde sein. Im Zweifel erhalten.
  for(const l of S.loot)if(!l.quest&&!l.annual){if(l.tip||l.cast||l.reimar)l.quest=true;else{l.end=S.t+360;l.annual=true}}
- S.storms??=[];S.pir??=[];S.offers??=[];S.jobs??=[];S.hist??=[];S.pawn??=T.map(()=>null);S.loans??=[];S.fwork??=T.map(()=>[]);S.lots??=T.map((_,t)=>{const a=[];HOUSE.forEach((_,i)=>{for(let k=0;k<S.homes[t][i];k++)a.push({w:"h",i})});S.kon[t]?.biz.forEach((n,g)=>{for(let k=0;k<n;k++)a.push({w:"b",i:g})});if(S.found[t].includes(3))a.push({w:"f",i:3});return a})}
+ S.storms??=[];S.pir??=[];S.offers??=[];S.jobs??=[];S.hist??=[];S.pawn??=T.map(()=>null);S.loans??=[];S.fwork??=T.map(()=>[]);S.lots??=T.map((_,t)=>{const a=[];HOUSE.forEach((_,i)=>{for(let k=0;k<S.homes[t][i];k++)a.push({w:"h",i})});S.kon[t]?.biz.forEach((n,g)=>{for(let k=0;k<n;k++)a.push({w:"b",i:g})});if(S.found[t].includes(3))a.push({w:"f",i:3});return a});popInit()}
 
 /* Kapitäne: fünf Werte mit 1 bis 5 Sternen. Ohne Kapitän führt der Maat, dann gilt überall 1 Stern.
    Sie warten in den Schenken (weltweit höchstens 4, gut jeder dritte in deiner Heimatstadt) und ziehen weiter, Piraten sind selten (höchstens zwei). */
@@ -1411,12 +1444,13 @@ function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:neare
  // Städte
  T.forEach((_,t)=>{if(!FAMX){G.forEach((_,g)=>{const s=S.stock[t][g];S.stock[t][g]=Math.max(0,s+(natural(t,g)-s)*.08+(R()-.5)*.02*baseT(t,g))});
   for(const e of S.ev)if(e.t===t){const ratio=S.stock[t][e.g]/baseT(t,e.g);e.signal=e.k<1?ratio<(e.signal?.55:.5):ratio>(e.signal?1.22:1.3)}}
-  settleHomes(t);if(S.arcs?.[t]?.guild)guildDay(t);const k=S.kon[t];if(!FAMX){if(!isOwn(t))S.pop[t]=clamp(S.pop[t]*(1+.0015*Math.max(has(t,3)?-.08:-1,supply(t)-.55)+(k?sum(k.biz)*.00008:0)+(has(t,0)?.0004:0)),1500,25000);S.sail[t]=Math.min(30,S.sail[t]+(has(t,1)?.9:.4))}else if(k&&!isOwn(t))S.pop[t]=Math.min(25000,S.pop[t]*(1+sum(k.biz)*.00008));fame(t,S.rep[t]>0?-.004:0)});
+  settleHomes(t);if(S.arcs?.[t]?.guild)guildDay(t);const k=S.kon[t];if(!FAMX){if(!isOwn(t))popDay(t);S.sail[t]=Math.min(30,S.sail[t]+(has(t,1)?.9:.4))}fame(t,S.rep[t]>0?-.004:0)});
  for(const k of kontors()){work(k);see(k.at)}if(!S.kon[HOME])see(HOME);if(S.inf.some(t=>t===HOME||S.kon[t]))S.inf=S.inf.filter(t=>t!==HOME&&!S.kon[t]);for(const t of S.inf)see(t);
  if(!FAMX&&(day%30===0||S.yard.some(a=>!a.length)))T.forEach((_,t)=>{if(day%30===0||!S.yard[t].length)stockYard(t)});
  // Türme: fertig werden, Bürgermeister der anderen Städte bauen im Spätspiel
+ if(!FAMX)kasDay();
  if(!FAMX)T.forEach((_,t)=>{const w=S.tow[t];if(w.b&&day>=w.b){(mayor(t)?finMsg:say)(towerDone(t))}
-  if(!mayor(t)&&!w.b&&w.lv<Math.min(4,Math.floor((S.t-360)/360))&&R()<.004){w.b=day+AITOWER;w.bl=w.lv+1}
+  if(!mayor(t)&&!w.b&&w.lv<Math.min(4,Math.floor((S.t-360)/360))&&!otherMayor(t)&&R()<.004&&kasPay(t,towCost(w,TPTS[w.lv+1]))){w.b=day+AITOWER;w.bl=w.lv+1}
   if((S.fest[t]||0)>S.t&&!isOwn(t))S.pop[t]=Math.min(25000,S.pop[t]*1.001)});
  if(!FAMX&&S.t>540&&S.pir.length&&R()<.012){const p=pick(S.pir),t=nearest([p.x,p.y]);if(Math.hypot(T[t][1]-p.x,T[t][2]-p.y)<700)assault(t,p)}
  S.ships.forEach(s=>s.at>=0&&see(s.at));
@@ -2663,7 +2697,7 @@ function handOver(){const w=handWhy();if(w)return w;const k=heir(),F=S.fam;F.gen
 // ---------- Zwei Familien (Mehrspieler) ----------
 // Alles im Spielstand gehört einer Familie, außer der Welt (FAMW). Die gerade aktive Familie liegt direkt in S,
 // die anderen in S.fams[i]. famUse(i) tauscht. advanceAll rechnet die Welt einmal (Familie 0) und jede weitere Familie ohne Welt (FAMX).
-const FAMW=new Set(["cpos","v","world","t","nid","stock","loot","storms","pir","nests","ev","yard","tow","wide","fest","pop","sail","wind","houses","riv","laws","offers","hanse","elder","tav","tav3","capInit","trf","pirNerf","lootNext","wallInit","ylv","yup","hbuild","leg","own","htag","map","diff","calm","players","fams","fi","fmode","careerCityName","hunger","wst","rigs","pact","fnote"]);
+const FAMW=new Set(["cpos","v","world","t","nid","stock","loot","storms","pir","nests","ev","yard","tow","wide","fest","pop","sail","wind","houses","riv","laws","offers","hanse","elder","tav","tav3","capInit","trf","pirNerf","lootNext","wallInit","ylv","yup","hbuild","leg","own","htag","map","diff","calm","players","fams","fi","fmode","careerCityName","hunger","kas","ktax","kasX","pb","wst","rigs","pact","fnote"]);
 let FAMX=false;
 // In der Welt liegen auch Teile, die je Familie verschieden sind: Stimmung der Häuser (HREL), Eldermann (me, vote, since), eigene Stimmen am Hansetag.
 const HREL=["mood","ally","feud","gift"];

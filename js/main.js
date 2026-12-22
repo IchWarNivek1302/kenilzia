@@ -79,7 +79,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.pt!=null&&!d.rp){pickOpen=-1;part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}
  if(d.q){q=+d.q;carUI(q>=999?"mengemax":"menge"+q)}
  // Handel nur mit Partnern, die jetzt in dieser Stadt liegen
- const fine=r=>{if(r==="caught")sfx("boom");else if(r)sfx("coin")};if(d.run!=null)cmd("runFor",[+d.run],r=>r&&sfx("coin"));if(d.buyv!=null)cmd("buyVotes",[+d.buyv],fine);if(d.skim!=null)cmd("skim",[+d.skim],fine);
+ const fine=r=>{if(r==="caught")sfx("boom");else if(r)sfx("coin")};if(d.run!=null)cmd("runFor",[+d.run],r=>r&&sfx("coin"));if(d.buyv!=null)cmd("buyVotes",[+d.buyv],fine);if(d.skim!=null)cmd("skim",[+d.skim],fine);if(d.ktax!=null)cmd("kasSet",[view,+d.ktax]);if(d.xtax!=null)cmd("extraTax",[+d.xtax],r=>{if(r)toast(S.log[0][1]);if(r===true)sfx("coin")});
  if(d.g!=null)mTrade(t,+d.g,q>=999?d.d*Math.max(1,maxN(t,+d.g,+d.d,deal(t)?.x||{})):d.d*q,k=>{if(k){sfx(d.d>0?"sell":"coin");save();draw(true)}});if(d.refund!=null)mUndo(t,+d.refund,q,k=>{if(k){sfx("coin");save();draw(true)}});
  if(d.sh!=null){const x=deal(t);if(x&&x.m==="x")cmd("umladen",[t,part,+d.sh,d.d*(q>=999?1e9:q)])}
  if(d.act==="kontor")cmd("buildKontor",[t],r=>r&&sfx("ach"));if(d.act==="store")cmd("storeUp",[t]);

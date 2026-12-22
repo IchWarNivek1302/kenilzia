@@ -1162,3 +1162,5 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 .rfoot{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;margin-top:4px}.rfoot>select,.rfoot>.choiceBox{flex:0 1 auto;width:auto;min-width:92px}
 @media(max-width:480px){.ritem .rgn{flex:1 0 calc(100% - 90px);order:0}.ritem .rbt{order:1}.ritem .rn{order:2;flex:1 1 74px}.ritem>select,.ritem>.choiceBox{order:2;flex:2 1 130px}.rhin{order:3}.ritem .rn{display:flex;align-items:center;gap:5px}#body .rn input{width:58px;flex:1 1 50px;min-width:0}}
 #body .rfoot .rrest{display:inline-flex;align-items:center;flex:0 1 auto;margin:0;line-height:1.2}#body .rfoot .rrest input{flex:0 0 auto}
+/* Einwohner und Stadtkasse */
+.popz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;margin:4px 0}.popz small{display:block;font-size:12px;opacity:.8}.popz b{min-width:48px;text-align:right}.popbox p,.kasse p{margin:6px 0}.kasse h4{margin:10px 0 4px}.kasse .row button small{display:inline;margin-left:4px}.kasz .up,.kasz .down{font-weight:700}

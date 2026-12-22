@@ -113,6 +113,8 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 ## Stellschrauben
 - Schwierigkeit im Kontorbuch, Reiter Einstellungen: `S.diff` (`kampf`, `pir`, `kost`, je 0,7 / 1 / 1,35), abgefragt mit `dif(k)`; Liste `DIFF`, Stufen `DLV`
 - Tempo: `SPEED`, Wind: `windF` (derzeit 45 % Einfluss), Tageslänge: 1,5 Sekunden bei 1× in `frame()`
+- Stadtkasse `S.kas` (Welt-Liste, dazu `ktax`, `kasX`, `pb`): `kasOf`, `kasPay`, `kasDay`, `kasRaub`, `extraTax`, `kasSet`, Oberfläche `kasBox`. Eigene Städte: Kasse = `S.gold`. Fremde Räte bauen Türme aus ihrer Kasse (`towCost`).
+- Einwohner: `popPlan(t)` (Arbeit, Wohnraum, Ziel), täglich `popDay`, `JOBP` Leute je Stelle und Wohnplatz, Grundstock `S.pb`. Oberfläche `popBox`. Arbeitskräfte für Betriebe weiter `townLabor`.
 - Preise: `price()`, Marktgröße `baseT()` (Einwohner), Erholung der Lager: Faktor `.08` in `tick()`, Ereignisse: `R()<.24` in `tick()`
 - Jahreszeiten: `prodS`, `demS`, Eis `iceF`; Piraten: Anzahl und Pause in `tick()` (`S.calm`), Stärke `spawnPirate` (am besten Schiff gemessen), Kampf `winChance`
 - Seegefecht: Windfaktor `wf`, Zoom in `wsize`, Waffenwerte `WPN`; Türme `TOWER`, Bauzeit `TOWERDAYS`; Bauen `BUILD`, `BAUREP`, Bauplätze `plots`; Meisterwerk `REFIT`, `RISK`
