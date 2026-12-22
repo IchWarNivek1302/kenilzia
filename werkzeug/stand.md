@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-55
+- Routen-Editor kompakt: je Ware eine schmale Zeile, antippen öffnet Kaufen bis, Verkaufen ab, Kontor halten, an Bord behalten. Das Kontor wird nur bis zur eingestellten Menge gefüllt. Je Stadt: Verkauf erst ab X % Gewinn, „Was übrig bleibt, ins Kontor abladen“ (in der Heimat als Start vorgewählt), Ausbessern.
+
 ## 22.12.2026 · kz-54
 - Stadtkasse je Stadt: Kopfsteuer rein, Wache und Türme raus. Türme, Stadtmauer, Erweiterung und Fest bezahlt die Kasse, einzahlen darf jeder (bringt Ansehen). Bürgermeister: Steuerhöhe, Sondersteuer (Rat stimmt eher bei knapper Kasse zu), Fest mit Standgeldern, Griff in die Kasse. Überfälle nehmen einen Teil der Kasse, begrenzt durch die eigene Mannschaft; Piraten auch, wer sie versenkt, bekommt das Geld. Leere Kasse: Türme nur 60 %.
 - Einwohner hängen an Arbeit und Wohnraum: je Stelle und je Wohnplatz 12 Leute, die Stadt wächst bis zum kleineren. Kasten im Rathaus zeigt den Engpass. Städte wachsen ohne Ausbau nur noch langsam (4 Jahre etwa +25 % statt +70 %).

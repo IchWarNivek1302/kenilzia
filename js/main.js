@@ -32,9 +32,11 @@ $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.val
  if(d.rfixt){cmd("werftStadt",[+d.rfixt,v],()=>{save();draw(true)});return}
  if(d.rfix){cmd("werftHalt",[+d.rfix,v],()=>{save();draw(true)});return}
  if(d.rload!=null){if(el.value!==""){const x=rSaved()[+el.value];if(x)draft[ship().id]=rNorm(JSON.parse(JSON.stringify(x.stops)))}el.blur();return draw(true)}
- if(D&&d.ri){const[i,j,k]=d.ri.split(":"),o=D[i]?.items[j];if(o){if(k==="a"){o.a=el.value;if(RHALT(o.a)&&o.n<0)o.n=20}else if(k==="n")o.n=el.value===""?-1:Math.max(0,Math.floor(v||0));else{o.p=el.value===""?0:Math.max(0,Math.floor(v||0));rMemSet(o.a,o.g,o.p)}}}
- if(D&&d.radd!=null&&el.value!==""){D.forEach(x=>x.zu=true);D.push(rNeu(v))}
- if(D&&d.rig&&el.value!==""){const[i,k]=d.rig.split(":"),a=k==="kontor"?"aus":k;D[i].items.push({g:v,a,n:-1,p:a==="aus"?0:rMem(a,v)})}
+ if(D&&d.ri){const[i,j,k]=d.ri.split(":"),o=D[i]?.items[j],z=el.value===""?null:Math.max(0,Math.floor(v||0));if(o){o[k]=z??(k==="n"?-1:k==="l"?-2:0);if(k==="k")rMemSet("kauf",o.g,o.k);if(k==="v")rMemSet("verk",o.g,o.v)}}
+ if(D&&d.rwc){const[i,j,k]=d.rwc.split(":"),o=D[i]?.items[j];if(o)o[k]=!el.checked?-1:k==="l"?20:rMem(k==="k"?"kauf":"verk",o.g)}
+ if(D&&d.radd!=null&&el.value!==""){D.forEach(x=>x.zu=true);D.push(rNeu(v,D))}
+ if(D&&d.rig&&el.value!==""){const x=D[d.rig],da=rGeladen(D,+d.rig).includes(v);x.items.forEach(o=>delete o.auf);x.items.push({g:v,a:"w",k:da?-1:rMem("kauf",v),v:da?rMem("verk",v):-1,l:-1,n:-1,p:0,auf:1})}
+ if(D&&d.rgw)D[d.rgw].gew=v;if(D&&d.rab)D[d.rab].ab=el.checked;
  if(D&&d.rfx!=null)D[d.rfx].fix=el.checked?FIXDEF:0;if(D&&d.rfp)D[d.rfp].fix=v;
  if(D&&d.rh)D[d.rh].halt=el.value;if(D&&d.rr!=null)D[d.rr].rest=el.checked;
  if(D&&d.limit){const [i,g]=d.limit.split(":"),limits=D[i].limits??={};if(el.value==="")delete limits[g];else limits[g]=Math.max(0,Math.floor(v||0))}
@@ -161,11 +163,10 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.ko!=null&&+d.ko>=0){if(d.tab==="rathaus"&&cityOn!==+d.ko)enterTown(+d.ko);return open(+d.ko,d.tab||"kontor")}
  if(D){rNorm(D);if(d.rx)D.splice(+d.rx,1);if(d.ra)D[+d.ra].load.push(-1);
   if(d.rzu)D[d.rzu].zu=!D[d.rzu].zu;if(d.rall)D.forEach(x=>x.zu=d.rall==="1");
-  if(d.rbz){const[i,k]=d.rbz.split(":");(D[i].bz??={})[k]=!D[i].bz[k]}
-  if(d.rbx){const[i,k]=d.rbx.split(":"),x=D[i];x.items=x.items.filter(o=>rGrp(o.a)!==k);x.auf=x.auf.filter(y=>y!==k)}
-  if(d.rbn){const[i,k]=d.rbn.split(":"),x=D[i];x.auf.push(k);if(k==="verk")for(const g of rGeladen(D,+i))x.items.push({g,a:"verk",n:-1,p:rMem("verk",g)})}
+  if(d.ropt)D[d.ropt].opt=!D[d.ropt].opt;
+  if(d.rwa){const[i,j]=d.rwa.split(":"),o=D[i].items[j],auf=!o.auf;D[i].items.forEach(q=>delete q.auf);if(auf)o.auf=1}
   if(d.rid){const[i,j]=d.rid.split(":").map(Number);D[i].items.splice(j,1)}
-  if(d.rmv){const[i,j]=d.rmv.split(":").map(Number),it=D[i].items;let q=j-1;while(q>=0&&rGrp(it[q].a)!==rGrp(it[j].a))q--;if(q>=0)[it[q],it[j]]=[it[j],it[q]]}
+  if(d.rmv){const[i,j]=d.rmv.split(":").map(Number),it=D[i].items;if(j>0)[it[j-1],it[j]]=[it[j],it[j-1]]}
   if(d.rsm){const[i,dir]=d.rsm.split(":").map(Number),k=i+dir;if(k>=0&&k<D.length)[D[i],D[k]]=[D[k],D[i]]}}
  if(d.rsave){const st=d.rsave==="run"?s.route?.stops:D;if(st){const n=(prompt("Name der Route:",st.map(x=>T[x.t][0]).join(" – ").slice(0,40))||"").trim().slice(0,40);if(n){const l=rSaved().filter(x=>x.n!==n);l.unshift({n,stops:JSON.parse(JSON.stringify(st))});lss("kz-routen",l.slice(0,20));toast(`Route „${n}“ gespeichert.`)}}}
  if(d.act==="end"||d.act==="redit"){if(s.route?.stops.every(x=>x.items))draft[s.id]=rNorm(JSON.parse(JSON.stringify(s.route.stops)));cmd("routeAus",[s.id])}

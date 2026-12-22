@@ -181,6 +181,13 @@ ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen"
  assert(k.hold[2]===12&&s.hold[2]===8,"Kontor auf 12 aufgefüllt");assert(s.hold[3]===10&&k.hold[3]===20,"10 an Bord gehalten");
  s.at=t;s.to=-1;s.route.i=0;k.hold[2]=20;k.paid[2]=200;s.hold[3]=14;s.paid[3]=42;s.hp=45;doStop(s);assert(k.hold[2]===12&&s.hold[2]===16,"Überschuss mitgenommen");assert(s.hold[3]===10,"Überschuss abgeladen");assert(s.work?.w==="f","Haken Ausbessern unter 50 %");
  s.work=null;s.at=5;s.to=-1;s.route.i=1;s.hp=45;doStop(s);assert(!s.work,"ohne Haken keine Werft")}
+{fresh();const s=S.ships[0],t=s.at,k=S.kon[t]=newKontor(t),w=(g,o)=>({g,a:"w",k:-1,v:-1,l:-1,n:-1,...o});S.gold=5e4;S.pir=[];s.hold.fill(0);s.paid.fill(0);const on=g=>s.hold[g];
+ const lauf=(items,o={})=>{s.route=null;s.work=null;s.at=t;s.to=-1;s.hp=100;startRoute(s,[{t,items,rest:false,...o},{t:5,items:[w(12,{k:999})],rest:false}])};
+ s.hold[2]=20;s.paid[2]=200;k.hold[3]=30;k.paid[3]=90;lauf([w(2,{l:12,n:0,v:9999}),w(3,{l:-2,n:10})]);assert(k.hold[2]===12&&on(2)===8,"Kontor bis 12, teurer Verkauf bleibt aus");assert(on(3)===10&&k.hold[3]===20,"10 an Bord");
+ for(let i=0;i<4;i++){s.hold[2]+=5;s.paid[2]+=50;lauf([w(2,{l:12,n:99}),w(3,{l:-2,n:10})])}assert(k.hold[2]===12,"Kontor läuft nicht voll");
+ lauf([w(3,{l:-2,n:10})],{ab:true});assert(on(2)===0&&k.hold[2]>12&&on(3)===10,"Rest in der Heimat abgeladen");
+ S.stock[t][2]=Math.max(S.stock[t][2],60);k.hold[2]=0;k.paid[2]=0;lauf([w(2,{k:9999,l:5,n:6})]);assert(k.hold[2]===5&&on(2)===6,"kauft fürs Kontor mit");
+ s.hold.fill(0);s.paid.fill(0);s.hold[2]=5;s.paid[2]=5*price(t,2)*.5;const c0=price(t,2);lauf([],{rest:true,gew:200});assert(on(2)===5,"unter 200 % Gewinn kein Verkauf");lauf([],{rest:true,gew:5});assert(on(2)<5,"ab 5 % schon")}
 {fresh();const s=S.ships[0];S.gold=3000;let seen5=0;startRoute(s,[{t:10,items:[{g:3,a:"kauf",n:-1,p:0}],rest:true},{t:5,items:[{g:3,a:"verk",n:-1}],halt:"aus"},{t:14,items:[{g:3,a:"verk",n:-1,p:0},{g:12,a:"kauf",n:8,p:999}]}]);
  assert(s.route.stops[0].items[0].a==="kauf"&&s.route.stops[1].halt==="aus");
  for(let i=0;i<400;i++){advance(.25);if(s.at===5)seen5++;assert(!(s.hold[12]>8),"Kauf bis Menge an Bord")}
