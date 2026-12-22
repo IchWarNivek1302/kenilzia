@@ -810,7 +810,7 @@ new Function("assert",src+`
   S.gold=0;S.gold=500000;assert(!letterStep(i))
  }
  const s=S.ships[0];s.at=-1;s.anchor=[430,1930];S.rank=4;findLogbook(s);assert(!S.logbook);
- S.rank=7;findLogbook(s);assert(!S.logbook);S.mayor=[HOME];S.rep[HOME]=80;s.anchor=[500,2010];findLogbook(s);assert(!S.logbook);
+ S.rank=7;findLogbook(s);assert(!S.logbook);S.mayor=[HOME];findLogbook(s);assert(!S.logbook,"ein Amt reicht nicht");s.anchor=[430,1900];order(s,{p:[430,2010]});assert(s.anchor,"Seeenge zu");S.mayor=[HOME,9];S.rep[9]=80;assert(!engeZu([430,2010]));S.rep[HOME]=80;s.anchor=[500,2010];findLogbook(s);assert(!S.logbook);
  s.at=22;s.anchor=null;S.pir=[];S.storms=[];S.nests=[];
  order(s,{p:[430,1930]});assert(s.w.len>0);
  for(let i=0;i<1000&&moving(s);i++)advance(.1);
@@ -990,7 +990,7 @@ new Function("assert",src+`
  assert.equal(xWhy([a.id,v.id],[L,WP,K],0,20000),"");const g0=S.gold;assert.equal(xStart([a.id,v.id],[L,WP,K],0,20000),"");assert.equal(g0-S.gold,20000);
  assert(a.away&&v.away&&a.work.w==="x");assert(!deliverySources(t).includes(a)&&judgeCap(t)!==cp,"Schiffe auf Reise liegen nicht im Hafen");assert(/Expedition/.test(stuck(a)));
  assert(!sellShip(a));S.t=a.work.end+1;yardWork();assert(a.away,"Werft gibt Expeditionsschiffe nicht frei");S.t-=a.work.end+1-Math.floor(S.t);
- const food0=xhave([a,v],XFOOD);for(let i=0;i<30;i++){S.t++;xDay()}assert(xhave([a,v],XFOOD)<food0,"Proviant wird gegessen");assert(xdist(xruns()[0].pos,XSTART)>200,"Flotte segelt");
+ xruns()[0].auto=1;const food0=xhave([a,v],XFOOD);for(let i=0;i<30;i++){S.t++;xDay()}assert(xhave([a,v],XFOOD)<food0,"Proviant wird gegessen");assert(xdist(xruns()[0].pos,XSTART)>200,"Flotte segelt");
  // Speichern mitten in der Reise
  upgrade(JSON.parse(JSON.stringify(S)));assert(xruns()[0]&&xruns()[0].path.length);
  let d=0;while(xruns()[0]&&d<4000){S.t++;xDay();d++}assert(!xruns()[0],"Expedition endet");assert(d>=XMINDAYS);
@@ -1006,7 +1006,7 @@ new Function("assert",src+`
  const old=JSON.parse(JSON.stringify(S));old.exp={seen:[0,4,9,7],visited:[4,7],posts:{7:{b:1}},rare:{Kork:2},rs:{},log:[{b:1,e:9,stops:[4,7],lost:[],journal:[]}],cur:null,treasure:8};
  const ox=newShip(2,t);ox.crew=KINDS[2][5]+2;ox.hold[23]=200;ox.hold[4]=150;ox.away=77;ox.work={w:"x",b:0,end:S.t+100};old.ships.push(JSON.parse(JSON.stringify(ox)));
  old.exp.cur={id:77,ships:[ox.id],stops:[4,8],mode:0,purse:0,cash:500,route:[[0,0],[4,1],[7,0],[8,1],[0,0],[-1,0]],i:2,next:S.t+5,stay:0,b:0,est:S.t+100,mor:80,eat:0,drink:0,water:0,sold:0,bought:0,rare:{},found:[4],prizes:0,lost:[],journal:[[0,"Los"]]};
- upgrade(old);{const c=xruns()[0];assert(c&&c.pos&&c.stops.length===1&&c.stops[0].p===17&&c.path.length>1&&!c.route,"alte Expedition fährt weiter");assert(xdist(c.pos,[-10,40])<50);for(let i=0;i<20&&xruns()[0];i++){S.t++;xDay()}assert(xruns()[0]?xdist(xruns()[0].pos,[-10,40])>30:S.log.some(l=>/Expedition/.test(l[1])),"fährt weiter (oder unterwegs untergegangen)");xruns()[0]=null;S.ships=S.ships.filter(s=>!s.away)}
+ upgrade(old);{const c=xruns()[0];assert(c&&c.pos&&c.stops.length===1&&c.stops[0].p===17&&c.path.length>1&&!c.route,"alte Expedition fährt weiter");assert(xdist(c.pos,[-10,40])<50);c.auto=1;for(let i=0;i<20&&xruns()[0];i++){S.t++;xDay()}assert(xruns()[0]?xdist(xruns()[0].pos,[-10,40])>30:S.log.some(l=>/Expedition/.test(l[1])),"fährt weiter (oder unterwegs untergegangen)");xruns()[0]=null;S.ships=S.ships.filter(s=>!s.away)}
  assert(S.exp.visited.includes(9)&&S.exp.posts[12]&&S.exp.treasure===17&&S.exp.log[0].stops[0]==="Korkküste"&&xseen([-9.5,38.7])&&!S.exp.seen);
  // Fremde Bauweisen kommen in ihrer Gegend vor
  S.rank=RANKS.length-1;const c={id:1,ships:[],mode:3,est:S.t+50,journal:[],prizes:0};let nf=0;for(let i=0;i<60;i++){const n=xPrize(c,[-6,36]);if(n){if(foreign(n.k))nf++;S.ships.splice(S.ships.indexOf(n),1)}}assert(nf>=5,"Die Enge im Süden bringt fremde Bauweisen");

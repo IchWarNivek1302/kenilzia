@@ -250,7 +250,10 @@ const here=s=>{if(s.at>=0)return xy(PORT[s.at]);if(s.anchor)return s.anchor;cons
 const plan=(s,d)=>{if(s.at>=0&&d.t>=0)return way(s.at,d.t);
  const a0=s.at<0?here(s):null,rv=a0&&riverAt(a0);
  if(rv){const r=RIV[rv.t];if(d.t===rv.t)return measure([a0,...r.slice(rv.i)]);const e=d.t>=0?PORT[d.t]:nearFree(d.p),w=withRiver(-1,find(PORT[rv.t],e,xy(PORT[rv.t]),d.t>=0?xy(e):isFree(d.p)?d.p:xy(e)),d.t>=0?d.t:-1);return measure([a0,...r.slice(0,rv.i).reverse(),...w.p.slice(1)])}const out=s.at>=0&&RIV[s.at]?s.at:-1,a=out>=0?xy(PORT[out]):here(s),e=d.t>=0?PORT[d.t]:nearFree(d.p);return withRiver(out,find(out>=0?PORT[out]:nearFree(a),e,a,d.t>=0?xy(e):isFree(d.p)?d.p:xy(e)),d.t>=0?d.t:-1)};
-function order(s,d){if(s.lead||s.work)return;if(s.at>=0&&stuck(s))return;if(short(s))d={t:nearest(here(s))};s.lead=null;if(s.at>=0&&d.t>=0)return depart(s,d.t);const w=plan(s,d);if(s.at>=0)s.from=s.at;s.w=w;s.at=-1;s.anchor=null;s.to=d.t>=0?d.t:-1;s.dist=0;windEv(s)}
+// Seeenge im Südwesten: Alles südlich davon ist gesperrt, bis das Logbuch gefunden ist oder du in ENGEAMT Städten Bürgermeister bist
+const ENGEAMT=2,ENGEMSG=`Durchfahrt gesperrt: Erst als Bürgermeister von mindestens ${ENGEAMT} Städten lassen dich die Wächter der Seeenge passieren.`;
+const engeZu=p=>{if(!p||S.logbook||(S.mayor?.length||0)>=ENGEAMT||p[0]>740||p[1]<1700)return false;const q=isFree(p)?p:xy(nearFree(p));return q[0]<700&&q[1]>=1940};
+function order(s,d){if(s.lead||s.work||d.p&&!(d.t>=0)&&engeZu(d.p))return;if(s.at>=0&&stuck(s))return;if(short(s))d={t:nearest(here(s))};s.lead=null;if(s.at>=0&&d.t>=0)return depart(s,d.t);const w=plan(s,d);if(s.at>=0)s.from=s.at;s.w=w;s.at=-1;s.anchor=null;s.to=d.t>=0?d.t:-1;s.dist=0;windEv(s)}
 function halt(s){s.anchor=here(s);s.w=null;s.to=-1;s.dist=0}
 function depart(s,to){if(s.work||stuck(s)||s.at<0||s.at===to)return;s.from=s.at;s.to=to;s.dist=0;s.at=-1;s.w=s.anchor=null;delete s.sl;windEv(s)}
 // Karriere: mit Rückenwind losgeschickt (wie die Anzeige beim Losschicken)
@@ -2138,12 +2141,12 @@ function letterAction(i,leg,t){
  return true
 }
 function chartNote(){
- return "„Segle von London ostwärts und folge der Küste in die kleine Bucht im Südosten. Geh an ihrer engsten Stelle vor Anker. Nur einem Bürgermeister vertraue ich das Logbuch an.“"
+ return "„Segle von London ostwärts und folge der Küste in die kleine Bucht im Südosten. Geh an ihrer engsten Stelle vor Anker. Nur wer in zwei Städten Bürgermeister ist, dem vertraue ich das Logbuch an.“"
 }
 function findLogbook(s){
  if(s.at>=0||!s.anchor||moving(s))return;
  const [x,y]=s.anchor;if(Math.abs(x-425)>47||y<1900||y>1950)return;
- if(!S.mayor?.length){finMsg("Durchfahrt erst möglich, sobald du mindestens Bürgermeister bist.");return}
+ if(!S.logbook&&(S.mayor?.length||0)<ENGEAMT){finMsg(ENGEMSG);return}
  if(S.logbook||!S.letters?.[1]?.done)return;
  S.logbook=true;finMsg("Eine geteerte Kiste treibt längsseits. In ihr liegt ein Logbuch mit fremden Sternbildern. Im Rathaus von London kannst du jetzt Fernreisen kalkulieren.")
 }

@@ -1150,3 +1150,5 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 #sheet .plist button{min-width:0;min-height:40px;padding:4px 8px;text-align:left;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plist button small{display:block;font-size:11px;font-weight:400}#sheet .plist button[aria-pressed=true]{background:var(--forest);color:#fff3ce}
 .pv{font-style:normal;font-size:11px;margin-left:3px}#sheet .ynm{min-height:36px;padding:2px 10px;border:0;border-image:none!important;background:none;box-shadow:none;font-weight:700;color:var(--ink)}
 @media(min-width:800px){.mhead .plist{order:3;flex:1 0 100%;margin:0}}
+/* Rumpf mit Füllung im Schiffsfenster */
+.shl{display:flex;align-items:center;gap:10px;margin:6px 0}.shl .rumpf{width:120px}.shl.big .rumpf{width:180px}.shl b,.shl small{display:block;line-height:1.2}.shls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px;margin-bottom:6px}.shls .rumpf{width:64px}.shls .shl{gap:6px;margin:2px 0;font-size:13px}#foe .shl .rumpf{width:104px}

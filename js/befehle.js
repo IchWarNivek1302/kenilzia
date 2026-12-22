@@ -25,7 +25,7 @@ const CMD={
  zurueck(t,p,g,m,money){const d=partner(t,p);if(!d||d.m==="x")return false;return!!(d.m==="c"?undoConv(d.x.conv,g,m,money):undoTrade(d.x,g,m,money))},
  umladen(t,p,g,n){const d=partner(t,p);return d&&d.m==="x"?shift(d.x,d.k,g,n):0},
  // Segeln: d ist {t: Stadt} oder {p: [x,y]}. Gibt "ok" zurück, "route" (Route wartet jetzt) oder den Grund, warum es nicht geht
- segeln(id,d){const s=byId(id);if(!s)return"Kein Schiff.";if(s.at>=0&&stuck(s)&&!(d.t>=0&&d.t===s.at))return stuck(s);
+ segeln(id,d){const s=byId(id);if(!s)return"Kein Schiff.";if(!(d.t>=0)&&engeZu(d.p))return ENGEMSG;if(s.at>=0&&stuck(s)&&!(d.t>=0&&d.t===s.at))return stuck(s);
   if(s.work&&!(d.t>=0&&d.t===s.at))return`Die ${s.name} liegt in der Werft.`;s.chase=null;let off="";
   if(s.route){s.oldRoute=s.route;s.route=null;off="route"}order(s,d);return off||"ok"},
  anhalten(id){const s=byId(id);if(s&&moving(s)){halt(s);return true}return false},
