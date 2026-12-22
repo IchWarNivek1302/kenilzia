@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-50
+- Lehre von 0 auf 1 Stern kostet 500 Taler (war aus Versehen gratis).
+
 ## 22.12.2026 · kz-49
 - Schiffswahl mit zwei Klicks: Tipp auf den Schiffsnamen im Markt klappt eine Liste auf, Konvois oben, darunter alle Schiffe im Hafen. Gleiche Liste in Werft und Schenke (ohne Konvois), geprüft mit 50 Schiffen.
 
