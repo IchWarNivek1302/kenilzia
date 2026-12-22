@@ -178,6 +178,32 @@ def steine(u, z, bh=.062, bw=.15, s=0, per=0):
 PAL = {STEIN: ((92, 88, 80), (142, 135, 120)), GEHWEG: ((122, 112, 98), (158, 148, 130)), BACK: ((116, 70, 55), (170, 108, 86)), PUTZ: ((150, 140, 122), (186, 176, 156)),
        HOLZ: ((92, 64, 40), (120, 86, 54)), DUNKEL: ((26, 22, 20), (30, 26, 24)), EISEN: ((48, 46, 46), (72, 70, 68)),
        DACHZ: ((104, 58, 46), (150, 90, 68)), TUCH: ((112, 34, 32), (136, 44, 38)), GOLD: ((206, 160, 62), (226, 184, 86))}
+# ---- Gemalte Bilder (werkzeug/bildbogen/neu): Oberflächen für die Mauer, Türme und Tore ----
+NEU = os.path.join(os.path.dirname(__file__), "bildbogen", "neu")
+_tex = {}
+def textur(k):
+    """Viertel von oberflaechen.png als lineares Feld, auf die Mittelfarbe der Türme abgestimmt"""
+    if k not in _tex:
+        a = np.asarray(Image.open(os.path.join(NEU, "oberflaechen.png")).convert("RGB")).astype(f32); h = a.shape[0]//2
+        i, j = {BACK: (0, 0), STEIN: (0, 1), GEHWEG: (1, 1)}[k]; a = a[i*h:(i+1)*h, j*h:(j+1)*h]
+        ziel = np.array({BACK: (163, 107, 82), STEIN: (150, 140, 116), GEHWEG: (164, 150, 122)}[k], f32)
+        _tex[k] = a*(ziel/a.mean((0, 1)))
+    return _tex[k]
+def lies(k, u, z, fein):
+    """Oberfläche weich gemittelt lesen; fein = Kacheln je Feld"""
+    a = textur(k); h = a.shape[0]; e = h*fein/PX/SC/SS*.7; c = 0
+    for dx, dy in ((-.3, -.3), (.3, -.3), (-.3, .3), (.3, .3)):
+        c = c+a[np.floor((-z*fein*h+dy*e)).astype(np.int64) % h, np.floor(u*fein*h+dx*e).astype(np.int64) % h]
+    return c/4
+def gemalt(b, hit):
+    """Gemaltes Bild deckungsgleich zum Modell: Mitte je Bild fest, unten bündig, Grün am Rand aufgefüllt"""
+    from scipy import ndimage
+    turm_ = b[0] == "t" and b[1:].isdigit(); n, mitte = ("tuerme", 192+384*int(b[1:])) if turm_ else ("tore", 256+512*"nwo".index(b[3]))
+    a = np.asarray(Image.open(os.path.join(NEU, n+".png")).convert("RGB")).astype(f32); g = (a[..., 1]-np.maximum(a[..., 0], a[..., 2])) > 14
+    g = ndimage.binary_dilation(g, iterations=1); a = a[tuple(ndimage.distance_transform_edt(g, return_distances=False, return_indices=True))]
+    a = a+(a.mean(-1, keepdims=True)-a)*.12            # etwas gedeckter, passend zu den Häusern
+    x0 = BOX["turm" if turm_ else "tor"][0]; unten = np.flatnonzero(hit.any(1))[-1]; H_, W_ = hit.shape
+    Y, X = np.mgrid[0:H_, 0:W_]; return a[np.clip(Y-unten+971, 0, a.shape[0]-1), np.clip(X+round(x0*SC*SS)+mitte, 0, a.shape[1]-1)]
 def farbe(p, n, m, per):
     x, y, z = p[..., 0], p[..., 1], p[..., 2]; ax = np.abs(n[..., 0]) > np.abs(n[..., 1]); top = n[..., 2] > .75
     rund = per == 0
@@ -190,12 +216,8 @@ def farbe(p, n, m, per):
         if not s.any(): continue
         a = np.array(a, f32); b = np.array(b, f32); U, W = u[s], w[s]
         if k in (STEIN, BACK, GEHWEG):
-            bh, bw = {STEIN: (.066, .16), BACK: (.030, .075), GEHWEG: (.09, .2)}[k]
-            f, g, _ = steine(U, W+.003, bh, bw, k, per)
-            t = np.clip(f*.75+.25*fbm(U*9, W*9, k), 0, 1); c = a+(b-a)*t[..., None]
-            if k == STEIN: c = c*(1+.10*((h1(np.floor(f*997), f*0, 4)-.5)[..., None]*np.array([1.2, .7, -.4], f32)))
-            if k == BACK: c = c*(.80+.34*noise(U*7, W*1.1, 21)[..., None])*(.86+.24*fbm(U*3.1, W*3.1, 22)[..., None])
-            fl = fbm(U*34, W*34, 9); c = c*(.86+.28*fl[..., None])*(.60+.40*g[..., None])
+            c = lies(k, U, W, {STEIN: 2, BACK: 2, GEHWEG: 2}[k])
+            c = c*(.86+.28*fbm(U*2.3, W*2.3, 22)[..., None])
             nass = np.clip(1-z[s]/.22, 0, 1)*fbm(U*5, z[s]*5, 12)   # Fuß: Moos und Schmutz
             c = c*(1-.42*nass[..., None])+np.array([64, 76, 40], f32)*(.34*nass[..., None])
         elif k == DACHZ:
@@ -205,7 +227,7 @@ def farbe(p, n, m, per):
         C[s] = c
     return C
 
-def render(sz, x0, x1, y0, y1, clip=None, per=0, boden=True):
+def render(sz, x0, x1, y0, y1, clip=None, per=0, boden=True, bild=None, wand=None):
     """Bild von Bildschirm-x0..x1 (rechts) und y0..y1 (nach oben) in Stadtpunkten um den Mittelpunkt des Feldes"""
     k = SC*SS; w, h = int(round((x1-x0)*k)), int(round((y1-y0)*k))
     X, Y = np.meshgrid((np.arange(w)+.5)/k+x0, y1-(np.arange(h)+.5)/k)
@@ -231,13 +253,16 @@ def render(sz, x0, x1, y0, y1, clip=None, per=0, boden=True):
         ao = np.clip(ao, .25, 1); sh = schatten(sz, q+n*.004); lam = np.clip((n*LI).sum(-1), 0, 1)
         E = (.46+.16*n[:, 2:3])*ao[:, None]*np.array([.86, .93, 1.08], f32)+(1.02*lam*sh)[:, None]*np.array([1.06, 1.00, .90], f32)
         C = C*E
+        if bild:                                      # gemaltes Bild; Mauerstümpfe am Tor bleiben wie die Mauer daneben
+            G = gemalt(bild, s)[s]; k = np.ones(len(q), bool) if wand is None else ~((np.abs(sz.lok(q)[:, 0]) > .345) & (wand.d(q)[0] < .003))
+            C[k] = G[k]
         out[s, :3] = np.clip(C, 0, 255); out[s, 3] = 255
         f = np.clip((n[:, 2]-.42+.25*(fbm(q[:, 0]*14, q[:, 1]*14, 5)-.5))*5, 0, 1); f = np.where((m == EISEN) | (m == TUCH), f*.4, f); W = np.array([238, 243, 250], f32)*np.clip(.62+.42*lam*sh+.10*ao, 0, 1.03)[:, None]; C = C*(1-f[:, None])+W*f[:, None]
         win[s, :3] = np.clip(C, 0, 255); win[s, 3] = 255
     g = ~hit & (clipm(pb) if boden else True); q = pb[g]
     if len(q):
         q = q.copy(); q[:, 2] = .002; a = 1-schatten(sz, q); d = sz.d(q)[0]; k0 = np.clip(1-d/.10, 0, 1)**2
-        al = np.clip(.40*a+.42*k0, 0, .62); al[al < .02] = 0; 
+        al = np.clip(.40*a+.42*k0, 0, .62); al *= np.clip((x1-X[g])/45, 0, 1) if bild and wand is None else 1; al[al < .02] = 0   # Schatten läuft am Bildrand weich aus
         for o_, c_ in ((out, (30, 26, 18)), (win, (44, 54, 78))): o_[g, :3] = c_; o_[g, 3] = al*255
     return fertig(out, h, w), fertig(win, h, w)
 def fertig(out, h, w):
@@ -263,9 +288,9 @@ def bau(b):
         sz = Szene(swap=art != "n", flip=art == "o"); mauer(sz); v = int(b[1:]); eps = .012; lo, hi = (v-.5, v+.5) if v < 2 else (0, .5) if v == 2 else (-.5, 0)
         im = render(Versatz(sz, v if v < 2 else 0), *BOX["mauer"], lambda l: (l > lo-eps) & (l < hi+eps), 2)
     elif art.startswith("tor"):
-        r = b[3:]; sz = Szene(swap=r != "n", flip=r == "o"); mauer(sz, -.52, -.30); mauer(sz, .30, .52); tor(sz)
-        im = render(sz, *BOX["tor"], lambda l: np.abs(l) < .512, 2, False)
-    else: sz = Szene(); turm(sz, int(b[1:])); im = render(sz, *BOX["turm"], None, 0)
+        r = b[3:]; sz = Szene(swap=r != "n", flip=r == "o"); mauer(sz, -.52, -.30); mauer(sz, .30, .52); wand = Szene(swap=r != "n", flip=r == "o"); wand.o = sz.o[:]; tor(sz)
+        im = render(sz, *BOX["tor"], lambda l: np.abs(l) < .512, 2, False, b, wand)
+    else: sz = Szene(); turm(sz, int(b[1:])); im = render(sz, *BOX["turm"], None, 0, True, b)
     for v, q in zip(("", "w_"), im): q.save(os.path.join(ZIEL, v+b+".webp"), quality=84, method=6, alpha_quality=88)
     return b, im[0].size
 ALLE = ["n0", "n1", "w0", "w1", "o0", "o1", "n2", "n3", "w2", "w3", "o2", "o3", "torn", "torw", "toro", "t0", "t1", "t2", "t3"]

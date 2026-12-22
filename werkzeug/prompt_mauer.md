@@ -34,4 +34,4 @@ Square image.
 
 ## Danach
 
-Bilder einfach in den Chat hängen. Bogen 1 und 2 werden mit `werkzeug/ausschneiden_raster.py` geschnitten und auf die Kästen in `STEINBOX` (js/city.js) gelegt, Bogen 3 kommt in `farbe()` in `werkzeug/mauer.py`. Winterbilder rechnen wir daraus.
+Bilder als `tuerme.png`, `tore.png`, `oberflaechen.png` nach `werkzeug/bildbogen/neu/` legen, dann `python3 werkzeug/mauer.py`. Farben der Mauer angleichen: `textur()`.

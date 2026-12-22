@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-61
+- Stadtmauer, Tore und Türme mit den gemalten Bildern (`werkzeug/bildbogen/neu`): `mauer.py` legt sie deckungsgleich aufs Modell, Schatten, Kanten und Schnee kommen weiter aus dem Modell. Mauerstücke tragen die gemalten Oberflächen. Turmschatten nicht mehr abgeschnitten.
+
 ## 22.12.2026 · kz-60
 - Neue Landkarte im Stil „Landschaften“ (`werkzeug/kartenstil.py`, einbauen mit `karteein.py`): Äcker, Heide, Moor, Laub-, Misch- und Nadelwald je nach Gegend, Berge mit Schnee, natürlichere Küsten. Hel, Frische und Kurische Nehrung sind weg.
 - Wasserraster neu gerechnet (`wasser.py`): alle 24 Häfen erreichbar, Wege fast unverändert. Köln hat eine andere Rheinmündung: aus dem Norden bis 17 % länger, von London 20 % kürzer.

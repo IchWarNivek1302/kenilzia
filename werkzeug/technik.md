@@ -127,5 +127,5 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 
 ## Ideen
 Kapitäne mit Erfahrung, Belagerungen über mehrere Tage, Seeschlachten mit mehreren Gegnern, Handelsbündnisse mit den Familien.
-- Mauer und Türme (kz-51): Bilder `img/stadt/stein` aus `werkzeug/mauer.py` (n/w/o = Mauer Nord/West/Ost, 0 und 1 im Wechsel, 2 und 3 halbe Stücke, `torn/torw/toro`, `t0..t3`, Winter `w_`), Lage `STEINBOX`, Zeichnung `stoneWall`. Turmplätze `P.tow` (8, Reihenfolge fest wie `TOWN`), Stufen `S.tow[t].at`, Baustelle `b` mit Platz `bk` (fremde Städte: Ziel `bl`), `lv` 0 bis 5 aus der Summe über `TPTS`. Fertig meldet `towerDone(t)`.
+- Mauer und Türme (kz-51): Bilder `img/stadt/stein` aus `werkzeug/mauer.py`, bemalt mit `werkzeug/bildbogen/neu` (Umriss dort muss zur Vorlage passen) (n/w/o = Mauer Nord/West/Ost, 0 und 1 im Wechsel, 2 und 3 halbe Stücke, `torn/torw/toro`, `t0..t3`, Winter `w_`), Lage `STEINBOX`, Zeichnung `stoneWall`. Turmplätze `P.tow` (8, Reihenfolge fest wie `TOWN`), Stufen `S.tow[t].at`, Baustelle `b` mit Platz `bk` (fremde Städte: Ziel `bl`), `lv` 0 bis 5 aus der Summe über `TPTS`. Fertig meldet `towerDone(t)`.
 - Leere Weiden `land/*_leer` aus `werkzeug/weide_leer.py`. Wohnhäuser nach Einwohnern: `homeMix`/`homeImg`. Betrieb antippen: `bizCard`. Seeenge: `engeZu(p)`, `ENGEAMT`.
