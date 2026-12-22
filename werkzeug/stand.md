@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-49
+- Schiffswahl mit zwei Klicks: Tipp auf den Schiffsnamen im Markt klappt eine Liste auf, Konvois oben, darunter alle Schiffe im Hafen. Gleiche Liste in Werft und Schenke (ohne Konvois), geprüft mit 50 Schiffen.
+
 ## 22.12.2026 · kz-48
 - Kapitänskarten zugeklappt immer gleich groß: Name in einer Zeile ganz oben, darunter Bild und Fähigkeiten. Aufgeklappt steht „Lernen“ mit Preis direkt neben den Sternen.
 - Schenke und Unterreiter (auch Kontor) mit den grünen Leder- und hellen Schildern. Erklärung zu den Entermessern hinter dem kleinen i (Schenke und Werft).

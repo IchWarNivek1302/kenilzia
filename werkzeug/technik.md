@@ -106,6 +106,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 
 ## Oberfläche: Blatt, Reiter, Schiffsleiste
 - Blatt (kz-45): Unterreiter im Kopf über `SUB`/`subTabs` (Kontor `KSUBS`, Schenke `tavSubs`), Zurücksetzen beim Öffnen `subReset`. Aushang als Band `#postbtn`, blättert mit `postSide` um. Erklärungen hinter einem kleinen i: `iBtn(id)`/`iTx(id,html)` (gemerkt in `openD` als `i:<id>`). Verwalter `konVerw`/`mgrRow`, an und aus mit Befehl `verwalterArt(t,g,kaufen,verkaufen)`. Kapitänskarte `capCard` mit Zeichen `CSKI`. Fenster schließen durch Klick daneben erst ab `NEBEN` px (`nearSheet`), nie Aufgaben und Glocke. Tempo-Spalte `#rcol` darf nie verdeckt sein. Schriftrollen-Fenster haben einen echten Rand (`border-width`), kein Innenabstand.
+- Schiffswahl im Hafen (kz-49): `pickList` in panels.js, offen in Stadt `pickOpen`, Knöpfe `data-ptl` (auf/zu), `data-pt` (Markt), `data-ysid` (Werft, Schenke).
 - Schiffsleiste (kz-46): ab mehr als `FLEETROW` Einträgen Knopf `data-flg`, Übersicht `fleetGrid` mit Filtern `FLEETF` (Klasse `#dock.gross`).
 
 ## Stellschrauben

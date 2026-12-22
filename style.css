@@ -1144,3 +1144,9 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 /* Aufgeklappt: Lehre direkt neben den Sternen */
 .cap .sk.mitl{grid-auto-rows:minmax(36px,auto);grid-template-columns:auto auto minmax(0,1fr);gap:4px 10px;align-items:center;justify-content:stretch}.sk.mitl button{min-height:36px;padding:2px 8px;font-size:14px;white-space:nowrap;justify-self:end;width:100%;max-width:150px}
 @media(max-width:379px){.cap .sk.mitl{column-gap:6px;font-size:14px}.sk.mitl button{padding-inline:4px;font-size:13px}}
+/* Auswahlliste der Schiffe im Hafen */
+.plist{max-height:min(320px,42dvh);overflow-y:auto;overscroll-behavior:contain;margin:0 0 10px;padding:4px 8px 8px;border:1px solid var(--line);border-radius:8px;background:light-dark(#fff5dc80,#ffffff12)}
+.plist h4{margin:6px 0 4px;font-size:14px}#sheet .plist h4 small{display:inline;margin-left:3px}#sheet .plist button[aria-pressed=true] small{color:inherit;opacity:.9}.plist>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:4px}
+#sheet .plist button{min-width:0;min-height:40px;padding:4px 8px;text-align:left;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plist button small{display:block;font-size:11px;font-weight:400}#sheet .plist button[aria-pressed=true]{background:var(--forest);color:#fff3ce}
+.pv{font-style:normal;font-size:11px;margin-left:3px}#sheet .ynm{min-height:36px;padding:2px 10px;border:0;border-image:none!important;background:none;box-shadow:none;font-weight:700;color:var(--ink)}
+@media(min-width:800px){.mhead .plist{order:3;flex:1 0 100%;margin:0}}

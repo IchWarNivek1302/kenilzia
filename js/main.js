@@ -71,7 +71,9 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.gvi)return cmd("gvTip",[d.gvi],e=>{if(e)toast(e);else{sfx("coin",.6);toast(S.log[0][1])}save();draw(true)});
  if(d.bit!=null)return cmd("bitTake",[+d.bit],e=>{if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true)});
  if(d.office){const ds=docked(t),v=ds.includes(s)?s:ds[0];part=d.office==="x"&&v?"x"+v.id:"k";tradeFilter="all";return open(t,"markt")}
- if(d.pt!=null&&!d.rp){part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}
+ if(d.ptl!=null){pickOpen=pickOpen===+d.ptl?-1:+d.ptl;return draw(true)}
+ if(d.ysid){const i=S.ships.findIndex(v=>v.id===+d.ysid);if(i>=0)cur=i;pickOpen=-1;return draw(true)}
+ if(d.pt!=null&&!d.rp){pickOpen=-1;part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}
  if(d.q){q=+d.q;carUI(q>=999?"mengemax":"menge"+q)}
  // Handel nur mit Partnern, die jetzt in dieser Stadt liegen
  const fine=r=>{if(r==="caught")sfx("boom");else if(r)sfx("coin")};if(d.run!=null)cmd("runFor",[+d.run],r=>r&&sfx("coin"));if(d.buyv!=null)cmd("buyVotes",[+d.buyv],fine);if(d.skim!=null)cmd("skim",[+d.skim],fine);
