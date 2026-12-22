@@ -977,12 +977,10 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 .rin .fa{clip-path:inset(0 calc(94.8% - var(--a)*.893%) 0 5.2%);filter:brightness(1.15) sepia(1) saturate(14) hue-rotate(-28deg) contrast(1.1)}
 .rin .fw{clip-path:inset(0 calc(94.8% - (var(--a) + var(--w))*.893%) 0 calc(5.2% + var(--a)*.893%));filter:brightness(2.3) sepia(1) saturate(4.5) hue-rotate(-8deg)}
 .fass.big{display:block;width:100%}.fass.big .rumpf{width:100%}
-@media (max-width:799px){.mhead .top{display:grid;grid-template-columns:auto minmax(34px,1fr) auto;align-items:center;gap:5px}.mhead .top .rumpf{width:100%}.mhead .top .fass{display:block}.mhead .top .q{display:flex;gap:3px;flex-wrap:nowrap}.mhead .top button{min-width:34px;padding:0 6px}}
+@media (max-width:799px){.mhead .top{display:grid;grid-template-columns:minmax(34px,1fr) auto;align-items:center;gap:8px}.mhead .top .rumpf{width:100%}.mhead .top .fass{display:block}.mhead .top .q{display:flex;gap:3px;flex-wrap:nowrap}.mhead .top button{min-width:34px;padding:0 6px}}
 .fassrow{flex-wrap:wrap}
 /* Kopf des Markts: Partner und Laderaum am PC in einer Zeile */
-.lr b{white-space:nowrap}
-@media(min-width:800px){.mhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mhead .chips{flex:0 0 auto;margin:0}.mhead .top{flex:1;margin:0;gap:8px}.mhead .lr{display:flex;flex-direction:column;line-height:1.1;font-size:13px}}
-@media (max-width:799px){.lr{display:flex;flex-direction:column;line-height:1.15}}
+@media(min-width:800px){.mhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mhead .chips{flex:0 0 auto;margin:0}.mhead .top{flex:1;margin:0;gap:8px}}
 /* Stadt betreten: ruhig, im Stil der Seite */
 #ttl .goin{background:linear-gradient(#fbf3df,#ecdcb8);color:#3a2410;border:1px solid #6b4a2a;border-radius:8px;box-shadow:inset 0 -2px 0 #0000001a,0 1px 2px #0002;min-height:40px;padding:2px 10px;margin-left:6px}
 #ttl .goin b{font-weight:600;font-size:15px}#ttl .goin svg path:first-child{fill:#7a3b1e}#ttl .goin:hover{background:#f3e2bd}
@@ -1126,3 +1124,10 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 #fleet.two{grid-auto-columns:max-content}#fleet.two [data-flg]{grid-row:span 2}#fleet [data-flg]{min-width:36px;justify-content:center;padding:0 8px;font-size:19px}
 #dock.gross{z-index:5}#dock.gross #fleet{display:grid;grid-auto-flow:row;grid-auto-columns:auto;grid-template:none;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));width:min(980px,100%);max-height:58dvh;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#c99a4a #0000;align-content:start}
 #dock.gross #fleet>button{grid-row:auto;min-width:0}#dock.gross #fleet>button>span{min-width:0;overflow:hidden}#dock.gross #fleet>[data-flz]{display:none}#dock.gross #fleet .flf{grid-column:1/-1;order:-1;margin:2px;flex-wrap:wrap;overflow:visible}#fleet [data-fl]{white-space:nowrap}#dock.gross #fleet .flf button{border:1px solid #cf9a4366;border-radius:7px;min-height:36px;padding:3px 9px;gap:5px}#dock.gross #fleet>[data-fl],#dock.gross #fleet>[data-flg]{order:-2}#dock.gross #fleet>[data-flg]{justify-self:end;width:48px;grid-column:-2/-1}#dock.gross #fleet .flf button[aria-pressed=true]{background:#e8bc5c;color:#271708;border-image:none}#fleet [data-fl]{min-width:max-content}#fleet svg{flex:none}#fleet.two [data-fl]{padding-right:12px}
+/* Markt-Kopf: Name und „Stadt betreten“ in einer Zeile, Kreuz in der Ecke, Handelspartner immer einzeilig */
+#sheet.mk #close{position:absolute;top:0;right:-10px;z-index:3;height:36px;min-height:36px;padding:0;display:grid;place-items:center;font-size:25px;border-radius:50%;background:linear-gradient(#fbf3df,#ecdcb8);color:#3a2410;border:1px solid #6b4a2a;box-shadow:0 1px 4px #0008}.partners .pa{text-align:center}#sheet.mk #ttl{padding-right:20px}
+@media(max-width:799px){#sheet.mk #grip{padding:12px 8px 8px 8px}#sheet.mk:has(#postbtn:not([hidden])) #grip{padding-top:34px}
+#sheet.mk #ttl h2{flex-wrap:nowrap;justify-content:space-between;white-space:nowrap;font-size:27px}#sheet.mk .goin{margin:0 0 0 auto;padding:2px 8px;white-space:normal;flex:0 0 auto}
+.mhead .top .fass{margin-left:0}}
+.partners{flex-wrap:nowrap}.partners>button{flex:0 0 auto}.partners .pick{flex:0 1 auto;min-width:0}.partners .pick>button:not(.pa){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.partners button{white-space:nowrap}
+@media(max-width:379px){#sheet.mk .goin b{width:min-content;overflow-wrap:normal;word-break:normal;line-height:1;text-align:left}.partners{gap:3px}.partners button{padding-inline:4px;font-size:14px}.partners .pa{min-width:36px;padding:0}}
