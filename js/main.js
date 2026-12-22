@@ -2,7 +2,7 @@
 /* Befehle */
 const setSpeed=v=>{if(mpTempo(v))return;speed=v;if(v)last=v;carUI(v===0?"tempo0":v>=.5?"tempo5":v===.1?"tempo1":"tempo");draw()};
 // Pause endet, sobald ein Befehl wirklich etwas am Spiel ändert: weiter mit 1×. Danach darf man wieder pausieren. Nur Anzeigen und Notizen lassen die Uhr stehen
-const STILL=new Set(["rmPruef","routeSichern","umbenennen","segel","schwierig","merken","brief","auftragZeigen","carShelve","carPin","carDark","ownQuestSet"]);
+const STILL=new Set(["rmPruef","routeSichern","umbenennen","segel","schwierig","merken","brief","auftragZeigen","carShelve","carPin","carDark","ownQuestSet","behalten"]);
 CMDWATCH={vor:n=>!speed&&!MP.on&&!askHalt&&!STILL.has(n)?JSON.stringify(S):null,nach:v=>{if(v!=null&&!speed&&v!==JSON.stringify(S)){speed=.1;draw()}}};
 const learned=()=>{try{localStorage.setItem("bk-tipp","1")}catch{}};
 function jump(s){if(MP.on)return setSpeed(2);let week=Math.floor(S.t/7);for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p||o.n||o.r);if(Math.floor(S.t/7)>week){week++;weekBackup()}if(e.length){enc.push(...e);break}}speed=.1;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();arrived(s)}
@@ -38,15 +38,12 @@ $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.val
  if(el.id==="tg")target=v;if(el.id==="sailsel")sailPick=v;if(el.id==="travelSpeed"){setTravelSpeed(v);carUI("einstellung");return}if(el.id==="deftempo"){last=v;carUI("einstellung");try{localStorage.setItem("bk-tempo",v)}catch{}}if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
  if(d.rfixt){cmd("werftStadt",[+d.rfixt,v],()=>{save();draw(true)});return}
  if(d.rfix){cmd("werftHalt",[+d.rfix,v],()=>{save();draw(true)});return}
- if(D&&d.ri){const[i,j,k]=d.ri.split(":"),o=D[i]?.items[j],z=el.value===""?null:Math.max(0,Math.floor(v||0));if(o){o[k]=z??(k==="n"?-1:0);if(k==="k")rMemSet("kauf",o.g,o.k);if(k==="v")rMemSet("verk",o.g,o.v)}}
- if(D&&d.rwc){const[i,j,k]=d.rwc.split(":"),o=D[i]?.items[j];if(o){if(k==="v"&&el.checked&&rHolt(o))o.l=-1;o[k]=!el.checked?-1:rMem(k==="k"?"kauf":"verk",o.g)}}
- // Holen: hier weder verkaufen noch von selbst dazukaufen (Kaufen lässt sich wieder anhaken)
- if(D&&d.rkm){const[i,j]=d.rkm.split(":"),o=D[i]?.items[j];if(o){o.l={h:0,a:-2,f:20}[el.value]??-1;if(el.value==="h")o.v=o.k=-1}}
+ if(D&&d.ri){const[i,j,k]=d.ri.split(":"),o=D[i]?.items[j],z=el.value===""?null:Math.max(0,Math.floor(v||0));if(o){o[k]=(k==="n"||k==="m")&&!z?-1:z??0;if(k==="k")rMemSet("kauf",o.g,o.k);if(k==="v")rMemSet("verk",o.g,o.v)}}
  if(D&&d.radd!=null&&el.value!==""){D.forEach(x=>x.zu=true);D.push(rNeu(v,D))}
- if(D&&d.rig&&el.value!==""){const x=D[d.rig],g=parseInt(el.value),hol=el.value.endsWith("h"),da=!hol&&rGeladen(D,+d.rig).includes(g);x.items.forEach(o=>delete o.auf);x.items.push({g,a:"w",k:da||hol?-1:rMem("kauf",g),v:da?rMem("verk",g):-1,l:hol?0:-1,n:-1,p:0,auf:1})}
- if(D&&d.rgw)D[d.rgw].gew=v;if(D&&d.rab)D[d.rab].ab=el.checked;
+ if(D&&d.rgw)D[d.rgw].gew=v;
+ if(d.kbi||d.kbs&&el.value!==""){const[t,g]=d.kbi?d.kbi.split(":").map(Number):[+d.kbs,v];cmd("behalten",[t,g,d.kbi?v||0:20],()=>{save();draw(true)});return}
  if(D&&d.rfx!=null)D[d.rfx].fix=el.checked?FIXDEF:0;if(D&&d.rfp)D[d.rfp].fix=v;
- if(D&&d.rh)D[d.rh].halt=el.value;if(D&&d.rr!=null)D[d.rr].rest=el.checked;
+ if(D&&d.rh)D[d.rh].halt=el.value;
  if(D&&d.limit){const [i,g]=d.limit.split(":"),limits=D[i].limits??={};if(el.value==="")delete limits[g];else limits[g]=Math.max(0,Math.floor(v||0))}
  if(D){if(d.rt)D[d.rt].t=v;if(d.rm)D[d.rm].mode=el.value;if(d.rl){const[i,j]=d.rl.split(":");D[i].load[j]=v}D.forEach(x=>{if(!S.kon[x.t])x.mode="sell"})}
  if(k&&d.mx){const[g,i]=d.mx.split(":").map(Number);cmd("verwalter",[view,g,i,Math.max(0,Math.floor(v)||0)])}
@@ -171,11 +168,14 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.dn)cmd("donate",[t,+d.dn],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}});if(d.lo){const v=d.lo==="x"?Math.round(+($("loanamt")?.value||0)/100)*100:+d.lo;if(v>0)cmd("borrow",[v],ok=>{if(ok)sfx("coin");else toast(`So viel leiht dir niemand. Höchstens ${f(loanMax())} Taler.`)});else toast(`So viel leiht dir niemand. Höchstens ${f(loanMax())} Taler.`)}if(d.rpay){const v=d.rpay==="x"?+($("loanamt")?.value||0):S.gold;cmd("repay",[v])}
  if(d.sel!=null){cur=+d.sel;mark=null;part="";centre(pos(ship()));return open(ship().at)}
  if(d.ko!=null&&+d.ko>=0){if(d.tab==="rathaus"&&cityOn!==+d.ko)enterTown(+d.ko);return open(+d.ko,d.tab||"kontor")}
+ if(d.kb){const[t,g,n]=d.kb.split(":").map(Number);return cmd("behalten",[t,g,n],()=>{save();draw(true)})}
+ if(d.rfl){rFilt=d.rfl;return draw(true)}
  if(D){rNorm(D);if(d.rx)D.splice(+d.rx,1);if(d.ra)D[+d.ra].load.push(-1);
   if(d.rzu)D[d.rzu].zu=!D[d.rzu].zu;if(d.rall)D.forEach(x=>x.zu=d.rall==="1");
   if(d.ropt)D[d.ropt].opt=!D[d.ropt].opt;
-  if(d.rwa){const[i,j]=d.rwa.split(":"),o=D[i].items[j],auf=!o.auf;D[i].items.forEach(q=>delete q.auf);if(auf)o.auf=1}
-  if(d.rid){const[i,j]=d.rid.split(":").map(Number);D[i].items.splice(j,1)}
+  if(d.rsw){const[i,g]=d.rsw.split(":").map(Number);rSwitch(D,i,g)}if(d.rub)rUebrig(D[d.rub]);
+  if(d.rnu){const[i,j,f,n]=d.rnu.split(":");rStell(D[i],+j,f,+n)}
+  if(d.rdup){const i=+d.rdup,x=D[i];D.splice(i+1,0,{...rNeu(x.t,[x]),ab:false});x.zu=true}
   if(d.rmv){const[i,j]=d.rmv.split(":").map(Number),it=D[i].items;if(j>0)[it[j-1],it[j]]=[it[j],it[j-1]]}
   if(d.rsm){const[i,dir]=d.rsm.split(":").map(Number),k=i+dir;if(k>=0&&k<D.length)[D[i],D[k]]=[D[k],D[i]]}}
  // Route als Vorlage merken: ohne Rückfrage, der Name kommt aus den Städten

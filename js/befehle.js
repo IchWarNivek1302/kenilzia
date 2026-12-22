@@ -119,6 +119,8 @@ const CMD={
  merken(g){S.favs??=[];S.favs=S.favs.includes(g)?S.favs.filter(i=>i!==g):[...S.favs,g];return true},
  verwalter(t,g,i,v){const k=S.kon[t];if(!k?.mgr?.[g])return false;const m=k.mgr[g];m[i]=v;
   if(i===0){if(v&&!m[1]){m[1]=Math.round(G[g][1]*(v===1?1.05:.8));m[2]=v===1?0:40}if(v===3){m[1]=Math.round(G[g][1]*.85);m[2]=70;m[3]=Math.round(G[g][1]*1.15);m[4]=50}}return true},
+ // Fester Bestand: So viel bleibt immer im Kontor (0 = nichts festgelegt)
+ behalten(t,g,n){const k=S.kon[t];if(!k||!(g>=0&&g<NG))return false;k.keep??={};n=Math.floor(+n||0);if(n>0)k.keep[g]=Math.min(n,9999);else delete k.keep[g];return true},
  // Verwalter: Kaufen und Verkaufen je Ware einzeln an oder aus. Zeile: [Art, Preis, Menge, Verkaufspreis, Rest], bei Art 1 stehen Verkaufspreis und Rest vorn.
  // Ausgeschaltetes merkt sich die Zeile (Verkauf in 3 und 4, Kauf in 5 und 6)
  verwalterArt(t,g,b,s){const m=S.kon[t]?.mgr?.[g];if(!m)return false;const base=G[g][1],a=m[0],

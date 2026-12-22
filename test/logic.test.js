@@ -202,6 +202,16 @@ ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen"
  S.stock[t][2]=Math.max(S.stock[t][2],60);k.hold[2]=0;k.paid[2]=0;lauf([w(2,{k:9999,l:5,n:6})]);assert(k.hold[2]===5&&on(2)===6,"kauft fürs Kontor mit");
  s.hold.fill(0);s.paid.fill(0);k.hold[2]=15;k.paid[2]=150;lauf([w(2,{l:0,n:8})]);assert(on(2)===8&&k.hold[2]===7&&s.paid[2]===80,"holt 8 aus dem Kontor");lauf([w(2,{l:0})]);assert(on(2)===15&&k.hold[2]===0,"holt alles aus dem Kontor");
  s.hold.fill(0);s.paid.fill(0);s.hold[2]=5;s.paid[2]=5*price(t,2)*.5;const c0=price(t,2);lauf([],{rest:true,gew:200});assert(on(2)===5,"unter 200 % Gewinn kein Verkauf");lauf([],{rest:true,gew:5});assert(on(2)<5,"ab 5 % schon")}
+{fresh();const s=S.ships[0],t=s.at,k=S.kon[t]=newKontor(t),w=(g,o)=>({g,a:"w",k:-1,v:-1,l:-1,n:-1,...o});S.gold=5e4;S.pir=[];const on=g=>s.hold[g],leer=()=>{s.hold.fill(0);s.paid.fill(0);k.hold.fill(0);k.paid.fill(0)};
+ const lauf=(...st)=>{s.route=null;s.work=null;s.at=t;s.to=-1;s.hp=100;startRoute(s,[...st.map(items=>({t,items,rest:false})),{t:5,items:[w(12,{k:999})],rest:false}])};
+ // Fester Bestand im Kontor
+ leer();k.hold[3]=30;k.paid[3]=90;assert(runCmd("behalten",[t,3,12])&&bleibt(k,3)===12);lauf([w(3,{l:0})]);assert(k.hold[3]===12&&on(3)===18,"12 bleiben im Kontor");
+ k.mgr[3]=[1,0,4];work(k);assert(k.hold[3]===12,"Verwalter lässt den Bestand liegen");k.mgr[3]=[3,0,0,0,0];work(k);assert(k.hold[3]===12);k.mgr[3]=[0,0,0];runCmd("behalten",[t,3,0]);assert(!(3 in k.keep));assert(!runCmd("behalten",[5,3,9]),"nur mit Kontor");
+ // Menge beim Abladen und Verkaufen
+ leer();s.hold[2]=20;s.paid[2]=200;lauf([w(2,{l:-2,m:7})]);assert(k.hold[2]===7&&on(2)===13,"nur 7 ins Kontor");leer();s.hold[2]=20;s.paid[2]=20;lauf([w(2,{v:1,m:6})]);assert(on(2)===14,"nur 6 verkauft");
+ // Dieselbe Stadt zweimal hintereinander: erst kaufen, dann abladen, ohne abzulegen
+ leer();S.stock[t][2]=Math.max(S.stock[t][2],60);lauf([w(2,{k:9999,n:9})],[w(2,{l:-2})]);assert(k.hold[2]===9&&on(2)===0&&s.at<0&&s.to===5,"kaufen und einlagern in einem Zug");
+ assert(s.route.stops.length===3&&routeSave(s,s.route.stops)==="neu","doppelte Stadt lässt sich sichern");assert(routeSave(s,s.route.stops.slice(0,2))==="halb","nur eine Stadt reicht nicht");ok("Route: fester Bestand, Mengen, Stadt zweimal hintereinander")}
 {fresh();const s=S.ships[0],h=newShip(2,s.at);S.ships.push(h);const c=S.caps[0];assert(tiefK(1,21)&&tiefK(2,5)&&!tiefK(0,5)&&!tiefK(5,21)&&!tiefK(1,20));
  assert(zuTief(h,21)===h&&!zuTief(s,21));depart(h,21);assert(h.at>=0,"Holk bleibt draußen");assert(CMD.segeln(h.id,{t:5}).includes("zu flach"));order(h,{p:[1500,1000]});order(h,{t:21});assert(h.to!==21);
  h.at=21;h.w=h.anchor=null;depart(h,22);assert(h.at<0&&h.to===22,"alter Stand darf raus");h.at=s.at;h.to=h.at;h.lead=s.id;assert(zuTief(s,21)===h);h.lead=null;

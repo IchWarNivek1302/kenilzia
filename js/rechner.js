@@ -22,14 +22,14 @@ function rmSim(s,stops,R=6,W=3,eta0={}){
  const verk=(t,g,n,ok)=>{let m=Math.min(n,H[g]),a=Math.max(1,Math.ceil(m/8)),q=0;st(t,g);while(m>0){a=Math.min(a,m);const s0=S.stock[t][g];S.stock[t][g]=s0+(a-1)/2;const p=sellP(t,g);if(!ok(p)){S.stock[t][g]=s0;if(a>1){a=a>>1;continue}break}const e=sellX(t,g,s),c=P[g]/H[g];S.stock[t][g]=s0+a;win+=a*(e-c);P[g]-=a*c;H[g]-=a;used-=a*BULK[g];m-=a;q+=a}return q};
  const geb=()=>sum(P)+sum(Object.values(K).map(c=>sum(c.p)));
  try{for(let r=0;r<R;r++){if(r===W){win=0;bind=geb()}
-  for(let i=0;i<akt.length;i++){const x=akt[i],nx=akt[(i+1)%akt.length],t=x.t,c=kon(t),gp=1+(x.gew||0)/100,sold=new Set(),its=x.items;
-   for(const o of its){const g=o.g,b=Math.max(0,o.n);if(c&&o.l>=0)um(c,g,Math.min(H[g],o.l-c.h[g]));if(o.v>=0&&H[g]>b){const e=P[g]/H[g];if(verk(t,g,H[g]-b,p=>o.v>0?p>=o.v:p>=e*gp))sold.add(g)}if(c&&o.l===-2&&H[g]>b)um(c,g,H[g]-b)}
+  for(let i=0;i<akt.length;i++){const x=akt[i],nx=akt[(i+1)%akt.length],t=x.t,nz=(akt.slice(i+1).concat(akt).find(y=>y.t!==t)||x).t,c=kon(t),gp=1+(x.gew||0)/100,sold=new Set(),its=x.items;
+   for(const o of its){const g=o.g,b=Math.max(0,o.n);if(c&&o.l>=0)um(c,g,Math.min(H[g],o.l-c.h[g]));if(o.v>=0&&H[g]>b){const e=P[g]/H[g];if(verk(t,g,Math.min(H[g]-b,o.m>=0?o.m:1e6),p=>o.v>0?p>=o.v:p>=e*gp))sold.add(g)}if(c&&o.l===-2&&H[g]>b)um(c,g,Math.min(H[g]-b,o.v<0&&o.m>=0?o.m:1e6))}
    if(x.rest!==false)for(let g=0;g<NG;g++)if(H[g]>0&&!its.some(o=>o.g===g)){const e=P[g]/H[g];verk(t,g,H[g],p=>p>=e*gp)}
-   if(x.ab&&c)for(let g=0;g<NG;g++)if(H[g]>0){const o=its.find(o=>o.g===g),b=o?Math.max(0,o.n):0;if(H[g]>b)um(c,g,H[g]-b)}
+   if(x.ab&&c)for(let g=0;g<NG;g++)if(H[g]>0){const o=its.find(o=>o.g===g),b=o?Math.max(0,o.n):0;if(H[g]>b&&!(o?.m>=0))um(c,g,H[g]-b)}
    for(const o of its){const g=o.g,ziel=o.n>=0?o.n:o.k>=0||o.v<0&&o.l>=0?1e6:0;if(c&&(o.l>=0||o.l===-2&&o.n>=0)){const q=Math.min(ziel-H[g],Math.floor(c.h[g]-Math.max(0,o.l,konKeep(c.k,g))));if(q>0)um(c,g,-q)}
-    if(o.k>=0&&!sold.has(g)){const f=c&&o.l>=0?Math.max(0,o.l-c.h[g]):0,kp=(KN[nx.t]?.[g]??S.known[nx.t].p[g])*.92;kauf(t,g,ziel-H[g]+f,p=>o.k>0?p<=o.k:nx.t===t||p<kp);if(f)um(c,g,Math.min(f,H[g]))}}
+    if(o.k>=0&&!sold.has(g)){const f=c&&o.l>=0?Math.max(0,o.l-c.h[g]):0,kp=(KN[nz]?.[g]??S.known[nz].p[g])*.92;kauf(t,g,ziel-H[g]+f,p=>o.k>0?p<=o.k:nz===t||p<kp);if(f)um(c,g,Math.min(f,H[g]))}}
    const kn=KN[t]??={};for(const y of akt)for(const o of y.items){st(t,o.g);kn[o.g]=sellP(t,o.g)}
-   day+=(eta0[t+"-"+nx.t]??=eta(t,nx.t,sp))}}
+   if(nx.t!==t)day+=(eta0[t+"-"+nx.t]??=eta(t,nx.t,sp))}}
   // Ware, die sich Runde für Runde ansammelt, ist totes Geld
   return(win-.25*Math.max(0,geb()-bind))/(R-W)}
  finally{for(const[q,v]of old)S.stock[q/NG|0][q%NG]=v}}

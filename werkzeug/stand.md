@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-67
+- Handelsrouten neu: Jeder Halt zeigt alle Waren wie im Markt (Kauf, Verkauf, Gewinn bis zur nächsten Stadt). Ein Knopf je Ware schaltet um: Kauf, Verkauf, in Kontor, aus Kontor, nichts. Darunter Menge und Preis mit − und +. Filter „Alle Waren“, „Eingestellt“ (mit Vorrang), „An Bord“. „Alles Übrige an Bord“ hat denselben Knopf.
+- Fester Bestand „bleibt immer“ je Ware im Kontor (Reiter Lager, auch direkt in der Route): Routen und Verwalter lassen ihn liegen.
+- Dieselbe Stadt darf mehrmals hintereinander stehen („Stadt gleich noch einmal“), das Schiff legt dazwischen nicht ab. Verkaufen und Abladen kommt je Halt immer vor Holen und Kaufen. Hinweis, wenn Ware geladen, aber nirgends verkauft wird.
+
 ## 22.12.2026 · kz-66
 - Spielstand-Code: Ein abgeschnittener Code wird als solcher erkannt und die Meldung nennt die angekommenen Zeichen. Bei langen Codes empfiehlt das Spiel die Datei, „Teilen“ verschickt gleich die Datei.
 
