@@ -1,4 +1,4 @@
-# Übergabe: Kenilzia (Stand kz-41, 22.12.2026)
+# Übergabe: Kenilzia (Stand kz-42, 22.12.2026)
 
 **Ab jetzt wird nur noch im Repo `IchWarNivek1302/kenilzia` gearbeitet** (Spiel: https://ichwarnivek1302.github.io/kenilzia/). Das alte Repo `bernsteinkurs` wird nicht mehr gebraucht: nichts mehr dort bauen, nichts mehr von dort holen. Alle Änderungen direkt hier, `VERSION` in `sw.js` als `kz-N` erhöhen, direkt auf `main` pushen.
 
@@ -17,7 +17,7 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Re
 ## 1. Worum es geht
 - **Kenilzia** ist ein endloses Handelsspiel im Browser, auf Deutsch, zuerst fürs Handy gebaut, als App installierbar. Früher hieß es Bernsteinkurs: Repo, Adresse und Speicherschlüssel heißen deshalb weiter `bernsteinkurs`.
 - Spiel: https://ichwarnivek1302.github.io/kenilzia/ · Repo: https://github.com/IchWarNivek1302/kenilzia
-- Inhalt: Segelschiffe, 24 Häfen an Nord- und Ostsee (meist verdrehte Städtenamen, Lübeck ist die Karrierestadt), 37 Waren mit Warenketten, Kontore, Betriebe, Wohnhäuser, Stiftungen, Bürgermeister und Eldermann, Hansetag mit Gesetzen, sechs Handelshäuser als Gegenspieler mit eigenen Flotten, Piraten, Seegefechte zum Selbststeuern (mit Geleitzug), Kapitäne mit sechs Fähigkeiten, Expeditionen nach Übersee auf echter Weltkarte mit Nebel, Karriere mit 240 Aufgaben in 22 Kapiteln, 32 Geschichten, Ehrentafel mit 44 Ehren, Jahreszeit-Aufgaben, Bitten der Städte, Messen, Sundzoll, Schmuggel und jetzt **Großvorhaben**.
+- Inhalt: Segelschiffe, 24 Häfen an Nord- und Ostsee (echte Städtenamen, Lübeck ist die Karrierestadt), 37 Waren mit Warenketten, Kontore, Betriebe, Wohnhäuser, Stiftungen, Bürgermeister und Eldermann, Hansetag mit Gesetzen, sechs Handelshäuser als Gegenspieler mit eigenen Flotten, Piraten, Seegefechte zum Selbststeuern (mit Geleitzug), Kapitäne mit sechs Fähigkeiten, Expeditionen nach Übersee auf echter Weltkarte mit Nebel, Karriere mit 240 Aufgaben in 22 Kapiteln, 32 Geschichten, Ehrentafel mit 44 Ehren, Jahreszeit-Aufgaben, Bitten der Städte, Messen, Sundzoll, Schmuggel und jetzt **Großvorhaben**.
 - Ränge (Vermögen und Ansehen): Hausierer 0, Krämer 4.000, Händler 12.000, Kaufmann 35.000, Großkaufmann 90.000, Ratsherr 200.000, Ratsältester 400.000, Bundesvogt 800.000.
 - **Eigenständig**: Name, Welt, Bilder und Texte sind selbst gemacht. Aus anderen Spielen nichts übernehmen, nur allgemeine Ideen. Echte Geografie ist erlaubt.
 
@@ -25,7 +25,7 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Re
 - Antworten auf Deutsch, locker und kurz. Fehler offen sagen. Einfache Dinge selbst entscheiden, bei sehr großen Umbauten kurz fragen. Sagt der Spieler „mach alles“, am Stück bauen.
 - Keine persönlichen Daten in Commits oder Anfragen nach außen.
 - Vor jedem Commit `npm test`, dann direkt auf `main` pushen (Wunsch des Spielers). Push auf `main` testet und veröffentlicht über GitHub Pages (`.github/workflows/pages.yml`). Prüfen: `curl -s "https://api.github.com/repos/IchWarNivek1302/kenilzia/actions/runs?per_page=1"`.
-- Nach jeder Änderung `VERSION` in `sw.js` erhöhen (jetzt `kz-41`, nächste `kz-42`). Neue Spieldateien auch in `FILES`/`PIC` in `sw.js` und in den Kopierschritt des Workflows.
+- Nach jeder Änderung `VERSION` in `sw.js` erhöhen (jetzt `kz-42`, nächste `kz-43`). Neue Spieldateien auch in `FILES`/`PIC` in `sw.js` und in den Kopierschritt des Workflows.
 - `werkzeug/stand.md` oben um einen Eintrag ergänzen.
 - Wenig testen (Wunsch des Spielers): `npm test` und höchstens ein kurzer Playwright-Blick bei 390 px. Keine zusätzlichen Testsysteme bauen. Der Test nutzt festen Zufall (gleicher Ablauf bei jedem Lauf); mit `SEED=7 npm test` lässt sich ein anderer Ablauf prüfen. Nach dem Push die Actions prüfen: Meldet GitHub beim Veröffentlichen „try again later“, liegt es an GitHub, dann `gh run rerun <id> --failed`. Lokal: `python3 -m http.server 8765` im Projektordner.
 - Oberfläche auf Deutsch, Knöpfe mindestens 36 px hoch, bei 360 px Breite prüfen. Texte für Handy und PC verschieden: `{{Handy|PC}}`.
@@ -86,7 +86,7 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Re
 - Großvorhaben mit Gefahren und Strafen beim Scheitern (`gvRisk`, `gvHunter`, `gvEnd`), Meisterbriefe 1 bis 10 je Großvorhaben, dazu in schweren Karriere-Aufgaben und Geschichten.
 
 **bk-141**
-- Expeditionen: Tempo nach Wind und Strömung je Gegend, Goldküste etwa 1,5 Jahre, Indien höchstens 2 Jahre. Je weiter weg, desto mehr Ertrag (`xfar`). Ohne Sterne sieht die Flotte immer mindestens 20 km.
+- Expeditionen: Tempo nach Wind und Strömung je Gegend, Elmina etwa 1,5 Jahre, Indien höchstens 2 Jahre. Je weiter weg, desto mehr Ertrag (`xfar`). Ohne Sterne sieht die Flotte immer mindestens 20 km.
 - Kapitänsfähigkeiten erklärt („Was bringen die Sterne?“ in Schenke und Kapitänsblatt, Hilfe im Kontorbuch).
 - Gesamtprüfung: Fehler „fremde Händler zählten als eigene Ankunft“ behoben (schenkte Quests und Geld), Preisbuch-Mission wieder lösbar (Preisbuch im Kontorbuch unter Karte). Questtexte korrigiert (Kanonen statt Bomben, sechs Fähigkeiten, Doppeltipp, Rang braucht Zeit).
 - Aufgeräumt: 335 ungenutzte Bilder, tote Funktionen.
@@ -123,8 +123,12 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Re
 11. **Ganz am Ende Balancing**: Startgeld je Schwierigkeit, Piraten erst ab Krämer, Miete der Häuser, Kontor-Preis, Verwalter-Menge, Lohn der Aufgaben im Verhältnis zum Vermögen, Großvorhaben (Lohn, Stärke der Festungen, Fristen), Expeditionen gegen normalen Handel, Jahreszeit-Aufgaben, Bürgermeistergehalt. Vorher ein Node-Skript, das viele Jahre mit einfachen Regeln spielt und Vermögen, Rang und Gewinn je Monat aufschreibt.
 
 ## 6. Ideen für später
+**Langfristige Wünsche des Spielers (22.12.2026), noch nicht beauftragt, vorher fragen:**
+- **Mehr Schiffe:** neue Schiffstypen aus Europa (eigene, in der Werft oder durch Umbau) und weitere fremde Bauweisen, die man nur auf Expeditionen findet. Technik: `KINDS` nur hinten anhängen, dazu `SLOTX`, `UMBAU`, Bilder für Werft, Karte, Hafen, Deck; fremde Bauweisen hängen am Ort (`XPL[i][8]`) und werden nie vor dem Fund genannt.
+- **Landhandel und Land-Expeditionen** (irgendwann, Zukunft): Handel über Land und Reisen ins Binnenland neben der Seefahrt.
+
 **Mehr Großvorhaben** (vom Spieler ausdrücklich für später aufgehoben, Stand bk-144)
-- Hanse: „Die große Hungersnot“ (Getreide an fünf hungernde Städte in einem Winter), „Die Leuchtfeuerkette“ (Türme in sechs Küstenstädten), „Die Pest eindämmen“ (Quarantäne und Kräuter liefern), „Die Flussfahrt“ (Kölle und Remen über Jahre mit Baustoffen beliefern, danach fahren größere Schiffe den Fluss hinauf).
+- Hanse: „Die große Hungersnot“ (Getreide an fünf hungernde Städte in einem Winter), „Die Leuchtfeuerkette“ (Türme in sechs Küstenstädten), „Die Pest eindämmen“ (Quarantäne und Kräuter liefern), „Die Flussfahrt“ (Köln und Bremen über Jahre mit Baustoffen beliefern, danach fahren größere Schiffe den Fluss hinauf).
 - Piraten: „Der Kaperbrief“ (eine Stadt im Streit erlaubt das Kapern der Schiffe einer anderen, dann ohne Klage), „Hehlerware“ (Beute in einem bestimmten Hafen unter der Hand verkaufen), „Der Gefangenenaustausch“, „Der Verräter im Rat“ (Grete will, dass du einen Ratsherrn erpresst).
 - Übersee: „Die Gesandtschaft“ (einen Gesandten zum fernsten Ort und zurück bringen, er darf nicht sterben), „Der Botaniker“ (Pflanzen lebend heimbringen, brauchen Wasser), „Die verschollene Expedition“ (Wrack im Nebel finden, Gegend nur ungefähr), „Kartenrennen“ gegen die Entdecker eines Handelshauses.
 - Doppelspiel: Grete und der Rat wollen gleichzeitig etwas von dir, irgendwann musst du einen verraten. Ketten: „Der Herr ohne Namen“ hinter den Piratenaufträgen wird nach und nach enthüllt.

@@ -2,7 +2,7 @@
 /* Blatt */
 const TABS={town:[["markt","Markt"],["kontor","Kontor"],["werft","Werft"],["schenke","Schenke"],["rathaus","Rathaus"],["pfand","Pfand"],["bad","Bad"],["schmiede","Schmiede"],["stadt","Bauen"]],ship:[["ladung","Schiff"],["route","Route"]],book:[["karriere","Karriere"],["lage","Lage"],["besitz","Flotte"],["atlas","Karte"],["chronik","Chronik"],["guide","Hilfe"],["opt","⚙"]]};
 let mgrOpen=false;
-const status=s=>s.work?`Werft ${T[s.at][0]} bis ${dstr(s.work.end)}`:s.at>=0?`in ${T[s.at][0]}`:s.anchor?`vor Anker bei ${T[nearest(s.anchor)][0]}`:`${s.to>=0?T[s.to][0]:"offenes Meer"}, ${etaW(wayOf(s),eff(s),s.dist)} T.`;
+const status=s=>s.away?`auf Expedition, zurück etwa ${dstr(xruns().find(c=>c.id===s.away)?.est??s.work?.end??S.t)}`:s.work?`Werft ${T[s.at][0]} bis ${dstr(s.work.end)}`:s.at>=0?`in ${T[s.at][0]}`:s.anchor?`vor Anker bei ${T[nearest(s.anchor)][0]}`:`${s.to>=0?T[s.to][0]:"offenes Meer"}, ${etaW(wayOf(s),eff(s),s.dist)} T.`;
 const avg=(x,g)=>x.hold[g]?x.paid[g]/x.hold[g]:0;
 const due=d=>{const n=Math.ceil(d-S.t);return`bis ${date(d)} (${n<=0?"heute":"noch "+tage(n)})`};
 // Ladung als Tabelle: Menge, Anteil am Laderaum, Einkaufspreis im Schnitt, Preis hier
@@ -367,7 +367,7 @@ function shipTab(s){const K=KINDS[s.k],here=s.at>=0?s.at:-1,mates=S.ships.filter
  <div class="row"><select id="sailsel" aria-label="Ziel">${T.map((x,k)=>`<option value="${k}" ${k===sailPick?"selected":""} ${k===s.at?"disabled":""}>${x[0]}</option>`).join("")}</select><button class="go" data-act="sailsel">Hinsegeln${s.route?" (verlässt Route)":""}</button></div>
  ${capBox(s)}<h3>Ladung</h3>${cargo(s)}${s.at>=0?`<div class="row"><button class="go" data-act="town" data-to="${s.at}">Zur Stadt ${T[s.at][0]}</button></div>`:""}
  <h3>Geleitzug</h3>${L?`<p>Folgt der ${L.name}. Der Langsamste bestimmt das Tempo, im Kampf stehen alle zusammen.</p><button class="wide" data-lv="${s.id}">Geleitzug verlassen</button>`:fl.length?`<p>Im Geleit: ${fl.length} Schiff${fl.length>1?"e":""}.</p>${fl.map(o=>`<div class="kv"><span>${o.name}<small>${Math.round(o.hp)} % · ${o.crew} Leute${capOf(o)?" · Kapitän "+capOf(o).name:""}</small></span><button data-lv="${o.id}">Ausgliedern</button></div>`).join("")}<button class="wide" data-dis="${s.id}">Konvoi auflösen</button>`:mates.length?`<p>Schließ dich einem Schiff im selben Hafen an. Kriegsschiffe schützen so Handelsschiffe, auch auf Routen. Das Führungsschiff braucht einen Kapitän.</p><div class="row">${mates.map(o=>`<button data-jn="${o.id}" ${convWhy(o)?"disabled":""}>Der ${o.name} folgen${convWhy(o)?" (ohne Kapitän)":""}</button>`).join("")}</div>`:"<p>Liegen mehrere deiner Schiffe im selben Hafen, können sie zusammen fahren.</p>"}
- <h3>Sundzoll</h3><p>${s.smug?"Die Laterne bleibt aus: Am Sund schleicht die "+s.name+" am Zoll vorbei. Erwischt man sie, ist die halbe Ladung weg, dazu dreifacher Zoll als Strafe.":"Wer den Sund bei Kobenhavn passiert, zahlt "+Math.round(ZOLL*zollF()*100)+" % auf den Wert der Ladung. Schmuggeln spart das, ist aber gefährlich. Ein Kapitän mit Piraterie oder Weitsicht wird seltener erwischt."}</p><button class="wide ${s.smug?"":"danger"}" data-smug="${s.id}">${s.smug?"Wieder Zoll zahlen":"Am Sund schmuggeln"}</button>
+ <h3>Sundzoll</h3><p>${s.smug?"Die Laterne bleibt aus: Am Sund schleicht die "+s.name+" am Zoll vorbei. Erwischt man sie, ist die halbe Ladung weg, dazu dreifacher Zoll als Strafe.":"Wer den Sund bei Kopenhagen passiert, zahlt "+zollTxt()+" % auf den Wert der Ladung. Schmuggeln spart das, ist aber gefährlich. Ein Kapitän mit Piraterie oder Weitsicht wird seltener erwischt."}</p><button class="wide ${s.smug?"":"danger"}" data-smug="${s.id}">${s.smug?"Wieder Zoll zahlen":"Am Sund schmuggeln"}</button>
  <h3>Piratenflagge</h3><p>${s.jolly?`Die schwarze Flagge weht bis ${dstr(s.jollyEnd)}. Deine Leute greifen Handelsschiffe an, sobald sie nah genug sind. Sieht euch jemand dabei, klagt der nächste Hafen.`:"Mit gehisster Flagge kaperst du Handelsschiffe anderer Häuser, eine Woche lang, danach brauchen deine Leute drei Tage Ruhe. Hissen geht nur mit Kapitän und nur ungesehen: weit weg von Häfen und anderen Schiffen. Beim Entern sterben auch eigene Leute."}</p><button class="wide ${s.jolly?"":"danger"}" data-jl="${s.id}" ${hoistWhy(s)?"disabled":""}>${s.jolly?"Flagge einholen":"Piratenflagge hissen"}</button>${hoistWhy(s)?`<small>${hoistWhy(s)}</small>`:""}`}
 
 // Werftpause einstellen: ab wie viel Prozent Zustand das Schiff auf der Route ausgebessert wird
@@ -507,6 +507,7 @@ const opts=()=>`${ctrlHelp()}${carOpt()}${gameList()}<h3>Sicherungen des laufend
  <label class="ph" for="deftempo">Standard-Tempo nach Pause und Ablegen</label><select id="deftempo">${[[.1,"1×"],[.5,"5×"],[5,"50×"]].map(([v,l])=>`<option value="${v}" ${v===last?"selected":""}>${l}</option>`).join("")}</select><small>Oben stellst du das Tempo mit den Knöpfen ein, am PC auch mit den Tasten 1 bis 3.</small>
  <h3>Ton</h3><div class="vol">${[["fx","Effekte"],["sig","Signale (Glocke, Ablegen)"],["amb","Umgebung"],["mus","Musik"]].map(([k,n])=>`<label><span>${n}${k==="mus"?` <output>${Math.round(VOL[k]*100)}</output>`:""}</span><input type="range" min="0" max="100" step="${k==="mus"?1:5}" value="${Math.round(VOL[k]*100)}" data-vol="${k}"></label>`).join("")}</div><div class="row"><button data-act="snd">Ton ${muted()?"einschalten":"ausschalten"}</button><button data-act="new">Neues Spiel</button></div>
  <h3>Bedienelemente</h3><p>Taler, Tempo, Aufgaben, Übersichtskarte, Flotte und Wind kannst du selbst verschieben. Handy und PC merken sich ihre Anordnung getrennt.</p><div class="row"><button data-act="lay">Bedienelemente anpassen</button></div>
+ ${S.players?"":`<h3>Farbe deiner Segel</h3><p>So erkennst du deine Schiffe auf der Karte, im Hafen und im Gefecht.</p><div class="colpick">${SEGEL.map(([n,c],i)=>`<button data-segel="${i}" ${pr(S.col||0,i)} aria-label="${n}"><span style="background:${c}"></span><small>${n}</small></button>`).join("")}</div>`}
  <h3>Schwierigkeit</h3><p>Jederzeit änderbar. Gilt ab sofort.</p>${DIFF.map(([k,n,d])=>`<div class="biz"><div><b>${n}</b><small>${d}</small></div><div class="seg">${DLV.filter(x=>k!=="handel"||x[0]<=1).map(([v,w])=>`<button data-df="${k}:${v}" ${pr(S.diff[k],v)}>${w}</button>`).join("")}</div></div>`).join("")}
 `;
 
@@ -630,7 +631,7 @@ function neighborhoodBox(t,w){
 function secretLetters(t){
  const list=openLetters().map(i=>{
   const {a,l,t:port,g,n,count,fleet,text,take,left}=letterStep(i),local=t===port;
-  const step=left?`${left} ${G[g][0]} nach ${T[port][0]}`:"Flotte in Donlon vorzeigen";
+  const step=left?`${left} ${G[g][0]} nach ${T[port][0]}`:"Flotte in London vorzeigen";
   return `<div class="card delivery"><b>${l.title} · ${a.leg+1}/${l.legs.length}</b><p>${text}</p>
   <b>${step}</b><small>${a.paid}/${n} geliefert${count?` · ${fleet}/${count} Schiffe ab 80 % außerhalb der Werft`:""} · ${f(l.pay)} Taler nach Abschluss</small>
   ${local?`<button class="go" data-letter="${i}:${a.leg}" ${banned(port)||(!take&&(left||fleet<count))?"disabled":""}>${left?take+" aus Schiffen und Kontor abgeben":"Flotte vorzeigen"}</button>`:`<button data-ko="${port}" data-tab="rathaus">Rathaus · ${T[port][0]}</button>`}
@@ -639,10 +640,10 @@ function secretLetters(t){
  const clue=S.letters?.[1]?.done&&!S.logbook&&(t==null||t===22)?`<p class="card">${chartNote()}</p>`:"";
  return list+clue
 }
-/* Expeditionen: Überseekarte mit Nebel, Planung mit Einkaufsliste, Tagebuch. Nur in Donlon mit Logbuch und Bürgermeisteramt.
+/* Expeditionen: Überseekarte mit Nebel, Planung mit Einkaufsliste, Tagebuch. Nur in London mit Logbuch und Bürgermeisteramt.
    Karte in Mercator (10 Einheiten je Längengrad). Unbekanntes ist grau und ohne Küsten; gesehen ist der Umkreis der Fahrspuren (Maske aus breiten Linien).
    Ausschnitt XV (links, oben, Breite), Ziehen und Tippen in main.js (xmapDown/xmapMove/xmapUp). */
-const XP={ships:[],stops:[],mode:0,purse:1},XPX=10,XR=180/Math.PI;
+const XP={ships:[],stops:[],mode:0,purse:1,auto:0},XPX=10,XR=180/Math.PI;
 const xpts=ps=>ps.map(p=>xpj(p).map(v=>v.toFixed(1)).join(",")).join(" ");
 const xmy=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360)),XMW=(XW1-XW0)*XPX,XMH=Math.round((xmy(XN0)-xmy(XS0))*XPX*XR);
 const xpj=([lon,lat])=>[(lon-XW0)*XPX,(xmy(XN0)-xmy(clamp(lat,XS0-5,XN0+5)))*XPX*XR];
@@ -717,6 +718,7 @@ function xPlanBox(){const ds=docked(XPORT).filter(s=>!s.work);XP.ships=XP.ships.
  ${XP.stops.length?`<ol class="xstops">${XP.stops.map((s,i)=>`<li><b>${xname(s)}</b> <button class="mini" data-xrm="${i}" aria-label="${xname(s)} aus der Route nehmen">✕</button><br>${s.p!=null?`<small>${XPL[s.p][6]}</small>${xbuyRows(s,i)}`:""}</li>`).join("")}<li><b>${T[XPORT][0]}</b> <small>Heimkehr</small></li></ol>`:""}
  ${kn.length?`<h4>Bekannte Orte</h4><div class="row wrap">${kn.map(p=>`<button data-xr="${p}">${S.exp.visited.includes(p)?"⚓ ":""}${XPL[p][0]}</button>`).join("")}</div><small>⚓ schon besucht, dort kannst du gezielt einkaufen lassen.</small>`:""}
  <h4>Art der Reise</h4><div class="row wrap">${XMODES.map(([n,d],i)=>`<button data-xm="${i}" class="${XP.mode===i?"go":""}" title="${d}">${n}</button>`).join("")}</div><small>${XMODES[XP.mode][1]}.</small>
+ <h4>Entscheidungen unterwegs</h4>${xAutoChips(XP.auto,-1)}<small>Bei Sturm, Korsaren, Fieber und Funden fragt dich die Flotte. Sonst entscheidet der Kapitän nach der Art der Reise.</small>
  <h4>Schiffe in ${T[XPORT][0]}</h4>${ds.map(s=>`<button data-xs="${s.id}" class="xship ${XP.ships.includes(s.id)?"go":""}"><b>${s.name}</b> <small>${kindOf(s)} · ${s.crew} Mann · ${Math.round(s.hp)} % · Laderaum ${room(s)} von ${s.cap}${capOf(s)?" · Kapitän "+capOf(s).name:""}</small></button>`).join("")||"<p>Kein freies Schiff im Hafen.</p>"}
  <small>Das erste gewählte Schiff führt und braucht einen Kapitän (Weitsicht und Erkundung bestimmen, wie weit er sieht: 50 bis 150 km je Fähigkeit${ships.length?`, jetzt ${xsight(ships)} km`:""}). Proviant und Tauschware lädst du vorher im Markt.</small>
  <h4>Reisekasse</h4><div class="row wrap">${XPURSE.map((v,i)=>`<button data-xp="${i}" class="${XP.purse===i?"go":""}">${f(v)}</button>`).join("")}</div><small>Damit kauft die Flotte in Übersee ein. Was übrig bleibt, kommt zurück.${cost>purse?` <b class="noc">Die Einkaufsliste kostet etwa ${f(cost)}, mehr als die Reisekasse.</b>`:""}</small>
@@ -729,6 +731,7 @@ function xStatusBox(c){const ships=xships(c),st=c.stops[c.si],v=xkmday(ships),ba
  <div class="kv"><span>Vorräte<small>Essen und Trinken für etwa ${sup} Tage${c.water>S.t?", frisches Wasser bis "+dstr(c.water):""} · Heimweg etwa ${back} Tage</small></span>${bar(Math.min(sup,back*2),back*2||1,sup<back*1.3?"bad":"")}</div>
  <p><small>Reisekasse ${f(c.cash)} Taler · ${f(Math.round(c.newkm))} km durch unbekannte Gewässer.</small></p>
  ${ships.map(s=>`<div class="kv"><span>${s.name}<small>${kindOf(s)} · ${s.crew} Mann</small></span>${bar(s.hp,100,s.hp<40?"bad":"")}</div>`).join("")}
+ <h4>Entscheidungen</h4>${xAutoChips(c.auto,c.id)}${c.rat?`<p class="warn">Halbe Rationen: Die Stimmung sinkt, bis ihr frisches Wasser und Essen findet.</p>`:""}
  <h4>Tagebuch</h4><ul class="xlog">${c.journal.slice(-14).reverse().map(([d,t])=>`<li><small>${dstr(d)}</small> ${t}</li>`).join("")}</ul>
  ${c.home?"":`<div class="row"><button data-xback>Umkehren und heimsegeln</button>${st?`<button data-xskip>${xname(st)} auslassen</button>`:""}</div>`}`}
 function xRestBox(){const rare=Object.entries(S.exp.rare),sum0=xrareSum();
@@ -753,8 +756,17 @@ function vtHall(t){const V=S.vtr,o=V.off[t],a=V.act.filter(v=>v.t===t);if(!o&&!a
 function vtList(){const V=S.vtr,W=S.linie,o=Object.keys(V.off);return`${V.act.length||o.length?`<h3>Lieferverträge</h3>${V.act.map(v=>vtCard(v)).join("")}${o.length?`<p class="ph">Neuer Vertrag im Rathaus von ${o.map(t=>`${T[t][0]} (${V.off[t].n} ${G[V.off[t].g][0]} im Monat)`).join(", ")}.</p>`:""}`:""}${W?.st==="an"?`<div class="bit"><small>Linie gegen Linie</small><b>${T[W.t][0]}: du gegen ${S.houses[W.h].n}</b><div class="kv" style="grid-template-columns:1fr auto"><span>Du</span><b>${f(W.me)} Fass</b></div>${bar(W.me,Math.max(W.me,W.you,1))}<div class="kv" style="grid-template-columns:1fr auto"><span>${S.houses[W.h].n}</span><b>${f(W.you)} Fass</b></div>${bar(W.you,Math.max(W.me,W.you,1))}<small>Noch ${tage(Math.max(0,Math.ceil(W.end-S.t)))}. Es zählt jedes Fass, das du in ${T[W.t][0]} verkaufst.</small></div>`:""}`}
 // Entscheidungen, die von selbst aufgehen
 let askSeen=0;
-function linPop(){const w=S.stow?.cur,W=S.linie?.st==="neu"?S.linie:null,id=w?"s"+w.w:W?"l"+W.id:0;if(!id||id===askSeen||$("ask").open||$("fin").open||$("dlg").open||$("enc").open||war||enc.length)return;askSeen=id;sfx("page",.6);const g=$("ask"),was=speed;if(!MP.on)speed=0;g.oncancel=e=>e.preventDefault();
- const end=(txt)=>{g.innerHTML=`<p>${txt}</p><div class="row"><button class="go" id="lpok">Weiter</button></div>`;$("lpok").onclick=()=>{g.oncancel=null;g.close()};$("lpok").focus();if(!MP.on)speed=was;save();draw(true)};
+// Fenster mit Pflichtantwort: hält das Spiel allein an. Wird es ohne Antwort geschlossen, kommt es wieder (fertig() nach der Antwort aufrufen)
+function askHold(g){const was=speed;let ok=0;if(!MP.on)speed=0;g.oncancel=e=>e.preventDefault();g.onclose=()=>{g.onclose=g.oncancel=null;if(!ok)askSeen=0;if(!MP.on&&!speed)speed=was};return()=>{ok=1}}
+// Frage einer Expedition: hält das Spiel allein an, im Mehrspieler wartet nur die Flotte
+function xPop(){const c=xruns().find(x=>x.ask),q=c?.ask,Q=q&&XQ[q.k];if(!Q)return false;const id="x"+c.id+q.k+q.d;if(id===askSeen||$("ask").open||$("fin").open||$("dlg").open||$("enc").open||war||enc.length)return true;const ships=xships(c);if(!ships.length)return true;
+ askSeen=id;sfx("page",.6);const g=$("ask"),fertig=askHold(g);
+ g.innerHTML=`<div class="xqh">${kzTile("sea",Q.pic,84)}<p><b>${Q.ti}</b><small>Expedition · Tag ${Math.floor(S.t)-c.b} · bei ${xwhere(c.pos)}</small></p></div><p>${Q.tx(c,q.a,ships)}</p><p class="xqs">Stimmung ${Math.round(c.mor)} · Kasse ${f(c.cash)} · Proviant ${xsupDays(ships,c.water)} Tage · Zustand ${Math.round(sum(ships.map(s=>s.hp))/ships.length)} %</p><div class="lpb">${Q.opt(c,q.a,ships).map((o,i)=>`<button data-lp="${i}" ${o[2]?"disabled":""}>${o[0]}<small>${o[2]||o[1]}</small></button>`).join("")}</div>`;
+ g.querySelectorAll("[data-lp]").forEach(b=>b.onclick=()=>cmd("xAnswer",[c.id,+b.dataset.lp],r=>{fertig();g.innerHTML=`<p>${r||"Der Kapitän hat schon entschieden."}</p><div class="row"><button class="go" id="lpok">Weiter</button></div>`;$("lpok").onclick=()=>g.close();$("lpok").focus();save();draw(true)}));
+ g.showModal();return true}
+const xAutoChips=(v,k)=>`<div class="chips" role="group" aria-label="Entscheidungen unterwegs">${["Frag mich","Kapitän entscheidet"].map((x,i)=>`<button data-xauto="${k}:${i}" ${pr(v?1:0,i)}>${x}</button>`).join("")}</div>`;
+function linPop(){if(xPop())return;const w=S.stow?.cur,W=S.linie?.st==="neu"?S.linie:null,id=w?"s"+w.w:W?"l"+W.id:0;if(!id||id===askSeen||$("ask").open||$("fin").open||$("dlg").open||$("enc").open||war||enc.length)return;askSeen=id;sfx("page",.6);const g=$("ask"),fertig=askHold(g);
+ const end=(txt)=>{fertig();g.innerHTML=`<p>${txt}</p><div class="row"><button class="go" id="lpok">Weiter</button></div>`;$("lpok").onclick=()=>g.close();$("lpok").focus();save();draw(true)};
  if(w){g.innerHTML=`<p><b>Blinder Passagier auf der ${byId(w.s)?.name||"See"}</b></p><p>${stowText(w)}</p><div class="lpb">${STOW[w.w][2].map((x,i)=>`<button data-lp="${i}">${x[0]}</button>`).join("")}</div><small>Was daraus wird, zeigt sich vielleicht erst Jahre später.</small>`;g.querySelectorAll("[data-lp]").forEach(b=>b.onclick=()=>cmd("stowDo",[+b.dataset.lp],r=>end(r||"Er ist schon von Bord.")))}
  else{g.innerHTML=`<p><b>Linie gegen Linie</b></p><p>${S.houses[W.h].n} schickt ein Schiff auf deine Strecke und will ${T[W.t][0]} als festen Kunden. Wer in ${LIND} Tagen mehr dorthin liefert, bekommt den Hafen.</p><p><small>Gewinnst du, zahlt dir ${T[W.t][0]} beim Verkauf für immer 3 % mehr. Verlierst du, kostet es 4 Ansehen. Deine Route zählt von selbst mit.</small></p><div class="lpb"><button class="go" data-lp="1">Annehmen</button><button data-lp="0">Lieber nicht</button></div>`;g.querySelectorAll("[data-lp]").forEach(b=>b.onclick=()=>cmd("linieDo",[+b.dataset.lp],r=>end(r||"Das hat sich erledigt.")))}
  g.showModal()}

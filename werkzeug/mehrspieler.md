@@ -121,9 +121,9 @@ Noch offen: Kurznachrichten und Zeichen auf der Karte, Aufgaben für zwei.
 ### 7. Oberfläche
 
 - Schiffe des Partners in seiner Farbe, mit Namen über dem Schiff. Anzeige „Partner ist da“ oder „Partner fehlt“.
-- Kurznachrichten und Zeichen auf der Karte, etwa „Treffen in Talen“ oder ein gesetzter Pin.
+- Kurznachrichten und Zeichen auf der Karte, etwa „Treffen in Bergen“ oder ein gesetzter Pin.
 - Das Logbuch zeigt, wer was getan hat.
-- Karriere zu zweit mit gemeinsamen Aufgaben, z. B. „zwei Schiffe zugleich in Kobenhavn“, „Geleitzug zu zweit durch den Sund“ oder „einer kauft, der andere verkauft am selben Tag“.
+- Karriere zu zweit mit gemeinsamen Aufgaben, z. B. „zwei Schiffe zugleich in Kopenhagen“, „Geleitzug zu zweit durch den Sund“ oder „einer kauft, der andere verkauft am selben Tag“.
 
 ### 8. Testen
 

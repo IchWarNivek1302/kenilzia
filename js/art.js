@@ -53,7 +53,9 @@ const HULL_MODELS={
 };
 
 // Segelfarben der Spieler: Pastell und gräulich, damit sie zum Kartenbild passen
-const SEGEL=[["Taubenblau","#8fa9c4"],["Salbei","#a3bd97"],["Altrosa","#cf9f9f"],["Lavendel","#ab9fcb"],["Sand","#d6c393"],["Schiefer","#97a1a9"],["Petrol","#86b2b0"],["Ocker","#cba873"]];
+const SEGEL=[["Taubenblau","#8fa9c4"],["Salbei","#a3bd97"],["Altrosa","#cf9f9f"],["Lavendel","#ab9fcb"],["Sand","#d6c393"],["Schiefer","#97a1a9"],["Petrol","#86b2b0"],["Ocker","#cba873"],["Weinrot","#b0525a"],["Tannengrün","#5f9169"],["Königsblau","#5479b8"],["Gold","#dfb545"]];
+// Bildadresse mit gefärbtem Segel für <image>. Ist das Bild noch nicht geladen, erst einmal das normale
+function sailHref(p,hex){const c=hex&&sailPic(p,hex);if(!c)return`img/${p}.webp`;if(!c.url)try{c.url=c.toDataURL("image/webp")}catch{return`img/${p}.webp`}return c.url}
 const sailPal=h=>[blend(h,"#2a2018",.4),h,blend(h,"#ffffff",.5)];
 function projectHull(c,name,angle,tier=0,sail=null){
  if(RARE_MODELS[name])return projectRareHull(c,name,angle,tier);

@@ -1,6 +1,6 @@
 # Kenilzia
 
-Endloses Handelsspiel im Browser, zuerst für Handys gebaut. Nord- und Ostsee mit Flüssen, Lübeck als Karrierestadt und weiteren Häfen mit verdrehten Namen (Holmstock, Kobenhavn, Donlon, Kölle …), 24 Häfen und 37 Waren mit Warenketten.
+Endloses Handelsspiel im Browser, zuerst für Handys gebaut. Nord- und Ostsee mit Flüssen, Lübeck als Karrierestadt und weiteren echten Hafenstädten (Stockholm, Kopenhagen, London, Köln …), 24 Häfen und 37 Waren mit Warenketten.
 
 Vom Hausierer zum Bundesvogt: Handle zwischen den Häfen, eröffne Kontore, baue Betriebe, stelle einen Verwalter ein,
 erfülle Aufträge der Stadträte, rüste Schiffe mit Kanonen und Mannschaft aus und stell dich den Piraten.

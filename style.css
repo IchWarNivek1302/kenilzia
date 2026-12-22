@@ -1032,3 +1032,7 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 .spl{color:light-dark(#2c6b36,#a9dfb0)}.smi{color:light-dark(#8a2a1a,#e8a08a)}#ask #siten{width:100%;min-height:40px;margin:4px 0 8px}#ask .need{margin:6px 0;padding-left:0;list-style:none}#ask:has(#siteno){max-height:88dvh;overflow:auto}
 .xmap .xn circle.xgo{fill:none;stroke:#f0b429}
 details[data-dt^="site"]>summary small{margin-left:8px}
+/* Frage einer Expedition */
+.xqh{display:flex;gap:10px;align-items:center}.xqh p{margin:0}.xqh b{display:block;font-size:1.25em}.xqs{font-size:.88em;opacity:.85}#ask .lpb button small{display:block;font-weight:400;opacity:.85}
+#warpad .fire.trifft{border-color:#55ff93!important;box-shadow:0 0 0 2px #55ff93,0 0 14px #55ff9388}
+.colpick button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;min-height:58px;padding:4px}.colpick button[aria-pressed=true]{outline:3px solid #f0b429}

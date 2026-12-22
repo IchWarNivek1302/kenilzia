@@ -130,7 +130,7 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  // Schiffe am Kai: deine zum Antippen, fremde nur zum Ansehen
  const mine=docked(t),theirs=S.riv.filter(v=>v.at===t),fleet=[...mine.map(v=>[v,1]),...theirs.map(v=>[v,0])].slice(0,P.h+1);
  fleet.forEach(([v,own],k)=>{const i=P.mi-P.h+k*2,j=P.WT,x=X(i,j),y=Y(i,j)+TH*.7,gd=grade(v),w=TW*(.95+KINDS[v.k][1]/700);
-  const art=`<g class="${gd>100?"glow":gd<100?"shabby":""}" style="--g:${Math.abs(gd-100)/100}"><g class="bob"><image href="${foreign(v.k)?rarePortrait(v.k):"img/karte/schiffe/"+(v.jolly?"pirat":MAPSHIP[v.k])+".webp"}" x="${x-w/2}" y="${y-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"/>${own?shipBanner(gd,x+w*.24,y-w*.9,w*.22):""}</g></g>`;
+  const art=`<g class="${gd>100?"glow":gd<100?"shabby":""}" style="--g:${Math.abs(gd-100)/100}"><g class="bob"><image href="${foreign(v.k)?rarePortrait(v.k):v.jolly?"img/karte/schiffe/pirat.webp":sailHref("karte/schiffe/"+MAPSHIP[v.k],own?shipCol(v):null)}" x="${x-w/2}" y="${y-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"/>${own?shipBanner(gd,x+w*.24,y-w*.9,w*.22):""}</g></g>`;
   KZTIERE.mark(x-w/2,y-w*1.15,x+w/2,y);const cs=CSHIP[v.id];add(i,j,own?`<g class="cship" data-cs="${v.id}" style="transform:translate(${cs?.dx||0}px,${cs?.dy||0}px)">`+hitBox("ship",v.name,x-w/2,y-w,w,w,art,`data-id="${v.id}" data-fx="${x}" data-fy="${y}"`)+pin(x,y-w*1.15,(capOf(v)?"🎖 ":"")+v.name+" "+gd+(capOf(v)?" · Kapitän "+capOf(v).name:""),"own")+`</g>`:art)});
  // Leute laufen hin und her, mit Bild je Richtung (0 rechts unten, 1 links unten, 2 rechts oben, 3 links oben)
  const idle=h=>`<g class="idle" style="animation-delay:-${(r()*3).toFixed(1)}s">${h}</g>`;

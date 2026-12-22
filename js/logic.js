@@ -977,8 +977,8 @@ function houseDay(){(S.houses||[]).forEach((h,i)=>{h.mood*=.997;const[t,fav]=HOU
   const ks=kontors();if(ks.length&&R()<.02){const k=pick(ks),g=k.hold.findIndex(x=>x>5);if(g>=0){const n=Math.ceil(k.hold[g]*.1);k.hold[g]-=n;k.paid[g]=Math.round(k.paid[g]*(k.hold[g]/(k.hold[g]+n)));say(`Sabotage! Leute von ${h.n} haben im Kontor ${n} ${G[g][0]} verdorben.`)}}}})}
 
 /* Hansetag: alle zwei Jahre in der Hauptstadt. Drei Gesetze stehen zur Wahl, gültig bis zum nächsten Hansetag. */
-const HTAGT=720,HTAGSOON=30,FLOTTEPAY=15,KORNMAX=1.3;
-const LAWS={zoll:["Sundzoll halbieren","Am Sund zahlt jeder nur die Hälfte."],flotte:["Gemeinsame Flotte","Halb so viele Piraten, dafür zahlt jeder Reeder 15 Taler je Schiff in der Woche."],embargo:["Embargo","Gegen eine Stadt: dort zahlt man ein Viertel mehr und bekommt ein Viertel weniger."],korn:["Höchstpreis für Getreide","Getreide kostet nirgends mehr als das 1,3-Fache seines Werts."]};
+const HTAGT=720,HTAGSOON=30,FLOTTEPAY=8,KORNMAX=1.3;
+const LAWS={zoll:["Sundzoll halbieren","Am Sund zahlt jeder nur die Hälfte."],flotte:["Gemeinsame Flotte",`Halb so viele Piraten, dafür zahlt jeder Reeder ${FLOTTEPAY} Taler je Schiff in der Woche.`],embargo:["Embargo","Gegen eine Stadt: dort zahlt man ein Viertel mehr und bekommt ein Viertel weniger."],korn:["Höchstpreis für Getreide","Getreide kostet nirgends mehr als das 1,3-Fache seines Werts."]};
 const lawOn=k=>!!S.laws?.[k]&&S.laws[k].until>S.t;
 function lawP(t,sell){return lawOn("embargo")&&S.laws.embargo.t===t?sell?.75:1.25:1}
 // Wie eine Stadt von sich aus abstimmt: fester Zufall je Stadt und Hansetag
@@ -999,7 +999,7 @@ function htagDay(){if(!S.htag||S.htag.done&&S.t>S.htag.d+1)S.htag=htagNew();cons
  if(!h.done&&S.t>=h.d){h.done=true;const out=[],fv=famVotes();for(const k of h.ag){const[y,n]=tally(k,fv),pass=y>n;if(pass){S.laws[k]={until:h.d+HTAGT,t:k==="embargo"?h.emb:undefined};}else if(S.laws[k])delete S.laws[k];out.push(`${LAWS[k][0]}${k==="embargo"?` gegen ${T[h.emb][0]}`:""}: ${pass?"angenommen":"abgelehnt"} (${y} zu ${n})`);
   const my=h.vote[k];if(my&&(my>0)===pass){ev("gesetz");maLaw(k,my)}}
   ev("hansetag");const msg=`Hansetag in ${T[S.hanse??10][0]}: ${out.join("; ")}.`;say(msg);famEach(()=>say(msg))}}
-// Der Vorstoß: ein Geleitzug der Hanse wartet in Kobenhavn, drei Piraten jagen ihn. Nur selbst gesteuert, mindestens zwei eigene Schiffe.
+// Der Vorstoß: ein Geleitzug der Hanse wartet in Kopenhagen, drei Piraten jagen ihn. Nur selbst gesteuert, mindestens zwei eigene Schiffe.
 const VORT=14,VORBONUS=2000;
 function vorWhy(s){if(!S.vor)return"Kein Auftrag";if(s.at!==S.vor.t)return`Der Geleitzug wartet in ${T[S.vor.t][0]}.`;if((S.vor.cool||0)>S.t)return"Die Händler warten noch auf frische Mannschaft.";if(flock(s).length<1)return"Du brauchst mindestens zwei Schiffe im Verband.";return convWhy(s)}
 function vorFoe(s){const top=sum(members(s).map(m=>armPow(m)+m.crew)),aim=Math.max(30,top*1.05*dif("kampf")),arms=kit(aim*.5,30),crew=Math.round(aim*.5);return{name:"Die Seewölfe",k:6,n:3,arms,guns:sum(arms),crew,hp:100,q:0,tr:"cap",bounty:Math.round(600+aim*12),vor:true}}
@@ -1082,7 +1082,11 @@ function fresh(home){T.length=PORT.length=T0;ICY.length=ICY0;ownSig="";HOME=home
  say(`Dein Vater hinterlässt dir ein Kontor in ${T[HOME][0]} und die Schnigge ${S.ships[0].name}. Mach etwas daraus!`);
  defaults()}
 // Ältere Spielstände auf Version 3 bringen
-function upgrade(o){S=o;const pad=a=>{while(a.length<NG)a.push(0);return a};
+// Bis kz-41 hatten Städte verdrehte Namen. In alten Ständen stehen sie noch in Meldungen und Tagebüchern: einmal ersetzen (S.nm). Schiffsnamen (name) bleiben
+const OLDNAMES={"Talen":"Bergen","Vallsund":"Sundsvall","Holmstock":"Stockholm","Kihelsin":"Helsinki","Nishni":"Nowgorod","Linntal":"Tallinn","Ragi":"Riga","Melem":"Memel","Linigarad":"Königsberg","Dansk":"Danzig","Tinstett":"Stettin","Stockrost":"Rostock","Kobenhavn":"Kopenhagen","Bire":"Ribe","Borgaal":"Aalborg","Oslouw":"Oslo","Whiskey":"Visby","St. Pauli":"Hamburg","Remen":"Bremen","Kölle":"Köln","Donlon":"London","Edins' Burg":"Edinburgh","Luhl":"Hull","Jahrmund":"Yarmouth","Neukassel":"Newcastle","Abendeen":"Aberdeen","Lerwitt":"Lerwick","Elasund":"Ålesund","Thronheim":"Trondheim","Vastanger":"Stavanger","Stiankrand":"Kristiansand","Götterburg":"Göteborg","Demen":"Emden","Gebrügg":"Brügge","Kamlar":"Kalmar","Kohlberg":"Kolberg","Dauwind":"Windau","Eselö":"Arensburg","Narwal":"Narwa","Kurtu":"Turku","Emau":"Umeå","Rauchbucht":"Reykjavík","Ostsiedel":"Nuuk","Weinland":"Neufundland","Kabeljaukap":"Cape Cod","Tabakbucht":"Jamestown","Guanahan":"San Salvador","Mayaküste":"Tulum","Rotholzküste":"Bahia","Ulisbo":"Lissabon","Kadis":"Cádiz","Tangar":"Tanger","Holzinsel":"Funchal","Hundsinseln":"Las Palmas","Habichtsinseln":"Ponta Delgada","Grünkap":"Praia","Bennin":"Lagos","Kongomund":"Soyo","Sturmkap":"Kapstadt","Sofal":"Sofala","Mombas":"Mombasa","Adan":"Aden","Hurmus":"Hormus","Gova":"Goa","Zeilan":"Colombo","Malak":"Malakka","Jenua":"Genua","Lagunenstadt":"Venedig","Tunes":"Tunis","Iskandar":"Alexandria","Pfefferküste":"Monrovia","Goldküste":"Elmina"};
+function renameOld(o){const rx=new RegExp("(?<![A-Za-zÄÖÜäöüß])("+Object.keys(OLDNAMES).sort((a,b)=>b.length-a.length).map(k=>k.replace(".","\\.")).join("|")+")(?=s?(?![A-Za-zÄÖÜäöüß]))","g"),fix=t=>t.replace(rx,m=>OLDNAMES[m]);
+ const walk=x=>{for(const k in x){const v=x[k];if(typeof v==="string"){if(k!=="name"&&k!=="famName"&&v.length>3)x[k]=fix(v)}else if(v&&typeof v==="object")walk(v)}};walk(o);o.nm=1}
+function upgrade(o){if(!o.nm)renameOld(o);S=o;const pad=a=>{while(a.length<NG)a.push(0);return a};
  if(o.v===1){const old=o;fresh();S.t=old.day||0;S.gold=old.gold;S.cash=[];S.ships[0].cap=[40,60,90,130][old.ship]||40;old.hold.forEach((n,g)=>{S.ships[0].hold[g]=n;S.ships[0].paid[g]=old.paid[g]});return}
  if(o.v===2){S.v=3;S.debt=0;S.rank=0;S.rankSince=0;S.turn=0;S.fights=S.wins=S.bounty=0;S.storms=[];S.pir=[];S.kon=T.map(()=>null);S.homes=T.map(()=>[0,0,0]);S.found=T.map(()=>[]);S.offers=[];S.jobs=[];S.hist=[];S.pop=T.map(t=>t[5]);S.rep=T.map((_,i)=>i===HOME?20:3);S.sail=T.map(t=>Math.round(6+t[5]/500));S.houses=HOUSES.map(n=>({n,w:Math.round(3000+R()*9000)}));
   S.stock.forEach((a,t)=>{for(let g=a.length;g<NG;g++)a.push(natural(t,g))});S.ships.forEach(s=>{pad(s.hold);pad(s.paid);s.hp=100;s.crew=KINDS[s.k][5];s.guns=0;s.arms=NOARMS();if(s.route)s.route.stops=s.route.stops.map(x=>({t:x.t,load:x.g>=0?[x.g]:[],mode:"sell"}))});
@@ -1123,7 +1127,7 @@ function expandGoods(){
   }
  })
 }
-function defaults(){ownInit();S.rankSince??=S.rank?Math.floor(S.t):0;expandGoods();cashBook(S);S.home??=CAREER_HOME;houseInit();S.laws??={};slotFix();S.inf??=[];S.been??=[...new Set([S.home,...S.ships.filter(s=>s.at>=0).map(s=>s.at),...S.kon.map((k,t)=>k?t:-1).filter(t=>t>=0)])];S.bit??=bitNew();HOME=S.home;S.tot??={};S.hon??={};S.chron??=[];S.yr??=yrNew();newMap();S.shady??={o:{},j:[],k:{}};S.car??=null;if(S.car)carFix();S.suits??=[];S.rentLv??=T.map(()=>2);S.orders??=[];if(S.tav&&!S.tav3){S.tav3=1;const n=S.tav.filter(c=>!c.pir).slice(0,3),p=S.tav.filter(c=>c.pir).slice(0,1);S.tav=[...n,...p]}S.drink??={};S.diff??={kampf:1,pir:1,kost:1};if(S.pop)S.hanse??=T.reduce((b,_,t)=>S.pop[t]>S.pop[b]?t:b,0);S.elder??={me:false,name:"Hinrik Westphal"};S.tipT??={};S.tipNest??=[];S.caps??=[];S.tav??=[];for(const c of[...S.caps,...S.tav])c.sk[5]??=capErk();if(!S.capInit){S.capInit=1;for(const v of S.ships){const c=newCap(v.at>=0?v.at:HOME);c.sk=c.sk.map(x=>Math.min(x,2.6));c.sk[3]=Math.max(c.sk[3],2.1);c.sk[4]=1.3;c.tr=0;delete c.until;c.ship=v.id;S.caps.push(c)}for(let k=0;k<10;k++)S.tav.push(newCap(Math.floor(R()*T.length)))}S.merit??=T.map(()=>0);S.mayor??=[];S.vote??={};S.jobsDone??=T.map(()=>0);linInit();S.skim??={};maInit();for(const a of S.yard||[])for(const o of a||[])o.q=Math.min(o.q,QMAX);for(const x of[...(S.riv||[]),...(S.pir||[])])if(x.q>QMAX)x.q=QMAX;for(const r of S.riv||[])r.spd=.9*npcSpdF(r);S.leg??={};S.fear??=0;S.mem??=[];S.fam??=null;S.war??=null;S.nests??=[];if(!S.gv){S.gv={act:[],done:{},fail:{},tip:{},off:{}};S.nests=S.nests.filter(n=>n.gv||n.name==="Nebelschlund"||nestWant());S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id))}for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}trafficInit();xinit();for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;delete S.ph;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));S.wide??=T.map(()=>0);S.cpos??={};S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);if(!S.pirNerf){S.pirNerf=1;for(const p of S.pir){p.hp=Math.round(55+R()*30);p.crew=Math.max(6,Math.round(p.crew*.6));p.arms=p.arms.map(n=>Math.floor(n*.6));p.guns=sum(p.arms)}}if(!S.wallInit){S.wallInit=1;T.forEach((x,t)=>{if(x[5]>=5500&&!S.found[t].includes(4))S.found[t].push(4)})}S.rigs??={};S.loot??=[];S.lootNext??=S.t+DRIFT_WAIT;
+function defaults(){S.nm=1;ownInit();S.rankSince??=S.rank?Math.floor(S.t):0;expandGoods();cashBook(S);S.home??=CAREER_HOME;houseInit();S.laws??={};slotFix();S.inf??=[];S.been??=[...new Set([S.home,...S.ships.filter(s=>s.at>=0).map(s=>s.at),...S.kon.map((k,t)=>k?t:-1).filter(t=>t>=0)])];S.bit??=bitNew();HOME=S.home;S.tot??={};S.hon??={};S.chron??=[];S.yr??=yrNew();newMap();S.shady??={o:{},j:[],k:{}};S.car??=null;if(S.car)carFix();S.suits??=[];S.rentLv??=T.map(()=>2);S.orders??=[];if(S.tav&&!S.tav3){S.tav3=1;const n=S.tav.filter(c=>!c.pir).slice(0,3),p=S.tav.filter(c=>c.pir).slice(0,1);S.tav=[...n,...p]}S.drink??={};S.diff??={kampf:1,pir:1,kost:1};if(S.pop)S.hanse??=T.reduce((b,_,t)=>S.pop[t]>S.pop[b]?t:b,0);S.elder??={me:false,name:"Hinrik Westphal"};S.tipT??={};S.tipNest??=[];S.caps??=[];S.tav??=[];for(const c of[...S.caps,...S.tav])c.sk[5]??=capErk();if(!S.capInit){S.capInit=1;for(const v of S.ships){const c=newCap(v.at>=0?v.at:HOME);c.sk=c.sk.map(x=>Math.min(x,2.6));c.sk[3]=Math.max(c.sk[3],2.1);c.sk[4]=1.3;c.tr=0;delete c.until;c.ship=v.id;S.caps.push(c)}for(let k=0;k<10;k++)S.tav.push(newCap(Math.floor(R()*T.length)))}S.merit??=T.map(()=>0);S.mayor??=[];S.vote??={};S.jobsDone??=T.map(()=>0);linInit();S.skim??={};maInit();for(const a of S.yard||[])for(const o of a||[])o.q=Math.min(o.q,QMAX);for(const x of[...(S.riv||[]),...(S.pir||[])])if(x.q>QMAX)x.q=QMAX;for(const r of S.riv||[])r.spd=.9*npcSpdF(r);S.leg??={};S.fear??=0;S.mem??=[];S.fam??=null;S.war??=null;S.nests??=[];if(!S.gv){S.gv={act:[],done:{},fail:{},tip:{},off:{}};S.nests=S.nests.filter(n=>n.gv||n.name==="Nebelschlund"||nestWant());S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id))}for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}trafficInit();xinit();for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;delete S.ph;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));S.wide??=T.map(()=>0);S.cpos??={};S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);if(!S.pirNerf){S.pirNerf=1;for(const p of S.pir){p.hp=Math.round(55+R()*30);p.crew=Math.max(6,Math.round(p.crew*.6));p.arms=p.arms.map(n=>Math.floor(n*.6));p.guns=sum(p.arms)}}if(!S.wallInit){S.wallInit=1;T.forEach((x,t)=>{if(x[5]>=5500&&!S.found[t].includes(4))S.found[t].push(4)})}S.rigs??={};S.loot??=[];S.lootNext??=S.t+DRIFT_WAIT;
  // Alte Suchgebiete können Questfunde sein. Im Zweifel erhalten.
  for(const l of S.loot)if(!l.quest&&!l.annual){if(l.tip||l.cast||l.reimar)l.quest=true;else{l.end=S.t+360;l.annual=true}}
  S.storms??=[];S.pir??=[];S.offers??=[];S.jobs??=[];S.hist??=[];S.pawn??=T.map(()=>null);S.loans??=[];S.fwork??=T.map(()=>[]);S.lots??=T.map((_,t)=>{const a=[];HOUSE.forEach((_,i)=>{for(let k=0;k<S.homes[t][i];k++)a.push({w:"h",i})});S.kon[t]?.biz.forEach((n,g)=>{for(let k=0;k<n;k++)a.push({w:"b",i:g})});if(S.found[t].includes(3))a.push({w:"f",i:3});return a})}
@@ -1494,7 +1498,7 @@ const HON=[
  ["h55","Das Haus besteht","das Handelshaus an ein Kind übergeben",()=>(S.fam?.gen||1)>1],
  ["h56","Über den Rand der Karte","einen Ort in Übersee betreten",()=>(S.exp?.visited?.length||0)>0],
  ["h57","Kartenzeichner","10 Orte in Übersee betreten",()=>(S.exp?.visited?.length||0)>=10],
- ["h58","Der Seeweg nach Indien","Gova, Kalikut oder Zeilan betreten",()=>[25,26,27].some(p=>S.exp?.visited?.includes(p))],
+ ["h58","Der Seeweg nach Indien","Goa, Kalikut oder Colombo betreten",()=>[25,26,27].some(p=>S.exp?.visited?.includes(p))],
  ["h59","Herr der Niederlassungen","5 Niederlassungen gleichzeitig",()=>Object.keys(S.exp?.posts||{}).length>=5],
  ["h60","Die ganze Welt gesehen","jeden Ort in Übersee betreten",()=>(S.exp?.visited?.length||0)>=XPL.length],
  ["h61","Stadtgründer","eine eigene Stadt gegründet",()=>ownMine().length>0],
@@ -1574,13 +1578,13 @@ const bitRoute=()=>S.ships.some(s=>{const c=capOf(s);return c&&stars(c,3)>=ROUTE
 // Jahreszeit-Aufgaben (jedes Jahr wieder, laufen von selbst): Jahreszeit, Name, Text, Ziele, Grundlohn
 const JZ=[
  [0,"Saatgetreide","Wer jetzt Korn bringt, sät für den Herbst.",()=>[bitG("verkauf",null,0,80,"Getreide verkaufen")],600],
- [0,"Fastenzeit","Vierzig Tage ohne Fleisch. Fisch ist jetzt Gold.",()=>[bitG("verkauf",[20,21,22],[2,23],80,"Fisch oder Salzhering in Remen, Kölle oder Donlon")],700],
+ [0,"Fastenzeit","Vierzig Tage ohne Fleisch. Fisch ist jetzt Gold.",()=>[bitG("verkauf",[20,21,22],[2,23],80,"Fisch oder Salzhering in Bremen, Köln oder London")],700],
  [0,"Eisaufbruch","Das Eis bricht! Wer ist zuerst in Oulu?",()=>[bitG("ankunft",3,null,1,"In Oulu anlegen")],900,20],
  [1,"Durst","Die Sonne brennt, die Kehlen sind trocken.",()=>[bitG("verkauf",null,4,90,"Bier verkaufen")],600],
  [1,"Segelwetter","Der Wind ist dein Freund. Nutz ihn.",()=>[bitG("rueckenwind",null,null,8,"Fahrten mit Rückenwind")],500],
  [1,"Bauzeit","Im Sommer trocknet der Mörtel schnell.",()=>[bitG(["haus","betrieb","stiftung"],null,null,1,"Einen Bau fertigstellen")],800],
  [2,"Volle Speicher","Der Winter kommt. Wer jetzt einlagert, verdient im Frost.",()=>[bitG("holdall",null,0,150,"Getreide in eigenen Kontoren")],800],
- [2,"Weinlese","Der neue Wein will nach Norden.",()=>[bitG("verkauf",[0,3,4,5],13,40,"Wein in Talen, Oulu, Kihelsin oder Nishni verkaufen")],1000],
+ [2,"Weinlese","Der neue Wein will nach Norden.",()=>[bitG("verkauf",[0,3,4,5],13,40,"Wein in Bergen, Oulu, Helsinki oder Nowgorod verkaufen")],1000],
  [2,"Heringszeit","Die Schwärme sind da, die Packereien laufen.",()=>[bitG("verkauf",null,23,120,"Salzhering verkaufen")],700],
  [3,"Pelze für die Kälte","Wer jetzt Pelze bringt, wird umarmt.",()=>[bitG("verkauf",null,[14,26],40,"Pelze oder Pelzmäntel verkaufen")],900],
  [3,"Eisfahrt","Nur die Mutigen fahren jetzt nach Norden.",()=>[bitG("ankunft",ICY,null,1,"In einer eisigen Stadt anlegen")],1200],
@@ -1806,18 +1810,19 @@ function fairDay(){const d=Math.floor(S.t);FAIRS.forEach((f,i)=>{const a=fairSta
  if(Math.floor(a)===d)say(`Die ${f[3]} in ${T[f[0]][0]} hat begonnen! ${FAIRDAYS} Tage lang zahlen Händler für ${gs} ein Drittel mehr.`);
  // Käufer von weit her nehmen täglich Ware mit
  if(fairLive(i))for(const g of f[2])S.stock[f[0]][g]*=.9})}
-// ---------- Sundzoll: wer den Sund bei Kobenhavn passiert, zahlt auf die Ladung ----------
-const SUND=[1190,1430,46],SUNDT=14,ZOLL=.04,SMUGP=.35;
+// ---------- Sundzoll: wer den Sund bei Kopenhagen passiert, zahlt auf die Ladung ----------
+const SUND=[1190,1430,46],SUNDT=14,ZOLL=.025,SMUGP=.35;
 const cargoV=s=>sum(members(s).map(m=>sum(m.hold.map((n,g)=>n*G[g][1]))));
 const zollF=()=>(S.gv?.crown?0:1)*(1-.1*Math.max(0,S.rank-7))*(S.mayor.includes(SUNDT)||S.elder?.me?.5:1)*(S.zoll??1)*(lawOn("zoll")?.5:1);
+const zollTxt=()=>String(Math.round(ZOLL*zollF()*1000)/10).replace(".",",");
 function sund(s){if(taleDone("S10"))return;if(S.car&&!S.car.sund&&!S.car.pir)return;const v=cargoV(s),fee=Math.round(v*ZOLL*zollF());if(fee<5)return;
  if(s.smug){const risk=Math.max(.08,SMUGP-.06*(sk(s,4)-1)-.03*(sk(s,0)-1));
   if(R()<risk){let n=0;for(const m of members(s))m.hold.forEach((h,g)=>{const k=Math.floor(h/2);if(k){m.paid[g]-=m.paid[g]/h*k;m.hold[g]-=k;n+=k}});
    const fine=Math.min(S.gold,fee*3);postGold("Schmuggelstrafe",-fine);flow(s,-fine);routeEntry(s,-fine,1);fame(SUNDT,-5);ev("erwischt",SUNDT,null,1);
-   say(`Die Zöllner am Sund erwischen die ${s.name} beim Schmuggeln! ${n} Fass beschlagnahmt, ${fine} Taler Strafe. Kobenhavn ist verärgert.`);return}
+   say(`Die Zöllner am Sund erwischen die ${s.name} beim Schmuggeln! ${n} Fass beschlagnahmt, ${fine} Taler Strafe. Kopenhagen ist verärgert.`);return}
   ev("schmuggel",SUNDT,null,1);ev("sundzoll",SUNDT,null,1);ev("zollgespart",SUNDT,null,fee);say(`Die ${s.name} schlüpft im Dunkeln am Sund vorbei. Gespart: ${fee} Taler Zoll.`);return}
  const pay=Math.min(S.gold,fee);postGold("Sundzoll",-pay);flow(s,-pay);routeEntry(s,-pay,1);S.zollSum=(S.zollSum||0)+pay;ev("sundzoll",SUNDT,null,1);ev("zoll",SUNDT,null,pay);
- say(`Die ${s.name} zahlt am Sund ${pay} Taler Zoll (${Math.round(ZOLL*zollF()*100)} % der Ladung).`)}
+ say(`Die ${s.name} zahlt am Sund ${pay} Taler Zoll (${zollTxt()} % der Ladung).`)}
 
 // ---------- Monopol: eine Ware in einer Stadt beherrschen (S.mono={t,g,n,d,best}) ----------
 // Ein Tag zählt, wenn das Lager der Stadt unter 20 % des Normalen liegt und du mindestens n Fass der Ware hast (Schiffe und Kontore).
@@ -1995,7 +2000,7 @@ function settleHomes(t){if(isOwn(t))return;
 // Der erste Teil versorgt die Stadt, der zweite schafft Wohnraum,
 // der dritte braucht tatsächlich erzeugte Ware aus dem lokalen Kontor.
 const CITY_ARCS=[
- ["Die Netze von Talen","Liva","Die Wintervorräte der Fischer sind verdorben.","Die Netzflicker schlafen noch im Bootshaus.","Die erste Ausfahrt soll den neuen Fischmarkt füllen.",0,2],
+ ["Die Netze von Bergen","Liva","Die Wintervorräte der Fischer sind verdorben.","Die Netzflicker schlafen noch im Bootshaus.","Die erste Ausfahrt soll den neuen Fischmarkt füllen.",0,2],
  ["Harz an den Händen","Arne","Die Pechsieder teilen ihren letzten Laib.","Die Waldarbeiter brauchen ein Dach am Fluss.","Wir wollen die Planken für den ersten eigenen Lastkahn sägen.",0,1],
  ["Der Klang des Erzes","Jorunn","Den Knappen fehlt Holz zum Abstützen der Stollen.","Die Schmelzer wollen ihre Familien nachholen.","Für den Rat gießen wir eine Glocke aus heimischem Eisen.",1,5],
  ["Licht im Eis","Aino","Das Mehl reicht nur noch bis zum ersten Frost.","Die Fallensteller suchen warme Stuben.","Die erste Pelzauktion soll den Winter überbrücken.",0,14],
@@ -2064,13 +2069,13 @@ function guildDay(t){
 // Versiegelte Briefe. Eigene Fortschritte belegen keinen Rathausplatz.
 const SEA_LETTERS=[
  {at:200000,title:"Der Leuchtturm ohne Feuer",pay:50000,legs:[
-  [23,15,45,"Vor Edins' Burg sind drei Schiffe auf die Klippen gelaufen. Jemand hat die Drehmechanik des Leuchtfeuers zerstört."],
-  [17,36,60,"Im Getriebe steckt ein Stück schwarzes Glas. Die Glasmacher in Oslouw können eine neue Linse schleifen."],
+  [23,15,45,"Vor Edinburgh sind drei Schiffe auf die Klippen gelaufen. Jemand hat die Drehmechanik des Leuchtfeuers zerstört."],
+  [17,36,60,"Im Getriebe steckt ein Stück schwarzes Glas. Die Glasmacher in Oslo können eine neue Linse schleifen."],
   [23,34,120,"Die Linse sitzt. Jetzt fehlen die Kerzen, um die verschollene Flotte durch den Nebel zu lotsen."]]},
  {at:400000,title:"Die Karte im falschen Boden",pay:200000,legs:[
-  [20,27,90,"Ein Böttcher in Remen hat im Doppelboden eines Fasses eine Seekarte gefunden. Hilf ihm, die restliche Lieferung zu ersetzen."],
-  [14,32,140,"Die Karte ist auf Segeltuch gezeichnet. Die Segelmacher in Kobenhavn brauchen Ersatz für die Bahnen, die sie auftrennen müssen."],
-  [22,23,240,"Im Saum steckt die letzte Küstenlinie. Bring Proviant nach Donlon und versammle dort drei Schiffe mit jeweils mindestens 80 % Zustand.",3]]}
+  [20,27,90,"Ein Böttcher in Bremen hat im Doppelboden eines Fasses eine Seekarte gefunden. Hilf ihm, die restliche Lieferung zu ersetzen."],
+  [14,32,140,"Die Karte ist auf Segeltuch gezeichnet. Die Segelmacher in Kopenhagen brauchen Ersatz für die Bahnen, die sie auftrennen müssen."],
+  [22,23,240,"Im Saum steckt die letzte Küstenlinie. Bring Proviant nach London und versammle dort drei Schiffe mit jeweils mindestens 80 % Zustand.",3]]}
 ];
 // Briefe kommen nach Vermögen, nicht nach Bargeld (täglich geprüft)
 function unsealLetters(o){
@@ -2108,14 +2113,14 @@ function letterAction(i,leg,t){
  return true
 }
 function chartNote(){
- return "„Segle von Donlon ostwärts und folge der Küste in die kleine Bucht im Südosten. Geh an ihrer engsten Stelle vor Anker. Nur einem Bürgermeister vertraue ich das Logbuch an.“"
+ return "„Segle von London ostwärts und folge der Küste in die kleine Bucht im Südosten. Geh an ihrer engsten Stelle vor Anker. Nur einem Bürgermeister vertraue ich das Logbuch an.“"
 }
 function findLogbook(s){
  if(s.at>=0||!s.anchor||moving(s))return;
  const [x,y]=s.anchor;if(Math.abs(x-425)>47||y<1900||y>1950)return;
  if(!S.mayor?.length){finMsg("Durchfahrt erst möglich, sobald du mindestens Bürgermeister bist.");return}
  if(S.logbook||!S.letters?.[1]?.done)return;
- S.logbook=true;finMsg("Eine geteerte Kiste treibt längsseits. In ihr liegt ein Logbuch mit fremden Sternbildern. Im Rathaus von Donlon kannst du jetzt Fernreisen kalkulieren.")
+ S.logbook=true;finMsg("Eine geteerte Kiste treibt längsseits. In ihr liegt ein Logbuch mit fremden Sternbildern. Im Rathaus von London kannst du jetzt Fernreisen kalkulieren.")
 }
 function blueWaterEstimate(s,days){
  const k=KINDS[s.k],crew=s.crew||0,rations=Math.ceil(crew*days/60),sails=sk(s,1);
@@ -2124,11 +2129,11 @@ function blueWaterEstimate(s,days){
  const loss=clamp(Math.round((100-chance)*(s.hp<50?.65:k[9]<1?.35:.12)),1,100-chance);
  return {rations,chance,loss,damage:100-chance-loss,ready:crew>=k[5]&&!s.work&&s.hold[23]>=rations}
 }
-/* Expeditionen nach Übersee. Voraussetzung: das fremde Logbuch und ein Bürgermeisteramt, Abfahrt in Donlon (XPORT).
+/* Expeditionen nach Übersee. Voraussetzung: das fremde Logbuch und ein Bürgermeisteramt, Abfahrt in London (XPORT).
    Echte Küsten aus welt.js (WELT): Wasserraster je 0,5 Grad. Gesehen ist, was im Umkreis der Flotte lag: S.exp.sight sind Fahrspuren mit Sichtweite
    [km, Länge, Breite, Länge, Breite …], dazu die Heimatgewässer XHOME0. Was einmal gesehen ist, bleibt aufgedeckt. Man steuert nicht selbst: Ziele sind Orte (XPL) oder Punkte auf dem Meer, der Kapitän sucht den Seeweg
    (A* über das Raster, xway) und kehrt um, wenn der Proviant nur noch für den Heimweg reicht (Entfernungsfeld XHOME).
-   Schiffe auf Reise: s.away und s.work w:"x", sie liegen offiziell in Donlon, werden dort aber nirgends gezählt. Täglich in xDay(). */
+   Schiffe auf Reise: s.away und s.work w:"x", sie liegen offiziell in London, werden dort aber nirgends gezählt. Täglich in xDay(). */
 // Tempo: auf der Hauptkarte sind etwa 1,2 Bildpunkte ein Kilometer, ein Schiff mit Tempo 1 schafft SPEED Bildpunkte am Tag (rund 90 km).
 // Expeditionen fahren XSLOW-mal langsamer, Ereignisse auf See dafür seltener je Tag (XEVT). Dazu Wind und Strömung je Zelle (xwf):
 // an der Küste vorsichtig und langsam, auf hoher See mit Passat und Monsun schneller, in den Kalmen vor Westafrika fast Stillstand.
@@ -2139,39 +2144,39 @@ const [XW0,XW1,XS0,XN0]=WELT.box,XC=WELT.cell,XNX=WELT.nx,XNY=WELT.ny;
 const XHOME0=[[-12,43,-1,66],[-1,47,31,66]],XSIGHT0=[[120,-9.5,43.5,-9.6,40,-9.3,38.5,-8.9,37],[150,-4,59,-10,62,-16,63.6,-22,64]];
 // Orte: Name, Länge, Breite, Waren zum Einkauf, Raritäten [Name, Wert], gefragte Waren, Beschreibung, frisches Wasser, fremde Bauweise (Index in foreignHulls, sonst -1), Niederlassung (0 = keine)
 const XPL=[
- ["Rauchbucht",-21.9,64.1,[2,23],[["Jagdfalke",1400],["Eiderdaunen",450]],[0,1,4,5,6],"Rauchende Berge, Schafe und Fischer. Man braucht Korn, Holz und Bier.",1,-1,60000],
- ["Ostsiedel",-51.5,64.2,[14],[["Walrosszahn",900],["Narwalhorn",3200]],[5,1,0,6],"Eis und Fjorde. Die letzten Siedler tauschen Zahn und Felle gegen Eisen.",1,-1,110000],
+ ["Reykjavík",-21.9,64.1,[2,23],[["Jagdfalke",1400],["Eiderdaunen",450]],[0,1,4,5,6],"Rauchende Berge, Schafe und Fischer. Man braucht Korn, Holz und Bier.",1,-1,60000],
+ ["Nuuk",-51.5,64.2,[14],[["Walrosszahn",900],["Narwalhorn",3200]],[5,1,0,6],"Eis und Fjorde. Die letzten Siedler tauschen Zahn und Felle gegen Eisen.",1,-1,110000],
  ["Bäreninsel",19,74.4,[2],[["Walrat",750],["Fischbein",320]],[4,0,24],"Nebel, Vögel und Wale. Wer hier jagt, kommt mit vollen Fässern heim.",0,3,45000],
- ["Weinland",-55.5,51.4,[14,1],[["Biberfelle",650],["Elchgeweih",380]],[15,6,25,5],"Wälder ohne Ende hinter dem Nebel. Kaum jemand ist zurückgekehrt.",1,5,140000],
- ["Kabeljaukap",-70.2,41.8,[2,1],[["Biberfelle",650],["Muschelperlen",520]],[5,15,6],"Flache Buchten voller Fisch. Die Leute hier handeln mit Muschelschnüren.",1,-1,90000],
- ["Tabakbucht",-76.3,37,[1,18],[["Tabak",420]],[15,5,6,25],"Eine riesige Bucht mit hundert Flüssen. Die Leute rauchen getrocknete Blätter.",1,-1,100000],
- ["Guanahan",-74.5,24.1,[2],[["Hängematten",260],["Papageien",800]],[6,15,5],"Weißer Sand und helles Wasser. Freundliche Leute, aber kaum Waren.",1,4,70000],
- ["Mayaküste",-87.3,20.6,[9,33],[["Kakao",900],["Jade",2600]],[5,15,6],"Steinerne Tempel am Rand des Urwalds. Man zahlt mit Bohnen.",1,-1,130000],
- ["Rotholzküste",-38.5,-13,[1],[["Rotholz",500],["Papageien",800]],[15,5,6],"Endlose Wälder mit rotem Holz, das Tuch prächtig färbt.",1,-1,120000],
- ["Ulisbo",-9.15,38.7,[13,3],[["Kork",120]],[0,23,1,14],"Eine große Stadt am Strom, voller Schiffe aus aller Welt.",1,-1,50000],
- ["Kadis",-6.3,36.5,[13,9],[["Safran",900]],[0,14,7,23],"Weiße Häuser, Salzgärten und Händler aus dem Süden.",1,-1,60000],
- ["Tangar",-5.8,35.8,[11,3],[["Saffian",380]],[7,14],"Hafen an der Enge zwischen zwei Erdteilen. Hier lauern Korsaren auf jedes Segel.",1,0,0],
- ["Holzinsel",-16.9,32.65,[13,9],[["Rohrzucker",320]],[1,15,0,25],"Grüne Steilhänge, Zuckerrohr und Wein. Frisches Wasser für die Weiterfahrt.",1,-1,60000],
- ["Hundsinseln",-15.4,28.1,[9,18],[["Drachenblut",520]],[6,15,5],"Vulkaninseln mit seltsamen Bäumen, deren Harz rot wie Blut ist.",1,-1,55000],
- ["Habichtsinseln",-25.7,37.75,[9],[["Färberflechte",420]],[1,4],"Einsame Inseln mitten im Meer. Wasser, Vögel und Ruhe.",1,-1,40000],
- ["Grünkap",-23.5,14.9,[18,11],[["Graue Ambra",1100]],[13,6,0],"Trockene Inseln vor einem grünen Kap. Letztes Wasser vor der langen Küste.",1,-1,60000],
- ["Pfefferküste",-10.8,6.3,[19],[["Paradieskörner",600]],[6,5,15,36],"Fieberküste mit scharfen Körnern, die wie Pfeffer brennen.",0,-1,90000],
- ["Goldküste",-1.35,5.1,[19,28],[["Goldstaub",2600],["Elfenbein",1300]],[6,5,15,25,36],"Heiß, fiebrig und reich. Wer gesund zurückkommt, ist ein gemachter Mann.",0,2,130000],
- ["Bennin",3.4,6.4,[11,19],[["Bronzekopf",2200],["Elfenbein",1300]],[5,6,36,28],"Ein mächtiges Königreich hinter der Lagune. Seine Gießer sind berühmt.",0,-1,120000],
- ["Kongomund",12.3,-6,[11],[["Raphiatuch",350],["Elfenbein",1300]],[6,5,15,36],"Ein Strom so breit, dass das Meer weit draußen noch braun ist.",1,-1,110000],
- ["Sturmkap",18.45,-34.2,[18],[],[6,5],"Das Ende der Welt im Süden. Stürme, Strömung und ein guter Wasserplatz.",1,-1,80000],
- ["Sofal",34.8,-20.2,[28],[["Rohgold",3200]],[6,36,5],"Händler bringen Gold aus dem Landesinneren an die Küste.",1,-1,150000],
- ["Mombas",39.7,-4.05,[19,11],[["Elfenbein",1300],["Mangrovenholz",600]],[6,5,36,13],"Eine Inselstadt mit Korallenmauern und Schiffen aus fernen Häfen.",1,-1,140000],
- ["Adan",45,12.8,[19,28],[["Weihrauch",850],["Myrrhe",1300]],[6,5,14,7],"Ein Hafen im Krater eines alten Vulkans. Hier riecht alles nach Harz.",1,-1,150000],
- ["Hurmus",56.3,27.1,[28,19],[["Perlen",2600],["Seide",1600]],[5,6,7,14],"Eine salzige Insel, auf der der Reichtum zweier Meere umgeschlagen wird.",0,-1,170000],
- ["Gova",73.8,15.5,[19,6],[["Diamanten",5200]],[5,7,14,13],"Ein Fluss, Palmen und Händler mit Steinen, die wie Eis funkeln.",1,-1,180000],
+ ["Neufundland",-55.5,51.4,[14,1],[["Biberfelle",650],["Elchgeweih",380]],[15,6,25,5],"Wälder ohne Ende hinter dem Nebel. Kaum jemand ist zurückgekehrt.",1,5,140000],
+ ["Cape Cod",-70.2,41.8,[2,1],[["Biberfelle",650],["Muschelperlen",520]],[5,15,6],"Flache Buchten voller Fisch. Die Leute hier handeln mit Muschelschnüren.",1,-1,90000],
+ ["Jamestown",-76.3,37,[1,18],[["Tabak",420]],[15,5,6,25],"Eine riesige Bucht mit hundert Flüssen. Die Leute rauchen getrocknete Blätter.",1,-1,100000],
+ ["San Salvador",-74.5,24.1,[2],[["Hängematten",260],["Papageien",800]],[6,15,5],"Weißer Sand und helles Wasser. Freundliche Leute, aber kaum Waren.",1,4,70000],
+ ["Tulum",-87.3,20.6,[9,33],[["Kakao",900],["Jade",2600]],[5,15,6],"Steinerne Tempel am Rand des Urwalds. Man zahlt mit Bohnen.",1,-1,130000],
+ ["Bahia",-38.5,-13,[1],[["Rotholz",500],["Papageien",800]],[15,5,6],"Endlose Wälder mit rotem Holz, das Tuch prächtig färbt.",1,-1,120000],
+ ["Lissabon",-9.15,38.7,[13,3],[["Kork",120]],[0,23,1,14],"Eine große Stadt am Strom, voller Schiffe aus aller Welt.",1,-1,50000],
+ ["Cádiz",-6.3,36.5,[13,9],[["Safran",900]],[0,14,7,23],"Weiße Häuser, Salzgärten und Händler aus dem Süden.",1,-1,60000],
+ ["Tanger",-5.8,35.8,[11,3],[["Saffian",380]],[7,14],"Hafen an der Enge zwischen zwei Erdteilen. Hier lauern Korsaren auf jedes Segel.",1,0,0],
+ ["Funchal",-16.9,32.65,[13,9],[["Rohrzucker",320]],[1,15,0,25],"Grüne Steilhänge, Zuckerrohr und Wein. Frisches Wasser für die Weiterfahrt.",1,-1,60000],
+ ["Las Palmas",-15.4,28.1,[9,18],[["Drachenblut",520]],[6,15,5],"Vulkaninseln mit seltsamen Bäumen, deren Harz rot wie Blut ist.",1,-1,55000],
+ ["Ponta Delgada",-25.7,37.75,[9],[["Färberflechte",420]],[1,4],"Einsame Inseln mitten im Meer. Wasser, Vögel und Ruhe.",1,-1,40000],
+ ["Praia",-23.5,14.9,[18,11],[["Graue Ambra",1100]],[13,6,0],"Trockene Inseln vor einem grünen Kap. Letztes Wasser vor der langen Küste.",1,-1,60000],
+ ["Monrovia",-10.8,6.3,[19],[["Paradieskörner",600]],[6,5,15,36],"Fieberküste mit scharfen Körnern, die wie Pfeffer brennen.",0,-1,90000],
+ ["Elmina",-1.35,5.1,[19,28],[["Goldstaub",2600],["Elfenbein",1300]],[6,5,15,25,36],"Heiß, fiebrig und reich. Wer gesund zurückkommt, ist ein gemachter Mann.",0,2,130000],
+ ["Lagos",3.4,6.4,[11,19],[["Bronzekopf",2200],["Elfenbein",1300]],[5,6,36,28],"Ein mächtiges Königreich hinter der Lagune. Seine Gießer sind berühmt.",0,-1,120000],
+ ["Soyo",12.3,-6,[11],[["Raphiatuch",350],["Elfenbein",1300]],[6,5,15,36],"Ein Strom so breit, dass das Meer weit draußen noch braun ist.",1,-1,110000],
+ ["Kapstadt",18.45,-34.2,[18],[],[6,5],"Das Ende der Welt im Süden. Stürme, Strömung und ein guter Wasserplatz.",1,-1,80000],
+ ["Sofala",34.8,-20.2,[28],[["Rohgold",3200]],[6,36,5],"Händler bringen Gold aus dem Landesinneren an die Küste.",1,-1,150000],
+ ["Mombasa",39.7,-4.05,[19,11],[["Elfenbein",1300],["Mangrovenholz",600]],[6,5,36,13],"Eine Inselstadt mit Korallenmauern und Schiffen aus fernen Häfen.",1,-1,140000],
+ ["Aden",45,12.8,[19,28],[["Weihrauch",850],["Myrrhe",1300]],[6,5,14,7],"Ein Hafen im Krater eines alten Vulkans. Hier riecht alles nach Harz.",1,-1,150000],
+ ["Hormus",56.3,27.1,[28,19],[["Perlen",2600],["Seide",1600]],[5,6,7,14],"Eine salzige Insel, auf der der Reichtum zweier Meere umgeschlagen wird.",0,-1,170000],
+ ["Goa",73.8,15.5,[19,6],[["Diamanten",5200]],[5,7,14,13],"Ein Fluss, Palmen und Händler mit Steinen, die wie Eis funkeln.",1,-1,180000],
  ["Kalikut",75.8,11.25,[19,6],[["Ingwer",1300],["Indigo",1900]],[5,7,14,13,36],"Die Pfefferstadt. Für Gewürze kommen Schiffe aus der halben Welt.",1,-1,200000],
- ["Zeilan",79.85,6.9,[19,28],[["Zimt",1800],["Saphire",4600]],[5,6,13],"Eine Insel voller Zimtwälder und Edelsteinflüsse.",1,-1,190000],
- ["Malak",102.25,2.2,[19,6],[["Muskat",3200],["Nelken",2900],["Porzellan",3800]],[5,6,7,14],"Die Enge zum fernen Osten. Wer sie hält, hält den Gewürzhandel.",1,-1,220000],
- ["Jenua",8.9,44.4,[6,13,36],[["Korallen",700]],[14,7,23,26],"Steile Gassen, stolze Kaufleute und Banken.",1,-1,90000],
- ["Lagunenstadt",12.3,45.4,[19,36,6],[["Spiegelglas",900],["Seide",1600]],[14,7,5,26],"Eine Stadt auf Pfählen im Wasser, reicher als jeder Fürst.",1,-1,140000],
- ["Tunes",10.2,36.8,[3,11],[["Korallen",700]],[5,6,15],"Weiße Mauern und schnelle Galeeren. Korsaren nehmen hier jeden Fremden ins Visier.",1,-1,0],
- ["Iskandar",29.9,31.2,[19,36,28],[["Seide",1600],["Weihrauch",850]],[14,7,6,5,26],"Ein Hafen voller Sprachen. Pelze und Bernstein sind hier Gold wert.",1,1,120000]
+ ["Colombo",79.85,6.9,[19,28],[["Zimt",1800],["Saphire",4600]],[5,6,13],"Eine Insel voller Zimtwälder und Edelsteinflüsse.",1,-1,190000],
+ ["Malakka",102.25,2.2,[19,6],[["Muskat",3200],["Nelken",2900],["Porzellan",3800]],[5,6,7,14],"Die Enge zum fernen Osten. Wer sie hält, hält den Gewürzhandel.",1,-1,220000],
+ ["Genua",8.9,44.4,[6,13,36],[["Korallen",700]],[14,7,23,26],"Steile Gassen, stolze Kaufleute und Banken.",1,-1,90000],
+ ["Venedig",12.3,45.4,[19,36,6],[["Spiegelglas",900],["Seide",1600]],[14,7,5,26],"Eine Stadt auf Pfählen im Wasser, reicher als jeder Fürst.",1,-1,140000],
+ ["Tunis",10.2,36.8,[3,11],[["Korallen",700]],[5,6,15],"Weiße Mauern und schnelle Galeeren. Korsaren nehmen hier jeden Fremden ins Visier.",1,-1,0],
+ ["Alexandria",29.9,31.2,[19,36,28],[["Seide",1600],["Weihrauch",850]],[14,7,6,5,26],"Ein Hafen voller Sprachen. Pelze und Bernstein sind hier Gold wert.",1,1,120000]
 ];
 const XMODES=[["Mischreise","Handel, Erkundung und Kämpfe, wie es kommt"],["Erkundung","Schnell, wenig Rast, sieht weiter, weicht Korsaren aus, Prämie für neue Karten"],["Handel","Lange Rast in jedem Ort, bester Verkauf"],["Kapern","Sucht Korsaren und Prisen, gefährlich"]];
 const XEAT=150,XSIP=200,XSTAY=[20,10,30,14],XFOOD=[23,2,0,18,12],XDRINK=[4,13,29],XPURSE=[0,10000,25000,50000,100000,200000],XMAXSTOP=8;
@@ -2185,6 +2190,8 @@ function xdng([lon,lat]){const al=Math.abs(lat),inn=(a,b,c,d)=>lon>=a&&lon<=b&&l
 // Wasserraster und Wege
 let XWET=null,XHOME=null,XHC=-1,XWF=null;
 function xwetInit(){if(XWET)return;const s=atob(WELT.water);XWET=new Uint8Array(XNX*XNY);for(let n=0;n<XNX*XNY;n++)XWET[n]=s.charCodeAt(n>>3)>>(7-(n&7))&1}
+// Land im Umkreis von etwa 100 km
+const xcoast=p=>{const n=xcell(p);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(!xwet(n+i+j*XNX))return true;return false};
 const xwet=n=>{xwetInit();return n>=0&&XWET[n]===1};
 const xcell=([lon,lat])=>clamp(Math.floor((lat-XS0)/XC),0,XNY-1)*XNX+clamp(Math.floor((lon-XW0)/XC),0,XNX-1);
 const xll=n=>[XW0+(n%XNX+.5)*XC,XS0+(Math.floor(n/XNX)+.5)*XC];
@@ -2201,10 +2208,10 @@ const xwf=p=>{xwindInit();const n=xcell(p);return XWET[n]?XWF[n]:1};
 function xstep(n,f){xwindInit();xstepRaw(n,(m,c)=>f(m,c*2/(XWF[n]+XWF[m])))}
 function xstepRaw(n,f){const i=n%XNX,j=(n-i)/XNX,kx=XC*111.2*Math.cos((XS0+(j+.5)*XC)*Math.PI/180),ky=XC*111.2;
  for(const[di,dj]of XDIR){const a=i+di,b=j+dj;if(a<0||b<0||a>=XNX||b>=XNY)continue;const m=b*XNX+a;if(!xwet(m))continue;f(m,Math.hypot(di*kx,dj*ky))}}
-// Entfernung jeder Wasserzelle bis Donlon über das Meer
+// Entfernung jeder Wasserzelle bis London über das Meer
 function xhomeInit(){if(XHOME)return;XHC=xsnap(XSTART);XHOME=new Float64Array(XNX*XNY).fill(Infinity);const q=xheap();XHOME[XHC]=0;q.push(XHC,0);
  while(q.h.length){const[d,n]=q.pop();if(d>XHOME[n])continue;xstep(n,(m,c)=>{const e=d+c;if(e<XHOME[m]){XHOME[m]=e;q.push(m,e)}})}}
-// Fahrtkilometer bis Donlon
+// Fahrtkilometer bis London
 function xhomeKm(p){xhomeInit();const v=XHOME[xsnap(p)];return isFinite(v)?v:xdist(p,XSTART)*1.5}
 function xastar(a,b){if(a===b)return[a];const g=new Map([[a,0]]),prev=new Map(),q=xheap(),B=xll(b),H=2.4;q.push(a,xdist(xll(a),B)/H);let k=0;
  while(q.h.length&&k++<300000){const[,n]=q.pop();if(n===b)break;const d=g.get(n);xstep(n,(m,c)=>{const e=d+c;if(e<(g.get(m)??Infinity)){g.set(m,e);prev.set(m,n);q.push(m,e+xdist(xll(m),B)/H)}})}
@@ -2283,23 +2290,22 @@ function xnext(c){const ships=xships(c);while(c.si<c.stops.length){const st=c.st
 function xest(c,ships){const v=xkmday(ships);let km=xpathKm(c.pos,c.path,c.pi),at=c.path.at(-1)||c.pos,days=0;
  if(!c.home){for(let i=c.si+1;i<c.stops.length;i++){const b=xat(c.stops[i]);km+=xleg(c.stops[i-1],c.stops[i]).eff;at=b;if(c.stops[i].p!=null)days+=XSTAY[c.mode]}km+=xhomeKm(at);if(c.stops[c.si]?.p!=null)days+=XSTAY[c.mode]}
  c.est=Math.floor(S.t)+Math.max(c.stay-S.t,0)+Math.round(km/v+days);for(const s of ships)s.work.end=c.est}
-function xStart(ids,stops,mode=0,purse=0){const w=xWhy(ids,stops,mode,purse);if(w)return w;const ships=xfleet(ids);
+function xStart(ids,stops,mode=0,purse=0,auto=0){const w=xWhy(ids,stops,mode,purse);if(w)return w;const ships=xfleet(ids);
  for(const x of S.ships)if(x.lead&&(ids.includes(x.lead)||ids.includes(x.id)))x.lead=null;
  postGold("Expedition",-purse);const id=S.nid++,b=Math.floor(S.t),st=stops.map(s=>({p:s.p??null,at:s.at?s.at.slice():null,buy:(s.buy||[]).filter(x=>x[1]>0)}));
- const c={id,ships:ids.slice(),stops:st,mode,purse,cash:purse,si:0,pos:XSTART.slice(),path:[],pi:0,home:0,stay:0,calm:0,b,est:b+30,mor:80,eat:0,drink:0,water:0,land:b,sold:0,bought:0,rare:{},found:[],newkm:0,sc:-1,prizes:0,lost:[],journal:[],trail:[XSTART.slice()],km:0};S.exp.runs.push(c);S.exp.sel=c.id;
+ const c={id,ships:ids.slice(),stops:st,mode,purse,cash:purse,si:0,pos:XSTART.slice(),path:[],pi:0,home:0,stay:0,calm:0,b,est:b+30,mor:80,eat:0,drink:0,water:0,land:b,sold:0,bought:0,rare:{},found:[],newkm:0,sc:-1,prizes:0,lost:[],journal:[],trail:[XSTART.slice()],km:0,auto:auto?1:0,ask:null,askT:b+10};S.exp.runs.push(c);S.exp.sel=c.id;
  for(const s of ships){s.away=id;s.route=null;s.chase=null;s.work={w:"x",b,end:b+30}}
  xnext(c);
  xlog(c,`${ships.length>1?ships.slice(0,-1).map(s=>"die "+s.name).join(", ")+" und die "+ships.at(-1).name:"die "+ships[0].name} ${ships.length>1?"laufen":"läuft"} aus ${T[XPORT][0]} aus. Ziele: ${st.map(xname).join(", ")}. ${XMODES[mode][0]}, ${xcrew(ships)} Mann, Vorräte für etwa ${xsupDays(ships)} Tage.`);
  say(`Die Expedition läuft aus ${T[XPORT][0]} aus. Rückkehr etwa am ${dstr(c.est)}.`);ev("expedition",XPORT);return""}
 function xLose(c,s,why){c.lost.push(s.name);xlog(c,`Die ${s.name} ist verloren: ${why}.`);say(`Expedition: Die ${s.name} ist verloren (${why}).`);const cp=capOf(s);if(cp)fireCap(cp);lose(s)}
-function xStorm(c,ships){const L=ships[0],f=Math.max(.4,1.3-.1*sk(L,1)-.05*sk(L,0));let spare=0;
+function xStorm(c,ships,k=1){const L=ships[0],f=k*Math.max(.4,1.3-.1*sk(L,1)-.05*sk(L,0));let spare=0;
  for(const s of[...ships]){let d=(4+R()*10)*f;if(xhave(ships,[32])>=2&&xtake(ships,[32],2)===2){d*=.6;spare++}s.hp=Math.max(1,s.hp-d);if(s.hp<6&&R()<.5)xLose(c,s,"im Sturm gesunken")}
  xlog(c,`Schwerer Sturm.${spare?` Ersatzsegel halten die Schäden klein.`:" Ohne Ersatzsegel reißt viel Tuch."}`);c.mor=Math.max(0,c.mor-3)}
 function xIce(c,ships){const s=pick(ships),d=(10+R()*15)*Math.max(.5,1.2-.1*sk(ships[0],0));s.hp=Math.max(1,s.hp-d);xlog(c,`Treibeis rammt die ${s.name}.`);if(s.hp<5)xLose(c,s,"vom Eis zerdrückt")}
-function xSick(c,ships,hungry,why="Fieber an Bord"){const vary=XFOOD.filter(g=>xhave(ships,[g])>0).length>=2;let dead=0;for(const s of ships){const n=Math.min(s.crew-1,Math.round(s.crew*(.04+R()*.1)*(vary?.5:1)*(hungry?1.6:1)));s.crew-=n;dead+=n}
+function xSick(c,ships,hungry,why="Fieber an Bord",k=1){const vary=XFOOD.filter(g=>xhave(ships,[g])>0).length>=2;let dead=0;for(const s of ships){const n=Math.min(s.crew-1,Math.round(s.crew*(.04+R()*.1)*k*(vary?.5:1)*(hungry?1.6:1)));s.crew-=n;dead+=n}
  xlog(c,`${why}. ${dead} Mann sterben.${vary?" Abwechslungsreiches Essen hilft.":""}`);c.mor=Math.max(0,c.mor-5)}
-function xMutiny(c,ships){const L=ships[0];if(sk(L,2)>=3&&R()<.6){for(const s of ships)s.crew=Math.max(1,s.crew-Math.round(s.crew*.04));xlog(c,`Meuterei! Der Kapitän der ${L.name} schlägt sie nieder.`);c.mor=40;return}
- xlog(c,"Meuterei! Die Mannschaft zwingt die Flotte zur Heimkehr.");say("Expedition: Meuterei, die Flotte kehrt um.");xBack(c);c.mor=45;
+function xTakeover(c,ships){if(c.home)xlog(c,"Meuterei! Der Kapitän muss die Kajüte räumen, bis die Heimat in Sicht ist.");else{xlog(c,"Meuterei! Die Mannschaft zwingt die Flotte zur Heimkehr.");say("Expedition: Meuterei, die Flotte kehrt um.");xBack(c)}c.mor=45;
  if(ships.length>1&&R()<.15){const s=ships.reduce((a,b)=>a.crew<b.crew?a:b);xLose(c,s,"von Meuterern entführt")}}
 // Nächster Ort mit fremder Bauweise in der Nähe (bis 900 km)
 function xhullNear(p){let best=-1,bd=900;XPL.forEach((P,i)=>{if(P[8]<0)return;const d=xdist(p,xpl(i));if(d<bd){bd=d;best=P[8]}});return best}
@@ -2308,21 +2314,22 @@ function xPrize(c,p){if(fleetFull())return null;const rare=p?xhullNear(p):-1,k=r
  // Die Prise hat eigene Vorräte an Bord, sonst zwingt jeder Erfolg zur Umkehr
  {const left=Math.max(40,c.est-S.t)*1.2;xput([n],18,Math.ceil(n.crew*left/XEAT),0);xput([n],4,Math.ceil(n.crew*left/XSIP),0)}
  xlog(c,`Prise! Die ${n.name} (${KINDS[k][0]}) segelt jetzt mit.`);if(foreign(k))say(`Expedition: Eine fremde Bauweise ist erbeutet, die ${n.name}.`);return n}
-function xFight(c,ships,p){const L=ships[0];if(c.mode===1&&R()<.5){xlog(c,"Fremde Segel am Horizont. Die Flotte weicht aus.");return}
- const kor=p?xdng(p).kor:.2,foe=(50+R()*120)*(1+Math.min(2,S.t/1440))*(kor+.5),a=sum(ships.map(strength))*capFight(L),ch=winChance(a,foe);
- if(R()<ch){const g=Math.round((600+R()*3000)*(1+kor));c.cash+=g;c.mor=Math.min(100,c.mor+6);for(const s of ships)s.hp=Math.max(5,s.hp-(2+R()*8));xlog(c,`Korsaren angegriffen und geschlagen. Beute ${g} Taler.`);learn(L,2,.2);
+const xfoe=p=>(50+R()*120)*(1+Math.min(2,S.t/1440))*(xdng(p).kor+.5);
+function xFight(c,ships,p){const foe=xfoe(p);return xAsk(c,ships,"kor",{foe,pay:Math.round((800+foe*14)/100)*100})}
+function xBattle(c,ships,p,foe){const L=ships[0],kor=xdng(p).kor,ch=xwin(ships,foe);
+ if(R()<ch){const g=Math.round((600+R()*3000)*(1+kor));c.cash+=g;c.mor=Math.min(100,c.mor+6);for(const s of ships)s.hp=Math.max(5,s.hp-(2+R()*8));xlog(c,`Korsaren angegriffen und geschlagen. Beute ${f0(g)} Taler.`);learn(L,2,.2);
   if((c.mode===3||c.mode===0)&&R()<.45)xPrize(c,p);return}
  for(const s of ships){s.hp=Math.max(1,s.hp-(10+R()*15));s.crew=Math.max(1,s.crew-Math.round(s.crew*.1))}const lost=Math.round(c.cash*.3);c.cash-=lost;c.mor=Math.max(0,c.mor-8);
- xlog(c,`Korsaren überfallen die Flotte. ${lost?lost+" Taler aus der Reisekasse sind weg. ":""}Viele Verwundete.`);if(R()<.18){const s=ships.reduce((a,b)=>a.hp<b.hp?a:b);xLose(c,s,"von Korsaren versenkt")}}
+ xlog(c,`Korsaren überfallen die Flotte. ${lost?f0(lost)+" Taler aus der Reisekasse sind weg. ":""}Viele Verwundete.`);if(R()<.18){const s=ships.reduce((a,b)=>a.hp<b.hp?a:b);xLose(c,s,"von Korsaren versenkt")}}
 // Frisches Wasser und Essen an Land: 30 Tage Wasser, Fisch und Früchte für den Rest der Reise
-function xresupply(c,p,ships){const X=XPL[p],post=!!S.exp.posts[p];if(!X[7]&&!post)return;c.water=Math.floor(S.t)+30;c.land=Math.floor(S.t);
+function xresupply(c,p,ships){const X=XPL[p],post=!!S.exp.posts[p];if(!X[7]&&!post)return;c.rat=0;c.water=Math.floor(S.t)+30;c.land=Math.floor(S.t);
  const left=Math.max(30,c.est-S.t),need=Math.ceil(xcrew(ships)*left/XEAT)-xhave(ships,XFOOD);
  if(need>0){const unit=post?0:Math.round(G[2][1]*.6),n=Math.min(need,unit?Math.floor(c.cash/unit):need),got=xput(ships,2,n,unit);c.cash-=got*unit;if(got)xlog(c,`${got} Fass Fisch und Früchte als Proviant ${unit?"gekauft":"aus der Niederlassung"}.`)}}
 // Ankunft an einem Ort: entdecken, Schatz, verkaufen, Einkaufsliste, Raritäten, Vorräte, ausbessern
 function xArrive(c,p,ships){const sold0=c.sold;xArrive0(c,p,ships);maArrive(c,p,c.sold-sold0)}
 function xArrive0(c,p,ships){const X=XPL[p],L=ships[0],post=!!S.exp.posts[p],st=c.stops[c.si]||{};
  if(!xland(c,p))xlog(c,`Ankunft in ${X[0]}.`);
- const hf=(1+.04*(sk(L,3)-1))*(post?1.15:1)*(c.mode===2?1.1:1);
+ const hf=(1+.04*(sk(L,3)-1))*(post?1.15:1)*(c.mode===2?1.1:1)*(c.hf||1);
  if(c.mode!==1||st.buy?.length){let earn=0;for(const g of X[5]){const n=Math.min(xspare(c,ships,g),150+Math.round(xfar(p)/25));if(n<1)continue;const pr=G[g][1]*xsellF(p)*(.85+R()*.3)*hf;xtake(ships,[g],n);earn+=Math.round(n*pr);c.sold+=n}
   c.cash+=earn;if(earn)xlog(c,`Verkauft für ${earn} Taler.`)}
  // Einkaufsliste: genau das, was bestellt ist
@@ -2368,43 +2375,44 @@ function xEnd(c,home){const ships=xships(c);for(const s of ships){delete s.away;
  xlog(c,res);S.exp.log.unshift({b:c.b,e:Math.floor(S.t),stops:c.stops.map(xname),mode:c.mode,cash:home?c.cash:0,purse:c.purse,lost:c.lost,prizes:c.prizes,found:c.found.map(p=>XPL[p][0]),journal:c.journal.slice(-60),trail:c.trail,plan:c.stops});S.exp.log.length=Math.min(S.exp.log.length,8);
  if(home&&ships.length)fame(XPORT,3+c.found.length*2);finMsg(res);ev("expeditionende",XPORT)}
 function xDay(){for(const c of[...xruns()])xDay1(c)}
-function xDay1(c){let ships=xships(c);if(!ships.length)return xEnd(c,false);
- const crew=xcrew(ships),fresh=c.water>S.t;c.eat+=crew/XEAT;c.drink+=fresh?0:crew/XSIP;let hungry=0,thirsty=0;
+function xTurn(c,back){xlog(c,`Der Kapitän lässt wenden: Die Vorräte reichen nur noch für den Heimweg, etwa ${back} Tage.`);say("Expedition: Der Proviant wird knapp, die Flotte kehrt um.");c.turned=1;c.rat=0;c.si=c.stops.length;xnext(c)}
+function xDay1(c){let ships=xships(c);if(!ships.length)return xEnd(c,false);if(xWaits(c))return;
+ const crew=xcrew(ships),fresh=c.water>S.t;const kr=c.rat?.6:1;c.eat+=crew/XEAT*kr;c.drink+=fresh?0:crew/XSIP*kr;let hungry=0,thirsty=0;
  if(c.eat>=1){const n=Math.floor(c.eat);if(xtake(ships,XFOOD,n)<n)hungry=1;c.eat-=n}if(c.drink>=1){const n=Math.floor(c.drink);if(xtake(ships,XDRINK,n)<n)thirsty=1;c.drink-=n}
- c.mor=clamp(c.mor+(hungry?-2.5:0)+(thirsty?-3.5:0)+(!hungry&&!thirsty?.3:0),0,100);if(hungry||thirsty){if(!c.warned){c.warned=1;xlog(c,hungry?"Das Essen ist aus. Die Leute murren.":"Nichts mehr zu trinken. Die Leute murren.")}}else if(xhave(ships,XFOOD)&&(fresh||xhave(ships,XDRINK)))c.warned=0;
+ c.mor=clamp(c.mor+(hungry?-2.5:0)+(thirsty?-3.5:0)+(!hungry&&!thirsty?c.rat?-.45:.3:0),0,100);if(hungry||thirsty){if(!c.warned){c.warned=1;xlog(c,hungry?"Das Essen ist aus. Die Leute murren.":"Nichts mehr zu trinken. Die Leute murren.")}}else if(xhave(ships,XFOOD)&&(fresh||xhave(ships,XDRINK)))c.warned=0;
  for(const s of ships)s.hp=Math.max(1,s.hp-.04);
  if(Math.floor(S.t)%10===0){const w=ships.filter(s=>s.hp<45);if(w.length&&xmend(c,w,55))xlog(c,"Die Zimmerleute flicken auf See das Nötigste.")}
  const z=xdng(c.pos);
  if(c.stay){if(R()<.005*z.kr)xSick(c,ships,hungry);if(c.stay>S.t)return;c.stay=0;return xnext(c)}
  // Unterwegs: Gefahren nach Lage (XEVT: seltener je Tag, weil die Fahrt langsam ist)
- const E=XEVT;if(R()<.016*E*z.st)xStorm(c,ships);else if(R()<.03*E*z.eis)xIce(c,ships);else if(R()<.02*E*z.kor*(c.mode===3?2.5:1))xFight(c,ships,c.pos);
- else if(R()<.006*z.kr*(hungry?2:1))xSick(c,ships,hungry);else if(S.t-c.land>120&&R()<.01)xSick(c,ships,hungry,"Skorbut, seit Monaten kein frisches Essen");
+ const E=XEVT;if(R()<.016*E*z.st)xAsk(c,ships,"sturm");else if(R()<.03*E*z.eis)xAsk(c,ships,"eis");else if(R()<.02*E*z.kor*(c.mode===3?2.5:1))xFight(c,ships,c.pos);
+ else if(R()<.006*z.kr*(hungry?2:1))xAsk(c,ships,"fieber",{h:hungry});else if(S.t-c.land>120&&R()<.01)xSick(c,ships,hungry,"Skorbut, seit Monaten kein frisches Essen");
  else if(R()<.008){const n=3+Math.floor(R()*6);c.calm=Math.floor(S.t)+n;xlog(c,`Flaute, ${n} Tage kaum Wind.`)}
- else if(R()<.006*E){const g=Math.round(300+R()*3500);c.cash+=g;xlog(c,`Ein Wrack treibt vorbei. Die Leute bergen Ware für ${g} Taler.`)}
+ else if(R()<.006*E)xAsk(c,ships,"wrack");else if(R()<.005*E)xMeet(c,ships);else if(c.nu&&R()<.03*E&&xcoast(c.pos))xAsk(c,ships,"bucht");
  else if(R()<.003*E&&S.exp.treasure==null){S.exp.treasure=pick(XPL.map((_,i)=>i).filter(i=>i!==9));const nu=xchart(S.exp.treasure);xlog(c,`In einer Flasche steckt eine Schatzkarte. Das Kreuz liegt bei ${XPL[S.exp.treasure][0]}${nu?", einem Ort, den noch niemand aus der Hanse gesehen hat":""}.`)}
  else if(R()<.004*E){const n=Math.min(8,sum(ships.map(s=>Math.max(0,KINDS[s.k][6]-s.crew))));if(n>0){let m=n;for(const s of ships){const u=Math.min(m,KINDS[s.k][6]-s.crew);s.crew+=u;m-=u}xlog(c,`Schiffbrüchige gerettet, ${n} Mann heuern an.`);fame(XPORT,2)}}
  ships=xships(c);if(!ships.length)return xEnd(c,false);
- if(c.mor<30&&R()<.05)xMutiny(c,ships);
+ if(!c.ask&&c.mor<30&&R()<.05)xAsk(c,ships,"meut",{},1);if(c.ask)return;
  // Segeln
- const prev=c.pos.slice();if(!(c.calm>S.t)){let km=xkmday(ships)*xwf(c.pos)*(.75+R()*.5);c.km+=km;while(km>0&&c.pi<c.path.length){const q=c.path[c.pi],d=xdist(c.pos,q);if(d<=km){c.pos=q.slice();km-=d;c.pi++}else{const t=km/d;c.pos=[c.pos[0]+(q[0]-c.pos[0])*t,c.pos[1]+(q[1]-c.pos[1])*t];km=0}}
+ const prev=c.pos.slice();if(!(c.calm>S.t)){let km=xkmday(ships)*xwf(c.pos)*(.75+R()*.5)*(c.gale>S.t?1.5:1);c.km+=km;while(km>0&&c.pi<c.path.length){const q=c.path[c.pi],d=xdist(c.pos,q);if(d<=km){c.pos=q.slice();km-=d;c.pi++}else{const t=km/d;c.pos=[c.pos[0]+(q[0]-c.pos[0])*t,c.pos[1]+(q[1]-c.pos[1])*t];km=0}}
   if(Math.floor(S.t)%10===0||c.pi>=c.path.length){c.trail.push([Math.round(c.pos[0]*10)/10,Math.round(c.pos[1]*10)/10]);if(c.trail.length>600)c.trail.splice(1,1)}}
  // Was die Flotte sieht, wird kartiert
  const R0=xsight(ships),dx=(c.pos[0]-prev[0])*Math.cos(c.pos[1]*Math.PI/180),dy=c.pos[1]-prev[1],dl=Math.hypot(dx,dy),k=dl?R0*.8/111/dl:0;
  const seen=xreveal(c,c.pos,R0,dl?[c.pos[0]+(c.pos[0]-prev[0])*k,c.pos[1]+dy*k]:null);
- if(seen.fresh&&!(c.calm>S.t)&&!c.stay){const km=xkmday(ships)*xwf(c.pos);c.newkm+=km;c.cash+=Math.round(km*(c.mode===1?.8:.4));learn(ships[0],5,.4);learn(ships[0],0,.08)}
+ c.nu=seen.fresh?1:0;if(seen.fresh&&!(c.calm>S.t)&&!c.stay){const km=xkmday(ships)*xwf(c.pos);c.newkm+=km;c.cash+=Math.round(km*(c.mode===1?.8:.4));learn(ships[0],5,.4);learn(ships[0],0,.08)}
  for(const p of seen.found){xlog(c,`Land in Sicht: ${XPL[p][0]}. ${XPL[p][6]}`);say(`Expedition: ${XPL[p][0]} entdeckt.`);fame(XPORT,2)}
  // Unterwegs Wasser fassen, wenn ein bekannter Wasserplatz nah ist und es knapp wird
  if(c.water<S.t+5&&S.t-c.land>12){const need=(c.home?xpathKm(c.pos,c.path,c.pi):xhomeKm(c.pos))/xkmday(ships)+10;
   if(xsupDays(ships,c.water)<need*1.3){const p=XPL.findIndex((P,i)=>(P[7]||S.exp.posts[i])&&S.exp.known.includes(i)&&xdist(c.pos,xpl(i))<150);if(p>=0){xlog(c,`Die Flotte legt kurz in ${XPL[p][0]} an und fasst Wasser.`);xland(c,p);maArrive(c,p,0);xresupply(c,p,ships);c.stay=Math.floor(S.t)+3;return}}}
  // Umkehren, wenn der Proviant nur noch für den Heimweg reicht
- if(!c.home){const back=xhomeKm(c.pos)/xkmday(ships);if(xsupDays(ships,c.water)<back*1.15+6){xlog(c,`Der Kapitän lässt wenden: Die Vorräte reichen nur noch für den Heimweg, etwa ${Math.round(back)} Tage.`);say("Expedition: Der Proviant wird knapp, die Flotte kehrt um.");c.turned=1;c.si=c.stops.length;return xnext(c)}}
+ if(!c.home){const v=xkmday(ships),back=xhomeKm(c.pos)/v;if(xsupDays(ships,c.water)/(c.rat?.6:1)<back*1.15+6){const b=Math.round(back);if(c.rat)return xTurn(c,b);xAsk(c,ships,"knapp",{back:b,to:Math.round(xpathKm(c.pos,c.path,c.pi)/v)},1);if(c.ask||c.home)return}}
  if(c.pi<c.path.length)return;
  // Angekommen
  if(c.home)return xEnd(c,true);
  const st=c.stops[c.si];
- if(st.p!=null){xArrive(c,st.p,xships(c));c.stay=Math.floor(S.t)+XSTAY[c.mode];c.si++;xest(c,xships(c));return}
+ if(st.p!=null){if(!c.hof&&c.mode!==1&&R()<.45){c.hof=1;if(xGift(c,ships,st.p))return}c.hof=0;xArrive(c,st.p,xships(c));c.hf=1;c.stay=Math.floor(S.t)+XSTAY[c.mode];c.si++;xest(c,xships(c));return}
  xlog(c,`${xname(st)} erreicht.`);c.si++;xnext(c)}
-// Raritäten in Donlon verkaufen: je mehr man auf einmal bringt, desto weniger zahlt man
+// Raritäten in London verkaufen: je mehr man auf einmal bringt, desto weniger zahlt man
 const XOLDRARE={Rotholz:500,Kork:120,Seide:1600,Weihrauch:850};
 const xrval=n=>{for(const X of XPL)for(const[m,v]of X[4])if(m===n)return v;return XOLDRARE[n]||300};
 const xrareSum=(done={})=>{let tot=0;for(const[n,k]of Object.entries(S.exp.rare)){done[n]=S.exp.rs[n]||0;for(let i=0;i<k;i++)tot+=Math.round(xrval(n)*Math.max(.5,1-.03*done[n]++))}return tot};
@@ -2419,7 +2427,7 @@ function xPostDay(){for(const n in S.exp.rs)if((S.exp.rs[n]*=.993)<.5)delete S.e
  const g=Math.round(XPL[p][9]*.05*(.8+R()*.4)/10)*10;postGold("Expedition",g);const rare=XPL[p][4];if(rare.length){const n=pick(rare)[0];S.exp.rare[n]=(S.exp.rare[n]||0)+1}say(`Die Niederlassung in ${XPL[p][0]} schickt ${g} Taler${rare.length?" und eine Rarität":""}.`)}}
 // Zustand anlegen. Stände von bk-138 (Gebiete statt Karte) und bk-139 (Nebel in Kästchen) werden übernommen, laufende Expeditionen fahren weiter
 const XOLD=[[[-15,47],-1],[[-19,64.8],0],[[-45,62],1],[[-58,50],3],[[-10,40],9],[[-6,36],11],[[33,34],32],[[-16.5,30],12],[[-3,5.5],17],[[2,70],2],[[-27,38.5],14]];
-const XOLDN=["Graue Weite","Eisinsel","Grünland","Nebelküste","Korkküste","Säulenstraße","Gewürzhafen","Zuckerinseln","Goldküste","Walgründe","Mitteninseln"];
+const XOLDN=["Graue Weite","Eisinsel","Grünland","Nebelküste","Korkküste","Säulenstraße","Gewürzhafen","Zuckerinseln","Elmina","Walgründe","Mitteninseln"];
 function xinit(){xinit0();const e=S.exp;if(e.treasure!=null)xchart(e.treasure);for(const x of[...(S.gv?.act||[]),...(S.ma?.act||[])])if(["x3","M1","M3","M5"].includes(x.id))xchart(x.p);e.runs??=[];if(e.cur){e.runs.push(e.cur);e.sel??=e.cur.id}delete e.cur;if(e.sel!=null&&!e.runs.some(c=>c.id===e.sel))e.sel=null}
 function xinit0(){S.exp??={visited:[],posts:{},rare:{},rs:{},log:[],cur:null,treasure:null};const e=S.exp;if(e.sight&&e.known)return;
  e.sight=XSIGHT0.map(x=>x.slice());e.known??=[];e.sv=1;const old=e.seen||[],ov=e.visited||[];

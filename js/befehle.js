@@ -18,6 +18,8 @@ function partner(t,p){p=String(p||"");const k=S.kon[t],ds=docked(t),own=id=>ds.f
  if(p==="k"&&k)return{m:"k",x:k};return null}
 
 const CMD={
+ // Segelfarbe im Einzelspiel (im Mehrspieler beim Eröffnen oder Beitreten gewählt)
+ segel(c){if(S.players||!SEGEL[c])return false;S.col=c;return true},
  // Markt: Ergebnis {k: Fässer, v: Geld, das die Kasse verlassen hat (Verkauf negativ)}
  kauf(t,p,g,n){const d=partner(t,p);if(!d||d.m==="x")return{k:0,v:0};const g0=S.gold,[k]=d.m==="c"?tradeConv(d.x.conv,g,n):trade(d.x,g,n);return{k:k||0,v:g0-S.gold}},
  zurueck(t,p,g,m,money){const d=partner(t,p);if(!d||d.m==="x")return false;return!!(d.m==="c"?undoConv(d.x.conv,g,m,money):undoTrade(d.x,g,m,money))},
@@ -86,7 +88,7 @@ const CMD={
  // Verfolgung eines fremden Schiffs (k: "p" Pirat, "r" Händler)
  verfolgen(sid,k,fid){const s=byId(sid),o=k==="p"?S.pir.find(p=>p.id===fid):S.riv.find(r=>r.id===fid);if(!s||!o)return false;chase(s,k,o);return true},
  // Expedition: Schiffe, Halte, Art und Kasse
- expedition(ships,stops,mode,purse){return xStart(ships,stops,mode,purse)},
+ expedition(ships,stops,mode,purse,auto){return xStart(ships,stops,mode,purse,auto)},
  expHeim(i){const x=xruns()[i]??xcur();if(!x||x.home)return false;xlog(x,"Befehl aus der Heimat: umkehren.");xBack(x);return true},
  flotte(ids,dest){return fleetOrder(ids,dest)},
  // Kapitäne: c ist die Kapitäns-id
@@ -111,7 +113,7 @@ const CMD={
  auftragZeigen(id){const j=S.jobs.find(o=>o.id===+id);if(j)delete j.hiddenQuest;return true},
  // Regeln, die schon nur einfache Werte nehmen (Stadt, Nummer, Menge)
  ownFound,ownQuestSet,ownBau,ownTax,ownMore,vtTake,linieDo,stowDo,maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,
- xPost,xGuard,xSkip,xSupply,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,found,buildTower,requestWall,feast,forge,paySuit,bribeJudge,
+ xPost,xGuard,xAnswer,xAuto,xSkip,xSupply,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,found,buildTower,requestWall,feast,forge,paySuit,bribeJudge,
  lend,seize,defer,buildHouse,drink,buyTip,askLookouts,runElder,hireInf,buyShip,sponsorArc,arcAction,letterAction,donate,borrow,repay,
  carDark,carShelve,quickVoyage,carAcceptAll,give,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
  warStart,warPeace,wed,handOver,gift,allyHouse,makePeace,vote,swapAgenda,shadyNo,shadyTake,

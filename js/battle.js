@@ -3,18 +3,20 @@
 let war=null;
 // Große See: wer fliehen will, muss weit segeln
 const AW=3200,AH=2200,BALL=300;
+// Piraten halten im Gefecht mehr aus und treffen härter, je stärker dein Verband ist (sonst gewinnt ein Kriegsschiff immer)
+const PIREDGE=.35;
 // Einheit im Gefecht aus einem Schiff, Piraten, Händler oder einer Batterie
 function unitOf(x,side,o={}){const k=x.k??1,K=KINDS[k];return{x:0,y:0,a:0,v:0,side,ref:x,k,name:x.name||K[0],hp:x.hp??100,tough:tough(x),pool:60+K[1]*.3+K[7]*5,arms:WPN.map((_,i)=>x.arms?.[i]??(i===1?x.guns||0:0)),crew:x.crew??10,knives:x.knives??(x.pir||side===1&&S.pir?.includes(x)?Math.round((x.crew||10)*.5):0),min:K[5],
  spd:(x.spd||K[2]*npcSpdF(x))*loadF(x),turn:1.9/(.7+K[1]/220),rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30+K[1]/6,wid:11+K[1]/25,glow:plus(x),col:K[4],sail:1,steer:0,dead:0,gone:false,still:false,...o}}
 function battery(x,y,arms,name){return{x,y,a:0,v:0,side:1,still:true,name,hp:100,tough:1.4,pool:90,arms,crew:20,min:0,rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30,wid:30,dead:0,gone:false,glow:0}}
 
 function startBattle(kind,s,foe){speed=.1;mpWar(true,s);if(MP.on&&foe&&typeof foe==="object")foe.fight=true;const W=S.wind,us=[s,...flock(s)].map((m,i)=>Object.assign(unitOf(m,0),{x:420-i*60,y:560+i*90,a:0,me:i===0}));let them=[],land=null;
- const pirs=(foe,x0=1150)=>{const n=foe.n||1,part=(a,i)=>a.map(c=>Math.floor(c/n)+(i<c%n?1:0));return Array.from({length:n},(_,i)=>{const u=Object.assign(unitOf(foe,1),{x:x0+i*70,y:540+(i%2?-1:1)*i*110,a:Math.PI,pir:true});if(i){u.ref={k:foe.k,arms:part(foe.arms,i),crew:Math.round(foe.crew/n),hp:foe.hp};u.name=foe.name+" ("+(i+1)+")";u.k=foe.k??1}u.arms=WPN.map((_,j)=>part(foe.arms,i)[j]||0);u.crew=Math.max(4,Math.round(foe.crew/n));return u})};
+ const edge=kind==="vorstoss"?1:1+PIREDGE*clamp((fleetStr(s)-40)/160,0,1);const pirs=(foe,x0=1150)=>{const n=foe.n||1,part=(a,i)=>a.map(c=>Math.floor(c/n)+(i<c%n?1:0));return Array.from({length:n},(_,i)=>{const u=Object.assign(unitOf(foe,1),{x:x0+i*70,y:540+(i%2?-1:1)*i*110,a:Math.PI,pir:true});if(i){u.ref={k:foe.k,arms:part(foe.arms,i),crew:Math.round(foe.crew/n),hp:foe.hp};u.name=foe.name+" ("+(i+1)+")";u.k=foe.k??1}u.arms=WPN.map((_,j)=>part(foe.arms,i)[j]||0);u.crew=Math.max(4,Math.round(foe.crew/n));u.tough*=edge;u.df=edge;return u})};
  if(kind==="pirat")them=pirs(foe);
  // Der Vorstoß: drei Piraten weit rechts, zwei Händler der Hanse in der Mitte fliehen nach links aus dem Bild
  if(kind==="vorstoss"){them=pirs(foe,1300);for(const [i,k,nm] of [[0,7,"Hulk Margarethe"],[1,1,"Kogge Anna"]])us.push(Object.assign(unitOf({k,name:nm,arms:NOARMS(),crew:KINDS[k][5],hp:100},0),{x:640+i*40,y:470+i*200,a:Math.PI,ally:true}))}
- if(kind==="handel")them=[Object.assign(unitOf(foe,1),{x:1150,y:540,a:Math.PI,flee:true}),...(foe.esc||[]).map((e,i,a)=>Object.assign(unitOf({...e,name:e.cargo?"Frachter":"Begleitschiff",hp:100-(e.dmg||0)},1),{x:1080,y:400+i*(a.length>2?220:280),a:Math.PI,flee:!!e.cargo}))];
- if(kind==="nest"){land=160;const parts=[NOARMS(),NOARMS(),NOARMS()];foe.arms.forEach((c,i)=>{for(let k=0;k<c;k++)parts[k%3][i]++});them=parts.map((a,i)=>battery(500+i*330,150,a,"Schanze"));if(foe.crew>30)them.push(Object.assign(unitOf({k:6,arms:kit(foe.crew*.4,6),crew:Math.round(foe.crew*.5),q:0},1),{x:1100,y:420,a:Math.PI,name:"Wachschiff"}))}
+ if(kind==="handel")them=[Object.assign(unitOf(foe,1),{x:980,y:540,a:Math.PI,flee:true}),...(foe.esc||[]).map((e,i,a)=>Object.assign(unitOf({...e,name:e.cargo?"Frachter":"Begleitschiff",hp:100-(e.dmg||0)},1),{x:910,y:400+i*(a.length>2?220:280),a:Math.PI,flee:!!e.cargo}))];
+ if(kind==="nest"){land=160;const parts=[NOARMS(),NOARMS(),NOARMS()];foe.arms.forEach((c,i)=>{for(let k=0;k<c;k++)parts[k%3][i]++});them=parts.map((a,i)=>Object.assign(battery(500+i*330,150,a,"Schanze"),us.length>1?{tough:.85,df:.75}:{tough:.6,df:.45}));if(foe.crew>30)them.push(Object.assign(unitOf({k:6,arms:kit(foe.crew*.4,6),crew:Math.round(foe.crew*.5),q:0},1),{x:1100,y:420,a:Math.PI,name:"Wachschiff"}))}
  if(kind==="stadt"){land=160;const t=foe,lv=S.tow[t].lv;for(let i=0;i<lv;i++){const a=NOARMS();a[1]=2+i*2;a[2]=1+i;a[4]=i;them.push(battery(300+i*(1000/Math.max(1,lv-1||1)),150,a,TOWER[lv][0]))};them.push(Object.assign(unitOf(guard(t),1),{x:1150,y:480,a:Math.PI}))}
  {const dx=(AW-1600)/2,dy=land?0:(AH-1100)/2;for(const u of[...us,...them]){u.x+=dx;u.y+=dy}}
  war={kind,s,foe,units:[...us,...them],isles:isles(land,[...us,...them]),fog:fogs(land,[...us,...them]),balls:[],fx:[],t:0,land,msg:kind==="vorstoss"?"Bring die Händler nach links aus dem Bild. Schick ein schnelles Schiff vor!":"Schiff ziehen oder Wasser wählen. Selbst feuern.",keys:{},auto:false,over:null,zm:1,sel:null,ord:"a",first:null};
@@ -36,10 +38,15 @@ const alive=u=>!u.dead&&!u.gone;
 // Windfaktor: Rückenwind 1, Gegenwind 0,35
 const wf=a=>.35+.65*(1+Math.cos(a-S.wind))/2;
 function steerAI(u,dt,T0){const foes=war.units.filter(o=>o.side!==u.side&&alive(o)&&(u.side===0||seen(o,u)));if(!T0&&!foes.length){u.steer=Math.sin(war.t*.3+u.x)*.3;u.sail=.5;return}const t=T0||foes.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
- const d=Math.hypot(t.x-u.x,t.y-u.y),to=Math.atan2(t.y-u.y,t.x-u.x),best=Math.max(...u.arms.map((n,i)=>n?WPN[i][3]:0),60);let want;
- if(u.flee||u.hp<22&&!u.me)want=to+Math.PI;else if(d>best*.85)want=to;else{const l=to+Math.PI/2,r=to-Math.PI/2;want=Math.abs(ang(l-u.a))<Math.abs(ang(r-u.a))?l:r;if(d<best*.4)want+=(want===l?.5:-.5)}
+ const d=Math.hypot(t.x-u.x,t.y-u.y),to=Math.atan2(t.y-u.y,t.x-u.x);
+ // Eigene Schiffe unter Befehl entern, wenn sie klar mehr Leute haben oder gar keine Waffen
+ const ram=u.side===0&&!u.ally&&!t.still&&!u.flee&&!(u.bcool>war.t)&&melee(u)>=melee(t)*(sum(u.arms)?1.4:1.05);if(u.side===0&&!u.ally&&(war.auto||u!==sel())){u.armed=ram;if(ram&&(d<260||!sum(u.arms))){for(const sd of[0,1])if(Math.abs(ang(to-u.a-(sd?1:-1)*Math.PI/2))<.38)fire(u,sd,d);u.go={x:t.x,y:t.y};steerGo(u);u.go=null;u.sail=1;return}}
+ // Begleiter ohne Waffen halten sich hinter dem Flaggschiff
+ {const m=me();if(u.side===0&&!u.ally&&m&&u!==m&&!sum(u.arms)&&u.hp>=22&&war.ord!=="x"&&(war.auto||u!==sel()))return goTo(u,m.x-Math.cos(to)*160,m.y-Math.sin(to)*160)}
+ const best=Math.max(...u.arms.map((n,i)=>n?WPN[i][3]:0),60);let want;const run=u.flee||u.hp<22&&!u.me||u.side===0&&!u.ally&&!sum(u.arms);
+ if(run)want=to+Math.PI;else if(d>best*.85)want=to;else{const l=to+Math.PI/2,r=to-Math.PI/2;want=Math.abs(ang(l-u.a))<Math.abs(ang(r-u.a))?l:r;if(d<best*.4)want+=(want===l?.5:-.5)}
  for(const o of war.isles){const dx=o.x-u.x,dy=o.y-u.y,d2=Math.hypot(dx,dy),side=ang(Math.atan2(dy,dx)-u.a);if(d2<o.r+u.len+110&&Math.abs(side)<1.3)want=u.a-(side>0?1:-1)*1.1}
- const m=120;if(u.x<m||u.x>AW-m||u.y<(war.land||0)+m||u.y>AH-m)if(!u.flee)want=Math.atan2(AH/2-u.y,AW/2-u.x);
+ const m=120;if(u.x<m||u.x>AW-m||u.y<(war.land||0)+m||u.y>AH-m)if(!run)want=Math.atan2(AH/2-u.y,AW/2-u.x);else if(war.land&&u.y<war.land+m)want=u.x<AW/2?Math.PI-.15:.15;
  u.steer=clamp(ang(want-u.a)*2,-1,1);u.sail=1;
  for(const sd of[0,1]){const dir=u.a+(sd?Math.PI/2:-Math.PI/2);if(Math.abs(ang(to-dir))<.38)fire(u,sd,d)}}
 const ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -48,12 +55,12 @@ const ORD=[["f","Folgen"],["a","Angriff"],["s","Schutz"],["x","Abdrehen"]];
 const nearFoe=(u,from=u)=>war.units.filter(o=>o.side!==u.side&&alive(o)&&!o.still).sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y))[0];
 function broadside(u){const t=nearFoe(u);if(!t)return;const d=Math.hypot(t.x-u.x,t.y-u.y),to=Math.atan2(t.y-u.y,t.x-u.x);for(const sd of[0,1]){const dir=u.a+(sd?Math.PI/2:-Math.PI/2);if(Math.abs(ang(to-dir))<.38)fire(u,sd,d)}}
 function goTo(u,x,y,stop=60){const d=Math.hypot(x-u.x,y-u.y);u.go={x,y};steerGo(u);u.go=null;u.sail=d<stop?.25:d<stop*3?.6:1}
-function orderAI(u,dt){const o=war.ord,m=me();
+function orderAI(u,dt){const o=war.ord,m=war.auto?me():sel();
  if(o==="a"||!m||m===u)return steerAI(u,dt);
  if(o==="x"){const t=nearFoe(u);const away=t?Math.atan2(u.y-t.y,u.x-t.x):Math.PI;u.flee=true;goTo(u,u.x+Math.cos(away)*400,u.y+Math.sin(away)*400);u.flee=false;return}
  if(o==="s"){const g=war.units.filter(x=>x.ally&&alive(x)).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0]||m,t=nearFoe(u,g);
   if(t&&Math.hypot(t.x-g.x,t.y-g.y)<520)return steerAI(u,dt,t);goTo(u,g.x+Math.cos(g.a+2.4)*90,g.y+Math.sin(g.a+2.4)*90);return broadside(u)}
- const i=war.units.filter(x=>x.side===0&&!x.ally&&!x.me&&alive(x)).indexOf(u)+1;goTo(u,m.x-Math.cos(m.a)*(m.len+40)*i,m.y-Math.sin(m.a)*(m.len+40)*i);broadside(u)}
+ const i=war.units.filter(x=>x.side===0&&!x.ally&&x!==m&&alive(x)).indexOf(u)+1;goTo(u,m.x-Math.cos(m.a)*(m.len+40)*i,m.y-Math.sin(m.a)*(m.len+40)*i);broadside(u)}
 function allyAI(u){const t=nearFoe(u),ex=-140;let want=Math.PI;if(t&&Math.hypot(t.x-u.x,t.y-u.y)<260){const away=Math.atan2(u.y-t.y,u.x-t.x);want=ang(Math.PI*.6+away*.4)}u.go={x:u.x+Math.cos(want)*300,y:clamp(u.y+Math.sin(want)*300,(war.land||0)+150,AH-150)};steerGo(u);u.go=null;u.sail=1;if(u.x<ex+80&&!u.gone){u.gone=true;u.safe=true;war.msg=`Die ${u.name} ist durch!`}}
 // Mit der Maus befohlener Kurs: hinsegeln, Inseln ausweichen, am Ziel geradeaus weiter
 function steerGo(u){const g=u.go,d=Math.hypot(g.x-u.x,g.y-u.y);if(d<u.len*1.3){u.go=null;u.steer=0;return}let want=Math.atan2(g.y-u.y,g.x-u.x);
@@ -67,7 +74,7 @@ function fire(u,sd,dist=0){if(u.crew===0)return 0;let n=0;
  const A=warArms(u,sd);
  A.forEach((c,i)=>{if(!c||u.rl[sd][i]>0||dist>WPN[i][3]*1.05)return;const shots=Math.min(c,5),dir=u.still?u.aim:u.a+(sd?Math.PI/2:-Math.PI/2);
  for(let k=0;k<shots;k++){const off=u.still?0:(k/(Math.max(1,shots-1))-.5)*u.len*1.2,sp=dir+(R()-.5)*.12,x=u.x+Math.cos(u.a)*off,y=u.y+Math.sin(u.a)*off;
-  war.balls.push({x,y,vx:Math.cos(sp)*BALL,vy:Math.sin(sp)*BALL,life:WPN[i][3]/BALL*(.9+R()*.2),dmg:WPN[i][4]*c/shots,side:u.side,w:i,fx:WPN[i][8],by:u})}
+  war.balls.push({x,y,vx:Math.cos(sp)*BALL,vy:Math.sin(sp)*BALL,life:WPN[i][3]/BALL*(.9+R()*.2),dmg:WPN[i][4]*c/shots*(u.df||1),side:u.side,w:i,fx:WPN[i][8],by:u})}
  u.rl[sd][i]=WPN[i][5]*(u.crew>=u.min?1:1.7)*(u.hp<30?1.3:1);n++;war.fx.push({x:u.x+Math.cos(dir)*u.wid*1.5,y:u.y+Math.sin(dir)*u.wid*1.5,t:0,k:"puff"})});if(n)sfx("boom",u.me?1:.45);return n}
 function hit(u,b){const before=u.hp;sfx("hit",u.me||b.side===0?.9:.5);if(b.side===0&&u.side===1&&!war.first)war.first=b.by;u.hp-=b.dmg*100/(u.pool*u.tough);
  if(b.side===0&&u.side===1){
@@ -97,12 +104,13 @@ function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){
   else if(war.auto) {
    if(u.me||u.tgt)steerAI(u,dt,u.tgt);
    else orderAI(u,dt);
-  }else if(u.go)steerGo(u);
-  else if(u!==sel())u.steer=0;
+  // Manuell: das gewählte Schiff steuerst du selbst. Alle anderen folgen deinem Ziel, deinem Kurs oder dem Befehl und feuern selbst
+  }else if(u!==sel()){if(u.tgt)steerAI(u,dt,u.tgt);else if(u.go){steerGo(u);u.sail=1;broadside(u)}else orderAI(u,dt)}
+  else if(u.go)steerGo(u);
   // Fliehende Händler werfen ab und zu Ladung ab, um schneller zu werden
   if(u.flee&&u.ref?.n>1&&R()<dt*.05){const q=here(war.s),m=jettison(u.ref,q[0],q[1]);u.spd=(u.ref.spd||KINDS[u.k][2]*npcSpdF(u.ref))*loadF(u.ref);war.msg=`Die Händler werfen ${m} ${G[u.ref.g][0]} über Bord und werden schneller!`}
   // Tempo: Wind, Segel, Schäden und Mannschaft
-  const top=70*u.spd*u.sail*wf(u.a)*(u.slow?.45:1)*hpF(u.hp)*(u.crew>=u.min?1:.6);u.v+=(top-u.v)*Math.min(1,dt*.8);
+  const top=70*u.spd*u.sail*wf(u.a)*(u.slow?.45:1)*Math.max(u.side?.18:.4,hpF(u.hp))*(u.crew>=u.min?1:.6);u.v+=(top-u.v)*Math.min(1,dt*.8);
   u.a+=u.steer*u.turn*(u.side===0?1.5:1)*dt*(.5+.5*Math.min(1,Math.abs(u.v)/50))*(.6+.4*u.hp/100);u.x+=Math.cos(u.a)*u.v*dt;u.y+=Math.sin(u.a)*u.v*dt;
   if(war.land&&u.y<war.land+u.len){u.y=war.land+u.len;u.v*=.5}
   for(const o of war.isles){const a=Math.atan2(u.y-o.y,u.x-o.x),R0=isleR(o,a)+u.wid+4,d=Math.hypot(u.x-o.x,u.y-o.y);if(d<R0){u.x=o.x+Math.cos(a)*R0;u.y=o.y+Math.sin(a)*R0;if(u.v>18){u.hp-=Math.min(6,(u.v-18)*.12);if(u.me){war.msg="Aufgelaufen! Der Rumpf ächzt.";sfx("ground")}}u.v*=.3}}
@@ -139,7 +147,7 @@ function end(res){if(war.over)return;war.over=res;const{kind,s,foe}=war;
   vor={lostA:war.units.filter(u=>u.ally&&u.dead).length,fast:!!(war.first&&!war.first.ally&&war.first.side===0&&war.first.spd>=Math.max(...mine.map(u=>u.spd))-1e-9),share:pz.filter(u=>u.dead||u.taken).length/Math.max(1,pz.length),foe:{...foe}}}
  const fid=kind==="stadt"?foe:kind==="vorstoss"?null:foe.id;
  if(mpGuest())mpWar(false,s);cmd("gefechtEnde",[kind,s.id,fid,res,own,pir,lead,vor],r=>warShow(kind,s,foe,res,r))}
-function warShow(kind,s,foe,res,r){r=r||"";const sl=s;save();$("warend").innerHTML=`<h2>${/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)&&res!=="lost"?"Gefecht vorbei":"Bitter"}</h2>${kind==="handel"&&/entert/.test(r)?kaperAnim(s,foe.k??1,/gehört jetzt dir/.test(r)):""}<p>${r}</p>${capHtml(sl,res==="lost"?"lose":/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)?"win":"lose")}<div class="row"><button class="go" id="warok">Weiter</button></div>`;$("warend").hidden=false;$("warok").focus()}
+function warShow(kind,s,foe,res,r){r=r||"";const sl=s;save();$("warend").innerHTML=`<h2>${/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)&&res!=="lost"?"Gefecht vorbei":"Bitter"}</h2>${kind==="handel"&&/entert/.test(r)?kaperAnim(s,foe.k??1,/gehört jetzt dir/.test(r)):""}<p>${r}</p>${capHtml(sl,res==="lost"?"lose":/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)?"win":"lose")}<div class="row"><button class="go" id="warok">Weiter</button></div>`;$("warend").hidden=false;const ok=$("warok");ok.disabled=true;setTimeout(()=>{ok.disabled=false;ok.focus()},600)}
 function closeWar(){war=null;$("war").hidden=true;$("warend").hidden=true;draw(true);dirty=true}
 
 /* Zeichnen */
@@ -151,15 +159,17 @@ const BOW={k0:1.0,k1:1.75,k2:2.35,k3:2.55,pirat:1.7,kriegsholk:2.0};
 const warImg=u=>u.pir?"pirat":u.side===1&&war.kind==="stadt"?"kriegsholk":"k"+(u.len<40?0:u.len<52?1:u.len<66?2:3);
 // Schräge Ansicht wie auf der Karte: Bild je Kurs, dazwischen leicht gedreht
 const warShip=u=>u.pir?(u.len<45?"kaperjolle":"pirat"):u.side===1&&war.kind==="stadt"?"kriegsholk":MAPSHIP[u.k??1]||"kogge";
+// Eigene Schiffe tragen auch im Gefecht die gewählte Segelfarbe
+const mySail=u=>u.side===0&&!u.ally&&u.ref?shipCol(u.ref):null;
 function isoShip(u){const n=warShip(u),[v,fl,rest]=shipView(u.a),p="karte/schiffe/r/"+n+"_"+v;if(S.layers?.classicShips&&!foreign(u.k)&&!picOk(p))return false;const c=wcx,w=u.len*3;c.save();c.translate(u.x,u.y);
  if(u.dead&&picOk("g147/wrecks")){const j=u.pir?19:u.k??1;c.globalAlpha=Math.max(0,1-u.dead/1.4);c.rotate(u.a);c.drawImage(pic("g147/wrecks"),j%5*184,Math.floor(j/5)*184,184,184,-w*.42,-w*.42,w*.84,w*.84);c.restore();return true}
  if(u.dead){c.globalAlpha=Math.max(0,1-u.dead/1.4);c.translate(0,u.dead*6);c.rotate(u.dead*.25)}else if(u.hp<40){const k=(40-u.hp)/40;c.translate(0,k*u.wid*.7);c.rotate(k*.18*(u.side?1:-1))}
  if(u.glow>0){c.shadowColor=`rgba(255,205,70,${Math.min(1,.35+u.glow/110)})`;c.shadowBlur=8+u.glow*.35}
  if(S.layers?.classicShips&&!foreign(u.k)){
-  c.rotate(rest*.5+Math.sin(war.t*1.3+u.x)*.025);if(fl)c.scale(-1,1);picDraw(c,p,0,u.wid*.9,w,.5,1)
+  c.rotate(rest*.5+Math.sin(war.t*1.3+u.x)*.025);if(fl)c.scale(-1,1);picDraw(c,p,0,u.wid*.9,w,.5,1,mySail(u))
  }else{
   if(!calm.matches)c.rotate(Math.sin(war.t*1.3+u.x)*.018);
-  drawHullView(c,n,u.a,u.len*2.15,u.side===0&&u.ref?shipTier(grade(u.ref)):0)
+  drawHullView(c,n,u.a,u.len*2.15,u.side===0&&u.ref?shipTier(grade(u.ref)):0,mySail(u))
  }
  c.shadowBlur=0;c.restore();
  if(u.burn>0)picDraw(wcx,"schiffe/kampf/feuer",u.x,u.y,u.len*1.1);
@@ -226,7 +236,7 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
   // Schnellste Richtung: mit dem Wind
   const L2=m.len*4.2,ex=m.x+Math.cos(wa)*L2,ey=m.y+Math.sin(wa)*L2;c.globalAlpha=.9;c.strokeStyle="#7bd88f";c.lineWidth=3;c.setLineDash([10,7]);c.beginPath();c.moveTo(m.x+Math.cos(wa)*R1*1.15,m.y+Math.sin(wa)*R1*1.15);c.lineTo(ex,ey);c.stroke();c.setLineDash([]);
   c.fillStyle="#7bd88f";c.save();c.translate(ex,ey);c.rotate(wa);c.beginPath();c.moveTo(14,0);c.lineTo(-8,-10);c.lineTo(-8,10);c.fill();c.restore();
-  c.font="bold 15px Alegreya Sans,sans-serif";c.textAlign="center";c.lineWidth=4;c.strokeStyle="#0c414c";const tx=ex+Math.cos(wa)*26,ty=ey+Math.sin(wa)*26+5;c.strokeText("Volle Fahrt",tx,ty);c.fillText("Volle Fahrt",tx,ty);c.globalAlpha=1}
+  c.font="bold "+13/z+"px Alegreya Sans,sans-serif";c.textAlign="center";c.lineWidth=4/z;c.strokeStyle="#0c414c";const tx=ex+Math.cos(wa)*30/z,ty=ey+Math.sin(wa)*18/z+5/z;if(war.t<10){c.strokeText("Volle Fahrt",tx,ty);c.fillText("Volle Fahrt",tx,ty)}c.globalAlpha=1}
  for(const f of war.fog)for(const[a,d,s]of f.p){const x=f.x+Math.cos(a+war.t*.05)*f.r*d*.6,y=f.y+Math.sin(a+war.t*.05)*f.r*d*.6,rr=f.r*s*1.3,g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,"rgba(232,236,236,.85)");g.addColorStop(.6,"rgba(225,230,232,.55)");g.addColorStop(1,"rgba(225,230,232,0)");c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,7);c.fill()}
  for(const b of war.balls){const sp=Math.hypot(b.vx,b.vy),bi=b.w===5?"kette":b.w===6?"brandtopf":b.w===3?null:"kugel";if(bi&&picOk("schiffe/kampf/"+bi)){c.save();c.translate(b.x,b.y);c.rotate(Math.atan2(b.vy,b.vx)+(bi==="kugel"?.4:bi==="brandtopf"?-.5:0));picDraw(c,"schiffe/kampf/"+bi,0,0,b.w===7?22:b.w===2?17:14,.5,.5);c.restore();continue}if(b.w===3){c.strokeStyle="#2a2018";c.lineWidth=1.6;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-b.vx/sp*9,b.y-b.vy/sp*9);c.stroke();continue}
   if(b.w===5){c.strokeStyle="#333";c.lineWidth=1.5;c.beginPath();c.moveTo(b.x-b.vy/sp*5,b.y+b.vx/sp*5);c.lineTo(b.x+b.vy/sp*5,b.y-b.vx/sp*5);c.stroke()}
@@ -261,7 +271,9 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
  for(const o of war.isles){c.fillStyle="#d9c58a";c.beginPath();c.arc(ox+o.x*q,oy+o.y*q,Math.max(2,o.r*q),0,7);c.fill()}
  for(const f of war.fog){c.fillStyle="#e8ecec66";c.beginPath();c.arc(ox+f.x*q,oy+f.y*q,f.r*q,0,7);c.fill()}
  for(const u of war.units){if(!alive(u)||u.side===1&&!seen(u,m))continue;c.fillStyle=u.me?"#fff":u.side?"#ff5a4a":"#f0b429";c.beginPath();c.arc(ox+u.x*q,oy+u.y*q,u.me?3.5:2.8,0,7);c.fill()}
- c.strokeStyle="#f0b429";c.strokeRect(ox+(cxp-WV.w/2/z)*q,oy+(cyp-WV.h/2/z)*q,WV.w/z*q,WV.h/z*q)}
+ {const x0=clamp(cxp-WV.w/2/z,0,AW),y0=clamp(cyp-WV.h/2/z,0,AH);c.strokeStyle="#f0b429";c.strokeRect(ox+x0*q,oy+y0*q,(clamp(cxp+WV.w/2/z,0,AW)-x0)*q,(clamp(cyp+WV.h/2/z,0,AH)-y0)*q)}}
+// Ist ein sichtbarer Gegner im Feuerbereich dieser Seite?
+const inArc=(u,sd,range)=>war.units.some(t=>t.side===1&&alive(t)&&seen(t,u)&&Math.abs(ang(Math.atan2(t.y-u.y,t.x-u.x)-u.a-(sd?1:-1)*Math.PI/2))<.38&&Math.hypot(t.x-u.x,t.y-u.y)<=range);
 function whud(){const m=sel();if(!m)return;const t=m.tgt||war.units.filter(u=>u.side===1&&alive(u)&&seen(u,m)).sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y))[0];
  const bar=(u)=>`<div class="wb"><b>${u.name}${u.armed?" · Entern ✓":""}</b><span>${Math.round(u.hp)} % · ${u.crew} Mann${u.knives?` (${Math.min(u.knives,u.crew)} mit Messer)`:""} · Enterkraft ${Math.round(melee(u))}</span><i style="width:${clamp(u.hp,0,100)}%"></i></div>`;
  const ww=windWord(m.a);put($("warhud"),bar(m).replace('</span>',` · <b style="color:${ww[1]}">${ww[0]}</b></span>`)+(t&&seen(t,m)?bar(t):""));if(war.lastMsg!==war.msg){war.lastMsg=war.msg;war.until=war.t+4}
@@ -272,9 +284,10 @@ function whud(){const m=sel();if(!m)return;const t=m.tgt||war.units.filter(u=>u.
   b.disabled=war.auto||!ready;
   const details=a.flatMap((n,i)=>n?[n+" × "+WPN[i][0]+" · Reichweite "+WPN[i][3]+" · Schaden "+WPN[i][4]]:[]).join("\n");
   if(b.title!==details)b.title=details;
-  b.classList.toggle("ready",ready&&!war.auto);
+  const on=ready&&a.some((n,i)=>n&&!m.rl[sd][i]&&inArc(m,sd,WPN[i][3]));
+  b.classList.toggle("ready",ready&&!war.auto);b.classList.toggle("trifft",on&&!war.auto);
   b.style.setProperty("--p",Math.max(0,...a.map((n,i)=>n?1-m.rl[sd][i]/WPN[i][5]:0))*100+"%");
-  b.textContent=(sd?"Stb.":"Bb.")+" "+(!times.length?"–":ready?"Feuer":wait.toFixed(1)+" s")
+  b.textContent=(sd?"Stb.":"Bb.")+" "+(!times.length?"–":ready?on?"Feuer!":"Feuer":wait.toFixed(1)+" s")
  }
  const bd=$("wbd"),auto=$("wauto");
  bd.disabled=!!war.melee||(m.bcool||0)>war.t;
@@ -288,9 +301,9 @@ function whud(){const m=sel();if(!m)return;const t=m.tgt||war.units.filter(u=>u.
 // Leiste: eigene Schiffe zum Wählen (Zustand als Balken), Händler zum Ansehen, Befehle für die Begleiter
 function fleetBar(){const own=war.units.filter(u=>u.side===0&&!u.ally),al=war.units.filter(u=>u.ally),cur=sel();if(own.length+al.length<2){put($("wfleet"),"");return}
  const hp=u=>Math.round(clamp(u.hp,0,100)/5)*5;
- put($("wfleet"),`<div class="wf">${own.map((u,i)=>`<button data-wu="${war.units.indexOf(u)}" class="${u===cur?"on":""}${alive(u)?"":" sunk"}" ${alive(u)?"":"disabled"}><b>${u.me?"⚑ ":""}${u.name}${u.armed?" ✓":""}</b><i style="width:${hp(u)}%"></i></button>`).join("")}${al.map(u=>`<span class="ally${u.safe?" safe":alive(u)?"":" sunk"}"><b>${u.name}</b>${u.safe?"durch":alive(u)?`<i style="width:${hp(u)}%"></i>`:"gesunken"}</span>`).join("")}</div>${own.length>1&&war.auto?`<div class="wo"><small>Begleiter:</small>${ORD.map(([k,n])=>`<button data-word="${k}" class="${war.ord===k?"on":""}">${n}</button>`).join("")}</div>`:""}`)}
+ put($("wfleet"),`<div class="wf">${own.map((u,i)=>`<button data-wu="${war.units.indexOf(u)}" class="${u===cur?"on":""}${alive(u)?"":" sunk"}" ${alive(u)?"":"disabled"}><b>${u.me?"⚑ ":""}${u.name}${u.armed?" ✓":""}</b><i style="width:${hp(u)}%"></i></button>`).join("")}${al.map(u=>`<span class="ally${u.safe?" safe":alive(u)?"":" sunk"}"><b>${u.name}</b>${u.safe?"durch":alive(u)?`<i style="width:${hp(u)}%"></i>`:"gesunken"}</span>`).join("")}</div>${own.length>1?`<div class="wo"><small>Begleiter:</small>${ORD.map(([k,n])=>`<button data-word="${k}" class="${war.ord===k?"on":""}">${n}</button>`).join("")}</div>`:""}`)}
 $("wfleet").addEventListener("pointerdown",e=>{if(!war||war.over)return;const b=e.target.closest("[data-wu],[data-word]");if(!b||b.disabled)return;e.preventDefault();sfx("click",.4);
- if(b.dataset.word){war.ord=b.dataset.word;war.msg=`Begleiter: ${ORD.find(o=>o[0]===war.ord)[1]}.`;for(const u of war.units)if(u.side===0&&!u.me&&u!==war.sel){u.go=null;u.tgt=null}return}
+ if(b.dataset.word){war.ord=b.dataset.word;war.msg=`Begleiter: ${ORD.find(o=>o[0]===war.ord)[1]}.`;for(const u of war.units)if(u.side===0&&u!==sel()){u.go=null;u.tgt=null}return}
  const u=war.units[+b.dataset.wu];if(u&&alive(u)){war.sel=u.me?null:u;war.msg=`${u.name} gewählt. Kurs durch Ziehen setzen.`}});
 function edgePan(dt){
  if(!war.edge||!war.cam||war.over)return;
@@ -304,7 +317,7 @@ function warMode(auto){
  if(war.auto===auto)return;
  war.auto=auto;war.keys={};
  for(const u of war.units)if(!u.side&&!u.ally){u.go=null;u.steer=0}
- war.msg=auto?"Auto steuert und feuert.":"Manuell · Kurs und Feuer selbst bestimmen."
+ war.msg=auto?"Auto steuert und feuert.":war.units.some(u=>u.side===0&&!u.ally&&alive(u)&&u!==sel())?"Manuell · Du steuerst die "+sel().name+", die anderen folgen dem Befehl.":"Manuell · Kurs und Feuer selbst bestimmen."
 }
 function warBoard(){
  if(!war||war.over||war.melee)return;

@@ -85,11 +85,13 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.xb){const[i,j,n]=d.xb.split(":").map(Number),st=XP.stops[i];if(st?.p!=null){const X=XPL[st.p],k=[...X[3],...X[4].map(r=>r[0])][j],e=st.buy.find(x=>x[0]===k);if(e)e[1]=Math.max(0,e[1]+n);else if(n>0)st.buy.push([k,n]);st.buy=st.buy.filter(x=>x[1]>0)}}
  if(d.xz){const z=d.xz;if(z==="in")xzoom(1/1.6);else if(z==="out")xzoom(1.6);else if(z==="home")xlook(XSTART,900);else if(z==="fleet"&&xcur())xlook(xcur().pos)}if(d.xsel!=null){S.exp.sel=+d.xsel<0?null:+d.xsel;XP.ships=XP.ships.filter(id=>!S.ships.find(x=>x.id===id)?.away)}if(d.xm!=null)XP.mode=+d.xm;if(d.xp!=null)XP.purse=+d.xp;
  if(d.xs!=null){const id=+d.xs,i=XP.ships.indexOf(id);if(i>=0)XP.ships.splice(i,1);else XP.ships.push(id)}
- if(d.xgo!=null)cmd("expedition",[XP.ships,XP.stops,XP.mode,XPURSE[XP.purse]],w=>{if(w)toast(w);else{sfx("horn",.6);toast(S.log[0][1]);XP.ships=[];XP.stops=[]}save();draw(true)});
+ if(d.xgo!=null)cmd("expedition",[XP.ships,XP.stops,XP.mode,XPURSE[XP.purse],XP.auto],w=>{if(w)toast(w);else{sfx("horn",.6);toast(S.log[0][1]);XP.ships=[];XP.stops=[]}save();draw(true)});
  if(d.xback!=null&&xcur())cmd("expHeim",[xruns().indexOf(xcur())],ok=>ok&&toast("Die Expedition kehrt um."));
  const built=w=>{if(w)toast(w);else{sfx("build");toast(S.log[0][1])}save();draw(true)};
  if(d.xsell!=null)cmd("xSellRare",[],g=>{if(g){sfx("coin");toast(`Raritäten verkauft für ${f(g)} Taler.`)}});
  if(d.xpost!=null)cmd("xPost",[+d.xpost],built);if(d.xguard!=null)cmd("xGuard",[+d.xguard],built);
+ if(d.segel!=null)cmd("segel",[+d.segel],ok=>{if(!ok)return;toast(`Deine Segel sind jetzt ${SEGEL[+d.segel][0]}.`);dirty=true;save();draw(true);if(cityOn>=0)enterTown(cityOn)});
+ if(d.xauto!=null){const[k,v]=d.xauto.split(":").map(Number);if(k<0)XP.auto=v;else cmd("xAuto",[k,v],()=>{save();draw(true)})}
  if(d.xskip!=null&&xcur())cmd("xSkip",[xruns().indexOf(xcur())],ok=>{if(ok)toast("Der nächste Halt wird ausgelassen.");save();draw(true)});
  if(d.xsup!=null)cmd("xSupply",[XP.ships,XP.stops,XP.mode],x=>{toast(x);sfx("coin");save();draw(true)});
  if(d.xagain!=null){const l=S.exp.log[+d.xagain];if(l?.plan){XP.stops=JSON.parse(JSON.stringify(l.plan)).map(s=>s.p!=null?{p:s.p,buy:s.buy||[]}:{at:s.at});XP.mode=l.mode||0;toast("Ziele übernommen. Jetzt Schiffe wählen.")}}
@@ -215,11 +217,11 @@ function showEnc(){speed=.1;draw(true);const ok=e=>S.ships.includes(e.s)&&(e.p?S
  if(encNow!==enc[0]&&enc[0].p)sfx("horn");const e=encNow=enc[0],{s}=e,x=foeOf(e),a=fleetStr(s),b=e.r?rstr(e.r):pstr(x),fl=flock(s).length;cur=S.ships.indexOf(s);centre(pos(s));
  const shine=x.q>30?" Das Schiff glänzt verdächtig: eine seltene Prise!":"";
  const head=e.p?`<h2>${e.mine?"Eingeholt!":"Piraten!"}</h2><p style="margin-top:6px">${e.mine?`Die ${s.name} hat ${x.name}${x.n>1?` (${x.n} Schiffe)`:""} eingeholt.`:`${x.name}${x.n>1?` mit ${x.n} Schiffen`:""} hält mit gehisster Flagge auf die ${s.name} zu.`}${shine}</p>`
-  :e.n?`<h2>${x.gv?"Die Festung":"Das Versteck"}</h2><p style="margin-top:6px">Vor der ${s.name} liegt ${x.name}: Schanzen, Geschütze und eine Menge Gesindel. Dort lagert Beute.</p>`
+  :e.n?`<h2>${x.gv?"Die Festung":"Das Versteck"}</h2><p style="margin-top:6px">Vor der ${s.name} liegt ${x.name}: Schanzen, Geschütze und eine Menge Gesindel. Dort lagert Beute.${fl?"":" Die Schanzen feuern in alle Richtungen: Ein Schiff allein hat es schwer, nimm Begleiter mit."}</p>`
   :`<h2>Prise in Sicht</h2><p style="margin-top:6px">${s.jolly?"Unter schwarzer Flagge kommt":"Mit Kurs auf Angriff kommt"} die ${s.name} an ein Handelsschiff von ${S.houses[x.house||0].n} heran: ${label(x)}.${shine}</p>`;
  $("enc").innerHTML=head+`${dangerLine(a,b)}<div class="vs"><div>${shipPic(s.k,grade(s),s.jolly)}<small>${s.name}${fl?` + ${fl} im Geleit`:""}</small>${guns(kLv(a),"me")}<small>${armList(s)}, ${s.crew} Mann, Zustand ${Math.round(s.hp)} %</small></div><div>${e.n?"":shipPic(x.k??1,100+plus(x),!!e.p)}<small>${e.n?(x.gv?"Festung":"Versteck"):e.r?"Händler":x.name}</small>${guns(kLv(b),"foe")}<small>${e.n?"befestigt":label(x)}, ${x.crew||"viele"} Mann</small></div></div>
  <p>Selbst gesteuert entscheidet dein Geschick. Im schnellen Kampf liegt die Siegchance bei etwa ${Math.round(winChance(a,b)*100)} %.${e.p?` Fluchtchance etwa ${Math.round(fleeChance(s)*100)} %. ${load(s)?"Gibst du auf, nehmen sie die Hälfte der Ladung.":"Gibst du auf, verlangen sie Lösegeld."}`:""}</p>
- <div class="row"><button class="go" data-en="steer">${s.guns?"Selbst steuern":"Selbst steuern (ausweichen)"}</button><button data-en="auto">${e.r?"Entern (Schiff + Beute)":e.n?"Stürmen":"Kämpfen"}</button>${e.r?`<button data-en="sink">Versenken (nur Beute)</button>`:""}${e.p?`<button data-en="flee">Fliehen</button><button data-en="yield">Aufgeben</button>`:`<button data-en="leave">${e.n?"Abziehen":"Vorbeiziehen"}</button>`}</div>`;
+ <div class="row"><button class="go" data-en="steer">${s.guns?"Selbst steuern":"Selbst steuern (entern oder ausweichen)"}</button><button data-en="auto">${e.r?"Entern (Schiff + Beute)":e.n?"Stürmen":"Kämpfen"}</button>${e.r?`<button data-en="sink">Versenken (nur Beute)</button>`:""}${e.p?`<button data-en="flee">Fliehen</button><button data-en="yield">Aufgeben</button>`:`<button data-en="leave">${e.n?"Abziehen":"Vorbeiziehen"}</button>`}</div>`;
  if(!$("enc").open)$("enc").showModal();$("enc").querySelector("button:not([disabled])").focus()}
 $("enc").addEventListener("cancel",e=>e.preventDefault());
 $("enc").onclick=e=>{const b=e.target.closest("[data-en]");if(!b||!encNow)return;const x=encNow,{s}=x,k=b.dataset.en;

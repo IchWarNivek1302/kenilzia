@@ -91,7 +91,7 @@ function carRing(now){taleRings();if(cityOn>=0)return;const targets=S.jobs.filte
 const carDlgFree=()=>!war&&!enc.length&&!DONE.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open&&!$("ask").open;
 // Fenster auf Antippen des Banners (oder beim Start): Geschafftes, gelernte Kapitel, neue Angebote
 function carNews(start){const c=S.car,d=$("fin");if(!c||d.open)return;const ne=c.news.splice(0);let h="";
- if(start)h+=`<button class="go" id="quickStart">Kurzstart · 10 Salz nach Stockrost</button><p>Eine Handelsfahrt ersetzt Kapitel 1 und 2. Für den ausführlichen Einstieg unten „Los geht’s“ wählen.</p><h2>${CARF.wessel[0]} wartet am Kai</h2><div class="carcard">${carFace(CARF.wessel)}<p>„Dein Vater hätte gewollt, dass du weitermachst. Ich zeig dir, wie es geht. Immer nur drei Dinge auf einmal, mehr behält keiner. Die anderen im Hafen helfen auch, du wirst sehen.“</p></div>`;
+ if(start)h+=`<button class="go" id="quickStart">Kurzstart · 10 Salz nach Rostock</button><p>Eine Handelsfahrt ersetzt Kapitel 1 und 2. Für den ausführlichen Einstieg unten „Los geht’s“ wählen.</p><h2>${CARF.wessel[0]} wartet am Kai</h2><div class="carcard">${carFace(CARF.wessel)}<p>„Dein Vater hätte gewollt, dass du weitermachst. Ich zeig dir, wie es geht. Immer nur drei Dinge auf einmal, mehr behält keiner. Die anderen im Hafen helfen auch, du wirst sehen.“</p></div>`;
  for(const e of ne)if(e.join!=null)h+=`<h2>Karriere zugeschaltet</h2><p>${e.join} Aufgaben sind schon abgehakt, weil du das längst kannst. Dafür gibt es halbes Ansehen, aber keine Taler.</p>`;
  const dn=ne.filter(e=>e.done&&CARM[e.done]);
  if(dn.length)h+=`<h2>Geschafft!</h2><ul class="cardone">${dn.map(e=>{const m=CARM[e.done],w=carWho(m);return`<li><b>✓ ${m.ti}${m.opt?" (Vertiefung)":""}</b><ul class="cargoal">${carGoals(m.id)}</ul><small>${w[0]}: „${CARLINE[(parseInt(m.id.slice(1))||0)%CARLINE.length]}“ Lohn: ${carPayText(m)}</small></li>`}).join("")}</ul>`;
@@ -181,7 +181,7 @@ function questDraw(){
  const letters=openLetters().filter(i=>!S.letters[i].hidden).slice(0,3-repairs.length);
  const notes=letters.map(i=>{
   const {l,t,g,left,take,count,fleet}=letterStep(i);
-  const step=left?(take?`Rathaus ${T[t][0]} · ${take} abgeben`:`${left} ${G[g][0]} nach ${T[t][0]}`):fleet<count?`Donlon · ${fleet}/${count} Schiffe ab 80 %`:"Flotte im Rathaus vorzeigen";
+  const step=left?(take?`Rathaus ${T[t][0]} · ${take} abgeben`:`${left} ${G[g][0]} nach ${T[t][0]}`):fleet<count?`London · ${fleet}/${count} Schiffe ab 80 %`:"Flotte im Rathaus vorzeigen";
   return `<div class="questRow"><button data-note="${i}"><b>${l.title}</b>${step}</button><button data-hidenote="${i}" aria-label="Brief ausblenden">×</button></div>`
  }).join("");
  const deliveries=jobs.slice(0,3-repairs.length-letters.length).map(j=>{
@@ -312,7 +312,7 @@ function taleJournal(){
  const b=taleBook(),running=Object.keys(b.runs),ready=Object.keys(TALES).filter(id=>id[0]==="S"&&taleAllowed(id));
  return foldDesk("tales","Geschichten · "+running.length+" aktiv · "+ready.length+" bereit",
  running.map(id=>taleCard(id,b.runs[id])).join("")+ready.map(id=>taleCard(id)).join("")+
- (!running.length&&!ready.length?"<p>Ab dem Rang Händler beginnt in Talen die Suche nach dem Siegelring. Weitere Geschichten hängen von Jahreszeit, Rang und deinen Entscheidungen ab.</p>":"")+
+ (!running.length&&!ready.length?"<p>Ab dem Rang Händler beginnt in Bergen die Suche nach dem Siegelring. Weitere Geschichten hängen von Jahreszeit, Rang und deinen Entscheidungen ab.</p>":"")+
  b.past.slice(0,3).map(x=>"<small>"+x+"</small>").join("")+
  Object.entries(b.done).map(([id,d])=>`<p>✓ ${TALE_TEXT[id][0]} · ${dstr(d.day)} ${d.log.join(" · ")}</p>`).join(""))
 }
@@ -321,7 +321,7 @@ function taleAt(t,place){
 }
 $("body").addEventListener("click",e=>{
  if(e.target.closest("[data-briefstart]")){
-  askBox("Offene Übungen aus Kapitel 1 und 2 durch die Lieferung nach Stockrost ersetzen?",()=>cmd("quickVoyage",[],ok=>{if(ok){save();draw(true);open(CAREER_HOME,"markt")}}),"Zurück","Kurzstart");return
+  askBox("Offene Übungen aus Kapitel 1 und 2 durch die Lieferung nach Rostock ersetzen?",()=>cmd("quickVoyage",[],ok=>{if(ok){save();draw(true);open(CAREER_HOME,"markt")}}),"Zurück","Kurzstart");return
  }
  const d=e.target.closest("[data-tbegin],[data-tact],[data-tmap],[data-tplace]")?.dataset;
  if(!d||!S.car)return;

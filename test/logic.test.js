@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","logic.js","linien.js","eigen.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","logic.js","linien.js","eigen.js","fahrt.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -343,9 +343,9 @@ freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=10)c
  assert(feast(HOME)&&carMet("F03"),"Fest zählt");for(const g of T[HOME][4])S.stock[HOME][g]=baseT(HOME,g);
  assert(requestWall(HOME));for(let n=0;n<14;n++){S.t++;wallDay()}assert(carMet("F04"),"Erweitern zählt");ev("haus",HOME,1);ev("haus",HOME,1);assert(carMet("F05"),"Zwei Bürgerhäuser zählen");
  ok("Karriere Kapitel 11: Bürgermeister, Fest, Erweitern, Bürgerhäuser")}
-// Kapitel 12: Bernstein kaufen zählt, Treibgut vor Melem erscheint
+// Kapitel 12: Bernstein kaufen zählt, Treibgut vor Memel erscheint
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;const l0=S.loot.length;carFill();assert(c.offer[0]==="F11","Kapitel 12 beginnt mit Bernstein");
- assert(c.act.F17&&S.loot.length===l0+1&&S.loot.at(-1).g===7,"Bernstein-Treibgut vor Melem");carBegin("F11");const s=S.ships[0];s.at=9;S.gold=1e5;S.stock[9][7]=200;trade(s,7,30);assert(carMet("F11"),"30 Bernstein in Linigarad");
+ assert(c.act.F17&&S.loot.length===l0+1&&S.loot.at(-1).g===7,"Bernstein-Treibgut vor Memel");carBegin("F11");const s=S.ships[0];s.at=9;S.gold=1e5;S.stock[9][7]=200;trade(s,7,30);assert(carMet("F11"),"30 Bernstein in Königsberg");
  ok("Karriere Kapitel 12: Bernsteinküste")}
 // Kapitel 13: Haus gegen Haus
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=12)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;S.houses[3].w=1e9;carFill();assert(c.offer[0]==="F21","Kapitel 13 beginnt mit der Herausforderung");
@@ -385,10 +385,10 @@ freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=13)c
 // Kapitel 15 bis 22
 freshCareer();{const c=S.car;c.dark=1;c.askd=1;for(const m of CAR)if(m.kap<=14)c.done[m.id]=1;c.kap[9]=1;c.act={};c.offer=[];S.rank=3;carFill();assert(c.offer[0]==="F41","Kapitel 15 beginnt");
  assert(c.act.F108,"Mettes Netz läuft nebenbei");assert(!c.act.F109,"Mettes Netz der Reihe nach");
- carBegin("F48");const o=S.offers.find(x=>x.car==="okke");assert(o&&o.t===5&&o.to===HOME,"Okkes Tochter wartet in Nishni");
+ carBegin("F48");const o=S.offers.find(x=>x.car==="okke");assert(o&&o.t===5&&o.to===HOME,"Okkes Tochter wartet in Nowgorod");
  carBegin("F46");S.t=(year(S.t)-1400+1)*360-60-30+.5;assert(season()===3,"Winter");ev("winter",3,0,100);carStep();assert(c.done.F46>0,"Winterfahrt");
  carBegin("F56");ev("verkauf",14,1,200);ev("verkauf",14,17,50);const j=S.jokers||0;carStep();assert(c.done.F56>0&&S.jokers===j+1,"Holz für die Meisterin gibt Meisterbrief");
- carBegin("F66");carChoose("F66",1);S.gold=40000;carStep();assert(c.done.F66b>0&&S.kon[20]&&S.gold===10000,"Kauf: Kontor in Remen, 30.000 gezahlt");
+ carBegin("F66");carChoose("F66",1);S.gold=40000;carStep();assert(c.done.F66b>0&&S.kon[20]&&S.gold===10000,"Kauf: Kontor in Bremen, 30.000 gezahlt");
  carBegin("F86");const l=S.loot.find(x=>x.reimar);assert(l,"Reimars Wrack liegt im Eis");
  carBegin("F92c");carChoose("F92c",0);assert(S.elderPlus>=.2,"Enthüllen hilft bei der Wahl");
  carBegin("F108");ev("klage");carStep();assert(c.done.F108<0,"Klage lässt Die Unsichtbare scheitern");
@@ -401,8 +401,8 @@ fresh();{const s=S.ships[0];s.hold.fill(0);S.gold=1e6;S.stock[s.at][1]=5000;S.st
  assert(fits(s,19)===0||space(s)<1,"voll ist voll");s.hold[1]=0;assert(fits(s,19)===Math.floor(free/.2),"Gewürze passen fünfmal so oft");
  ok("Sperrige Ware: Laderaum nach Gewicht")}
 // Heimatstadt wählbar; Karriere immer in Hafen 10; zweites Kontor zählt nur weit weg
-fresh(21);assert(HOME===21&&S.home===21&&S.kon[21]&&S.ships[0].at===21&&S.rep[21]===20,"Heimat Kölle");{const o=JSON.stringify(S);fresh(5);S=JSON.parse(o);defaults();assert(HOME===21,"Heimat kommt mit dem Spielstand")}
-freshCareer();assert(HOME===10,"Karriere beginnt in Hafen 10");S.kon[13]=newKontor(13);assert(CARHAT.konfar()===0,"Stockrost ist zu nah");S.kon[11]=newKontor(11);assert(CARHAT.konfar()===1,"Dansk ist weit genug");
+fresh(21);assert(HOME===21&&S.home===21&&S.kon[21]&&S.ships[0].at===21&&S.rep[21]===20,"Heimat Köln");{const o=JSON.stringify(S);fresh(5);S=JSON.parse(o);defaults();assert(HOME===21,"Heimat kommt mit dem Spielstand")}
+freshCareer();assert(HOME===10,"Karriere beginnt in Hafen 10");S.kon[13]=newKontor(13);assert(CARHAT.konfar()===0,"Rostock ist zu nah");S.kon[11]=newKontor(11);assert(CARHAT.konfar()===1,"Danzig ist weit genug");
 ok("Heimatstadt wählbar, fernes zweites Kontor")
 // Bitten der Städte und Jahreszeit-Aufgaben
 fresh();S.car=null;{const t=HOME;for(let i=0;i<BIT.length;i++){const b=BIT[i];if(b[4]&&!b[4](t))continue;const m=b[3](t);assert(m.go.length&&m.d>0,"Vorlage "+b[0])}
@@ -425,13 +425,13 @@ ev("verkauf",3,14,2100);honDay();assert(S.hon.e15,"Pelzfürst");for(const h of H
 ok("Messen und Sundzoll")
 // Informanten
 {fresh();S.car=null;assert(S.been.includes(HOME),"Heimat gilt als besucht");assert(hireInf(9)!=="ok"&&!S.inf.length,"nie dort gewesen");
- const s=S.ships[0];s.at=-1;s.from=HOME;s.to=13;s.w=null;s.dist=0;let n=0;while(!move(s,.2)&&n++<5000);assert(S.been.includes(13),"Stockrost besucht");
+ const s=S.ships[0];s.at=-1;s.from=HOME;s.to=13;s.w=null;s.dist=0;let n=0;while(!move(s,.2)&&n++<5000);assert(S.been.includes(13),"Rostock besucht");
  assert(hireInf(13)==="ok"&&S.inf.includes(13),"Informant angeheuert");S.stock[13][3]=777;S.t=Math.floor(S.t)+1;tick();assert(S.known[13].s[3]>0&&S.known[13].d===Math.floor(S.t)-0||S.known[13].d>=Math.floor(S.t)-1,"meldet täglich");assert(S.led.inf===5,"kostet 5 die Woche");
  assert(hireInf(13)==="fire"&&!S.inf.length,"entlassen");{const o=JSON.parse(JSON.stringify(S));delete o.inf;delete o.been;S=o;defaults();assert(Array.isArray(S.inf)&&S.been.includes(HOME),"alter Spielstand")}}
 ok("Informanten")
 // Werftpause auf Routen und Runden über viele Städte
 {fresh();S.car=null;S.gold=99999;const s=S.ships[0];s.at=HOME;startRoute(s,[{t:HOME,load:[],mode:"sell"},{t:13,load:[],mode:"sell"}]);assert(s.at<0,"Route fährt los");
- let n=0;while(!move(s,.2)&&n++<5000);s.hp=50;doStop(s);assert(!s.work&&s.at<0,"Stockrost ist kein Werfthafen: weiter");
+ let n=0;while(!move(s,.2)&&n++<5000);s.hp=50;doStop(s);assert(!s.work&&s.at<0,"Rostock ist kein Werfthafen: weiter");
  n=0;while(!move(s,.2)&&n++<5000);assert(s.at===HOME,"zurück in der Heimat");s.hp=50;const g0=S.gold;doStop(s);assert(s.work?.w==="f"&&s.at===HOME&&S.gold<g0&&s.hp>90,"Werftpause in der Heimat");
  assert(s.route.fixC>0,"Werftkosten zählen gegen die Route");S.t=s.work.end+.01;yardWork();assert(!s.work&&s.at<0&&s.to===13,"danach geht die Route weiter");
  s.fixAt=0;s.at=13;s.to=-1;s.hp=20;s.route.i=1;doStop(s);assert(!s.work,"aus: keine Werftpause");
@@ -442,7 +442,7 @@ ok("Werftpause auf Routen, Runden")
 {fresh();S.car=null;S.gold=99999;const s=S.ships[0],c=capOf(s);assert(c&&stars(c,3)>=2,"Startkapitän kann Routen");c.sk[3]=1.5;assert(/mindestens 2 Sterne Handel/.test(routeWhy(s))&&startRoute(s,[{t:10,load:[],mode:"sell"},{t:13,load:[],mode:"sell"}])===false&&!s.route,"1 Stern: keine Route");
  c.sk[3]=2.5;startRoute(s,[{t:10,load:[],mode:"sell"},{t:13,load:[],mode:"sell"}]);assert(s.route,"2 Sterne: Route");c.ship=null;let n=0;while(!move(s,.2)&&n++<5000);doStop(s);assert(!s.route&&s.oldRoute,"Kapitän weg: Route hält an");
  const b=newShip(1,"Zweite");b.at=s.at;S.ships.push(b);assert(!joinConv(b,s)&&convWhy(s),"Geleit ohne Kapitän vorne geht nicht");c.ship=s.id;assert(joinConv(b,s)&&b.lead===s.id,"mit Kapitän geht es");
- freshCareer();CARON.raub();assert(RAUBG.every(g=>S.stock[12][g]===0),"Tinstett geplündert");
+ freshCareer();CARON.raub();assert(RAUBG.every(g=>S.stock[12][g]===0),"Stettin geplündert");
  for(const id of["F40r","F70g","F99c"])assert(CARM[id],"Aufgabe "+id);}
 ok("Kapitäns-Regel, Raubzug, Geleitschutz, Armada")
 // Kampfkraft als Kanonen, Schnellkampf mit Pech und Flucht
@@ -460,7 +460,7 @@ ok("Kampfkraft-Stufen, Schnellkampf mit Pech und Flucht")
  CARON.mono();const m=S.mono;S.kon[21]=newKontor(21);S.kon[21].hold[13]=150;S.stock[21][13]=0;const r0=S.rep[21];for(let i=0;i<3;i++){S.stock[21][13]=0;monoDay()}assert(m.d===3&&CARHAT.mono()===3&&S.rep[21]<r0,"Monopol zählt Tage und kostet Ansehen");S.stock[21][13]=999;monoDay();assert(m.d===0&&CARHAT.mono()===3,"Monopol gebrochen, Bestwert bleibt");
  CARON.wrack();const l=S.loot.find(x=>x.cast);assert(l&&l.tip,"Schiffbrüchige mit Suchgebiet");const s=S.ships[0];s.at=-1;s.anchor=[l.x,l.y];s.w=null;s.to=-1;const c0=S.car.c.gerettet||0;salvage(s);assert(s.cast===14&&(S.car.c.gerettet||0)===c0+1,"gefunden");
  s.anchor=null;s.from=13;s.to=HOME;s.dist=0;let n=0;while(!move(s,.2)&&n++<5000);assert(!s.cast&&S.car.c.heimgebracht>=14,"heimgebracht");
- CARON.blockade();const p=S.pir.find(x=>x.block===11);assert(p&&p.n===3,"Blockade vor Dansk");const px=p.x;pirMove(p,5);assert(p.x===px,"Blockade bleibt liegen");const st=S.stock[11][0];blockDay();assert(S.stock[11][0]<st||st===0,"Stadt verarmt");
+ CARON.blockade();const p=S.pir.find(x=>x.block===11);assert(p&&p.n===3,"Blockade vor Danzig");const px=p.x;pirMove(p,5);assert(p.x===px,"Blockade bleibt liegen");const st=S.stock[11][0];blockDay();assert(S.stock[11][0]<st||st===0,"Stadt verarmt");
  pirateWon(s,p,false);assert(S.car.c["blockade@11"]===1,"Blockade gebrochen zählt");
  S.car.act.F30w={b:{},t:S.t-50};const g0=S.gold;carStep();assert(S.car.done.F30w<0&&S.gold===g0-3000,"Wettfahrt verloren kostet die Wette")}
 ok("Quests Wettfahrt, Monopol, Spekulant, Schiffbrüchige, Blockade")
@@ -478,7 +478,7 @@ ok("Deck mit Seiten")
 // Quests: Erbe, Hungerwinter, Pest, Verräter, Flotte des Königs
 {CARAUTO=true;freshCareer();S.gold=1e6;for(const id of["F20e","F55h","F60v","F67p","F99k"])assert(CARM[id],"Aufgabe "+id);
  const s=S.ships[0];s.at=9;s.hold[15]=25;assert(give(9,15,20)===20&&s.hold[15]===5&&S.car.c["abgabe@9#15"]===20,"Ware abgegeben");
- const k0=!!S.kon[15];CARON.erbeAus();assert(S.kon[15]&&(sum(S.kon[15].hold)>0||S.gold>1e6),"Erbe: Kontor in Bire");
+ const k0=!!S.kon[15];CARON.erbeAus();assert(S.kon[15]&&(sum(S.kon[15].hold)>0||S.gold>1e6),"Erbe: Kontor in Ribe");
  CARON.hunger();assert(S.hunger.ts.length===3,"Hungerwinter");s.at=2;s.hold[0]=40;const r0=S.rep[2];assert(give(2,0,30)===30&&S.rep[2]>r0&&S.rep[2]<=r0+2.4&&S.car.c.hunger===30&&S.car.c.gespendet===30,"Getreide gespendet: viel Ansehen");
  S.stock[2][0]=0;trade(s,0,-10);assert(S.car.c.hunger===40,"verkaufen zählt auch");
  CARON.pest();s.at=-1;s.from=13;s.to=9;s.w=null;s.dist=0;let n=0;while(!move(s,.2)&&n++<5000);assert(s.pest>S.t,"Quarantäne");s.at=-1;s.from=9;s.to=11;s.w=null;s.dist=0;n=0;while(!move(s,.2)&&n++<5000);assert(S.car.c.pestbruch===1,"Quarantäne gebrochen");
@@ -493,8 +493,8 @@ ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.som
 for(const t of ICY)ev("ankunft",t);honDay();assert(S.hon.h14,"Eisfahrer");
 {const y0=S.yr.y;ev("sieg");S.t=(y0-1400+1)*360-60+.5;yearDay();assert(S.chron[0]?.y===y0&&S.chron[0].c.sieg===1&&S.chron[0].c.gewinn===1200,"Jahresrückblick mit Zahlen");assert(S.yrShow==null&&S.yr.y===y0+1&&!S.yr.c.sieg,"neues Jahr beginnt leer");}
 ok("Ehrentafel und Jahreschronik")
-// Der Vorstoß: nur mit Verband in Kobenhavn, Sieg ohne Verlust erfüllt die Aufgabe, mit Verlust nicht
-{fresh();const s=S.ships[0];assert(vorWhy(s)!=="","ohne Auftrag nicht");CARON.vorstoss();assert(S.vor&&S.vor.t===VORT,"Auftrag liegt in Kobenhavn");s.at=VORT;assert(/zwei Schiffe/.test(vorWhy(s)),"braucht zwei Schiffe");
+// Der Vorstoß: nur mit Verband in Kopenhagen, Sieg ohne Verlust erfüllt die Aufgabe, mit Verlust nicht
+{fresh();const s=S.ships[0];assert(vorWhy(s)!=="","ohne Auftrag nicht");CARON.vorstoss();assert(S.vor&&S.vor.t===VORT,"Auftrag liegt in Kopenhagen");s.at=VORT;assert(/zwei Schiffe/.test(vorWhy(s)),"braucht zwei Schiffe");
  const b=newShip(1,VORT);S.ships.push(b);b.lead=s.id;S.caps.push({id:991,name:"Test",ship:s.id,sk:[3,3,3,3,3],age:30});assert(vorWhy(s)==="","jetzt geht es: "+vorWhy(s));
  const p=vorFoe(s);assert(p.n===3&&p.vor,"drei Seewölfe");const g=S.gold;let r=vorWon(s,p,1,true);assert(S.vor&&/verloren/.test(r)&&S.gold===g+p.bounty,"mit Verlust nicht erfüllt");
  r=vorWon(s,p,0,true);assert(!S.vor&&S.gold===g+2*p.bounty+VORBONUS,"ohne Verlust erfüllt, Bonus fürs schnelle Schiff");}
@@ -543,8 +543,15 @@ run(assert,(...a)=>console.log("ok  "+a.join(" ")));
  o.x+=400;bump();ram();
  assert(war.melee&&war.melee.m===m&&war.melee.o===o);
  assert.equal(m.armed,false);
+ // Manuell: nicht gewählte Schiffe folgen dem Befehl und feuern selbst, das gewählte tut nichts von allein. Ohne Waffen entert Auto
+ {const mk=(k,x,y,side,g,o={})=>Object.assign(unitOf({k,arms:WPN.map((_,i)=>i===1?g:0),crew:20,hp:100},side),{x,y,a:0},o),A=mk(0,1000,1000,0,2,{me:true}),B=mk(2,1000,1200,0,4),P=mk(1,1150,1400,1,1);
+  war={units:[A,B,P],isles:[],fog:[],balls:[],fx:[],contacts:new Set(),t:0,auto:false,ord:"a",sel:null,keys:{},kind:"pirat",over:"test"};S.wind=0;
+  for(let i=0;i<400&&P.hp===100;i++){A.v=0;P.v=0;P.x=1150;P.y=1400;wstep(.05)}assert(P.hp<100,"Begleiter trifft im Handbetrieb");assert(!war.first||war.first===B,"nicht das gewählte Schiff");
+  const U=mk(1,1000,1000,0,0,{me:true}),Q=mk(1,1400,1000,1,0,{});Q.crew=6;war={...war,units:[U,Q],t:0,auto:true,first:null,melee:null};for(let i=0;i<2000&&!war.melee;i++){Q.v=0;Q.hp=100;wstep(.05)}assert(war.melee,"Auto entert ohne Waffen");
+  // Angeschlagene Gegner verlassen die Karte, statt ewig am Rand zu kreisen
+  const X=mk(1,1600,1100,0,0,{me:true}),Y=mk(1,1600,700,1,0);X.crew=1;Y.crew=30;Y.hp=20;war={...war,units:[X,Y],t:0,auto:false,melee:null};for(let i=0;i<6000&&!Y.gone;i++){X.v=0;X.x=1600;X.y=1100;wstep(.05)}assert(Y.gone&&Y.fled,"entkommt")}
  `)(assert);
- ok("Entern erst beim neuen Rammstoß und nur einmal");
+ ok("Entern erst beim neuen Rammstoß und nur einmal, Begleiter kämpfen im Handbetrieb, Auto entert ohne Waffen, Fliehende entkommen");
 }
 {
  const map=fs.readFileSync(path.join(__dirname,"../js/mapview.js"),"utf8");
@@ -958,7 +965,7 @@ new Function("assert",src+`
  // Sicht: je Fähigkeit 1 Stern 50 km bis 5 Sterne 150 km, 0 Sterne gibt es
  assert.equal(xstarKm(0),0);assert.equal(xstarKm(1),50);assert.equal(xstarKm(5),150);const sk0=cp.sk.slice();cp.sk[0]=5;cp.sk[5]=5;assert.equal(xsight([a]),300);cp.sk[0]=0;cp.sk[5]=0;assert.equal(stars(cp,0),0);assert.equal(xsight([a]),20);cp.sk=sk0;cp.sk[5]=2;
  // Karte: Unbekanntes ist verborgen, Heimatgewässer bekannt; Seewege um Afrika, kein Weg durch Land
- assert(xseen([3,55])&&!xseen([-1,5])&&!xseen([-30,40]),"Nebel über dem Unbekannten");assert(!S.exp.known.includes(17),"Goldküste ist noch unbekannt");
+ assert(xseen([3,55])&&!xseen([-1,5])&&!xseen([-30,40]),"Nebel über dem Unbekannten");assert(!S.exp.known.includes(17),"Elmina ist noch unbekannt");
  const wI=xway(XSTART,xpl(26));let km=0;for(let i=1;i<wI.length;i++)km+=xdist(wI[i-1],wI[i]);assert(km>17000&&km<25000,"Indien nur um Afrika herum: "+km);assert(xhomeKm(xpl(9))<3000&&xwf([-30,-10])>xwf([-1,4.5]),"Hochsee schneller als Küste in den Kalmen");
  const e=xrisk([L,K],[a,v],0);a.hold[23]=e.need.food+10;a.hold[4]=e.need.drink+10;a.hold[32]=8;a.hold[1]=20;a.hold[17]=8;v.hold[0]=30;v.hold[1]=40;
  assert.equal(e.ok+e.harm+e.loss,100);assert(e.days>=120,"Expeditionen dauern Monate");assert(xrisk([L,K],[a,v],0).sup>=e.days);
@@ -971,8 +978,8 @@ new Function("assert",src+`
  upgrade(JSON.parse(JSON.stringify(S)));assert(xruns()[0]&&xruns()[0].path.length);
  let d=0;while(xruns()[0]&&d<4000){S.t++;xDay();d++}assert(!xruns()[0],"Expedition endet");assert(d>=XMINDAYS);
  const l=S.exp.log[0];assert(l&&l.journal.length>2&&l.trail.length>5);
- const back=S.ships.filter(s=>s.id===a.id||s.id===v.id);assert(back.every(s=>!s.away&&!s.work&&s.at===t),"heimgekehrte Schiffe liegen wieder in Donlon");
- if(back.length&&!S.exp.log[0].journal.some(([,x])=>/wenden|Meuterei/.test(x))){assert(S.exp.visited.includes(12)&&S.exp.known.includes(12)&&xseen(xpl(12))&&xseen([-20,30]),"Holzinsel entdeckt, Weg kartiert");assert(xhave(back,[1])>=1,"Reparaturholz wird nicht verkauft")}
+ const back=S.ships.filter(s=>s.id===a.id||s.id===v.id);assert(back.every(s=>!s.away&&!s.work&&s.at===t),"heimgekehrte Schiffe liegen wieder in London");
+ if(back.length&&!S.exp.log[0].journal.some(([,x])=>/wenden|Meuterei/.test(x))){assert(S.exp.visited.includes(12)&&S.exp.known.includes(12)&&xseen(xpl(12))&&xseen([-20,30]),"Funchal entdeckt, Weg kartiert");assert(xhave(back,[1])>=1,"Reparaturholz wird nicht verkauft")}
  const sight=JSON.stringify(S.exp.sight);upgrade(JSON.parse(JSON.stringify(S)));assert.equal(JSON.stringify(S.exp.sight),sight,"Karte bleibt aufgedeckt");
  // Zu wenig Proviant: der Kapitän kehrt rechtzeitig um
  const b2=newShip(4,t);S.ships.push(b2);b2.crew=KINDS[4][5]+4;const c2=newCap(t);c2.sk=[2,2,2,2,1];c2.ship=b2.id;S.caps.push(c2);b2.hold[23]=Math.ceil(b2.crew*120/XEAT);b2.hold[4]=Math.ceil(b2.crew*120/XSIP);
@@ -1314,7 +1321,7 @@ ok("Eigene Städte: Bauorte, Voraussetzungen, Gründung, Bauwerke, Stufen, Steue
 // Expeditionen: echter Seeweg in der Schätzung, Mittelmeer erreichbar, Proviant laden, Ziele auf der Karte, Halt auslassen, Wache
 new Function("assert",src+`
  fresh(10);S.logbook=true;S.mayor=[10];S.gold=1e6;S.t=400;const a=newShip(4,22,100,"cap"),b=newShip(4,22,100,"cap");for(const s of[a,b]){s.crew=KINDS[s.k][5]+3;s.hp=100;S.ships.push(s)}const c=newCap(22);c.sk=[2,3,3,3,1,2];S.caps.push(c);c.ship=a.id;
- const st=[{p:29,buy:[]}];const blind=xrisk(st,[a,b],0);assert(!blind.sure);xchart(29);const e=xrisk(st,[a,b],0);assert(e.sure&&e.days>300,"Jenua liegt um Spanien herum: "+e.days);assert(xfar(29)>4000&&xsellF(29)>xsellF(9),"Lohn nach Seeweg");
+ const st=[{p:29,buy:[]}];const blind=xrisk(st,[a,b],0);assert(!blind.sure);xchart(29);const e=xrisk(st,[a,b],0);assert(e.sure&&e.days>300,"Genua liegt um Spanien herum: "+e.days);assert(xfar(29)>4000&&xsellF(29)>xsellF(9),"Lohn nach Seeweg");
  S.kon[22]=newKontor(22);S.kon[22].hold[1]=20;S.kon[22].paid[1]=60;S.stock[22]=S.stock[22].map(()=>2000);assert(/Alles an Bord/.test(xSupply([a.id,b.id],st,0)));const h=xrisk(st,[a,b],0);for(const k in h.need)assert(h.have[k]>=h.need[k],k);assert(h.sup>=h.want);assert(S.kon[22].hold[1]<20,"erst aus dem Kontor");
  S.jobs.push({ship:a.id,type:"gast",to:3});assert(/Auftrag an Bord/.test(xWhy([a.id],st,0,0)));S.jobs=[];
  S.exp.treasure=9;xchart(9);assert(xgoals().some(x=>x[0]===9));assert.equal(xStart([a.id,b.id],[{p:9,buy:[]},...st],0,5000),"");const r=xruns()[0];assert(xSkip(0)&&r.si===1&&r.path.length>1);const near=r.pos.slice();xland(r,9);assert(r.found.includes(9)&&S.exp.treasure===null&&r.cash>8000,"Landung zahlt Prämie und Schatz");
@@ -1326,3 +1333,19 @@ new Function("assert",src+`
  S.gold=2e7;S.rank=9;S.hanse=22;for(const id of["M1","M3","M5"]){S.ma.act=[];S.exp.known=[9];assert.equal(maTake(id),"");assert(S.exp.known.includes(S.ma.act[0].p),id);maGoals(S.ma.act[0])}
 `)(assert);
 ok("Expeditionen: echter Seeweg, Mittelmeer erreichbar, Proviant laden, Ziele auf der Karte, Wache, Preise erholen sich");
+// Entscheidungen unterwegs: jede Frage lässt sich mit jeder Antwort lösen, die Flotte wartet, ohne Antwort entscheidet der Kapitän
+new Function("assert",src+`
+ const los=auto=>{fresh(10);S.logbook=true;S.mayor=[10];S.gold=1e6;S.t=900;const a=newShip(4,22,100,"cap"),b=newShip(4,22,100,"cap");for(const s of[a,b]){s.crew=KINDS[s.k][5]+8;s.hp=100;S.ships.push(s)}const c=newCap(22);c.sk=[2,3,3,3,1,2];S.caps.push(c);c.ship=a.id;
+  const st=[{p:9,buy:[]}];xchart(9);S.stock[22]=S.stock[22].map(()=>2000);xSupply([a.id,b.id],st,0);a.hold[13]+=30;assert.equal(xStart([a.id,b.id],st,0,20000,auto),"");return xruns()[0]};
+ const A={kor:{foe:80,pay:1900},fieber:{h:0},markt:{r:XPL[9][4][0]?.[0]||"Seide",n:3,c:900},knapp:{back:50,to:20},hof:{p:9,g:13,n:4,f:900}};
+ for(const k in XQ)for(let i=0;i<3;i++){const c=los(0);assert(xAsk(c,xships(c),k,A[k]||{},1),k);const o=XQ[k].opt(c,c.ask.a,xships(c));assert(o.length>=2&&o.every(x=>x[0]&&x[1])&&XQ[k].tx(c,c.ask.a,xships(c)).length>20&&!JSON.stringify(o).includes("NaN"),k);
+  const pos=c.pos.slice(),food=xhave(xships(c),XFOOD);for(let d=0;d<5;d++){S.t++;xDay()}assert(c.ask&&c.pos[0]===pos[0]&&xhave(xships(c),XFOOD)===food,"wartet "+k);
+  const r=xAnswer(c.id,i);if(!o[i]||o[i][2])assert(r===""&&c.ask,k+" gesperrte Wahl "+i);else assert(r.length>5&&!/NaN|undefined/.test(r)&&!c.ask,k+i+": "+r);assert(c.cash>=0&&c.mor>=0&&c.mor<=100);JSON.parse(JSON.stringify(S))}
+ {const c=los(0);xAsk(c,xships(c),"sturm",{},1);let d=0;while(c.ask&&d++<200){S.t++;xDay()}assert(d>50&&d<70,"Kapitän entscheidet nach "+d)}
+ {const c=los(1);assert(!xAsk(c,xships(c),"sturm",{},1)&&!c.ask,"Kapitän entscheidet sofort");let d=0;while(xruns().length&&d++<3000){S.t++;xDay();assert(!c.ask)}assert(!xruns().length,"kommt heim")}
+ {const c=los(0);assert(xAuto(c.id,1)&&c.auto===1);xAuto(c.id,0);xAsk(c,xships(c),"wrack",{},1);xAuto(c.id,1);assert(!c.ask,"Umschalten beantwortet die Frage")}
+ // Alte Stände: verdrehte Städtenamen in Texten werden einmal ersetzt, Schiffsnamen und andere Wörter bleiben
+ fresh(10);delete S.nm;S.ships[0].name="Dansk";S.log=[[1,"Neues aus Kobenhavn und St. Pauli, Talente gesucht, Remens Rat."]];const o=JSON.parse(JSON.stringify(S));upgrade(o);assert.equal(S.log[0][1],"Neues aus Kopenhagen und Hamburg, Talente gesucht, Bremens Rat.");assert.equal(S.ships[0].name,"Dansk");assert.equal(S.nm,1);
+ assert(!T.some(t=>OLDNAMES[t[0]])&&!XPL.some(x=>OLDNAMES[x[0]])&&!SITES.some(x=>OLDNAMES[x.n]),"nur echte Namen");
+`)(assert);
+ok("Entscheidungen unterwegs: alle Fragen und Antworten, Warten, Kapitän entscheidet; echte Städtenamen auch in alten Ständen");

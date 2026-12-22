@@ -1,6 +1,15 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-42
+- Entscheidungen unterwegs auf Expeditionen (`js/fahrt.js`): zehn Lagen (Sturm, Eis, Korsaren, Fieber, Wrack, Bucht, Kauffahrer, Meuterei, knapper Proviant, Hof), 2 bis 9 Fragen je Fahrt, wahlweise „Frag mich“ oder „Kapitän entscheidet“. Ertrag im Schnitt wie vorher.
+- Alle Städte, Bauorte und Orte in Übersee haben echte Namen, alte Stände werden umbenannt (`renameOld`).
+- Seegefecht: Begleiter kämpfen auch im Handbetrieb, Befehlsleiste immer sichtbar, „Feuer!“ wird grün, wenn die Seite trifft, Schiffe ohne Waffen entern, angeschlagene Gegner fliehen statt am Rand zu kreisen, Piraten gegen starke Verbände zäher (vorher immer 100 % Sieg, jetzt 80 bis 97 %).
+- Segelfarbe im Einzelspiel wählbar (12 Farben, Einstellungen), sichtbar auf Karte, im Hafen und im Gefecht.
+- Balancing mit Testspielern (4 bis 6 Jahre): Sundzoll 2,5 statt 4 %, Gemeinsame Flotte 8 statt 15 Taler je Schiff. Vorher gingen 30 bis 50 % des Handelsgewinns an den Zoll. Vermögen nach 4 Jahren etwa 84.000 statt 71.000. Betriebe unverändert (Marge vor Ort 15 bis 47 %, bezahlt nach 2 bis 15 Monaten).
+- Klein: Schiffe auf Expedition zeigen „auf Expedition“ statt „Werft“, Tausenderpunkte im Reisetagebuch, `oekonomie.js` läuft wieder.
+- Offen: Festung mit nur einem Schiff ist fast aussichtslos (Hinweis im Fenster), mit zwei bis drei Schiffen 70 bis 100 %.
+
 ## 22.12.2026 · kz-41
 - Expeditionen gründlich geprüft (Rechenläufe mit je 15 bis 25 Fahrten, 5 Schiffe, Kapitän mit 3 Sternen). Gefunden und behoben:
   - Jenua, Lagunenstadt und Iskandar waren praktisch unerreichbar: Die Schätzung nahm die Luftlinie über Land (Jenua 111 statt etwa 420 Tage), der Proviant reichte nie, jede Fahrt drehte um. Orte auf der Karte rechnen jetzt mit dem echten Seeweg (`xleg`), Bedarf mit Reserve (`want`), Verlustrisiko mit Gefechten (`fights`).
