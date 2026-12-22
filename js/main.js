@@ -36,10 +36,12 @@ $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.val
  if(d.rfixt){cmd("werftStadt",[+d.rfixt,v],()=>{save();draw(true)});return}
  if(d.rfix){cmd("werftHalt",[+d.rfix,v],()=>{save();draw(true)});return}
  if(d.rload!=null){if(el.value!==""){const x=rSaved()[+el.value];if(x)draft[ship().id]=rNorm(JSON.parse(JSON.stringify(x.stops)))}el.blur();return draw(true)}
- if(D&&d.ri){const[i,j,k]=d.ri.split(":"),o=D[i]?.items[j],z=el.value===""?null:Math.max(0,Math.floor(v||0));if(o){o[k]=z??(k==="n"?-1:k==="l"?-2:0);if(k==="k")rMemSet("kauf",o.g,o.k);if(k==="v")rMemSet("verk",o.g,o.v)}}
- if(D&&d.rwc){const[i,j,k]=d.rwc.split(":"),o=D[i]?.items[j];if(o)o[k]=!el.checked?-1:k==="l"?20:rMem(k==="k"?"kauf":"verk",o.g)}
+ if(D&&d.ri){const[i,j,k]=d.ri.split(":"),o=D[i]?.items[j],z=el.value===""?null:Math.max(0,Math.floor(v||0));if(o){o[k]=z??(k==="n"?-1:0);if(k==="k")rMemSet("kauf",o.g,o.k);if(k==="v")rMemSet("verk",o.g,o.v)}}
+ if(D&&d.rwc){const[i,j,k]=d.rwc.split(":"),o=D[i]?.items[j];if(o){if(k==="v"&&el.checked&&rHolt(o))o.l=-1;o[k]=!el.checked?-1:rMem(k==="k"?"kauf":"verk",o.g)}}
+ // Holen: hier weder verkaufen noch von selbst dazukaufen (Kaufen lässt sich wieder anhaken)
+ if(D&&d.rkm){const[i,j]=d.rkm.split(":"),o=D[i]?.items[j];if(o){o.l={h:0,a:-2,f:20}[el.value]??-1;if(el.value==="h")o.v=o.k=-1}}
  if(D&&d.radd!=null&&el.value!==""){D.forEach(x=>x.zu=true);D.push(rNeu(v,D))}
- if(D&&d.rig&&el.value!==""){const x=D[d.rig],da=rGeladen(D,+d.rig).includes(v);x.items.forEach(o=>delete o.auf);x.items.push({g:v,a:"w",k:da?-1:rMem("kauf",v),v:da?rMem("verk",v):-1,l:-1,n:-1,p:0,auf:1})}
+ if(D&&d.rig&&el.value!==""){const x=D[d.rig],g=parseInt(el.value),hol=el.value.endsWith("h"),da=!hol&&rGeladen(D,+d.rig).includes(g);x.items.forEach(o=>delete o.auf);x.items.push({g,a:"w",k:da||hol?-1:rMem("kauf",g),v:da?rMem("verk",g):-1,l:hol?0:-1,n:-1,p:0,auf:1})}
  if(D&&d.rgw)D[d.rgw].gew=v;if(D&&d.rab)D[d.rab].ab=el.checked;
  if(D&&d.rfx!=null)D[d.rfx].fix=el.checked?FIXDEF:0;if(D&&d.rfp)D[d.rfp].fix=v;
  if(D&&d.rh)D[d.rh].halt=el.value;if(D&&d.rr!=null)D[d.rr].rest=el.checked;

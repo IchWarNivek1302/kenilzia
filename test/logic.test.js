@@ -189,6 +189,7 @@ ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen"
  for(let i=0;i<4;i++){s.hold[2]+=5;s.paid[2]+=50;lauf([w(2,{l:12,n:99}),w(3,{l:-2,n:10})])}assert(k.hold[2]===12,"Kontor läuft nicht voll");
  lauf([w(3,{l:-2,n:10})],{ab:true});assert(on(2)===0&&k.hold[2]>12&&on(3)===10,"Rest in der Heimat abgeladen");
  S.stock[t][2]=Math.max(S.stock[t][2],60);k.hold[2]=0;k.paid[2]=0;lauf([w(2,{k:9999,l:5,n:6})]);assert(k.hold[2]===5&&on(2)===6,"kauft fürs Kontor mit");
+ s.hold.fill(0);s.paid.fill(0);k.hold[2]=15;k.paid[2]=150;lauf([w(2,{l:0,n:8})]);assert(on(2)===8&&k.hold[2]===7&&s.paid[2]===80,"holt 8 aus dem Kontor");lauf([w(2,{l:0})]);assert(on(2)===15&&k.hold[2]===0,"holt alles aus dem Kontor");
  s.hold.fill(0);s.paid.fill(0);s.hold[2]=5;s.paid[2]=5*price(t,2)*.5;const c0=price(t,2);lauf([],{rest:true,gew:200});assert(on(2)===5,"unter 200 % Gewinn kein Verkauf");lauf([],{rest:true,gew:5});assert(on(2)<5,"ab 5 % schon")}
 {fresh();const s=S.ships[0],h=newShip(2,s.at);S.ships.push(h);const c=S.caps[0];assert(tiefK(1,21)&&tiefK(2,5)&&!tiefK(0,5)&&!tiefK(5,21)&&!tiefK(1,20));
  assert(zuTief(h,21)===h&&!zuTief(s,21));depart(h,21);assert(h.at>=0,"Holk bleibt draußen");assert(CMD.segeln(h.id,{t:5}).includes("zu flach"));order(h,{p:[1500,1000]});order(h,{t:21});assert(h.to!==21);

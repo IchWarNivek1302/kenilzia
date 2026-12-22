@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-62
+- Routen-Editor: je Ware Auswahl „Kontor“ (nichts, daraus holen, dort abladen, feste Menge). „+ Ware“ ist gegliedert: an Bord, aus dem Kontor holen, kaufen mit und ohne Gewinn, Zahl als „Taler je Fass“ erklärt.
+
 ## 22.12.2026 · kz-61
 - Stadtmauer, Tore und Türme mit den gemalten Bildern (`werkzeug/bildbogen/neu`): `mauer.py` legt sie deckungsgleich aufs Modell, Schatten, Kanten und Schnee kommen weiter aus dem Modell. Mauerstücke tragen die gemalten Oberflächen. Turmschatten nicht mehr abgeschnitten.
 
