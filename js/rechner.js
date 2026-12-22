@@ -1,6 +1,6 @@
 /* Rechenmeister: rechnet eine laufende Route mit den echten Marktregeln durch, sucht Verbesserungen und nimmt dafür Geld.
    Ohne DOM. Je Halt schreibt doStopX in r.prot mit, was nicht geklappt hat (rmMerk). rmSim spielt die Route im Kopf nach,
-   rmPruef macht ein Angebot (s.rm), rmKauf bezahlt es, rmNimm trägt einen Rat in die Route ein.
+   rmPruef macht ein Angebot (s.rmA), rmKauf bezahlt es (s.rm), rmNimm trägt einen Rat in die Route ein.
    Lohn = rund das Dreifache des Mehrgewinns je Runde, je nach Monat und Schiff 20 % mehr oder weniger. */
 const RMNAME="Magister Penning",RMRUNDEN=3,RMFRIST=30,RMKEEP=3,RMSICHER=.55; // RMSICHER: fremde Händler kaufen mit, echte Fahrten bringen im Schnitt nur gut die Hälfte des gerechneten Zugewinns
 const rmSig=stops=>stops.map(x=>x.t).join();
@@ -75,12 +75,14 @@ function rmInfo(s){const r=s.route,cap=sum(members(s).map(room)),L=[];r.stops.fo
   if(!a.length)a.push(["ok","Hier läuft es rund."]);L.push({t:x.t,a})});return L}
 
 function rmWhy(s){const r=s?.route;if(!r)return"Das Schiff fährt keine Route.";if(!r.stops.every(x=>x.items))return"Für alte Routen einmal „Route ändern“ antippen und neu starten, dann kann er rechnen.";if(!(r.laps>=1))return"Fahr erst eine ganze Runde, dann hat er Zahlen zum Rechnen.";return""}
-// Angebot: s.rm = {d Tag, sig, price, win, lap, tips, info, ok bezahlt}
-function rmPruef(id){const s=byId(id),w=s?rmWhy(s):"Kein Schiff.";if(w)return w;const r=s.route,a=rmSuche(s),f=.8+((s.id*7919+Math.floor(S.t/30)*104729)%41)/100,price=a.win>0?Math.max(10,Math.round(a.win*RMRUNDEN*f/10)*10):0;
- s.rm={d:Math.floor(S.t),sig:rmSig(r.stops),price,win:a.win,lap:a.lap,tips:a.tips,info:rmInfo(s),ok:price?0:1};return"ok"}
-const rmFrist=s=>Math.max(0,RMFRIST-(Math.floor(S.t)-(s.rm?.d||0)));
-function rmKauf(id){const s=byId(id),m=s?.rm;if(!m||m.ok)return"Kein Angebot.";if(!s.route||rmSig(s.route.stops)!==m.sig||!rmFrist(s))return"Die Route hat sich geändert. Lass ihn neu rechnen.";if(S.gold<m.price)return`Er verlangt ${m.price} Taler, so viel hast du nicht.`;
- postGold("Rechenmeister",-m.price);m.ok=1;const l=s.route.lapL||[];m.base=l.length?Math.round(sum(l)/l.length):m.lap;m.n=-1;m.sum=0;return"ok"}
+// Angebot s.rmA = {d Tag, sig, price, win, lap, tips, info}: gilt RMFRIST Tage oder bis sich die Route ändert, danach macht er ein neues.
+// Jede Rechnung wird bezahlt, bevor man sie sieht. Bezahlt liegt sie in s.rm. Ist kaum etwas zu holen, nimmt er nur den Grundlohn.
+const rmStand=s=>JSON.stringify(s.route.stops.map(x=>[x.t,x.halt,x.rest,x.gew,x.ab,x.items])),rmFrist=s=>s.rmA?Math.max(0,RMFRIST-(Math.floor(S.t)-s.rmA.d)):0;
+const rmGilt=s=>!!s.rmA&&!!s.route&&rmFrist(s)>0&&s.rmA.sig===rmStand(s);
+function rmPruef(id){const s=byId(id),w=s?rmWhy(s):"Kein Schiff.";if(w)return w;if(rmGilt(s))return"ok";const a=rmSuche(s),f=.8+((s.id*7919+Math.floor(S.t)*104729)%41)/100,grund=Math.max(100,a.lap*.4);
+ s.rmA={d:Math.floor(S.t),sig:rmStand(s),price:Math.round(Math.max(grund,a.win*RMRUNDEN*f)/10)*10,win:a.win,lap:a.lap,tips:a.tips,info:rmInfo(s)};return"ok"}
+function rmKauf(id){const s=byId(id),a=s?.rmA;if(!a)return"Kein Angebot.";if(!rmGilt(s))return"Die Route hat sich geändert, er macht dir ein neues Angebot.";if(S.gold<a.price)return`Er verlangt ${a.price} Taler, so viel hast du nicht.`;
+ postGold("Rechenmeister",-a.price);const l=s.route.lapL||[];s.rm={d:Math.floor(S.t),sig:rmSig(s.route.stops),price:a.price,win:a.win,tips:a.tips,info:rmInfo(s),ok:1,base:l.length?Math.round(sum(l)/l.length):a.lap,n:-1,sum:0};delete s.rmA;return"ok"}
 // i = Nummer des Rats, -1 = alle, die noch offen sind
 function rmNimm(id,i){const s=byId(id),m=s?.rm;if(!m?.ok)return"Kein Rat da.";if(!s.route||rmSig(s.route.stops)!==m.sig)return"Die Route hat sich geändert. Lass ihn neu rechnen.";
  s.route.stops=rmKopie(s.route.stops);m.tips.forEach((t,j)=>{if(t.done||i>=0&&j!==i)return;rmEin(s.route.stops,t.ed);t.done=1});return"ok"}

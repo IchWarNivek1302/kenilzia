@@ -130,8 +130,10 @@ const CMD={
 // Verbindung zum Mitspieler, gesetzt von der Mehrspieler-Oberfläche. Ohne NET wird alles hier ausgeführt.
 // NET = {host: true/false, send(name, werte, fertig), did(name, werte, ergebnis, wer)}
 let NET=null,CMDWHO=0;
+// Von der Oberfläche gesetzt: {vor(name), nach(wert)} um jeden eigenen Befehl herum
+let CMDWATCH=null;
 // Wer ein Schiff zuletzt losgeschickt hat, dem gehört es auf der Karte (Farbe, Begegnungen gehen an ihn)
 const OWNCMD=new Set(["segeln","routeStart","routeWieder","verfolgen","anhalten"]);
 function runCmd(n,a,who=0){const c=CMD[n];if(!c)return undefined;CMDWHO=who;try{const r=c(...a.map(x=>x===null?undefined:x));if(OWNCMD.has(n)&&S.players){const s=byId(a[0]);if(s)for(const m of members(s))m.pl=who}return r}finally{CMDWHO=0}}
 function cmd(n,a=[],done){if(NET&&!NET.host){NET.send(n,a,done);return undefined}
- const r=runCmd(n,a,0);NET?.did?.(n,a,r,0);done?.(r);return r}
+ const v=CMDWATCH?.vor(n),r=runCmd(n,a,0);CMDWATCH?.nach(v);NET?.did?.(n,a,r,0);done?.(r);return r}

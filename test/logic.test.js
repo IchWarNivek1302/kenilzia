@@ -200,8 +200,9 @@ ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen"
  startRoute(s,[{t:HOME,items:[w(27,{k:0,n:20,l:30})]},{t:11,items:[w(0,{k:0,n:10})]}]);assert(s.route&&rmPruef(s.id).includes("ganze Runde"));
  for(let i=0;i<900&&s.route.laps!==3;i++){S.pir=[];S.storms=[];s.hp=100;s.crew=Math.max(s.crew,minCrew(s));advance(.25)}assert(s.route.laps===3&&s.route.lapL.length===3&&s.route.prot[0].length>=1);
  const st0=JSON.stringify([S.stock,s.hold,S.kon]),g0=S.gold;assert(rmPruef(s.id)==="ok");assert(JSON.stringify([S.stock,s.hold,S.kon])===st0&&S.gold===g0,"Rechnen verändert nichts");
- const m=s.rm;assert(m.win>0&&m.tips.length>0&&!m.ok&&m.price>=m.win*RMRUNDEN*.75&&m.price<=m.win*RMRUNDEN*1.25+10,"Lohn rund drei Runden");assert(rmNimm(s.id,-1)!=="ok","erst zahlen");
- S.gold=m.price-1;assert(rmKauf(s.id).includes("verlangt"));S.gold=g0;assert(rmKauf(s.id)==="ok"&&S.gold===g0-m.price&&rmKauf(s.id)!=="ok");
+ const a=s.rmA;assert(!s.rm&&a.win>0&&a.tips.length>0&&a.price>=a.win*RMRUNDEN*.75&&a.price<=a.win*RMRUNDEN*1.25+10,"Lohn rund drei Runden");assert(rmNimm(s.id,-1)!=="ok","erst zahlen");
+ S.gold=a.price-1;assert(rmKauf(s.id).includes("verlangt"));S.gold=g0;assert(rmKauf(s.id)==="ok"&&S.gold===g0-a.price&&rmKauf(s.id)!=="ok");const m=s.rm;
+ rmPruef(s.id);const p2=s.rmA.price;assert(p2>=100&&rmGilt(s),"jede neue Rechnung kostet wieder");S.t+=RMFRIST;assert(!rmGilt(s)&&rmKauf(s.id)!=="ok","Angebot verfällt");rmPruef(s.id);assert(rmGilt(s));S.t-=RMFRIST;delete s.rmA;
  const l0=s.route.stops[0].items[0].l;assert(rmNimm(s.id,-1)==="ok"&&m.tips.every(t=>t.done)&&s.route.stops[0].items.find(o=>o.g===27).l===l0,"Kontor bleibt wie gewollt");
  assert(m.tips.every(t=>t.ed.every(([i,g,v])=>g==="gew"||v===null||s.route.stops[i].items.some(o=>o.g===g))));S=JSON.parse(JSON.stringify(S));assert(S.ships[0].rm.ok);
  S.ships[0].route.stops[1].t=12;assert(rmNimm(s.id,0).includes("geändert"));ok("Rechenmeister: Angebot, Lohn, Rat übernehmen")}

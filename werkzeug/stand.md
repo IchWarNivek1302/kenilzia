@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-58
+- Rechenmeister: jede Rechnung wird vorher bezahlt (`s.rmA` Angebot, 30 Tage gültig, danach ein neues; `s.rm` bezahlte Rechnung), Grundlohn, wenn kaum etwas zu holen ist. Erklärtexte der Routenübersicht hinter „i“.
+- Pause endet mit 1×, sobald ein Befehl den Spielstand ändert (`CMDWATCH`, Ausnahmen `STILL` in `main.js`).
+- Stadtansicht: Hafenwasser antippen schickt das gewählte Schiff her oder verholt es im Hafen, bei fester Route mit Rückfrage.
+
 ## 22.12.2026 · kz-57
 - Rechenmeister in der Routenübersicht (`js/rechner.js`): rechnet die Route mit den echten Marktregeln durch, macht ein Angebot, der Lohn ist nach rund 3 Runden wieder drin (±20 %). Danach Ratschläge zum Übernehmen und Auffälligkeiten je Stadt (Kontor voll, unverkaufte Ware, leerer Laderaum). Neu rechnen geht jederzeit, ohne Fund kostet es nichts. Neues Gesicht `img/karriere/f24.webp`.
 - „Ausbessern“ heißt im Spiel überall „reparieren“ (der interne Ereignisname `ausbessern` bleibt, alte Stände brauchen ihn).
