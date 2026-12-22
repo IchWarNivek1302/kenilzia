@@ -1529,3 +1529,10 @@ new Function("assert",src+`
 `)(assert);
 ok("Aushang, zweites Schiff, Verwalter kauft und verkauft")
 ok("Gewitter umfahren, Nebel, Route pausieren und weiterfahren")
+new Function("assert",src+`
+{// Geschichten und Jahreszeit-Aufgaben erklären sich selbst (kz-81)
+ fresh();for(const z of JZ){const w=JZHOW[z[1]];assert(w&&w.length>40,"Erklärung fehlt: "+z[1])}for(const n in JZHOW)assert(JZ.some(z=>z[1]===n),"Erklärung ohne Aufgabe: "+n);
+ for(const id in TALES){const A=TALES[id].steps;for(let i=0;i<A.length;i++){const r={i,start:S.t,since:S.t,log:[],paid:{},base:{},days:0};for(const[z,l]of taleWeg(id,r))assert(l&&!/undefined|null|NaN/.test(l),id+": "+l);assert.equal(taleWeg(id,r).filter(x=>x[0]==="jetzt").length,1,id)}}
+ const b={ti:"Fastenzeit",go:JZ.find(z=>z[1]==="Fastenzeit")[3]()};assert(jzWie(b).join(" ").includes("Bremen, Köln oder London")&&jzWie(b)[1].includes("Bergen"),"sagt, wo es Fisch gibt")}
+`)(assert);
+ok("Geschichten und Jahreszeit-Aufgaben erklärt")

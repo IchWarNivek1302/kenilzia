@@ -185,10 +185,21 @@ function zielMap(){const n=performance.now();if(n-zielLast>400){zielLast=n;const
 const zielOrte=()=>zielMap().keys();
 const zielBox=t=>{const L=zielMap().get(t);return L?`<div class="zielbox">${L.map(o=>dv(`<p><i aria-hidden="true"></i><span><b>${o.ti}</b> <small>${o.art}</small><br>${o.l}</span></p>`)).join("")}</div>`:""};
 function zielWegTun(k){zielWeg=[...zielWeg.filter(x=>x!==zielKey(k)),zielKey(k)].slice(-80);try{localStorage.setItem("kz-zielweg",JSON.stringify(zielWeg))}catch{}zielLast=-1e9;questDraw();toast("Ausgeblendet, die Städte leuchten dafür nicht mehr. Die Aufgabe läuft weiter und steht im Kontorbuch.")}
-// Zeilen für alles, was Städte leuchten lässt und nicht schon als Lieferung oder Karriereaufgabe in der Übersicht steht
-function zielRows(){const A=new Map();for(const[t,L]of zielMap())for(const o of L){if(/^(car|lief):/.test(o.k))continue;const a=A.get(o.k)||{...o,ts:[],ls:new Set()};if(!a.ts.includes(t))a.ts.push(t);a.ls.add(o.l);A.set(o.k,a)}
- return[...A.values()].map(o=>{const auf=questOpen===o.k,b=o.k.startsWith("bit:")&&S.bit.act.find(x=>"bit:"+x.id===o.k);
-  return dv(`<div class="questRow${auf?" auf":""}"><button data-qauf="${o.k}" aria-expanded="${auf}"><b><i aria-hidden="true">${auf?"▾":"▸"}</i> ${o.ti}</b><span>${o.art}: ${[...o.ls].join(", ")}</span></button>${auf?`<div class="qmehr">${b?`<p>„${b.tx}“</p>${b.jz?"<p>Läuft von selbst mit, du musst sie nicht machen.</p>":""}<small>Lohn: ${bitPayText(b)} · bis ${dstr(b.due)}</small>`:""}<p>Goldener Ring um:</p><div class="row">${o.ts.slice(0,8).map(t=>`<button data-zielort="${t}">${T[t][0]}</button>`).join("")}</div><button data-zielbuch="${o.k}">Im Kontorbuch öffnen</button></div>`:""}<button data-zielweg="${o.k}" aria-label="Ausblenden: ${o.ti}" title="Ausblenden, Städte leuchten nicht mehr">×</button></div>`)}).join("")}
+// Zeile der Übersicht, die sich aufklappen lässt. k Kennung, mehr = Inhalt aufgeklappt, ort = Städte, wohin = Knopf ins Kontorbuch
+const zielZeile=(k,ti,kurz,mehr,ort,wohin)=>{const auf=questOpen===k;return dv(`<div class="questRow${auf?" auf":""}"><button data-qauf="${k}" aria-expanded="${auf}"><b><i aria-hidden="true">${auf?"▾":"▸"}</i> ${ti}</b><span>${kurz}</span></button>${auf?`<div class="qmehr">${mehr()}${ort.length?`<div class="row">${ort.slice(0,8).map(t=>`<button data-zielort="${t}" aria-label="${T[t][0]} auf der Karte zeigen">${T[t][0]}</button>`).join("")}</div>`:""}<button data-zielbuch="${k}">${wohin}</button></div>`:""}<button data-zielweg="${k}" aria-label="Ausblenden: ${ti}" title="Ausblenden, Städte leuchten nicht mehr">×</button></div>`)};
+// Aufgaben, die Städte leuchten lassen und nicht schon als Lieferung oder Karriereaufgabe in der Übersicht stehen
+const istJz=k=>k.startsWith("bit:")&&S.bit.act.some(b=>b.jz&&"bit:"+b.id===k);
+function zielRows(){const A=new Map();for(const[t,L]of zielMap())for(const o of L){if(/^(car|lief|tale):/.test(o.k)||istJz(o.k))continue;const a=A.get(o.k)||{...o,ts:[],ls:new Set()};if(!a.ts.includes(t))a.ts.push(t);a.ls.add(o.l);A.set(o.k,a)}
+ return[...A.values()].map(o=>{const b=o.k.startsWith("bit:")&&S.bit.act.find(x=>"bit:"+x.id===o.k);return zielZeile(o.k,o.ti,`${o.art}: ${[...o.ls].join(", ")}`,()=>b?`<p>„${b.tx}“</p><small>Lohn: ${bitPayText(b)} · bis ${dstr(b.due)}</small>`:"",o.ts,"Im Kontorbuch öffnen")}).join("")}
+// Geschichten: laufende Geschichten und Aufgaben der Jahreszeit, darunter was noch wartet
+const taleWegHtml=(id,r)=>`<ol class="weg">${taleWeg(id,r).map(([z,l])=>`<li class="${z}">${z==="ok"?"✓":z?"➤":"○"} ${l}</li>`).join("")}</ol>`;
+function storyRows(){let weg=0;const an=k=>{const a=!zielWeg.includes(zielKey(k));if(!a)weg++;return a},o=[];
+ for(const[id,r]of Object.entries(S.car?.tales?.runs||{})){const k="tale:"+id,m=TALES[id],q=taleStep(id,r);if(!an(k))continue;const n=q.key?` <strong>${taleCount(r,q)}/${q.n}</strong>`:"";
+  o.push(zielZeile(k,TALE_TEXT[id][0],taleSatz(q)+n,()=>`${taleWegHtml(id,r)}<p>${TALE_TEXT[id][1]}</p><small>${[m.reward?`Lohn: ${f(taleLohn(m))} Taler`:"",m.j?`${m.j} Meisterbrief${m.j>1?"e":""}`:"",m.limit?`bis ${dstr(r.start+m.limit)}`:"ohne Frist"].filter(Boolean).join(" · ")}</small>`,q.t!=null?[q.t]:[],"Geschichte öffnen"))}
+ for(const b of S.bit?.act||[])if(b.jz){const k="bit:"+b.id;if(!an(k))continue;const g=b.go[0];
+  o.push(zielZeile(k,b.ti,`${g.l}${g.x>1?` <strong>${f(Math.min(bitHave(g),g.x))}/${f(g.x)}</strong>`:""}`,()=>`<p>„${b.tx}“</p>${jzWie(b).map(x=>`<p>${x}</p>`).join("")}<small>Lohn: ${bitPayText(b)} · bis ${dstr(b.due)}. Freiwillig, läuft von selbst mit.</small>`,(g.ts||[]),"Im Kontorbuch öffnen"))}
+ if(S.car){const n=Object.keys(TALES).filter(id=>id[0]==="S"&&taleAllowed(id)).length;if(n&&an("bereit:"+n))o.push(`<div class="questRow"><button data-zielbuch="tale:"><b>${n>1?n+" Geschichten warten":"Eine Geschichte wartet"}</b>Ansehen und beginnen</button><button data-zielweg="bereit:${n}" aria-label="Hinweis ausblenden">×</button></div>`)}
+ return o.join("")+(weg?`<button data-zielalle>Ausgeblendete zeigen (${weg})</button>`:"")}
 function questDraw(){
  const jobs=S.jobs.filter(j=>j.type==="lief"&&!j.hiddenQuest),box=$("quests");
  const ids=carTracked().filter(id=>id!=="L22"||!S.jobs.some(j=>j.type==="lief"));
@@ -205,9 +216,11 @@ function questDraw(){
   const step=j.bulk&&local>0&&local<j.n?"Teillieferung im Rathaus abgeben":local>=j.n?"Rathaus öffnen und abliefern":have>=j.n?`Roten Punkt von ${T[t][0]} wählen`:`Kaufe noch ${j.n-have} ${G[j.g][0]} im Markt`;
   return `<div class="questRow"><button data-delivery="${j.id}"><b>${jobText(j)}</b>${step} · ${due(j.due)}</button><button data-quest-hide="delivery" data-hidejob="${j.id}" aria-label="Lieferung ausblenden">×</button></div>`
  }).join("");
- const ziele=zielRows();
- box.hidden=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
+ const ziele=zielRows(),story=storyRows(),leer=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
+ box.hidden=leer&&!story;
  if(box.hidden)return;
+ for(const[a,b,x]of[["questToggle","questRows",leer],["storyToggle","storyRows",!story]])$(a).style.display=$(b).style.display=x?"none":"";
+ put($("storyRows"),story);
  put($("questRows"),tasks+notes+deliveries+ids.slice(0,Math.max(0,CARSHOW-repairs.length-letters.length-jobs.length)).map(id=>{
   const [step,v,n]=carNext(id);
   const m=CARM[id],o=questOpen===id;
@@ -221,7 +234,12 @@ $("questToggle").onclick=()=>{
  rows.hidden=!rows.hidden;
  $("questToggle").setAttribute("aria-expanded",String(!rows.hidden))
 };
+// Geschichten einklappen, gemerkt in diesem Browser
+{const zu=x=>{$("storyRows").hidden=x;$("storyToggle").setAttribute("aria-expanded",String(!x))};let g=null;try{g=localStorage.getItem("kz-gesch")}catch{}zu(g!=null?g==="0":$("questRows").hidden);
+ $("storyToggle").onclick=()=>{if(war)return;const x=!$("storyRows").hidden;zu(x);try{localStorage.setItem("kz-gesch",x?"0":"1")}catch{}}}
+$("storyRows").onclick=e=>$("questRows").onclick(e);
 $("questRows").onclick=e=>{
+ if(e.target.closest("[data-zielalle]")){const p=zielKey("");zielWeg=zielWeg.filter(x=>!x.startsWith(p));try{localStorage.setItem("kz-zielweg",JSON.stringify(zielWeg))}catch{}zielLast=-1e9;return questDraw()}
  const note=e.target.closest("[data-note],[data-hidenote]")?.dataset;
  if(note){
   const step=letterStep(+(note.note??note.hidenote));if(!step)return;
@@ -259,7 +277,7 @@ $("questRows").onclick=e=>{
   if(carTracked().includes(hide))cmd("carPin",[hide],()=>{save();draw(true)})
   return
  }
- const auf=e.target.closest("[data-qauf]")?.dataset.qauf;if(auf){questOpen=questOpen===auf?null:auf;questDraw();if(questOpen)$("questRows").querySelector(".auf")?.scrollIntoView({block:"nearest"});return}
+ const auf=e.target.closest("[data-qauf]")?.dataset.qauf;if(auf){questOpen=questOpen===auf?null:auf;questDraw();if(questOpen)$("quests").querySelector(".auf")?.scrollIntoView({block:"nearest"});return}
  if(e.target.closest("[data-quest-add]"))return book("karriere");
  const id=e.target.closest("[data-quest]")?.dataset.quest;
  if(!S.car?.act[id])return;
@@ -329,7 +347,7 @@ function taleCard(id,r,local=false){
  const progress=q.key?taleCount(r,q)+"/"+q.n:q.wait?due(r.since+q.wait):q.sea?r.days+"/"+q.sea+" Tage im Kreis":"";
  const list=(q.cargo||[]).map(([g,n])=>`<div>${ico(g)} ${G[g][0]} · ${r.paid[g]||0}/${n} · hier ${sum(deliverySources(q.t).map(x=>x.hold[g]))}</div>`).join("");
  return `<section class="card tale">${chart}${local?"<b>"+name+"</b>":text}
- <small>Schritt ${r.i+1}/${m.steps.length} ${r.ship?" · "+(shipOfId(r.ship)?.name||""):""}</small><p><b>${place}</b> ${q.txt} ${progress}</p>${list}
+ ${taleWegHtml(id,r)}<small>Schritt ${r.i+1}/${m.steps.length} ${r.ship?" · "+(shipOfId(r.ship)?.name||""):""}</small><p><b>${place}</b> ${q.txt} ${progress}</p>${list}
  ${m.point&&(q.sea||id==="E1"||id==="S24")?`<button data-tmap="${id}">Suchkreis zeigen</button>`:""}
  ${q.options?q.options.map(([l,cash,g,rep,t],i)=>action(l+(id==="S21"&&!i?" · −"+f(Math.ceil(sum(S.ships.map(s=>s.crew))*WAGE*30)):"")+(t!=null?" · "+T[t][0]:"")+(cash?" · −"+f(cash):g?" · +"+f(g):"")+(rep?" · Ansehen "+(rep>0?"+":"")+rep:""),i)).join(""):q.key||q.sea||q.wait?"":q.t!=null&&!local?`<button data-tplace="${id}">Zum Gebäude</button>`:action(q.cargo?"Vorhandene Menge abgeben":q.fee?"Bezahlen · "+f(q.fee):q.dice?"Würfeln":"Weiter")}
  </section>`

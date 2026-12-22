@@ -26,12 +26,24 @@ const picOk=p=>{const i=pic(p);return i.complete&&i.naturalWidth>0};
 const SVIEW=[[0,0],[1,0],[2,0],[1,1],[0,1],[3,1],[4,0],[3,0]];
 const shipView=a=>{const t=((a%6.2832)+6.2832)%6.2832/(Math.PI/4),s=Math.round(t)%8;return[...SVIEW[s],(t-Math.round(t))*Math.PI/4]};
 // Schiffsbild mit gefärbtem Segel: helles, wenig sattes Tuch wird in der Spielerfarbe eingefärbt (Kreuz, Holz und die Gischt unten bleiben)
+// Gehört der Bildpunkt zum Segeltuch (0 bis 1)? art: linen, red, tan, black (HULL_MODELS) oder fremd (nur nach Höhe)
+function tuch(art,x,y,w,h,a,k){if(a[k+3]<40)return 0;const r=a[k],g=a[k+1],b=a[k+2],mx=Math.max(r,g,b),s=mx?(mx-Math.min(r,g,b))/mx:0,hoch=clamp((.72-y/h)/.12,0,1);
+ if(art==="fremd")return clamp((.6-y/h)/.25,0,1);
+ if(art==="red")return hoch*clamp(((r-g)/(r||1)-.42)/.12,0,1)*(r>70?1:0);
+ if(art==="tan")return hoch*clamp(((r-g)/(r||1)-(y<h*.5?.1:.24))/.06,0,1)*(r>(y<h*.5?70:95)?1:0);
+ if(art==="black")return hoch*clamp((105-mx)/25,0,1)*(mx<55&&y<h*.5?1:clamp((.5-s)/.1,0,1));
+ return y>h*.86?0:clamp((mx-125)/40,0,1)*clamp((.42-s)/.08,0,1)}
+// Maske des ganzen Tuchs: Kreuz, Nähte und Taue im Segel werden mitgenommen (weich ausbreiten, dann glätten)
+function tuchMaske(roh,w,h,art){let M=new Float32Array(w*h);for(let y=0,n=0;y<h;y++)for(let x=0;x<w;x++,n++)M[n]=tuch(art,x,y,w,h,roh,n*4);
+ const rad=Math.max(2,Math.round(4*w/230)),glatt=(A,ver)=>{const B=new Float32Array(w*h),N=ver?h:w,Q=ver?w:h,st=ver?w:1,zl=ver?1:w;for(let a=0;a<Q;a++){let sum=0;const at=k=>A[a*zl+clamp(k,0,N-1)*st];for(let k=-rad;k<=rad;k++)sum+=at(k);for(let k=0;k<N;k++){B[a*zl+k*st]=sum/(2*rad+1);sum+=at(k+rad+1)-at(k-rad)}}return B};
+ M=glatt(glatt(M),1);for(let n=0;n<M.length;n++)M[n]=clamp((M[n]-.22)/.45,0,1);return glatt(glatt(M),1)}
+const tuchArt=p=>HULL_MODELS[/r\/([a-z]+)_\d$/.exec(p)?.[1]]?.[1]||"linen";
 const tintCache=new Map();
 function sailPic(p,hex){const i=pic(p);if(!i.complete||!i.naturalWidth)return null;const key=p+hex;let c=tintCache.get(key);if(c)return c;
  c=document.createElement("canvas");c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,0);
  try{const d=x.getImageData(0,0,c.width,c.height),a=d.data,[R,G,B]=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16));
-  for(let k=0;k<a.length;k+=4){if(a[k+3]<20)continue;const r=a[k],g=a[k+1],b=a[k+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<125||k>a.length*.88)continue;
-   const l=(r+g+b)/3/225,t=Math.min(1,(mx-125)/40)*clamp((.42-(mx-mn)/mx)/.08,0,1);if(!t)continue;a[k]=r*(1-t)+Math.min(255,R*l)*t;a[k+1]=g*(1-t)+Math.min(255,G*l)*t;a[k+2]=b*(1-t)+Math.min(255,B*l)*t}
+  const art=tuchArt(p),W=c.width,ref={linen:225,red:92,tan:128,black:62}[art],M=art==="linen"?null:tuchMaske(a,W,c.height,art);
+  for(let k=0;k<a.length;k+=4){if(a[k+3]<20)continue;const r=a[k],g=a[k+1],b=a[k+2],t=M?clamp(M[k/4]*1.6-.3,0,1):tuch(art,k/4%W,k/4/W|0,W,c.height,a,k),l=Math.min(1.25,(r+g+b)/3/ref);if(!t)continue;a[k]=r*(1-t)+Math.min(255,R*l)*t;a[k+1]=g*(1-t)+Math.min(255,G*l)*t;a[k+2]=b*(1-t)+Math.min(255,B*l)*t}
   x.putImageData(d,0,0)}catch{}
  if(tintCache.size>200)tintCache.delete(tintCache.keys().next().value);tintCache.set(key,c);return c}
 function picDraw(c,p,x,y,w,ax=.5,ay=1,sail=null){const t=sail&&sailPic(p,sail);if(t){const h=w*t.height/t.width;c.drawImage(t,x-w*ax,y-h*ay,w,h);return true}const i=pic(p);if(!i.complete||!i.naturalWidth)return false;const h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w*ax,y-h*ay,w,h);return true}

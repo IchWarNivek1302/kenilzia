@@ -687,7 +687,7 @@ const TALE_TEXT={
  ],
  "E4": [
   "Der schwarze Winter",
-  "Ein Jahrhundertwinter friert die ganze Ostsee zu. Städte hungern, Preise steigen ins Unermessliche. Wer Vorräte hat, kann reich werden oder Leben retten."
+  `Ein Jahrhundertwinter friert die Ostsee zu. In ${T[0][0]}, ${T[3][0]}, ${T[5][0]} und ${T[20][0]} geht das Brot aus, und du bist einer der wenigen, die noch fahren. Zuerst entscheidest du: Nimmst du Wucherpreise und wirst reich, aber verhasst? Oder verlangst du den normalen Preis, und die Städte vergessen es dir nie? Danach bringst du jeder der vier Städte 125 Getreide ins Rathaus, zusammen 500, eine nach der anderen. Eine Frist gibt es nicht, und du kannst auch in mehreren Fuhren liefern.`
  ]
 };
 const TALES=(()=>{
@@ -824,6 +824,14 @@ function taleDay(){
   if(q.wait&&S.t>=r.since+q.wait||q.key&&taleCount(r,q)>=q.n||q.sea&&r.days>=q.sea)taleAdvance(id,r)
  }
 }
+// Ein Schritt in ganzen Worten
+function taleSatz(q){const wo=q.t==null?"":`${T[q.t][0]}, ${({rathaus:"Rathaus",schenke:"Schenke",bad:"Badehaus",kontor:"Kontor"})[q.place]}`;
+ if(q.cargo)return`Bring ${q.cargo.map(([g,n])=>n+" "+G[g][0]).join(", ")} nach ${T[q.t][0]} und gib es im Rathaus ab`;
+ if(q.options)return"Entscheide dich: "+q.options.map(o=>o[0]).join(" oder ");
+ return(wo?wo+": ":"")+q.txt+(q.fee?` (${f0(q.fee)} Taler)`:"")}
+// Weg durch die Geschichte: erledigt, jetzt dran, und was als Lieferung noch kommt. Andere Schritte bleiben eine Überraschung
+function taleWeg(id,r){const A=TALES[id].steps,o=[];let z=0;A.forEach((q,i)=>{if(i<r.i)o.push(["ok",q.options?"Entschieden: "+(r.log.find(l=>q.options.some(x=>x[0]===l))||q.options[r.choice]?.[0]||""):taleSatz(q)]);else if(i===r.i)o.push(["jetzt",taleSatz(taleStep(id,r))]);else if(q.cargo)o.push(["",taleSatz(q)]);else z++});
+ if(z)o.push(["",z>1?`Danach noch ${z} weitere Schritte`:"Danach noch ein weiterer Schritt"]);return o}
 const taleCount=(r,q)=>(S.car.c[q.key]||0)-(r.base[q.key]||0);
 function taleCargo(t,g,n){
  let left=n;

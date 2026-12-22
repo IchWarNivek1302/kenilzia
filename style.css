@@ -473,17 +473,17 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 /* Die Aufgaben bleiben in der linken Spalte, auch bei vergrößerter Übersicht. */
 #quests{position:absolute;left:8px;top:64px;z-index:2;width:min(254px,53vw);overflow:auto;overscroll-behavior:contain;border:1px solid #deb46599;border-radius:10px;background:#082f39ed;color:#fff8e6;box-shadow:0 3px 9px #001c2855;scrollbar-width:thin}
 #quests button{display:block;width:100%;text-align:left;background:transparent;min-height:36px;border-radius:0;padding:6px 10px;overflow-wrap:anywhere;line-height:1.2}
-#quests #questToggle{position:sticky;top:0;background:#104551;color:#ffe4a0}
-#questToggle::after{content:"−";float:right}
-#questToggle[aria-expanded=false]::after{content:"+"}
-#questRows button{border-top:1px solid #ffdfa933;font-weight:400}
-#questRows b{display:block;color:#ffda87;font-size:13px;margin-bottom:2px}
-#questRows strong{white-space:nowrap;color:#a6f2d3}
+#quests :is(#questToggle,#storyToggle){position:sticky;top:0;background:#104551;color:#ffe4a0}
+:is(#questToggle,#storyToggle)::after{content:"−";float:right}
+:is(#questToggle,#storyToggle)[aria-expanded=false]::after{content:"+"}
+:is(#questRows,#storyRows) button{border-top:1px solid #ffdfa933;font-weight:400}
+:is(#questRows,#storyRows) b{display:block;color:#ffda87;font-size:13px;margin-bottom:2px}
+:is(#questRows,#storyRows) strong{white-space:nowrap;color:#a6f2d3}
 #quests button:focus-visible{outline-offset:-3px}
-#questRows button:hover{background:#ffffff12}
+:is(#questRows,#storyRows) button:hover{background:#ffffff12}
 [data-carpin]{margin:5px 0;min-height:36px;border:1px solid var(--line)}
 [data-carpin][aria-pressed=true]{background:#155348;color:white}
-@media(max-width:799px){.sheeton #quests{display:none}#quests button{font-size:13px;padding:5px 8px}#questRows b{font-size:12px}}
+@media(max-width:799px){.sheeton #quests{display:none}#quests button{font-size:13px;padding:5px 8px}:is(#questRows,#storyRows) b{font-size:12px}}
 @media(max-height:500px){#quests{left:clamp(8px,calc(var(--miniRight) + 6px),55vw);width:min(230px,36vw)}}
 .questRow{display:grid;grid-template-columns:1fr 36px}
 #quests [data-quest-hide]{padding:0;text-align:center;font-size:21px;color:#ffdfa9;min-height:36px}
@@ -492,7 +492,7 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 .hullAlert{display:block;color:light-dark(#992d16,#ffbf70);font:700 26px/1.1 Georgia,serif;margin:6px 0 14px}
 #ask:has(.hullAlert){border:2px solid #d79137;max-height:85dvh;overflow:auto}
 #ask:has(.hullAlert) .row{flex-wrap:wrap}
-#questRows small{color:#d2edeb;font-size:12px;margin-top:3px}
+:is(#questRows,#storyRows) small{color:#d2edeb;font-size:12px;margin-top:3px}
 .tale button{white-space:normal;overflow-wrap:anywhere;width:100%;margin-top:5px}
 .tale p{margin:6px 0}
 .needs{display:flex;flex-wrap:wrap;gap:4px 10px}.needs span{display:inline-flex;align-items:center;gap:3px;font-size:14px}
@@ -507,9 +507,9 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
  #minibox{padding:0;width:auto!important;pointer-events:none}
  #minibox #car{pointer-events:auto}
  #quests:not([hidden]),.sheeton #quests:not([hidden]){display:block;z-index:15;left:8px!important;background:rgba(8,47,57,.25);text-shadow:0 1px 3px #000;max-height:38dvh!important}
- #quests:has(#questRows[hidden]){width:auto}
- #quests #questToggle{background:rgba(8,47,57,.25)}
- #quests button,#questRows b{font-size:11px;text-shadow:0 1px 2px #001c26,0 0 3px #001c26;padding:4px 7px}
+ #quests:has(#questRows[hidden]):has(#storyRows[hidden]){width:auto}
+ #quests :is(#questToggle,#storyToggle){background:rgba(8,47,57,.25)}
+ #quests button,:is(#questRows,#storyRows) b{font-size:11px;text-shadow:0 1px 2px #001c26,0 0 3px #001c26;padding:4px 7px}
  body:has(#war:not([hidden])) #quests{display:none!important}
  #speed:has(#sp20[aria-pressed=true]) button{min-width:28px;padding:0 2px;font-size:12px}
 }
@@ -869,7 +869,7 @@ dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37
 @media(max-width:799px){
  body.sheeton #quests:not([hidden]){top:calc(76px + env(safe-area-inset-top))!important}
 }
-#quests:not([hidden]) #questToggle{background:var(--hide);color:#fff3ce;font-size:13px;font-weight:700}
+#quests:not([hidden]) :is(#questToggle,#storyToggle){background:var(--hide);color:#fff3ce;font-size:13px;font-weight:700}
 .card.war{border-left:4px solid #8b1e1e}.card.war .mood i{background:#8b1e1e}
 #body .card img.kzscene{display:block;width:100%;max-width:384px;aspect-ratio:2/1;object-fit:cover;margin:0 auto 6px;border-radius:6px}
 #body img.kzico{width:32px;height:32px;object-fit:contain;vertical-align:middle;margin-right:6px}
@@ -888,7 +888,7 @@ dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37
 .gbtn{display:flex;gap:6px;flex:none}.gbtn button{min-width:40px}
 /* Bedienelemente kleiner (Wunsch 12/2026): Geld, Stadtkarte, Tempo 60 %; Aufgaben, Aufgabenrolle, Flotte 70 %; Wind und Seekarte 40 % */
 #purse,#tbar #trow,#tbar .citytools{zoom:.6}#speed{zoom:.75}
-#questToggle,#car,#dock{zoom:.7}
+:is(#questToggle,#storyToggle),#car,#dock{zoom:.7}
 #tleave{zoom:.4}
 #tleave{position:absolute}#tleave::after{content:"";position:absolute;inset:-22px}
 /* Handy: Zoomen mit zwei Fingern, darum keine + und − Knöpfe */
@@ -903,11 +903,11 @@ dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37
 #wind svg{width:15px;height:15px}
 #rcol #zoom{position:static}
 /* PC mit Maus: Platz genug, Bedienelemente wieder in voller Größe */
-@media (min-width:800px) and (pointer:fine){#purse,#tbar #trow,#tbar .citytools,#questToggle,#car,#dock{zoom:1}#speed{zoom:1.1}#tleave{zoom:.7}#tbar #trow,#tbar .citytools{zoom:1.35}#minibox{top:98px}#tbar{top:calc(98px + env(safe-area-inset-top))}}
-@media (min-width:800px) and (pointer:fine){#quests:not([hidden]) #questToggle,#quests #questToggle{font-size:17px}#quests button,#questRows b{font-size:15px}}
+@media (min-width:800px) and (pointer:fine){#purse,#tbar #trow,#tbar .citytools,:is(#questToggle,#storyToggle),#car,#dock{zoom:1}#speed{zoom:1.1}#tleave{zoom:.7}#tbar #trow,#tbar .citytools{zoom:1.35}#minibox{top:98px}#tbar{top:calc(98px + env(safe-area-inset-top))}}
+@media (min-width:800px) and (pointer:fine){#quests:not([hidden]) :is(#questToggle,#storyToggle),#quests :is(#questToggle,#storyToggle){font-size:17px}#quests button,:is(#questRows,#storyRows) b{font-size:15px}}
 /* Aufgabenliste durchsichtiger */
 #quests{background:#082f3999;text-shadow:0 1px 3px #000}
-@media(max-width:799px),(pointer:coarse){#quests:not([hidden]),.sheeton #quests:not([hidden]){background:rgba(8,47,57,.14)}#quests #questToggle{background:rgba(8,47,57,.14)}}
+@media(max-width:799px),(pointer:coarse){#quests:not([hidden]),.sheeton #quests:not([hidden]){background:rgba(8,47,57,.14)}#quests :is(#questToggle,#storyToggle){background:rgba(8,47,57,.14)}}
 /* Kein Spielname mehr oben links: die Taler stehen in der Ecke */
 #hud h1{display:none!important}
 /* Ware an Bord: Feld zwischen Kauf- und Verkaufspreis deutlich umrandet */
@@ -1203,4 +1203,7 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 /* Warum leuchtet die Stadt? Goldener Ring wie auf der Karte */
 .zielbox{margin:4px 0 8px;padding:6px 9px;border:1px solid #c9962e;border-radius:8px;background:#fff3cf;color:#3a2716;font-size:14px;line-height:1.25}.zielbox p{display:flex;gap:8px;margin:0}.zielbox p+p{margin-top:6px}.zielbox i{flex:none;width:14px;height:14px;margin-top:2px;border:3px solid #d99a00;border-radius:50%}.zielbox small{display:inline;color:#7a5a2c}
 #quests .qmehr .row{display:flex;flex-wrap:wrap;gap:4px}#quests .qmehr .row button{flex:0 1 auto;width:auto;min-width:0;border:1px solid #ffdfa966;border-radius:8px;padding:4px 10px}
-#quests .questRow{scroll-margin-top:44px}#quests .questRow.auf{background:#082f39e0}
+#quests .questRow{scroll-margin-top:44px}#quests .questRow.auf{background:#082f3980}
+.weg{list-style:none;margin:6px 0;padding:0}.weg li{margin:3px 0;padding-left:18px;text-indent:-18px;opacity:.8}.weg li.jetzt{opacity:1;font-weight:700}#quests .weg li.jetzt{color:#ffda87}.weg li.ok{opacity:.65}
+@media(max-width:799px),(pointer:coarse){#quests :is(#questToggle,#storyToggle){min-height:52px}}
+#quests .weg li{border:0}

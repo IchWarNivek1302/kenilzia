@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-81
+- Übersicht links: eigener Abschnitt „Geschichten“ unter „Aufgaben“ (`storyRows`, einklappbar, `kz-gesch`). Dort stehen laufende Geschichten mit Schrittliste (`taleWeg`, `taleSatz`), Jahreszeit-Aufgaben mit Erklärung (`JZHOW`, `jzWie`) und wartende Geschichten. Mit × ausblenden, „Ausgeblendete zeigen“ holt sie zurück.
+- Hafen: Schiffe wenden stufenlos. Zwischen den 8 gemalten Ansichten wird das Bild gestaucht und geschert (`hLage`). Segel wehen (`wehen`: Streifen aus 12 Bildern, Tuchmaske `tuchMaske` in art.js, Takt über REGUNG).
+- Vorlagen und Prompts für schärfere Schiffsbilder mit 16 Richtungen: `prompt_schiffe.md`, `vorlage_schiffe.js`.
+
 ## 22.12.2026 · kz-80
 - Goldene Ringe auf der Seekarte sind jetzt erklärt: `goalWhy` liefert je Stadt den Grund. Er steht in der Aufgabenübersicht (auch ohne Karriereaufgabe), im Stadtschild beim Zeigen mit der Maus und oben im Markt (`zielBox`). × blendet aus, dann leuchtet die Stadt nicht mehr (`kz-zielweg`, nur im Browser).
 - Neue Aufgaben der Jahreszeit werden im Logbuch gemeldet.

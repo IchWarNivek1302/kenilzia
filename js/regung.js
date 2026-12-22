@@ -15,7 +15,7 @@ const REGUNG=(()=>{let L=null,uhr=0,acc=0;
    if(art==="gull"){o.d=parseFloat(e.style.getPropertyValue("--d"))||12;o.f=[e.querySelector(".f1"),e.querySelector(".f2")];o.s=-1}
    if(art==="bob")o.t=L.length*.9;L.push(o)}}
  const da=o=>o.art==="gull"||o.art==="bob"||o.x>CV.x-90&&o.x<CV.x+vbW()+90&&o.y>CV.y-20&&o.y<CV.y+vbH()+190;
- function step(dt){if(cityOn<0||document.hidden||calm.matches||tsv.classList.contains("moving"))return;acc+=Math.min(.2,dt);if(acc<.032)return;uhr+=acc;acc=0;if(!L)sammeln();
+ function step(dt){if(cityOn<0||document.hidden||calm.matches||tsv.classList.contains("moving"))return;acc+=Math.min(.2,dt);if(acc<.032)return;uhr+=acc;acc=0;if(!L)sammeln();HAFEN.segel(uhr);
   for(const o of L){if(!da(o))continue;const t=uhr+o.t;
    if(o.art==="gull"){const u=t/o.d%1,s=Math.floor(t*4)%2;o.e.style.transform=`translate(${(-200+700*u).toFixed(1)}px,${(20-80*u).toFixed(1)}px)`;const a=Math.min(1,u*10,(1-u)*10).toFixed(2);if(a!==o.z)o.e.style.opacity=o.z=a;if(s!==o.s){o.s=s;o.f[0].style.display=s?"none":"";o.f[1].style.display=s?"inline":"none"}continue}
    const z=ART[o.art](t);if(z!==o.z)o.e.style.transform=o.z=z}}

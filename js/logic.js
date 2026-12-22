@@ -1775,6 +1775,23 @@ const JZ=[
  [3,"Eisfahrt","Nur die Mutigen fahren jetzt nach Norden.",()=>[bitG("ankunft",ICY,null,1,"In einer eisigen Stadt anlegen")],1200],
  [3,"Jahresbilanz","Am Jahresende zählt der Kaufmann.",()=>{const w=Math.max(0,worth()),x=Math.min(w*.2,Math.max(1e5,w*.05));return[bitG("worth",null,null,Math.round(w+x),`Vermögen ${f0(x)} Taler höher als zu Winterbeginn`)]},1500]];
 const bitNew=()=>({off:{},act:[],nx:{},sn:null});
+// So geht es: ausführliche Erklärung je Jahreszeit-Aufgabe (nach Name, damit sie auch in alten Ständen steht)
+const JZHOW={
+ Saatgetreide:"Verkauf zusammen 80 Getreide, egal in welchen Städten und mit wie vielen Fahrten.",
+ Fastenzeit:"In der Fastenzeit ist Fleisch verboten, also essen alle Fisch. Verkauf zusammen 80 Fisch oder Salzhering in Bremen, Köln oder London. Beide Waren und alle drei Städte zählen zusammen, du musst nicht überall hin. Nach Köln geht es nur über den Rhein mit leichten Schiffen.",
+ Eisaufbruch:"Fahr mit einem Schiff nach Oulu und leg dort an, bevor die Zeit um ist. Ladung brauchst du keine.",
+ Durst:"Verkauf zusammen 90 Bier, egal in welchen Städten und mit wie vielen Fahrten.",
+ Segelwetter:"Komm achtmal mit Rückenwind an. Der Pfeil unten rechts zeigt, wohin der Wind weht.",
+ Bauzeit:"Stell ein Wohnhaus, einen Betrieb oder eine Stiftung fertig. Schon begonnene Bauten zählen auch.",
+ "Volle Speicher":"Lager 150 Getreide in deinen Kontoren ein. Mehrere Kontore zählen zusammen, die Ware behältst du.",
+ Weinlese:"Verkauf zusammen 40 Wein in Bergen, Oulu, Helsinki oder Nowgorod. Alle vier Städte zählen zusammen, du musst nicht überall hin.",
+ Heringszeit:"Verkauf zusammen 120 Salzhering, egal in welchen Städten und mit wie vielen Fahrten.",
+ "Pelze für die Kälte":"Verkauf zusammen 40 Pelze oder Pelzmäntel, egal in welchen Städten. Beide Waren zählen zusammen.",
+ Eisfahrt:"Leg mit einem Schiff in Bergen, Oulu oder Nowgorod an. Eine Stadt reicht, Ladung brauchst du keine.",
+ Jahresbilanz:"Dein Vermögen soll bis zum Ende des Winters so weit gewachsen sein. Es zählen Taler, Waren, Schiffe und Häuser."};
+// Wo eine Ware hergestellt wird, für „Wo bekomme ich das?“
+const woHer=gs=>gs.map(g=>{const L=T.map((x,t)=>x[3].includes(g)?x[0]:"").filter(Boolean);return L.length?`${G[g][0]} gibt es günstig in ${L.slice(0,5).join(", ")}.`:""}).filter(Boolean).join(" ");
+const jzWie=b=>[JZHOW[b.ti]||"",woHer([...new Set(b.go.filter(o=>o.k==="verkauf"||o.k==="holdall").flatMap(o=>o.gs||[]))])].filter(Boolean);
 // Zähler aus ev(): passende Ziele laufender Aufgaben hochzählen
 function bitEv(k,t,g,n){if(!S.bit)return;for(const b of S.bit.act)for(const o of b.go){if(!(o.k===k||Array.isArray(o.k)&&o.k.includes(k)))continue;if(o.ts&&!o.ts.includes(t))continue;if(o.gs&&!o.gs.includes(g))continue;o.c+=n}}
 const bitHave=o=>o.k==="hold"?(S.kon[o.ts[0]]?.hold[o.gs[0]]||0):o.k==="holdall"?sum(kontors().map(k=>k.hold[o.gs[0]])):o.k==="worth"?Math.floor(worth()):o.c;
