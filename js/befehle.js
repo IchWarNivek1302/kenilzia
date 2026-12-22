@@ -59,18 +59,18 @@ const CMD={
  annehmen(oid,id){const o=S.offers.find(x=>x.id===+oid),s=byId(id);return o&&s?accept(o,s)||"":"Das Angebot gibt es nicht mehr."},
  abgeben(jid,src){const j=S.jobs.find(x=>x.id===+jid);if(!j)return false;if(src==="all")return!!deliverTogether(j,dest(j));const x=src==="k"?S.kon[dest(j)]:byId(src);return!!(x&&deliver(j,x))},
  // Seegefecht zum Selbststeuern: läuft beim Kämpfer, hier nur das Ergebnis.
- // own: [[id, Rumpf, Mannschaft, gesunken, Name]], pir: [[id, Rumpf]], lead: id des Schiffs, das zuletzt geführt hat, vor: Werte für den Vorstoß
+ // own: [[id, Rumpf, Mannschaft, 1 gesunken / 2 überwältigt, Name]], pir: [[id, Rumpf]], lead: id des Schiffs, das zuletzt geführt hat, vor: Werte für den Vorstoß
  gefechtEnde(kind,sid,fid,res,own,pir,lead,vor){const s=byId(sid);if(!s)return"";
   const foe=kind==="pirat"?S.pir.find(p=>p.id===fid):kind==="nest"?S.nests.find(n=>n.id===fid):kind==="handel"?S.riv.find(x=>x.id===fid):kind==="stadt"?fid:vor?.foe;
   if(foe==null)return"Der Gegner ist nicht mehr da.";
   for(const[id,hp]of pir||[]){const p=S.pir.find(x=>x.id===id);if(p)p.hp=Math.max(15,hp)}
-  for(const[id,hp,crew,dead]of own||[]){const x=byId(id);if(!x)continue;x.hp=Math.max(dead?0:1,hp);x.crew=Math.max(0,crew);x.knives=Math.min(x.knives||0,x.crew)}
+  for(const[id,hp,crew,dead]of own||[]){const x=byId(id);if(!x)continue;x.hp=Math.max(dead===1?0:1,hp);x.crew=Math.max(0,crew);x.knives=Math.min(x.knives||0,x.crew)}
   for(const[id,hp,,dead,name]of own||[]){const c=capOf(byId(id)||{});if(!c)continue;
-   const outcome=dead?"Schiff verloren":res==="won"?"Sieg":res==="taken"?"Prise erobert":res==="fled"?"Rückzug":res==="lost"?"Niederlage":"Gegner entkommen";
+   const outcome=dead===1?"Schiff verloren":dead===2?"Überwältigt":res==="won"?"Sieg":res==="taken"?"Prise erobert":res==="fled"?"Rückzug":res==="lost"?"Niederlage":"Gegner entkommen";
    sailorTale(c,outcome+" · "+name+" · "+hp+" % Rumpf")}
   const take=res==="taken";let r;
   // Gesunkene eigene Schiffe gehen verloren. Ist das Flaggschiff gesunken, zählt das Schiff, das zuletzt geführt hat.
-  const sunk=(own||[]).filter(u=>u[3]).map(u=>byId(u[0])).filter(Boolean),L=lead!=null?byId(lead):null;
+  const sunk=(own||[]).filter(u=>u[3]===1).map(u=>byId(u[0])).filter(Boolean),L=lead!=null?byId(lead):null;
   if(L&&sunk.includes(s)){for(const x of S.ships)if(x.lead===s.id&&x!==L)x.lead=L.id;L.lead=null}const sl=L&&sunk.includes(s)?L:s;
   if(kind==="vorstoss")r=res==="won"||take?vorWon(sl,{...foe,bounty:Math.round(foe.bounty*vor.share)},vor.lostA,vor.fast):vorLost(sl);
   if(kind==="pirat"&&(res==="won"||take))ev("selbstsieg");
@@ -78,6 +78,8 @@ const CMD={
   if(kind==="nest")r=res==="won"||take?nestWon(sl,foe):res==="lost"?nestLost(sl,foe):(foe.cool=S.t+3,`Die ${sl.name} zieht sich vor ${foe.name} zurück.`);
   if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
   if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):rivalLost(sl,foe);
+  // Überwältigte Schiffe (2): geplündert, wenn die Piraten davonkommen
+  if(res==="fled"||res==="escaped"){const p=(own||[]).filter(u=>u[3]===2).map(u=>byId(u[0])).filter(Boolean),n=sum(p.map(x=>loot(x,.7)));if(n)r+=` Geplündert: ${n} Fässer von ${p.map(x=>"der "+x.name).join(" und ")}.`}
   if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>lose(x));if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
   if(r)say(r);for(const m of members(s))delete m.fight;if(foe&&typeof foe==="object")delete foe.fight;return r||""},
  // Begegnung auf See ohne Selbststeuern: typ "p" Pirat, "n" Versteck, "r" Händler; k: auto, flee, yield, sink, leave

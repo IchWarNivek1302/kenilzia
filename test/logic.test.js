@@ -512,6 +512,14 @@ ok("Der Vorstoß")
  S.laws={korn:{until:S.t+10}};S.stock[2][0]=0;assert(buyP(2,0)<=Math.ceil(G[0][1]*KORNMAX),"Höchstpreis Getreide");
  S.laws={embargo:{until:S.t+10,t:5}};assert(lawP(5,1)===.75&&lawP(6,1)===1,"Embargo nur gegen eine Stadt");S.laws={}}
 ok("Handelshäuser und Hansetag")
+// Schnellkampf: höchstens 90 %, haushohe Übermacht verliert nicht, Entern kostet Leute, Verstecke brauchen vier bis fünf Schiffe
+{const flt=n=>{fresh();S.rank=4;S.ships.length=0;for(let i=0;i<n;i++){const s=newShip(8,10);s.arms[1]=12;s.guns=12;s.crew=43;if(i)s.lead=S.ships[0].id;S.ships.push(s)}return S.ships[0]};
+ assert(winChance(1e6,1)===AUTOMAX);let res={w:0,e:0,l:0};for(let i=0;i<300;i++){const s=flt(10);let p;do{S.pir=[];p=spawnPirate()}while(p.n>1);const o=autoOdds(s,p,"p");assert(o.lose<.02&&o.win<=.9&&Math.abs(o.win+o.esc+o.lose-1)<1e-9);const c=sum(S.ships.map(x=>x.crew)),x=fight(s,p);res[/^Sieg/.test(x)?"w":/entkommt/.test(x)?"e":"l"]++;assert(sum(S.ships.map(x=>x.crew))<=c)}
+ assert(res.l<=6&&res.e>15&&res.w>200,"zehn gegen einen: "+JSON.stringify(res));
+ const nest=n=>{let k=0;for(let i=0;i<60;i++){const s=flt(n);S.nests=[];const x=newNest();k+=autoOdds(s,x,"n").win}return k/60},N=[1,2,3,4,5,8].map(nest);assert(N[1]<.15&&N[2]<.3&&N[3]>.2&&N[4]>.35&&N[5]>.65,"Versteck: "+N.map(x=>x.toFixed(2)));
+ const s=flt(5);const c=sum(S.ships.map(x=>x.crew)),n=enterLoss(s,40,PKNIFE);assert(n>0&&sum(S.ships.map(x=>x.crew))===c-n&&S.ships.every(x=>x.crew>=1));
+ for(let i=0;i<200;i++){const p=spawnPirate();assert(p.crew<=p.n*KINDS[p.k][6]*1.2+1&&p.guns===sum(p.arms));S.pir=[]}
+ ok("Schnellkampf höchstens 90 %, Übermacht verliert nicht, Entern kostet Leute, Verstecke erst mit vier bis fünf Schiffen")}
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 
@@ -538,20 +546,30 @@ run(assert,(...a)=>console.log("ok  "+a.join(" ")));
  assert.equal(warArms(m,0)[4],1);assert.equal(warArms(m,1)[2],1);assert.equal(warArms(m,0)[2],0);
  war.cam=[1300,1000,1];war.edge=[1,0];edgePan(.05);assert(war.pan[0]>1300);
  function ram(){o.x=m.x+10;o.y=m.y;m.v=30;bump()}
- ram();assert(!war.melee);
- m.armed=true;ram();assert(!war.melee);
+ ram();assert(!m.mel);
+ m.armed=true;ram();assert(!m.mel);
  o.x+=400;bump();ram();
- assert(war.melee&&war.melee.m===m&&war.melee.o===o);
+ assert(m.mel&&m.mel===o.mel&&m.mel.a[0]===m&&m.mel.b[0]===o&&m.mel.by===0);
  assert.equal(m.armed,false);
  // Manuell: nicht gewählte Schiffe folgen dem Befehl und feuern selbst, das gewählte tut nichts von allein. Ohne Waffen entert Auto
  {const mk=(k,x,y,side,g,o={})=>Object.assign(unitOf({k,arms:WPN.map((_,i)=>i===1?g:0),crew:20,hp:100},side),{x,y,a:0},o),A=mk(0,1000,1000,0,2,{me:true}),B=mk(2,1000,1200,0,4),P=mk(1,1150,1400,1,1);
   war={units:[A,B,P],isles:[],fog:[],balls:[],fx:[],contacts:new Set(),t:0,auto:false,ord:"a",sel:null,keys:{},kind:"pirat",over:"test"};S.wind=0;
   for(let i=0;i<400&&P.hp===100;i++){A.v=0;P.v=0;P.x=1150;P.y=1400;wstep(.05)}assert(P.hp<100,"Begleiter trifft im Handbetrieb");assert(!war.first||war.first===B,"nicht das gewählte Schiff");
-  const U=mk(1,1000,1000,0,0,{me:true}),Q=mk(1,1400,1000,1,0,{});Q.crew=6;war={...war,units:[U,Q],t:0,auto:true,first:null,melee:null};for(let i=0;i<2000&&!war.melee;i++){Q.v=0;Q.hp=100;wstep(.05)}assert(war.melee,"Auto entert ohne Waffen");
+  const U=mk(1,1000,1000,0,0,{me:true}),Q=mk(1,1400,1000,1,0,{});Q.crew=6;war={...war,units:[U,Q],t:0,auto:true,first:null,mel:[]};for(let i=0;i<2000&&!U.mel;i++){Q.v=0;Q.hp=100;wstep(.05)}assert(U.mel,"Auto entert ohne Waffen");
   // Angeschlagene Gegner verlassen die Karte, statt ewig am Rand zu kreisen
-  const X=mk(1,1600,1100,0,0,{me:true}),Y=mk(1,1600,700,1,0);X.crew=1;Y.crew=30;Y.hp=20;war={...war,units:[X,Y],t:0,auto:false,melee:null};for(let i=0;i<6000&&!Y.gone;i++){X.v=0;X.x=1600;X.y=1100;wstep(.05)}assert(Y.gone&&Y.fled,"entkommt")}
+  const X=mk(1,1600,1100,0,0,{me:true}),Y=mk(1,1600,700,1,0);X.crew=1;Y.crew=30;Y.hp=20;war={...war,units:[X,Y],t:0,auto:false,mel:[]};for(let i=0;i<6000&&!Y.gone;i++){X.v=0;X.x=1600;X.y=1100;wstep(.05)}assert(Y.gone&&Y.fled,"entkommt")}
+ // Fünf Schiffe entern eines: alle machen mit, beide Seiten verlieren Leute, zu fünft kostet es weniger als allein
+ {const mk=(k,x,y,side,crew,o={})=>Object.assign(unitOf({k,arms:NOARMS(),crew,hp:100},side),{x,y,a:0,crew},o);
+  const go=(n,crew,foe)=>{let dead=0,won=0;for(let q=0;q<40;q++){const A=Array.from({length:n},(_,i)=>mk(1,1000,1000+i*30,0,crew,{me:!i})),F=mk(1,1100,1000,1,foe);war={units:[...A,F],isles:[],fog:[],balls:[],fx:[],contacts:new Set(),t:0,auto:false,ord:"f",sel:null,keys:{},kind:"pirat",over:"test",mel:[]};
+    boardIt(F,A[0]);for(const u of A.slice(1))boardIt(F,u);assert.equal(F.mel.a.length,n);for(let i=0;i<4000&&F.mel;i++){war.t+=.05;meleeStep(.05)};assert(!A[0].mel);won+=F.taken?1:0;dead+=n*crew-sum(A.map(u=>u.crew));assert(A.every(u=>u.crew>=0)&&F.crew<foe)}return[won,dead/40]};
+  const[w5,d5]=go(5,20,20),[w1,d1]=go(1,30,20);assert(w5===40,"fünf gegen eins gewinnt immer");assert(d5>=3&&d5<12,"kostet trotzdem Leute: "+d5);assert(d1>d5,"allein kostet es mehr: "+d1+" / "+d5);assert(go(1,8,30)[0]===0,"acht gegen dreißig verliert");
+  // Gegner entern auch und plündern, wer kappt, kommt los
+  const A=mk(1,1000,1000,0,6,{me:true}),P=mk(1,1100,1000,1,30,{pir:true});war={...war,units:[A,P],mel:[],t:0};boardIt(A,P);assert(A.mel.by===1);meleeLeave(A);assert(!A.mel&&!P.mel&&A.crew===5&&P.bcool>war.t);P.bcool=0;boardIt(A,P);for(let i=0;i<4000&&A.mel;i++){war.t+=.05;meleeStep(.05)};assert(A.lost&&A.gone);
+  // Gegner zielen sichtbar: Wer weiterfährt, wird getroffen, wer bremst, weicht aus
+  const shots=dodge=>{let h=0;for(let q=0;q<30;q++){const A=mk(1,1000,1000,0,20,{me:true}),P=mk(1,1000,1220,1,20);P.arms=WPN.map((_,i)=>i===1?10:0);A.v=60;P.v=0;war={...war,units:[A,P],balls:[],mel:[],t:0,first:null};tele(P,0,220,A);assert(P.tele&&!war.balls.length);const hp=A.hp;for(let i=0;i<50;i++){war.t+=.05;if(P.tele&&war.t>=P.tele.t){const w=P.tele;P.tele=null;fire(P,w.sd,w.d,w.aim)}if(dodge)A.v=Math.max(0,A.v-6);A.x+=A.v*.05;for(const b of war.balls){b.x+=b.vx*.05;b.y+=b.vy*.05;const lx=b.x-A.x,ly=b.y-A.y;if(!b.d&&(lx/A.len)**2+(ly/A.wid)**2<1){b.d=1;h++}}}}return h};
+  const a=shots(false),b=shots(true);assert(a>b*1.5,"Ausweichen lohnt sich: "+a+" gegen "+b)}
  `)(assert);
- ok("Entern erst beim neuen Rammstoß und nur einmal, Begleiter kämpfen im Handbetrieb, Auto entert ohne Waffen, Fliehende entkommen");
+ ok("Entern erst beim neuen Rammstoß, zu fünft gegen einen, mit Gefallenen, Gegner entern und zielen sichtbar, Begleiter kämpfen im Handbetrieb, Auto entert ohne Waffen, Fliehende entkommen");
 }
 {
  const map=fs.readFileSync(path.join(__dirname,"../js/mapview.js"),"utf8");

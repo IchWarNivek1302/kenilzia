@@ -1,6 +1,15 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-43
+- Entern Mann gegen Mann in Runden: Beide Seiten verlieren Leute, Entermesser helfen. Bis zu fünf (und mehr) eigene Schiffe legen gemeinsam an einem Gegner an, neuer Befehl „Entern“ für die Begleiter, Knopf „Rückzug“ oder „Losmachen“, Balken über dem Kampf. Zu fünft gegen 30 Piraten fallen im Schnitt etwa 15 Leute. Auch im Schnellkampf kostet Entern Leute.
+- Gegner wehren sich: Piraten entern selbst (auch gemeinsam), fahren Schlangenlinien und zielen mit Vorhalt. Vorher zeigen Ausrufezeichen und rote Bahn, wohin sie feuern. Im Test treffen sie Ausweichende mit 11 bis 51 % der Kugeln, andere mit 41 bis 90 %.
+- Schnellkampf höchstens 90 % Sieg, der Gegner kann entkommen (mindestens 5 %). Ab vierfacher Stärke keine Niederlage.
+- Einzelne Piraten nach dem besten Schiff bemessen: ein einzelnes Schiff gewinnt etwa 55 bis 90 % (leichte Kogge gegen frühe Piraten etwa 95 %), fünf oder zehn Schiffe gegen einen im Test immer.
+- Piratenverstecke (vier Schanzen, bis zu drei Wachschiffe): selbst gesteuert mit 1 Schiff 0 %, 3 Schiffen etwa 20 bis 35 %, 4 etwa 25 bis 40 %, 5 etwa 65 bis 85 %, 8 immer. Schnellkampf 10 / 35 / 47 / 55 / 72 %. Festungen der Großvorhaben: 5 Kriegsholks etwa 25 %, 8 bis 10 etwa 90 %.
+- Meer im Gefecht dunkler, vier Stimmungen je Gefecht, tiefe und flache Stellen, Wolkenschatten, Schaumkronen.
+- Offen: Der Testspieler weicht nur plump aus, mit großen Kriegsschiffen lohnt es für ihn nicht. Am Handy nachfühlen, ob sich Ausweichen gut anfühlt (`AIMT`, Zeit bis zum Schuss, 0,9 s).
+
 ## 22.12.2026 · kz-42
 - Entscheidungen unterwegs auf Expeditionen (`js/fahrt.js`): zehn Lagen (Sturm, Eis, Korsaren, Fieber, Wrack, Bucht, Kauffahrer, Meuterei, knapper Proviant, Hof), 2 bis 9 Fragen je Fahrt, wahlweise „Frag mich“ oder „Kapitän entscheidet“. Ertrag im Schnitt wie vorher.
 - Alle Städte, Bauorte und Orte in Übersee haben echte Namen, alte Stände werden umbenannt (`renameOld`).
