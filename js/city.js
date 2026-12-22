@@ -82,6 +82,8 @@ function spr(p,x,y,w){const sn=snowy(),own=/^baum\//.test(p),win=sn&&(W3.has(p)?
  return p.startsWith("baum/")&&(x+y)%5===0?`<g class="sway" style="animation-delay:-${((x*7+y*3)%50/10).toFixed(1)}s">${img}</g>`:img}
 // Ersatz, falls ein Bild fehlt: einfacher Iso-Körper (liegt unter dem Bild)
 const block=(x,y,w,h,c)=>`<path d="M${x} ${y}l${-w/2} ${-w/4}v${-h}l${w/2} ${-w/4}l${w/2} ${w/4}v${h}z" fill="${c}" opacity=".0"/>`;
+// Kleines Namensschild am Rumpf eigener Schiffe
+const shipTag=(n,x,y)=>{const k=n.length>16?n.slice(0,15)+"…":n,w=k.length*6.4+12;return`<g class="stag" pointer-events="none"><rect x="${x-w/2}" y="${y-9}" width="${w}" height="16" rx="3"/><text x="${x}" y="${y+3}" text-anchor="middle">${k}</text></g>`};
 function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>isoX(P,i,j),Y=(i,j)=>isoY(P,i,j),r=seeded(P.seed),sea=season(),iced=snowy()&&ICY.includes(t);
  const sn=snowy(),E=P.E,dia=(i,j)=>{const x=X(i,j),y=Y(i,j);return`M${x} ${y-TH/2}l${TW/2} ${TH/2}l${-TW/2} ${TH/2}l${-TW/2} ${-TH/2}z`};
  const pat=(id,src,k)=>`<pattern id="${id}" patternUnits="userSpaceOnUse" width="256" height="256" patternTransform="matrix(${k} ${k/2} ${-k} ${k/2} 0 0)"><image href="img/${src}.webp" width="256" height="256" preserveAspectRatio="none"/></pattern>`;
@@ -140,7 +142,7 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  // Schiffe am Kai: deine zum Antippen, fremde nur zum Ansehen
  const mine=docked(t),theirs=S.riv.filter(v=>v.at===t),fleet=[...mine.map(v=>[v,1]),...theirs.map(v=>[v,0])].slice(0,P.h+1);
  fleet.forEach(([v,own],k)=>{const i=P.mi-P.h+k*2,j=P.WT,x=X(i,j),y=Y(i,j)+TH*.7,gd=grade(v),w=TW*(.95+KINDS[v.k][1]/700);
-  const art=`<g class="${gd>100?"glow":gd<100?"shabby":""}" style="--g:${Math.abs(gd-100)/100}"><g class="bob"><image href="${foreign(v.k)?rarePortrait(v.k):v.jolly?"img/karte/schiffe/pirat.webp":sailHref("karte/schiffe/"+MAPSHIP[v.k],own?shipCol(v):null)}" x="${x-w/2}" y="${y-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"/>${own?shipBanner(gd,x+w*.24,y-w*.9,w*.22):""}</g></g>`;
+  const art=`<g class="${gd>100?"glow":gd<100?"shabby":""}" style="--g:${Math.abs(gd-100)/100}"><g class="bob"><image href="${foreign(v.k)?rarePortrait(v.k):v.jolly?"img/karte/schiffe/pirat.webp":sailHref("karte/schiffe/"+MAPSHIP[v.k],own?shipCol(v):null)}" x="${x-w/2}" y="${y-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"/>${own?shipBanner(gd,x+w*.24,y-w*.9,w*.22)+shipTag(v.name,x,y-w*.02):""}</g></g>`;
   KZTIERE.mark(x-w/2,y-w*1.15,x+w/2,y);const cs=CSHIP[v.id];add(i,j,own?`<g class="cship" data-cs="${v.id}" style="transform:translate(${cs?.dx||0}px,${cs?.dy||0}px)">`+hitBox("ship",v.name,x-w/2,y-w,w,w,art,`data-id="${v.id}" data-fx="${x}" data-fy="${y}"`)+pin(x,y-w*1.15,(capOf(v)?"🎖 ":"")+v.name+" "+gd+(capOf(v)?" · Kapitän "+capOf(v).name:""),"own")+`</g>`:art)});
  // Laufende Leute und Tiere setzt leute.js zwischen die Tiefenmarken. Hier stehen nur die, die etwas zu tun haben
  const idle=h=>`<g class="idle" style="animation-delay:-${(r()*3).toFixed(1)}s">${h}</g>`;
@@ -208,7 +210,7 @@ function prosperity(t){
  return clamp(Math.floor((S.pop[t]/T[t][5]-1)*6+sum(S.homes[t])*.5+S.found[t].length*.5+(S.wide[t]||0)+satisfaction(t)/32),0,5)
 }
 function streetCrowd(t){return clamp(8+Math.floor(S.pop[t]/650)+Math.ceil((S.residents?.[t]||0)/5),9,36)}
-function cityKey(t){return[t,streetCrowd(t),prosperity(t),homeMix(t),month(),S.wide[t]||0,JSON.stringify(S.cpos?.[t]||0),cityEdit,cityMv,plots(t),JSON.stringify(S.lots[t]),S.found[t].join(),(S.fwork[t]||[]).map(f=>f.i+":"+f.end).join(),JSON.stringify(S.tow[t]),S.kon[t]?.cap||0,docked(t).map(v=>v.id+":"+v.k+":"+grade(v)+(v.jolly?"j":"")).join(),S.riv.filter(v=>v.at===t).length,S.offers.some(o=>o.t===t),banned(t),!buildRight(t,"h"),S.debt?1:0,sites(t).length?Math.floor(S.t):0].join("|")}
+function cityKey(t){return[t,streetCrowd(t),prosperity(t),homeMix(t),month(),S.wide[t]||0,JSON.stringify(S.cpos?.[t]||0),cityEdit,cityMv,plots(t),JSON.stringify(S.lots[t]),S.found[t].join(),(S.fwork[t]||[]).map(f=>f.i+":"+f.end).join(),JSON.stringify(S.tow[t]),S.kon[t]?.cap||0,docked(t).map(v=>v.id+":"+v.name+":"+v.k+":"+grade(v)+(v.jolly?"j":"")).join(),S.riv.filter(v=>v.at===t).length,S.offers.some(o=>o.t===t),banned(t),!buildRight(t,"h"),S.debt?1:0,sites(t).length?Math.floor(S.t):0].join("|")}
 function cityRefresh(force){if(cityOn<0)return;
  $("trep").textContent=`Ansehen ${Math.floor(S.rep[cityOn])} · ${repWord(S.rep[cityOn])}`;const k=cityKey(cityOn);if(!force&&k===citySig)return;citySig=k;const scene=cityScene(cityOn),first=!tsv.childElementCount;
  const wait=cityImages(scene);

@@ -183,6 +183,12 @@ ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen"
  assert(k.hold[2]===12&&s.hold[2]===8,"Kontor auf 12 aufgefüllt");assert(s.hold[3]===10&&k.hold[3]===20,"10 an Bord gehalten");
  s.at=t;s.to=-1;s.route.i=0;k.hold[2]=20;k.paid[2]=200;s.hold[3]=14;s.paid[3]=42;s.hp=45;doStop(s);assert(k.hold[2]===12&&s.hold[2]===16,"Überschuss mitgenommen");assert(s.hold[3]===10,"Überschuss abgeladen");assert(s.work?.w==="f","Haken Ausbessern unter 50 %");
  s.work=null;s.at=5;s.to=-1;s.route.i=1;s.hp=45;doStop(s);assert(!s.work,"ohne Haken keine Werft")}
+{fresh();const s=S.ships[0],w=(g,o)=>({g,a:"w",k:-1,v:-1,l:-1,n:-1,...o}),A=[{t:10,items:[w(2,{k:0})]},{t:14,items:[w(12,{k:0})]}];S.gold=5e4;S.pir=[];
+ assert(routeSave(s,A)==="plan"&&s.rplan.length===2&&!s.route,"Entwurf ohne Start gemerkt");startRoute(s,A);for(let i=0;i<120;i++)advance(.25);const e=s.route.earn,r=s.route;
+ assert(routeSave(s,A.slice(0,1))==="halb"&&s.route===r&&r.stops.length===2,"unfertiger Entwurf ändert die Route nicht");
+ assert(routeSave(s,[A[0],{t:9,items:[w(3,{k:0})]},A[1]])==="neu"&&s.route===r&&r.stops.length===3&&r.earn===e&&!s.rplan,"Route im Lauf geändert, Gewinn bleibt");
+ if(s.at<0)assert(s.to===r.stops[r.i].t,"Ziel passt zum Halt");for(let i=0;i<300;i++)advance(.25);assert(s.route&&r.laps>0,"fährt weiter");
+ s.oldRoute=s.route;s.route=null;assert(routeSave(s,A)==="neu"&&!s.route&&s.oldRoute.stops.length===2,"pausiert bleibt pausiert");assert(routeSave(s,null)==="weg");ok("Route sichern, ohne neu zu starten")}
 {fresh();const s=S.ships[0],t=s.at,k=S.kon[t]=newKontor(t),w=(g,o)=>({g,a:"w",k:-1,v:-1,l:-1,n:-1,...o});S.gold=5e4;S.pir=[];s.hold.fill(0);s.paid.fill(0);const on=g=>s.hold[g];
  const lauf=(items,o={})=>{s.route=null;s.work=null;s.at=t;s.to=-1;s.hp=100;startRoute(s,[{t,items,rest:false,...o},{t:5,items:[w(12,{k:999})],rest:false}])};
  s.hold[2]=20;s.paid[2]=200;k.hold[3]=30;k.paid[3]=90;lauf([w(2,{l:12,n:0,v:9999}),w(3,{l:-2,n:10})]);assert(k.hold[2]===12&&on(2)===8,"Kontor bis 12, teurer Verkauf bleibt aus");assert(on(3)===10&&k.hold[3]===20,"10 an Bord");
