@@ -43,8 +43,7 @@ const run=new Function("assert","ok",src+`
  fresh();const t=HOME,k=S.kon[t];S.ev=[];S.gold=50000;S.stock[t][3]=23;
  const small=tradeQuote(t,3,5,k),large=tradeQuote(t,3,10,k);
  assert(large[1]/10>small[1]/5);
- k.mgr[3]=[2,10000,10];editingOffice=k;work(k);assert.equal(k.hold[3],0);
- editingOffice=null;work(k);assert.equal(k.hold[3],10);assert.equal(k.paid[3],large[1]);
+ k.mgr[3]=[2,10000,10];work(k);assert.equal(k.hold[3],10);assert.equal(k.paid[3],large[1]);
  k.mgr[3]=[1,0,4];work(k);assert.equal(k.hold[3],4);
  const row=S.cash[0],book=row.parts["Verwalter · "+T[t][0]];assert(book[0]>0&&book[1]===large[1]);
  assert.equal(row.income,sum(Object.values(row.parts).map(x=>x[0])));assert.equal(row.expense,sum(Object.values(row.parts).map(x=>x[1])));
@@ -188,6 +187,15 @@ ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen"
  if(capOf(a)){assert(CMD.konvoi(a.id,[b.id,c.id])==="ok"&&flock(a).length===2,"Konvoi in einem Schritt");assert(CMD.konvoi(a.id,[c.id,d.id])==="ok"&&!b.lead&&d.lead===a.id,"Mitfahrer tauschen");
   assert(CMD.konvoi(b.id,[c.id])!=="ok"&&c.lead===a.id,"ohne Kapitän ändert sich nichts");kap(c);assert(capOf(c)&&CMD.konvoi(c.id,[a.id,d.id])==="ok"&&a.lead===c.id&&!c.lead&&d.lead===c.id&&flock(a).length===0,"Führung wechseln");
   b.at=(a.at+1)%5;assert(CMD.konvoi(c.id,[a.id,b.id])!=="ok"&&d.lead===c.id,"anderer Hafen: nichts geändert");ok("Konvoi bilden, ändern, Führung wechseln")}else throw Error("kein Kapitän im Test")}
+// Route im Konvoi: Das Führungsschiff übernimmt sie vom Mitfahrer, egal ob geplant, pausiert oder laufend
+{fresh();const a=S.ships[0],b=JSON.parse(JSON.stringify(a)),t=a.at,z=(t+1)%5;b.id=S.nid++;b.name="B";b.lead=null;b.route=null;S.ships.push(b);if(!capOf(a))S.caps[0].ship=a.id;capOf(a).sk.fill(4);const q=JSON.parse(JSON.stringify(capOf(a)));q.id=S.nid++;q.ship=b.id;S.caps.push(q);
+ const D=t2=>[{t,items:[{g:0,a:"w",k:0,v:-1,l:-1,n:5}],halt:"normal",rest:true},{t:t2,items:[{g:0,a:"w",k:-1,v:0,l:-1,n:-1}],halt:"normal",rest:true}],los=()=>{for(const x of[a,b]){x.lead=null;x.route=null;delete x.oldRoute;delete x.rplan;Object.assign(x,{at:t,from:t,to:-1,w:null,anchor:null,dist:0,work:null})}};
+ los();a.rplan=D(z);assert(CMD.konvoi(b.id,[a.id])==="ok"&&b.rplan?.length===2&&!a.rplan,"Plan geht ans Führungsschiff");
+ los();a.oldRoute={stops:routeStops(D(z)),i:0,earn:7,since:0};assert(CMD.konvoi(b.id,[a.id])==="ok"&&b.oldRoute?.earn===7&&!b.route&&!a.oldRoute,"pausierte bleibt pausiert");
+ assert(CMD.konvoi(a.id,[b.id])==="ok"&&a.oldRoute?.earn===7&&!b.oldRoute,"Führungswechsel zurück nimmt sie mit");
+ los();a.route={stops:routeStops(D(z)),i:1,earn:9,since:0};assert(CMD.konvoi(b.id,[a.id])==="ok"&&b.route?.earn>=9&&!a.route&&!a.oldRoute&&b.at<0&&b.to===z,"laufende fährt mit dem Konvoi weiter");
+ los();a.route={stops:routeStops(D(z)),i:1,earn:9,since:0};b.oldRoute={stops:routeStops(D((t+2)%5)),i:0,earn:3,since:0};assert(CMD.anschliessen(a.id,b.id)==="ok"&&b.route?.earn>=9&&a.oldRoute?.earn===3,"laufend geht vor pausiert, nichts geht verloren");
+ los();b.route={stops:routeStops(D(z)),i:1,earn:1,since:0};a.oldRoute={stops:routeStops(D((t+2)%5)),i:0,earn:3,since:0};assert(CMD.konvoi(b.id,[a.id])==="ok"&&b.route.earn===1&&a.oldRoute.earn===3,"eigene Route des Führungsschiffs bleibt");ok("Konvoi übernimmt die Route des Mitfahrers")}
 {fresh();const s=S.ships[0],w=(g,o)=>({g,a:"w",k:-1,v:-1,l:-1,n:-1,...o}),A=[{t:10,items:[w(2,{k:0})]},{t:14,items:[w(12,{k:0})]}];S.gold=5e4;S.pir=[];
  assert(routeSave(s,A)==="plan"&&s.rplan.length===2&&!s.route,"Entwurf ohne Start gemerkt");startRoute(s,A);for(let i=0;i<120;i++)advance(.25);const e=s.route.earn,r=s.route;
  assert(routeSave(s,A.slice(0,1))==="halb"&&s.route===r&&r.stops.length===2,"unfertiger Entwurf ändert die Route nicht");

@@ -17,6 +17,15 @@ function partner(t,p){p=String(p||"");const k=S.kon[t],ds=docked(t),own=id=>ds.f
  if(p[0]==="x"){const v=own(p.slice(1));return v&&k?{m:"x",x:pool(convLead(v),t)||v,k}:null}
  if(p==="k"&&k)return{m:"k",x:k};return null}
 
+// Route im Konvoi: Hat das Führungsschiff L keine eigene, gilt die eines Mitfahrers für alle (laufend vor pausiert vor geplant).
+// Eine laufende geht auch vor, wenn L nur eine pausierte oder geplante hat, die beiden tauschen dann. routeVon gibt den Mitfahrer oder null
+const rStufe=x=>x.route?3:x.oldRoute?2:x.rplan?1:0;
+function routeVon(L,X){const q=[...X].sort((a,b)=>rStufe(b)-rStufe(a))[0],n=q?rStufe(q):0;return n&&(!rStufe(L)||n===3&&!L.route)?q:null}
+// Vor dem Zusammenlegen aufrufen: gibt eine Funktion, die danach die Route umhängt und eine laufende weiterfahren lässt
+function routeMit(L,X){const q=routeVon(L,X);if(!q)return()=>{};const lief=!!q.route,neu={r:q.route||q.oldRoute,p:q.rplan},alt={r:L.oldRoute,p:L.rplan};
+ return()=>{const setz=(s,o)=>{s.route=null;if(o.r)s.oldRoute=o.r;else delete s.oldRoute;if(o.p)s.rplan=o.p;else delete s.rplan};
+  setz(q,alt);setz(L,neu);if(q.rfam)L.rfam={...q.rfam};if(lief)CMD.routeWieder(L.id)}}
+
 const CMD={
  // Segelfarbe im Einzelspiel (im Mehrspieler beim Eröffnen oder Beitreten gewählt)
  segel(c){if(S.players||!SEGEL[c]||S.colFix)return false;S.col=c;S.colFix=1;return true},
@@ -31,12 +40,12 @@ const CMD={
  anhalten(id){const s=byId(id);if(s&&moving(s)){halt(s);return true}return false},
  ausgliedern(id){const x=byId(id);if(!x)return false;x.lead=null;ev("trennen");return true},
  aufloesen(id){const x=byId(id);if(!x)return false;dissolve(x);return true},
- anschliessen(id,lid){const s=byId(id),L=byId(lid);if(!s||!L)return"";const w=convWhy(L)||(L.at<0&&L.to>=0?tiefTxt(s,L.to):"");if(w)return w;return joinConv(s,L)?"ok":""},
+ anschliessen(id,lid){const s=byId(id),L=byId(lid);if(!s||!L)return"";const w=convWhy(L)||(L.at<0&&L.to>=0?tiefTxt(s,L.to):"");if(w)return w;const mit=routeMit(L,[s]);if(!joinConv(s,L))return"";mit();return"ok"},
  // Konvoi in einem Schritt: lid führt, ids fahren mit, alle anderen bisherigen Mitfahrer scheiden aus. Erst prüfen, dann ändern
  konvoi(lid,ids){const L=byId(lid);if(!L)return"";const X=[...new Set(ids)].map(i=>byId(i)).filter(x=>x&&x!==L),A=convLead(L),w=convWhy(L)||(L.work?`Die ${L.name} liegt in der Werft.`:"");if(w)return w;
   for(const x of X){if(x.work)return`Die ${x.name} liegt in der Werft.`;if(x.away||convLead(x)!==A&&!(L.at>=0?x.at===L.at:closeTo(x,L)))return`Die ${x.name} ist nicht bei der ${L.name}.`;if(L.at<0&&L.to>=0&&zuTief(x,L.to))return tiefTxt(x,L.to)}
-  const bleibt=new Set(X);if(A!==L){L.lead=null;if(bleibt.has(A))dissolve(A)}for(const o of flock(L))if(!bleibt.has(o))o.lead=null;
-  for(const x of X)if(x.lead!==L.id){dissolve(x);x.lead=null;if(!joinConv(x,L))return`Die ${x.name} kann gerade nicht mitfahren.`}return"ok"},
+  const mit=routeMit(L,X),bleibt=new Set(X);if(A!==L){L.lead=null;if(bleibt.has(A))dissolve(A)}for(const o of flock(L))if(!bleibt.has(o))o.lead=null;
+  for(const x of X)if(x.lead!==L.id){dissolve(x);x.lead=null;if(!joinConv(x,L))return`Die ${x.name} kann gerade nicht mitfahren.`}mit();return"ok"},
  routeAus(id){const s=byId(id);if(!s)return false;s.route=null;delete s.oldRoute;delete s.rplan;say(`Die ${s.name} hat ihre Route beendet.`);return true},
  // Route anhalten, ohne sie zu verlieren. Auf See fährt das Schiff noch bis zum nächsten Hafen
  routePause(id){const s=byId(id);if(!s?.route)return false;s.oldRoute=s.route;s.route=null;return true},

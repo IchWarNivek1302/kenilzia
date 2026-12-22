@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 22.12.2026 · kz-72
+- Konvoi und Route: Die Route gehört jetzt dem ganzen Konvoi. Hat das Führungsschiff keine, übernimmt es die eines Mitfahrers, eine laufende fährt ohne Halt weiter. Vorher blieb sie beim alten Schiff liegen. Im Konvoi-Fenster steht, wessen Route gilt.
+- Route: „Route von einem anderen Schiff nehmen“ kopiert die Route von z. B. Seestern, auch für einen Konvoi. Der Reiter Route zeigt bei Mitfahrern immer die Route des Konvois.
+- Schiffsblatt: Im Konvoi steht ganz oben die gesamte Ladung, je Ware zusammengezählt (`kvAlles`), darunter wie bisher das einzelne Schiff.
+- Verwalter arbeitet weiter, auch wenn das Kontor offen ist (früher wartete er so lange).
+
 ## 22.12.2026 · kz-71
 - Verwalter leichter zu finden: Handelt man im Markt mit dem Kontor, führt „Verwalter einstellen“ direkt hin. Im Verwalter steht jetzt sichtbar, dass Preis und Menge nach dem Tippen auf „Kaufen“ oder „Verkaufen“ erscheinen.
 

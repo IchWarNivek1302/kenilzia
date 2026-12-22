@@ -132,7 +132,7 @@ const say=x=>{S.log.unshift([Math.floor(S.t),x]);S.log.length=Math.min(S.log.len
 // Fertig gebaut: kommt ins Logbuch und als Fenster auf den Schirm (DONE liest main.js)
 const DONE=[],finMsg=x=>{say(x);DONE.push(x)};
 // Karriere: Zähler für Missionen (nur mit S.car). Schlüssel: name, name@Stadt, name#Ware, name@Stadt#Ware
-let editingOffice=null;
+
 let MGR=false;// handelt gerade der Verwalter eines Kontors?
 function ev(k,t,g,n=1){if(!n)return;if(MEMK.includes(k)&&k!=="kapern"&&k!=="buendnis")remember(k,t);yrEv(k,t,g,n);linEv(k,t,g,n);bitEv(k,t,g,n);gvEv(k,t,g,n);maEv(k,t,g,n);const c=S.car?.c;if(!c)return;const a=[k];if(t!=null&&t>=0)a.push(k+"@"+t);if(g!=null&&g>=0){a.push(k+"#"+g);if(t!=null&&t>=0)a.push(k+"@"+t+"#"+g)}for(const x of a)c[x]=(c[x]||0)+n}
 // Kalender: Spielbeginn ist der 1. März
@@ -501,7 +501,6 @@ function work(k){const t=k.at,staffed=townLabor(t).rate;
   }
   const arc=S.arcs?.[t];if(arc?.i===2&&CITY_ARCS[t][6]===g)arc.n+=out;
   ev("produziert",t,g,out)});
-if(k===editingOffice)return;
  MGR=true;try{k.mgr.forEach(([m,p,n,p2,n2],g)=>{if(m===3){if(k.hold[g]<n&&trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300)[0])return;n2=Math.max(n2??0,bleibt(k,g));if(k.hold[g]>n2)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n2)),x=>x>=(p2??1e9));return}if(m===1){n=Math.max(n,bleibt(k,g));if(k.hold[g]>n)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n)),x=>x>=p)};if(m===2&&k.hold[g]<n)trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300)})}finally{MGR=false}
  const full=k.mgr.some(([mode,price,goal],g)=>(mode===2||mode===3)&&k.hold[g]<goal&&!fits(k,g))||load(k)>=k.cap;
  if(full&&!k.fullNotice)finMsg(`Kontor in ${T[t][0]} voll. Verkaufe Ware, lade um oder erweitere das Lager.`);

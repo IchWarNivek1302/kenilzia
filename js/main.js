@@ -184,6 +184,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  // Route als Vorlage merken: ohne Rückfrage, der Name kommt aus den Städten
  if(d.rsave&&D){const l=rSaved(),st=rKop(D),sig=JSON.stringify(routeStops(st)),alt=l.find(x=>JSON.stringify(routeStops(x.stops))===sig);if(alt)return toast(`Schon gespeichert als „${alt.n}“.`);const n0=st.map(x=>T[x.t][0]).join(" – ").slice(0,40);let n=n0,k=2;while(l.some(x=>x.n===n))n=n0.slice(0,36)+" "+k++;
   l.unshift({n,stops:st});lss("kz-routen",l.slice(0,20));toast(`Route „${n}“ gespeichert. Du findest sie unter „Gespeicherte Routen“.`);return draw(true)}
+ if(d.rvon){const x=byId(+d.rvon),q=x&&rQuelle(x);if(q){draft[s.id]=rNorm(rKop(q));if(rDa(s))rEdit=s.id;toast(`Route der ${x.name} übernommen. ${rDa(s)?"Tippe unten auf „Änderung übernehmen“.":"Tippe unten auf „Route starten“."}`)}return draw(true)}
  if(d.rlad!=null){const x=rSaved()[+d.rlad];if(x){draft[s.id]=rNorm(rKop(x.stops));toast(`Route „${x.n}“ geladen.`)}return draw(true)}
  if(d.rnam!=null){const l=rSaved(),x=l[+d.rnam];if(x)nameBox("Name der Route",x.n,n=>{x.n=n;lss("kz-routen",l);draw(true)},40);return}
  if(d.rweg!=null){const l=rSaved(),x=l[+d.rweg];if(x)askBox(`Die gespeicherte Route <b>${x.n}</b> löschen?`,()=>{l.splice(+d.rweg,1);lss("kz-routen",l);draw(true)},"Nein","Löschen");return}
