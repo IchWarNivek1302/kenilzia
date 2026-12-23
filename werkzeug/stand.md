@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-137
+- Kampfkraft bei Konvois: Im Konvoi-Fenster, in der aufgeklappten Liste der Schiffsleiste und unter „Ganzer Konvoi“ stehen je Schiff die Kanonen (`kraftRow`), dazu die Summe (`kvKraft`, mit dem Kampfstern des führenden Kapitäns). Im Fenster rechnet die Summe beim Anhaken mit.
+- Visitenkarte eigener Schiffe: neue Zeile Kampfkraft mit Waffen, Leuten und Zustand von jetzt.
+
 ## 23.12.2026 · kz-136
 - Marktleiste: Schiffswahl, Kontor und Umladen haben feste Breiten, die Leiste springt beim Blättern nicht mehr. Lange Schiffsnamen werden kleiner (`.pn`, `p2`, `p3`) und am Ende gekürzt.
 - Markt neben Kontor oder Route ist jetzt schon ab 584 px Breite zweispaltig (vorher 700), die linke Seite ist dafür etwas schmaler.
