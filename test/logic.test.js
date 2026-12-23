@@ -323,7 +323,7 @@ fresh();{const t=S.ships[0].at;S.gold=1e5;const o=pawnOffers(t)[0];assert(lend(t
  const h=S.kon[t].hold[l.g];assert(seize(l.id)&&S.kon[t].hold[l.g]>h&&!S.loans.length,"Pfand landet im Kontor");
  S.gold=0;S.debt=0;S.t=Math.ceil(S.t/7+1)*7;tick();assert(S.debt===0&&S.unpaid>0,"leere Kasse macht keine Schulden von selbst");assert(borrow(700)&&S.debt===700,"Kredit gezielt aufnehmen")}
 ok("Pfandhaus: Kredite vergeben, pfänden, gezielt leihen");
-{fresh();const s=S.ships[0],t=s.at;s.hp=40;S.gold=100000;s.hold[1]=10;s.hold[5]=5;const c=fixCost(s);assert(repair(s,25)&&s.hold[1]<10&&s.hp===40&&S.gold>100000-c&&s.work.end===S.t+3,"Reparatur braucht Zeit");S.t=s.work.end;yardWork();assert(s.hp===65&&!s.work,"Teilweise ausbessern");S.gold=1;assert(!repair(s),"ohne Geld kein Ausbessern");S.gold=1e5;s.hold[1]=0;S.stock[t][1]=0;assert(!repair(s)&&/Holz/.test(repWhy(s)),"ohne Holz kein Ausbessern");
+{fresh();const s=S.ships[0],t=s.at;s.hp=40;S.gold=100000;s.hold[1]=10;s.hold[5]=5;const c=fixCost(s);assert(repair(s)&&s.hold[1]<10&&s.hp===40&&S.gold>=100000-c-1&&s.work.end===S.t+repairDays(s,60),"Reparatur braucht Zeit");S.t=s.work.end;yardWork();assert(s.hp===100&&!s.work&&!repair(s),"immer ganz");s.hp=65;S.gold=1;assert(!repair(s)&&s.hp===65,"ohne Geld kein Ausbessern");S.gold=convCost([s])-1;assert(!repair(s)&&/Geld/.test(repWhy(s)),"ganz oder gar nicht");S.gold=1e5;s.hold[1]=0;S.stock[t][1]=0;assert(!repair(s,true),"Route: ohne Holz kein Ausbessern");{const g=S.gold,k=convCost([s]);assert(convMat([s])[0].fern>0&&repair(s)&&g-S.gold===k,"Holz von auswärts");S.t=s.work.end;yardWork();assert(s.hp===100)}
 S.gold=100000;S.ban[t]=S.t+50;assert(banned(t)&&bribe(t)&&!banned(t),"Im Badehaus Ächtung wegschmieren");const r0=S.rep[t];const h=rumorTarget();assert(rumor(t)&&S.rep[t]===r0&&houseRep(h)===47,"Gerüchte treffen die Konkurrenz")}
 ok("Ausbessern in Teilen, Badehaus");
 {fresh();const t=HOME,s=S.ships[0];S.gold=1e6;assert(!runFor(t),"ohne Verdienste keine Wahl");S.merit[t]=200;S.rep[t]=80;S.jobsDone[t]=3;S.rank=3;assert(runFor(t)&&S.vote[t],"Kandidatur");
@@ -1018,7 +1018,7 @@ new Function("assert",src+`
   const s=prize(leader,{k:1,arms:WPN.map(()=>5)},(k-nativeCount+.5)/600);
   assert.equal(s.k,k);assert.equal(s.cap,K[1]);assert.equal(slotMax(s),K[7]);assert(load(s)<=s.cap);
   assert(!teachYard(s,t));s.lead=null;s.at=t;S.stock[t]=G.map(()=>1e5);S.gold=2e6;
-  assert.equal(repairDays(s,21),2*Math.ceil(21/FIXDAY));assert(repair(s,21));assert.equal(s.work.end-S.t,repairDays(s,21));S.t=s.work.end;yardWork();
+  assert.equal(repairDays(s,21),2*Math.ceil(21/FIXDAY));s.hp=79;assert(repair(s));assert.equal(s.work.end-S.t,repairDays(s,21));S.t=s.work.end;yardWork();
   const money=S.gold;assert(teachYard(s,t));assert.equal(S.gold,money-K[13]);assert.equal(s.work.w,"lern");assert(stuck(s));assert(!teachYard(s,t));assert(!trained(k,t));assert(!buyShip(t,k));
   const until=yardPlan(k).end;upgrade(JSON.parse(JSON.stringify(S)));S.t=until-1;assert(!trained(k,t));S.t=until;yardWork();
   assert(trained(k,0));const a=S.ships.find(v=>v.k===k);assert(!a.work);assert.equal(repairDays(a,21),Math.ceil(21/FIXDAY));

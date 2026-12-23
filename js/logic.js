@@ -477,15 +477,15 @@ function sellShip(s,ohne=false){if(sellWhy(s,ohne))return false;const lw=ladWert
 // Reparieren: Heimatstadt am billigsten, mit Kontor billiger, fremde Stadt 20 % teurer
 const yardF=t=>t===HOME?.6:t>=0&&S.kon[t]?.75:1.2;
 const fixPer=s=>KINDS[s.k][3]/260*(s.at>=0&&has(s.at,1)?.7:1)*yardF(s.at),fixCost=s=>Math.ceil((100-s.hp)*fixPer(s));
-// Reparieren ganz oder in Teilen, höchstens so weit das Geld reicht
+// Reparieren von Hand immer ganz (repair), nur auf Routen automatisch so weit, wie Geld und Ware reichen
 // Reparieren braucht Holz und Eisen: erst aus Schiff und Kontor, sonst vom Markt der Stadt
 const repMat=(s,p)=>[[1,Math.ceil(p*KINDS[s.k][1]/450)],[5,Math.ceil(p*KINDS[s.k][1]/1400)]];
 const repOwn=(s,g)=>s.hold[g]+(S.kon[s.at]?.hold[g]||0),repHave=(s,g)=>repOwn(s,g)+Math.floor(S.stock[s.at]?.[g]||0);
 const repMax=s=>{let p=Math.ceil(100-s.hp);while(p>0&&repMat(s,p).some(([g,n])=>repHave(s,g)<n))p--;return p};
 const repCost=(s,p)=>Math.ceil(p*fixPer(s))+Math.round(sum(repMat(s,p).map(([g,n])=>Math.max(0,n-repOwn(s,g))*buyP(s.at,g))));
-function repWhy(s){if(s.route)return"Für manuelle Reparaturen erst die Route beenden.";if(s.work)return"Das Schiff liegt bereits in der Werft.";if(s.at<0)return"Nur im Hafen.";if(s.hp>=100||repMax(s))return"";const m=repMat(s,1).find(([g,n])=>repHave(s,g)<n);return`Zum Reparieren fehlt ${G[m[0]][0]}. Bring es her oder lege im Kontor einen Kaufauftrag an.`}
+function repWhy(s){if(s.route)return"Für manuelle Reparaturen erst die Route beenden.";if(s.work)return"Das Schiff liegt bereits in der Werft.";if(s.at<0)return"Nur im Hafen.";if(s.hp>=100)return"";const c=convCost([s]);return S.gold<c?`Zu wenig Geld: ${f0(c)} Taler nötig.`:""}
 function useRep(s,p){const k=S.kon[s.at];for(const[g,n]of repMat(s,p)){let m=n;for(const x of[s,k].filter(Boolean)){const u=Math.min(m,x.hold[g]);if(u){x.paid[g]-=x.paid[g]/x.hold[g]*u;x.hold[g]-=u;m-=u}}S.stock[s.at][g]=Math.max(0,S.stock[s.at][g]-m)}}
-function repair(s,pts=100,automatic=false){if(s.work||s.at<0||(!automatic&&s.route))return false;let p=Math.min(Math.ceil(100-s.hp),pts,repMax(s));while(p>0&&repCost(s,p)>S.gold)p--;if(p<1)return false;const own=S.car&&repMat(s,p).every(([g,n])=>s.hold[g]+(S.kon[s.at]?.hold[g]||0)>=n);postGold("Werft",-(repCost(s,p)));useRep(s,p);
+function repair(s,automatic=false){if(s.work||s.at<0||s.hp>=100||!automatic&&repWhy(s))return false;let p=Math.ceil(100-s.hp);if(automatic){p=Math.min(p,repMax(s));while(p>0&&repCost(s,p)>S.gold)p--}if(p<1)return false;const own=S.car&&repMat(s,p).every(([g,n])=>s.hold[g]+(S.kon[s.at]?.hold[g]||0)>=n);postGold("Werft",-(automatic?repCost(s,p):convCost([s])));useRep(s,p);
  if(automatic){s.hp=Math.min(100,s.hp+p);ev("ausbessern",s.at)}
  else s.work={w:"repair",b:S.t,end:S.t+repairDays(s,p),points:p};
  if(own)ev("eigenholz",s.at);return true}
@@ -1218,7 +1218,7 @@ const FIXDEF=60,FIXDAY=10,fixAtOf=s=>s.fixAt??FIXDEF;
 const fixPerAt=(s,t)=>KINDS[s.k][3]/260*(has(t,1)?.7:1)*yardF(t);
 function fixPorts(s,stops=s.route.stops){const ts=[...new Set(stops.map(x=>x.t))];if(s.fixT>=0&&ts.includes(s.fixT))return[s.fixT];if(ts.includes(HOME))return[HOME];const k=ts.filter(t=>S.kon[t]);return k.length?k:ts}
 function routeFix(s,to,thr){const r=s.route,at=thr||fixAtOf(s);if(!r||!at||s.at<0)return false;const here=thr?true:fixPorts(s).includes(s.at),ms=members(s).filter(m=>m.hp<at&&(here||m.hp<25));if(!ms.length)return false;
- let most=0,cost=0;for(const m of ms){const h=m.hp,g0=S.gold;if(repair(m,100,true)){most=Math.max(most,repairDays(m,m.hp-h));cost+=g0-S.gold}}if(!most)return false;r.earn-=cost;routeEntry(s,-cost,"Reparatur");r.fixC=(r.fixC||0)+cost;
+ let most=0,cost=0;for(const m of ms){const h=m.hp,g0=S.gold;if(repair(m,true)){most=Math.max(most,repairDays(m,m.hp-h));cost+=g0-S.gold}}if(!most)return false;r.earn-=cost;routeEntry(s,-cost,"Reparatur");r.fixC=(r.fixC||0)+cost;
  const days=Math.max(1,most),end=Math.floor(S.t)+days;s.work={w:"f",to,b:Math.floor(S.t),end};ev("routenwerft",s.at);if(s.hz?.[0]?.d===S.t)s.hz[0].f=days;
  say(`Die ${s.name} geht in ${T[s.at][0]} für ${days} Tag${days>1?"e":""} in die Werft (${cost} Taler). Danach fährt sie ihre Route weiter.`);return true}
 // Runden zählen: nach so vielen Halten, wie die Route hat, ist eine Runde um. Gewinn je Runde für Anzeige und Aufgaben.

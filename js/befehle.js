@@ -63,7 +63,7 @@ const CMD={
  stadtUmbau(t,key,i,j){return cityMove(t,String(key),+i,+j)},
  stadtGrundplan(t){return cityReset(t)},
  // Schiffe: erster Wert ist die Schiffs-id
- ausbessern(id,pts){const x=byId(id);return!!(x&&repair(x,pts))},
+ ausbessern(id){const x=byId(id);return!!(x&&repair(x))},
  heuern(id,n){const x=byId(id);return x?hire(x,n):false},
  messer(id,n){const x=byId(id);return!!(x&&knives(x,n))},
  konWaffe(t,w,n){return konWaffe(t,w,n)},

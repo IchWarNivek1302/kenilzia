@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-131
+- Reparieren von Hand gibt es nur noch ganz oder gar nicht (`repair`, `repBtn`). Der Knopf im Schiffsblatt schickt das Schiff direkt in die Werft, ohne Umweg über die Stadt. Fehlendes Holz und Eisen holt die Werft wie beim Konvoi zum doppelten Preis. Automatisches Ausbessern auf Routen bleibt wie es war.
+
 ## 23.12.2026 · kz-130
 - Markt hat oben die Reiter „Waren“ und „Waffen“ (`mArt`, `waffMarkt`, `waffZeilen`). Mit dem Kontor kauft und verkauft man Waffen fürs Lager (`konWaffe`), beim Umladen (`waffeUm`, kostet nichts) und beim Schiff steht das Deck mit den Plätzen darüber. Im Konvoi wählt man das Schiff darüber aus.
 
