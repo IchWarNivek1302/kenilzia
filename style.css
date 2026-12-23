@@ -1275,3 +1275,4 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 #ask.koform label{display:block;font-weight:700;margin-bottom:8px}#ask.koform input:not([type=checkbox]){display:block;width:100%;min-height:42px;font-size:17px;padding:6px 10px;margin-top:4px}#ask.koform .kosicht{display:flex;align-items:center;gap:8px;min-height:36px;font-weight:400}#ask.koform .kosicht input{width:20px;height:20px}
 #ask .notcode{font:700 20px/1.5 ui-monospace,monospace;text-align:center;letter-spacing:.04em;user-select:all;overflow-wrap:anywhere}
 #ask .biz small{display:block}
+#hud #purse.mitkonto{position:relative;padding-right:46px}#kozei{position:absolute;right:9px;top:7px;width:30px;line-height:0}#kozei svg{width:100%;display:block;overflow:visible}#kozei path{fill:#9be3a8}#kozei .ze{fill:none;stroke:#123a1c;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#kozei.schlecht path{fill:#ffb648}#kozei.schlecht .ze{fill:none;stroke:#4a2500}

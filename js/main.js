@@ -12,7 +12,7 @@ $("speed").onclick=e=>{const b=e.target.closest("[data-s]");if(b)setSpeed(+b.dat
 // Weltkarte: Stadt verlassen, Blatt schließen, ganze Karte zeigen
 const worldMap=()=>{carUI("weltkarte");if(cityOn>=0)leaveTown();if(sheet)shut();V.z=0;limit();V.x=W/2-V.w/V.z/2;V.y=H/2-V.h/V.z/2;limit()};
 $("zo").addEventListener("dblclick",worldMap);
-$("purse").onclick=()=>sheet&&mode==="book"?shut():book();
+$("purse").onclick=e=>e.target.closest("#kozei")?book("opt"):sheet&&mode==="book"?shut():book();
 const keys={Digit1:.1,Digit2:.5,Digit3:5};
 addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||$("fin").open||$("ask").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="KeyM")return worldMap();// Esc räumt der Reihe nach weg: fremdes Schiff, Blatt, Stadt, zuletzt die Auswahl. Das Schiffsblatt schließt samt Auswahl
  if(e.code==="Escape"){if(kvZu())return;mark=null;if(!$("foe").hidden){$("foe").hidden=true;return}if(bauWahl){bauEnde();return}if(!sheet&&cityOn>=0)leaveTown();else{if(!sheet||mode==="ship")abwahl();shut()}return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===5?.1:5);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
@@ -255,13 +255,15 @@ function codeIn(){const g=$("ask");g.innerHTML=`<p><b>Spielstand-Code einfügen<
 function useState(o){resetDesk();upgrade(o);if(cityOn>=0)leaveTown();cur=0;part="";enc=[];draft={};save();shut();centre(pos(ship()));draw(true);toast("Spielstand geladen.")}
 function firstTip(){let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast(dv("{{Stadt halten öffnet sie. Doppeltippen startet die Schnellreise. Einmal auf den roten Punkt tippen segelt mit 1×.|Stadtbild anklicken öffnet die Stadt. Linksklick auf den Punkt segelt mit 1×, Rechtsklick im Zeitraffer.}}"))}
 function newGame(car,gold,home){const first=$("purse").style.visibility==="hidden";$("purse").style.visibility="";resetDesk();$("dlg").close();if(cityOn>=0)leaveTown();if(car){freshCareer();if(car===2){S.gold=3000;carKenner()}}else{fresh(home);if(gold)S.gold=gold;S.cash=[]}S.col=sailNew;S.colFix=1;sailPick=HOME;cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;bellFresh();save();shut();centre(pos(ship()));if(first)setTimeout(firstTip,500)}
-$("no").onclick=()=>$("dlg").close();$("dlgkonto").onclick=()=>KO.act("an");$("yescar").onclick=()=>newGame(true);$("yeskenn").onclick=()=>newGame(2);
+$("no").onclick=()=>$("dlg").close();$("dlgkonto").onclick=()=>KO.act("an");$("dlgkneu").onclick=()=>KO.act("neu");$("dlgkohne").onclick=()=>pickTeil(false);$("yescar").onclick=()=>newGame(true);$("yeskenn").onclick=()=>newGame(2);
 // Segelfarbe für das neue Spiel, gewählt im Startfenster
 let sailNew=0;
 $("dlg").addEventListener("click",e=>{const c=e.target.closest("[data-segel]");if(c){sailNew=+c.dataset.segel;return put($("dlgsail"),sailPickHtml(sailNew))}const b=e.target.closest("[data-free]");if(b)newGame(false,+b.dataset.free,+$("homesel").value)});
 // Beim ersten Start ohne Abbrechen (Esc schließt dann nicht)
 $("dlg").addEventListener("cancel",e=>{if($("no").hidden)e.preventDefault()});
-function pickGame(first){put($("dlgsail"),sailPickHtml(sailNew));$("careerCity").textContent=CAREER_CITY;$("dlgh").textContent=first?"Willkommen in Kenilzia!":"Neu anfangen?";$("dlgw").textContent=first?"Wie willst du spielen? Beides lässt sich später neu beginnen.":"Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?";$("no").hidden=first;$("dlgkb").hidden=!first;put($("homesel"),T.map(([n],i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([n,i])=>`<option value="${i}" ${i===CAREER_HOME?"selected":""}>${n}${ICY.includes(i)?" (eisig)":""}</option>`).join(""));$("dlg").showModal()}
+// Startfenster in zwei Schritten: beim allerersten Start erst das Konto (oder ohne), dann die Wahl des Spiels
+function pickTeil(konto){$("dlgkb").hidden=!konto;$("dlgwahl").hidden=konto;$("dlgw").textContent=konto?"Schön, dass du da bist. Willst du ein Konto?":$("no").hidden?"Wie willst du spielen? Beides lässt sich später neu beginnen.":"Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?";$("dlg").scrollTop=0}
+function pickGame(first){put($("dlgsail"),sailPickHtml(sailNew));$("careerCity").textContent=CAREER_CITY;$("dlgh").textContent=first?"Willkommen in Kenilzia!":"Neu anfangen?";$("no").hidden=first;pickTeil(first&&!KO.da()&&games().length<2);put($("homesel"),T.map(([n],i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([n,i])=>`<option value="${i}" ${i===CAREER_HOME?"selected":""}>${n}${ICY.includes(i)?" (eisig)":""}</option>`).join(""));$("dlg").showModal()}
 
 // Fenster schließen durch Klick daneben, aber erst ab etwa 5 mm Abstand (NEBEN). Begegnungen (#enc), Vorgeschichte und erster Start bleiben offen
 for(const id of["fin","ask","dlg"]){const d=$(id);let on=false;const weg=e=>{const r=d.getBoundingClientRect();return Math.max(r.left-e.clientX,e.clientX-r.right,r.top-e.clientY,e.clientY-r.bottom)>=NEBEN};

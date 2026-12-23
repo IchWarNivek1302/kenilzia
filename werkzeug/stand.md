@@ -1,11 +1,18 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-110
+- Beim allerersten Start kommt zuerst die Frage nach dem Konto: anlegen, anmelden oder „Zunächst ohne Konto spielen“, danach die Wahl des Spiels (`pickTeil`). Wer schon angemeldet ist oder ein weiteres Spiel beginnt, sieht die Frage nicht.
+- Wolke an der Kasse, solange man angemeldet ist: grün mit Haken = gesichert, orange mit Ausrufezeichen = Server gerade nicht erreichbar oder Konto voll. Antippen öffnet die Einstellungen.
+- Autosave und Hauptspielstand im Konto sind getrennt: Von allein wird nur der Autosave überschrieben, der Hauptspielstand nur über „Hauptspielstand sichern“ (mit Nachfrage). Laden unter „Spiele im Konto“. Platz 1 bis 3 auf dem Gerät bleiben wie bisher unberührt.
+- Beim Schließen, Wegwischen und Tabwechsel wird noch einmal gespeichert (`saveWeg`) und ins Konto geladen, eine Nachfrage braucht es nicht.
+- Der Cloudflare-Server mit den Konten ist veröffentlicht.
+
 ## 23.12.2026 · kz-109
 - Konto mit Name und Passwort (Einstellungen oben, auch im Fenster beim ersten Start): das laufende Einzelspiel wird von allein gesichert und geht auf jedem Gerät weiter. Ohne Netz normal weiter, später wird nachgeholt.
 - Wurde auf zwei Geräten gespielt, fragt das Spiel, welcher Stand gilt (Tag und Vermögen stehen dabei). Der andere bleibt unter „Ältere Stände“, bis zu fünf je Spiel, zwölf Spiele je Konto.
 - Passwort vergessen: einmaliger Notfall-Code statt E-Mail. Konto lässt sich ganz löschen.
-- Offen: Der Cloudflare-Server muss einmal neu veröffentlicht werden (mehrspieler.md, „Neu veröffentlichen“), vorher meldet die Anmeldung „Der Server antwortet gerade nicht“. Mehrspieler-Spiele liegen weiter nur beim Gastgeber.
+- Mehrspieler-Spiele liegen weiter nur beim Gastgeber.
 
 ## 23.12.2026 · kz-108
 - Alle übrigen Schiffe in 3D: Karacke, Ewer, Kaperjolle (mit Riemen und Schilden), Hulk, Orlog, Windläufer, Kriegsholk und das Piratenschiff (schwarze Flagge, geflickte Segel). Die Schiffe fremder Bauart bleiben gemalt, dafür gibt es keine Vorlagen aus mehreren Winkeln.

@@ -23,10 +23,12 @@ function gameNew(art,name){const a=games(),id=Math.max(0,...a.map(g=>g.id))+1,g=
 function gameDel(id){const a=games(),g=a.find(x=>x.id===id);if(!g)return;try{localStorage.removeItem(g.key)}catch{}GL=a.filter(x=>x!==g);if(!GL.some(x=>x.art==="allein"))GL.push({id:Math.max(0,...a.map(x=>x.id))+1,key:"kenilzia-g"+(Math.max(0,...a.map(x=>x.id))+1),art:"allein",name:"Mein Spiel"});gamesSet()}
 // Kurzbeschreibung eines Spielstands. Das Vermögen steht als letzter Tageswert in hist, so geht es auch bei alten und fremden Ständen
 const gameInfo=o=>{if(!o)return"";const w=o.hist?.at?.(-1)?.[1];return`${date(o.t)} ${year(o.t)}, ${f(o.gold)} Taler${w!=null?` · Vermögen ${f(w)}`:""}`};
-let saveWarn=0;
+let saveWarn=0,saveVon=null;
 const save=()=>{const mp=typeof MP!=="undefined"&&MP.on;if(mp&&!MP.host)return;saved=JSON.stringify(S);const key=mp?MP.key||"kenilzia-mp":gameAct().key;
  try{localStorage.setItem(key,saved)}catch{if(Date.now()-saveWarn>6e4){saveWarn=Date.now();toast("Der Speicher ist voll: Lösch ein altes Spiel (Einstellungen → Deine Spiele).")}return}
- const g=games().find(x=>x.key===key),i=gameInfo(S);if(g&&g.info!==i){g.info=i;gamesSet()}};
+ saveVon=mp?null:[S,key];const g=games().find(x=>x.key===key),i=gameInfo(S);if(g&&g.info!==i){g.info=i;gamesSet()}};
+// Beim Schließen und Wegwischen noch einmal speichern. Nur wenn hier wirklich noch dasselbe Spiel läuft und kein anderer Tab, Spielwechsel oder Mehrspieler dazwischenkam
+const saveWeg=()=>{try{if(saveVon&&saveVon[0]===S&&!MP.on&&gameAct().key===saveVon[1]&&localStorage.getItem(saveVon[1])===saved)save()}catch{}};
 // Drei Sicherungsplätze für den Spielstand
 const slotInfo=i=>{try{const x=localStorage.getItem("kenilzia-"+i);if(!x)return"";return gameInfo(JSON.parse(x))}catch{return""}};
 const saveSlot=i=>{try{localStorage.setItem("kenilzia-"+i,JSON.stringify(S));return true}catch{return false}};
