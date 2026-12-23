@@ -23,6 +23,14 @@ function shipSvg(v,own,w,ri){const m=hModell(v),a=ri*Math.PI/4,[n,f]=shipView(a)
 // Kleines Namensschild am Rumpf eigener Schiffe
 // Konvoi: kleine Zahl der Schiffe über dem Mast
 const kvZahl=(n,y)=>`<g class="kvz2" pointer-events="none"><text y="${y+3.4}" text-anchor="middle">${n}</text></g>`;
+// Zustand im Hafen: Balken unter dem Namen und Rauch, wenn der Rumpf schwer beschädigt ist
+const hpHafen=v=>{const h=hpTief(v);return h>=HPZEIG?"":`<g class="hph" pointer-events="none"><rect x="-27" y="16" width="54" height="8" rx="4" fill="#1c120a" stroke="#c39a5a" stroke-width=".8"/><rect x="-25" y="18" width="${Math.max(3,h/2).toFixed(1)}" height="4" rx="2" fill="${hpSt(h)[2]}"/></g>`};
+const hpQualm=(v,w)=>{const st=v.work?0:hpStufe(hpTief(v));if(!st)return"";const[n0,r]=RAUCHST[st],n=n0+st,o=[0,.5,.68,.82,.92][st],farbe=["","#5a5550","#45403c","#2c2825","#171412"][st],id="qm"+v.id,k=w/110,auf=[0,.5,.68,.88,1.08][st]*w;
+ return`<g class="qualm" pointer-events="none"><radialGradient id="${id}"><stop offset="0" stop-color="${farbe}"/><stop offset=".5" stop-color="${farbe}" stop-opacity=".7"/><stop offset="1" stop-color="${farbe}" stop-opacity="0"/></radialGradient>${st===4?`<radialGradient id="${id}g"><stop offset="0" stop-color="#ffd27a"/><stop offset=".4" stop-color="#ff7a1e" stop-opacity=".8"/><stop offset="1" stop-color="#c22d08" stop-opacity="0"/></radialGradient>${[-.13,.1].map((x,j)=>`<ellipse class="glut" style="animation-delay:${-j*.4}s" cx="${w*x}" cy="${-w*.2}" rx="${w*.07}" ry="${w*.085}" fill="url(#${id}g)"/>`).join("")}`:""}${Array.from({length:n},(_,j)=>`<circle style="--o:${o};--h:${-auf.toFixed(0)}px;--x:${(10+j%3*7)*k}px;animation-delay:${(-j*5/n).toFixed(2)}s" cx="${((j*2%5-2)*w*.055).toFixed(1)}" cy="${(-w*.38).toFixed(1)}" r="${(r*k*1.45).toFixed(1)}" fill="url(#${id})"/>`).join("")}</g>`};
+// Schiff in der Werft: Schild mit gekreuztem Hammer und Schraubenzieher, darunter die Tage bis es fertig ist
+const inWerft=v=>members(v).find(x=>x.work&&x.work.w!=="x");
+const werftSchild=(v,w)=>{const x=inWerft(v);if(!x)return"";const n=Math.max(1,Math.ceil(x.work.end-S.t));
+ return`<g class="wsym" pointer-events="none" transform="translate(0 ${(-w*.98).toFixed(1)})"><circle r="21" fill="#3b2414" stroke="#e0b04c" stroke-width="2.5"/><g class="wham"><g transform="rotate(42)"><rect x="-2.2" y="-6" width="4.4" height="21" rx="2" fill="#b9814a"/><path d="M-9-14h14l4 4v4H-9z" fill="#c9d1d6" stroke="#5a646b" stroke-width=".8"/></g><g transform="rotate(-42)"><path d="M-1.300-15h2.600V2h-2.600z" fill="#dfe5e8" stroke="#5a646b" stroke-width=".6"/><path d="M-2.200-16.500h4.400l-.8 3.500h-2.800z" fill="#dfe5e8"/><rect x="-3.600" y="1.500" width="7.200" height="13.500" rx="2.800" fill="#b3331f"/><path d="M-1.200 3.500v9M1.200 3.500v9" stroke="#7a1d10" stroke-width=".9"/></g></g><g transform="translate(0 31)"><rect x="-24" y="-9" width="48" height="16" rx="8" fill="#3b2414" stroke="#c39a5a" stroke-width=".8"/><text y="3.5" text-anchor="middle">${n===1?"1 Tag":n+" Tage"}</text></g></g>`};
 const shipTag=n=>{const k=n.length>16?n.slice(0,15)+"…":n,w=k.length*6.4+12;return`<g class="stag" pointer-events="none"><rect x="${-w/2}" y="-3" width="${w}" height="16" rx="3"/><text y="9" text-anchor="middle">${k}</text></g>`};
 
 // Fährt im Konvoi und liegt mit seinem Führungsschiff im selben Hafen
@@ -30,7 +38,9 @@ const mitImHafen=v=>{const A=convLead(v);return A!==v&&!A.away&&A.at===v.at};
 
 const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map,kv=new Map;let ort=-1,lauf=0;
  // L: Kürzel → {v Schiff, own, k Liegeplatz, x, y, a Kurs, s Tempo, tx, ty Ziel, fa Kurs am Ziel, weg fährt fort, o Deckkraft, el, sig, bild}
- const platz=(P,n,v)=>{const k=liegeplatz(P,n),i=P.mi-P.h+k*2,j=P.WT+(k%2&&HGROSS[v.k??1]>=1.3?1.5:0);return[isoX(P,i,j),isoY(P,i,j)+TH*.7]};
+ // In Arbeit: längsseits an der Werft, ein zweites daneben weiter draußen. k ist dann −2, −3 …
+ const platz=(P,n,v)=>{if(n<-1){const j=P.WT+(-2-n)*2.6;return[isoX(P,P.yard,j),isoY(P,P.yard,j)+TH*.7]}
+  const k=liegeplatz(P,n),i=P.mi-P.h+k*2,j=P.WT+(k%2&&HGROSS[v.k??1]>=1.3?1.5:0);return[isoX(P,i,j),isoY(P,i,j)+TH*.7]};
  // Punkt draußen auf dem Wasser, möglichst außerhalb des Bildes
  const draussen=(x,y)=>{let m=6;while(m<18&&x-m*TW/2>CV.x-120&&y+m*TH/2<CV.y+vbH()+170)m++;return[x-m*TW/2,y+m*TH/2]};
  const ziel=(c,x,y,nah)=>{c.tx=x;c.ty=y;c.nah=nah;c.fa=null;c.z=0;const d=wDiff(Math.atan2(y-c.y,x-c.x),c.a);
@@ -54,7 +64,7 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map,kv=new Map;let
  const dreiLos=()=>{if(!dLauf)dLauf=requestAnimationFrame(dreiBild)};
  function dreiBild(t){dLauf=0;if(cityOn<0)return;const A=[...L.values()].filter(c=>c.drei);if(!A.length)return;if(!document.hidden&&t-dVor>=38){dVor=t;const spar=calm.matches||dMs>14,a=performance.now();let n=0;for(const c of A)if(!spar||c.tx!=null||c.fa!=null||!c.d3n){dreiMal(c,t/1000);n++}if(n)dMs+=(performance.now()-a-dMs)*.08}dreiLos()}
  function dreiMal(c,t){const cv=c.el.querySelector(".hdrei canvas");if(!cv)return;const q=c.w*1.04*SCHIFF3D.BILD,n=clamp(Math.ceil(q*(tsv.getScreenCTM()?.a||1)*Math.min(2,devicePixelRatio||1)/64)*64,64,768);if(cv.width!==n)cv.width=cv.height=n;const x=cv.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,n,n);x.setTransform(n/q,0,0,n/q,0,0);
-  const faehrt=c.tx!=null,ok=SCHIFF3D.zeichne(x,c.drei,c.m3??={},{a:c.a,wind:c.a+(faehrt?.3:.5),t,fahrt:faehrt?c.s/150:0,segel:faehrt?1:.8,hp:100,phase:c.k*2.3+(c.v.id||0)%7,ruhig:calm.matches,farbe:c.own?shipCol(c.v):null},q/2,q*(.5+SCHIFF3D.MITTE/SCHIFF3D.BILD),c.w*1.04);c.d3n=1;
+  const faehrt=c.tx!=null,ok=SCHIFF3D.zeichne(x,c.drei,c.m3??={},{a:c.a,wind:c.a+(faehrt?.3:.5),t,fahrt:faehrt?c.s/150:0,segel:faehrt?1:c.own&&inWerft(c.v)?.25:.8,hp:c.own&&!c.v.work&&hpStufe(hpTief(c.v))>2?Math.min(hpStufe(hpTief(c.v))>3?6:26,hpTief(c.v)):100,phase:c.k*2.3+(c.v.id||0)%7,ruhig:calm.matches,farbe:c.own?shipCol(c.v):null},q/2,q*(.5+SCHIFF3D.MITTE/SCHIFF3D.BILD),c.w*1.04);c.d3n=1;
   if(!ok){c.sig=null;inhalt(c);mal(c)}}
  // Textur noch nicht da: erst das 5°-Bild, dann umschalten
  const dreiDa=v=>{const p=hDrei(v);if(!p)return null;if(SCHIFF3D.bereit(p))return p;const i=pic("schiffe/drei/"+p);if(!i.complete&&!i.wartet){i.wartet=1;i.addEventListener("load",()=>sync(),{once:true})}return null};
@@ -72,15 +82,19 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map,kv=new Map;let
  const warte=[];let vor=0;
  function vorab(p,hex){pic(p);if(!hex||warte.some(x=>x[0]===p&&x[1]===hex))return;warte.push([p,hex,0]);if(!vor)vor=setInterval(()=>{const x=warte.shift();if(!x){clearInterval(vor);vor=0;return}if(picOk(x[0]))sailHref(x[0],x[1]);else if(++x[2]<40)warte.push(x)},120)}
  // Inhalt nur neu schreiben, wenn sich am Schiff etwas geändert hat
- function inhalt(c){const v=c.v,own=c.own,g=grade(v),drei=dreiDa(v),w=TW*(HGROSS[v.k??1]||.95+KINDS[v.k][1]/700),cap=own&&capOf(v),sig=[v.name,v.k,g,v.jolly,drei,own&&shipCol(v),cap?.name,own&&!!convLead(v).route,own&&flock(v).map(x=>x.name)].join("|");if(sig===c.sig)return;c.sig=sig;c.w=w;c.bild=null;c.soll=null;c.drei=drei;c.d3n=0;c.dreh=drei?null:hDreh(v);const hex=own&&!v.jolly?shipCol(v):null;if(!foreign(v.k)&&!hEins(v)&&!c.dreh&&!drei)for(let n=0;n<5;n++)vorab("karte/schiffe/r/"+hModell(v)+"_"+n,hex);
-  const ro=own&&!!convLead(v).route,art=`<g class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}"><g${drei?"":` class="bob"`}><g class="srumpf">${drei?dreiSvg(w):c.dreh?drehSvg(c.dreh,w,hex,u=>{if(c.sig===sig)c.el.querySelector(".dreh image")?.setAttribute("href",u)}):""}</g>${own?shipBanner(g,w*.24,-w*.86,w*.045):""}${ro?routeMark(w*.2,-w*.83,w*.028):""}</g></g>${own?shipTag(v.name)+(flock(v).length?kvZahl(1+flock(v).length,-w*1.02):""):""}`;
-  c.el.innerHTML=own?hitBox("ship",v.name,-w/2,-w,w,w,art,`data-id="${v.id}"`)+pin(0,-w*1.15,(cap?"🎖 ":"")+(flock(v).length?"Konvoi "+[v,...flock(v)].map(x=>x.name).join(", "):v.name+" · Güte "+g)+(cap?" · Kapitän "+cap.name:"")+(ro?" · fährt eine Route":""),"own"):art;REGUNG.neu()}
+ function inhalt(c){const v=c.v,own=c.own,g=grade(v),drei=dreiDa(v),w=TW*(HGROSS[v.k??1]||.95+KINDS[v.k][1]/700),cap=own&&capOf(v),sig=[v.name,v.k,g,v.jolly,drei,own&&shipCol(v),cap?.name,own&&hpTief(v)<HPZEIG&&Math.round(hpTief(v)),own&&(w=>w&&Math.ceil(w.work.end-S.t))(inWerft(v)),own&&!!convLead(v).route,own&&flock(v).map(x=>x.name)].join("|");if(sig===c.sig)return;c.sig=sig;c.w=w;c.bild=null;c.soll=null;c.drei=drei;c.d3n=0;c.dreh=drei?null:hDreh(v);const hex=own&&!v.jolly?shipCol(v):null;if(!foreign(v.k)&&!hEins(v)&&!c.dreh&&!drei)for(let n=0;n<5;n++)vorab("karte/schiffe/r/"+hModell(v)+"_"+n,hex);
+  const ro=own&&!!convLead(v).route,art=`<g class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}"><g${drei?"":` class="bob"`}><g class="srumpf">${drei?dreiSvg(w):c.dreh?drehSvg(c.dreh,w,hex,u=>{if(c.sig===sig)c.el.querySelector(".dreh image")?.setAttribute("href",u)}):""}</g>${own?shipBanner(g,w*.24,-w*.86,w*.045):""}${ro?routeMark(w*.2,-w*.83,w*.028):""}</g></g>${own?hpQualm(v,w)+werftSchild(v,w)+shipTag(v.name)+hpHafen(v)+(flock(v).length?kvZahl(1+flock(v).length,-w*1.02):""):""}`;
+  c.el.innerHTML=own?hitBox("ship",v.name,-w/2,-w,w,w,art,`data-id="${v.id}"`)+pin(0,-w*1.15,(cap?"🎖 ":"")+(flock(v).length?"Konvoi "+[v,...flock(v)].map(x=>x.name).join(", "):v.name+" · Güte "+g)+(hpTief(v)<HPZEIG?" · Zustand "+Math.round(hpTief(v))+" %":"")+(cap?" · Kapitän "+cap.name:"")+(ro?" · fährt eine Route":""),"own"):art;REGUNG.neu()}
  // Abgleich mit dem Spielstand: Wer neu im Hafen ist, fährt ein, wer abgelegt hat, fährt hinaus
  function sync(){const t=cityOn;if(t<0)return;const kiste=tsv.querySelector("#cwasser");if(!kiste)return;const P=cityPlan(t),neu=ort!==t;if(neu){leer();ort=t}
   // Ein Konvoi liegt als ein Schiff im Hafen: nur das Führungsschiff ist zu sehen
   const da=new Map([...docked(t).filter(v=>!mitImHafen(v)).map(v=>["s"+v.id,v,1]),...S.riv.filter(v=>v.at===t).map(v=>["r"+(v.id??S.riv.indexOf(v)),v,0])].slice(0,P.h+1).map(x=>[x[0],x]));
   for(const[k,c]of L)if(!da.has(k)&&!c.weg){c.weg=1;c.k=-1;c.eil=1;c.el.style.pointerEvents="none";if(calm.matches||document.hidden){c.el.remove();L.delete(k)}else{const F=c.own&&c.v.lead&&docked(t).includes(c.v)&&L.get("s"+c.v.lead);ziel(c,...F?[F.x,F.y]:draussen(c.x,c.y),0)}}
-  for(const[k,[,v,own]]of da){let c=L.get(k);const frei=()=>{const b=new Set([...L.values()].map(q=>q.k));let n=0;while(b.has(n))n++;return n};
+  const wf=P.yard!=null&&[...da.values()].some(([,v,own])=>own&&inWerft(v));
+  for(const[k,[,v,own]]of da){let c=L.get(k);const arbeit=own&&P.yard!=null&&!!inWerft(v),frei=()=>{const b=new Set([...L.values()].filter(q=>!q.weg&&q!==c).map(q=>q.k));if(arbeit){let n=-2;while(b.has(n))n--;return n}
+    // Der Platz vor der Werft bleibt frei, solange dort gearbeitet wird
+    const eng=n=>wf&&Math.abs(P.mi-P.h+liegeplatz(P,n)*2-P.yard)<1.6;let n=0;while(b.has(n)||eng(n)&&n<P.h+3)n++;return n};
+   if(c&&!c.weg&&(arbeit!==c.k<-1||!arbeit&&wf&&P.yard!=null&&Math.abs(P.mi-P.h+liegeplatz(P,c.k)*2-P.yard)<1.6)){c.k=frei();ziel(c,...platz(P,c.k,v),1)}
    if(!c){const n=frei(),[x,y]=platz(P,n,v);c={v,own,k:n,x,y,a:KAIKURS,s:0,o:1,tx:null,fa:null,bild:null,el:document.createElementNS(NS,"g")};c.el.setAttribute("class","cship");c.el.dataset.cs=k;L.set(k,c);
     if(!neu&&!calm.matches&&!document.hidden){const F=own&&L.get("s"+kv.get(v.id));[c.x,c.y]=F&&F!==c?[F.x,F.y]:draussen(x,y);c.a=Math.atan2(y-c.y,x-c.x);c.o=0;c.s=120;c.eil=1;c.neu=1}}
    else if(c.weg){c.weg=0;c.k=frei();c.el.style.pointerEvents="";ziel(c,...platz(P,c.k,v),1)}

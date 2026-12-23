@@ -447,7 +447,7 @@ $("wauto").onclick=()=>warMode(!war.auto);
 $("wfl").onclick=()=>!war.auto&&fire(sel(),0);
 $("wfr").onclick=()=>!war.auto&&fire(sel(),1);
 $("wsail").oninput=e=>{warMode(false);sel().ord=null;sel().sail=+e.target.value/100};
-$("war").addEventListener("click",e=>{const pz=byId(e.target.dataset?.pz);if(pz){closeWar();cur=S.ships.indexOf(pz);if(cityOn>=0)leaveTown();centre(pos(pz));open(-1,"ladung");$("body").scrollTop=0;if(enc.length)showEnc();return}if(e.target.id==="warok"){closeWar();if(enc.length)showEnc()}});
+$("war").addEventListener("click",e=>{const pz=byId(e.target.dataset?.pz);if(pz){closeWar();cur=S.ships.indexOf(pz);if(cityOn>=0)leaveTown();centre(pos(pz));open(-1,"ladung");$("fleet").querySelector("[data-f][aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"center"});$("body").scrollTop=0;if(enc.length)showEnc();return}if(e.target.id==="warok"){closeWar();if(enc.length)showEnc()}});
 addEventListener("keydown",e=>{
  if(!war||war.over||e.ctrlKey||e.altKey||e.metaKey)return;
  const m=sel(),k=e.code;

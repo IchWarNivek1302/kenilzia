@@ -48,7 +48,7 @@ async function unpackState(x){x=String(x||"").trim();let j=x;
  try{const o=JSON.parse(j);return o?.v===3&&o.world===2&&Array.isArray(o.ships)&&o.ships.length?o:null}catch{return null}}
 
 // Größe der Schiffe auf der Seekarte (1 = früher)
-const SHIPK=.7;
+const SHIPK=.56,SHIPM=SHIPK/.7;
 
 function weekBackup(){
  try{

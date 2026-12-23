@@ -752,6 +752,11 @@ function taleAllowed(id){
  return !!(c&&m&&!b?.runs[id]&&!b?.done[id]&&S.rank>=m.rank&&(!m.after||taleDone(m.after))&&(!m.wealth||worth()>=m.wealth)&&(!m.when||m.when())&&
  (m.season==null||season()===m.season)&&(!m.beforeWinter||season()!==3)&&(!m.random||b?.ready[id]))
 }
+// Höchstens so viele Geschichten stehen gleichzeitig da: erst die laufenden, der Rest rückt nach, sobald eine geschafft ist
+const TALEMAX=3;
+const taleOffen=()=>Object.keys(TALES).filter(id=>id[0]==="S"&&taleAllowed(id)).slice(0,Math.max(0,TALEMAX-Object.keys(S.car?.tales?.runs||{}).length));
+// Laufende: was eine Frist hat zuerst, dann was am weitesten ist
+const taleLauf=()=>Object.entries(S.car?.tales?.runs||{}).sort(([a,x],[b,y])=>(TALES[a].limit?x.start+TALES[a].limit:1e9)-(TALES[b].limit?y.start+TALES[b].limit:1e9)||y.i-x.i);
 function taleStep(id,r){
  if(r.extra)return r.extra;
  return TALES[id].steps[r.i]
@@ -807,7 +812,7 @@ function taleDay(){
  const b=taleBook();
  for(const [id,m] of Object.entries(TALES)){
   if(m.random&&!b.done[id]&&!b.ready[id]&&S.t>30&&(m.season==null||season()===m.season)&&R()<.025)b.ready[id]=true;
-  if(id[0]==="E"&&taleAllowed(id))taleStart(id)
+  if(id[0]==="E"&&Object.keys(b.runs).length<TALEMAX&&taleAllowed(id))taleStart(id)
  }
  if(b.due&&S.t>=b.due){delete b.due;const v=R()<.85?11500:0;if(v)postGold("Geschichten",v);say(v?"Ahlers zahlt 11.500 Taler zurück.":"Die Witwe ist zahlungsunfähig.")}
  if(b.annual&&S.t>=b.annual){b.annual+=360;postGold("Geschichten",5000)}

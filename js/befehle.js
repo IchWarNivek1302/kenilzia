@@ -73,7 +73,7 @@ const CMD={
  umbauen(id,k){const x=byId(id);return!!(x&&umbau(x,k))},
  meisterwerk(id,i,r,j){const x=byId(id),r2=x&&upgradeShip(x,i,r,j);return r2?.text||""},
  ueberfall(id,t){const x=byId(id);return x&&canRaid(x,t)?assaultTown(x,t):""},
- verkaufen(id){const x=byId(id);return!!(x&&sellShip(x))},
+ verkaufen(id,ohne){const x=byId(id);return!!(x&&sellShip(x,!!ohne))},
  lernDas(id,t){const v=byId(id);return!!(v&&teachYard(v,t))},
  annehmen(oid,id){const o=S.offers.find(x=>x.id===+oid),s=byId(id);return o&&s?accept(o,s)||"":"Das Angebot gibt es nicht mehr."},
  abgeben(jid,src){const j=S.jobs.find(x=>x.id===+jid);if(!j||j.type!=="lief")return false;const t=dest(j),x=src==="k"?S.kon[t]:byId(src);return abErg(t,j.g,()=>src==="all"?deliverTogether(j,t):x&&deliver(j,x),j)||false},

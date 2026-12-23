@@ -106,7 +106,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.act==="kontor")cmd("buildKontor",[t],r=>r&&sfx("ach"));if(d.act==="store")cmd("storeUp",[t]);
  if(d.bz!=null){const up=+d.d>0;cmd(up?"buildBiz":"sellBiz",[t,+d.bz],r=>{if(r){sfx(up?"build":"coin");if(up)toast(S.log[0][1])}else if(up)toast(whyNot(t,"b",+d.bz)||"Das geht gerade nicht.");save();draw(true)})}
  const own=byId(d.rp??d.cr??d.gn??d.sl);
- if(d.rp&&own)cmd("ausbessern",[own.id,+(d.pt||100)],ok=>{if(!ok)toast(repWhy(own)||"Dafür fehlt das Geld.")});if(d.bribe!=null)cmd("bribe",[+d.bribe],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}else toast("Das reicht nicht für die Ratsherren.")});if(d.rumor!=null)cmd("rumor",[+d.rumor],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}else toast("Dafür fehlt das Geld.")});if(d.cr&&own)cmd("heuern",[own.id,+d.n]);if(d.kn)cmd("messer",[+d.kn,+d.n],ok=>{if(!ok)toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")});if(d.gn&&own)cmd("waffen",[own.id,+d.n,+(d.w??1)]);if(d.sl&&own)cmd("verkaufen",[own.id],ok=>{if(!ok)return;sfx("coin");cur=0;save();draw(true)});
+ if(d.rp&&own)cmd("ausbessern",[own.id,+(d.pt||100)],ok=>{if(!ok)toast(repWhy(own)||"Dafür fehlt das Geld.")});if(d.bribe!=null)cmd("bribe",[+d.bribe],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}else toast("Das reicht nicht für die Ratsherren.")});if(d.rumor!=null)cmd("rumor",[+d.rumor],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}else toast("Dafür fehlt das Geld.")});if(d.cr&&own)cmd("heuern",[own.id,+d.n]);if(d.kn)cmd("messer",[+d.kn,+d.n],ok=>{if(!ok)toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")});if(d.gn&&own)cmd("waffen",[own.id,+d.n,+(d.w??1)]);if(d.sl&&own){const o=own,ohne=!!d.ohne;return askBox(sellTx(o,ohne),()=>cmd("verkaufen",[o.id,ohne],ok=>{if(!ok)return toast(sellWhy(o,ohne)||"Das ging gerade nicht.");sfx("coin");toast(S.log[0][1]);cur=0;save();draw(true)}),"Behalten","Verkaufen")}
  if(d.of)cmd("buyOffer",[t,+d.of],n=>{if(n){sfx("build");toast(S.log[0][1])}else if(!yardFree(t))toast(`Alle Neubauplätze der Werft sind belegt. Der nächste wird am ${dstr(yardNext(t))} frei.`);save();draw(true)});
  if(d.rc){const v=byId(d.rc);if(v)cmd("werftZug",[v.id],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(convRepWhy(v)||"Das geht gerade nicht.")})}
  if(d.xr!=null){xToggle(+d.xr)}if(d.xrm!=null)XP.stops.splice(+d.xrm,1);
@@ -154,6 +154,8 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.cl){const c=capById(d.cl);if(c)cmd("kapLanden",[c.id],ok=>ok&&toast(`${c.name} wartet jetzt in ${T[capById(c.id)?.t??c.t][0]}.`))}
  if(d.cf){const c=capById(d.cf);if(c)cmd("kapEntlassen",[c.id],ok=>ok&&toast(`${c.name} ist entlassen.`))}
  if(d.tr){const[a,i]=d.tr.split(":"),c=capById(a);if(c)cmd("kapLehre",[c.id,+i,t],ok=>{if(ok){sfx("coin");toast(`${c.name} geht 20 Tage in die Lehre.`)}})}
+ if(d.act==="hpwerft"){if(cityOn!==+d.to)enterTown(+d.to);return open(+d.to,"werft")}
+ if(d.act==="hpweg")return cmd("zurWerft",[[s.id]],n=>{toast(n?.length?n.map(([a,t])=>`Die ${a} fährt zur Werft nach ${T[t][0]}.`).join(" "):"Gerade ist keine Werft erreichbar.");save();draw(true)});
  if(d.act==="sailsel")return sailTo({t:sailPick});
  if(d.act==="schenke"){open(+d.to,"schenke");return}
  if(d.rwied!=null)return rWieder(+d.rwied);

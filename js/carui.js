@@ -204,12 +204,12 @@ function zielRows(){const A=new Map();for(const[t,L]of zielMap())for(const o of 
 // Geschichten: laufende Geschichten und Aufgaben der Jahreszeit, darunter was noch wartet
 const taleWegHtml=(id,r)=>`<ol class="weg">${taleWeg(id,r).map(([z,l])=>`<li class="${z}">${z==="ok"?"✓":z?"➤":"○"} ${l}</li>`).join("")}</ol>`;
 function storyRows(){let weg=0;const an=k=>{const a=!zielWeg.includes(zielKey(k));if(!a)weg++;return a},o=[];
- for(const[id,r]of Object.entries(S.car?.tales?.runs||{})){const k="tale:"+id,m=TALES[id],q=taleStep(id,r);if(!an(k))continue;const n=q.key?` <strong>${taleCount(r,q)}/${q.n}</strong>`:"";
+ for(const[id,r]of taleLauf()){const k="tale:"+id,m=TALES[id],q=taleStep(id,r);if(!an(k))continue;const n=q.key?` <strong>${taleCount(r,q)}/${q.n}</strong>`:"";
   o.push(zielZeile(k,TALE_TEXT[id][0],taleSatz(q)+n,()=>`${taleWegHtml(id,r)}<p>${TALE_TEXT[id][1]}</p><small>${[m.reward?`Lohn: ${f(taleLohn(m))} Taler`:"",m.j?`${m.j} Meisterbrief${m.j>1?"e":""}`:"",m.limit?`bis ${dstr(r.start+m.limit)}`:"ohne Frist"].filter(Boolean).join(" · ")}</small>`,q.t!=null?[q.t]:[],"Geschichte öffnen"))}
  for(const b of S.bit?.act||[])if(b.jz){const k="bit:"+b.id;if(!an(k))continue;const g=b.go[0];
   o.push(zielZeile(k,b.ti,`${g.l}${g.x>1?` <strong>${f(Math.min(bitHave(g),g.x))}/${f(g.x)}</strong>`:""}`,()=>`<p>„${b.tx}“</p>${jzWie(b).map(x=>`<p>${x}</p>`).join("")}<small>Lohn: ${bitPayText(b)} · bis ${dstr(b.due)}. Freiwillig, läuft von selbst mit.</small>`,(g.ts||[]),"Im Kontorbuch öffnen"))}
- if(S.car){const n=Object.keys(TALES).filter(id=>id[0]==="S"&&taleAllowed(id)).length;if(n&&an("bereit:"+n))o.push(`<div class="questRow"><button data-zielbuch="tale:"><b>${n>1?n+" Geschichten warten":"Eine Geschichte wartet"}</b>Ansehen und beginnen</button><button data-zielweg="bereit:${n}" aria-label="Hinweis ausblenden">×</button></div>`)}
- return o.join("")+(weg?`<button data-zielalle>Ausgeblendete zeigen (${weg})</button>`:"")}
+ if(S.car){const n=taleOffen().length;if(n&&o.length<TALEMAX&&an("bereit:"+n))o.push(`<div class="questRow"><button data-zielbuch="tale:"><b>${n>1?n+" Geschichten warten":"Eine Geschichte wartet"}</b>Ansehen und beginnen</button><button data-zielweg="bereit:${n}" aria-label="Hinweis ausblenden">×</button></div>`)}
+ return o.slice(0,TALEMAX).join("")+(weg?`<button data-zielalle>Ausgeblendete zeigen (${weg})</button>`:"")}
 function questDraw(){
  const jobs=S.jobs.filter(j=>j.type==="lief"&&!j.hiddenQuest),box=$("quests");
  const ids=carTracked().filter(id=>id!=="L22"||!S.jobs.some(j=>j.type==="lief"));
@@ -365,9 +365,9 @@ function taleCard(id,r,local=false){
  </section>`
 }
 function taleJournal(){
- const b=taleBook(),running=Object.keys(b.runs),ready=Object.keys(TALES).filter(id=>id[0]==="S"&&taleAllowed(id));
+ const b=taleBook(),lauf=taleLauf().map(x=>x[0]),running=lauf.slice(0,TALEMAX),ready=taleOffen(),rest=lauf.length-running.length+Object.keys(TALES).filter(id=>id[0]==="S"&&taleAllowed(id)).length-ready.length;
  return foldDesk("tales","Geschichten · "+running.length+" aktiv · "+ready.length+" bereit",
- running.map(id=>taleCard(id,b.runs[id])).join("")+ready.map(id=>taleCard(id)).join("")+
+ running.map(id=>taleCard(id,b.runs[id])).join("")+ready.map(id=>taleCard(id)).join("")+(rest>0?`<p class="ph">Höchstens ${TALEMAX} auf einmal. Sobald du eine geschafft hast, kommt die nächste.</p>`:"")+
  (!running.length&&!ready.length?"<p>Ab dem Rang Händler beginnt in Bergen die Suche nach dem Siegelring. Weitere Geschichten hängen von Jahreszeit, Rang und deinen Entscheidungen ab.</p>":"")+
  b.past.slice(0,3).map(x=>"<small>"+x+"</small>").join("")+
  Object.entries(b.done).map(([id,d])=>`<p>✓ ${TALE_TEXT[id][0]} · ${dstr(d.day)} ${d.log.join(" · ")}</p>`).join(""))

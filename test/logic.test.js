@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -1004,7 +1004,7 @@ ok("Seltene Schiffstypen mit 1 % Gesamtchance, echten Kapazitäten, Forschung, R
 {
  const panels=fs.readFileSync(path.join(__dirname,"../js/panels.js"),"utf8");
  new Function("assert",src+`
- {const docked=()=>[],ship=()=>null,carUI=()=>{},shipPic=k=>'<i>'+KINDS[k][0]+'</i>',gradeTag=()=>'',f=String,ySwitch=()=>'',bar=()=>'',dstr=String;
+ {const docked=()=>[],ship=()=>null,carUI=()=>{},shipPic=k=>'<i>'+KINDS[k][0]+'</i>',vkKarte=()=>'',sellBox=()=>'',gradeTag=()=>'',f=String,ySwitch=()=>'',bar=()=>'',dstr=String;
  `+panels.slice(panels.indexOf("function yardLesson("),panels.indexOf("const openD="))+`
  fresh();S.gold=1e7;S.rank=7;
  const t=HOME,initial=yardTab(t);assert(!initial.includes('Fremde Bauweise'));
@@ -1148,11 +1148,30 @@ new Function("assert",src+`
 `)(assert);
 ok("Händler im Hafen zählen nicht als eigene Ankunft, keine Pest und keine besuchten Städte");
 
+// Höchstens drei Geschichten gleichzeitig
+new Function("assert",src+`
+ freshCareer();S.rank=6;S.gold=2e6;S.season=0;const L=taleOffen();assert(L.length===TALEMAX&&Object.keys(TALES).filter(id=>id[0]==="S"&&taleAllowed(id)).length>TALEMAX,"nur drei warten");
+ assert(taleStart(L[0]));assert(taleOffen().length===2&&!taleOffen().includes(L[0]));assert(taleStart(L[1])&&taleStart(L[2]));assert(taleOffen().length===0,"drei laufen, keine weitere wartet");taleDay();assert.equal(Object.keys(taleBook().runs).filter(id=>id[0]==="E").length,0,"auch von selbst kommt keine vierte");
+ delete taleBook().runs[L[0]];taleBook().done[L[0]]={day:1,log:[]};assert.equal(taleOffen().length,1,"eine geschafft, die nächste kommt");
+`)(assert);
+ok("Höchstens drei Geschichten auf einmal, die nächste rückt nach");
+
+// Schiffsnamen je Typ und Visitenkarte
+new Function("assert",src+`
+ fresh();assert.equal(SCHIFFSNAMEN.length,KINDS.length);const alle=SCHIFFSNAMEN.flat();assert.equal(new Set(alle).size,alle.length,"kein Name bei zwei Typen");
+ const geheim=foreignHulls.map(x=>x[0]);assert(SCHIFFSNAMEN.every(L=>L.length>=100&&L.every(n=>n.length<=16&&!geheim.includes(n)&&!LEGN.includes(n)&&thema("Die "+n+" liegt in X.")===thema("Die Alma liegt in X."))),"mindestens 100 brauchbare Namen je Typ");
+ const n=new Set();for(let i=0;i<60;i++){const s=newShip(10,0);S.ships.push(s);assert(SCHIFFSNAMEN[10].includes(s.name)&&!n.has(s.name),"passender, freier Name");n.add(s.name)}
+ for(let k=0;k<KINDS.length;k++)for(const w of vkWerte({k}))assert(w.grund===w.jetzt&&w.grund>=0&&w.grund<=5&&w.grund*2%1===0,"Grundsterne halb oder ganz");
+ const s=newShip(1,0),g=vkWerte(s);s.up={cap:50,spd:-20};const v=vkWerte(s);assert(v[0].jetzt>g[0].jetzt&&v[0].grund===g[0].grund&&v[1].jetzt<v[1].grund&&v[2].jetzt===g[2].jetzt,"Meisterwerk gibt goldene Sterne, Fehlschlag kostet welche");
+`)(assert);
+ok("Über 100 Schiffsnamen je Typ ohne Doppelte, Visitenkarte mit Grund- und Goldsternen");
+
 // Vermögen, Verkauf unter Marktwert, Großvorhaben und Verstecke nur für Aufgaben
 new Function("assert",src+`
  fresh();const w0=worth(),s=S.ships[0];S.ships.push(newShip(1,s.at));S.gold-=shipPrice(1,0);
  assert(Math.abs(worth()-w0)<1,"Schiffskauf ändert das Vermögen nicht");
  const v=S.ships[1],g0=S.gold;sellShip(v);assert.equal(S.gold-g0,Math.round(shipMarket(v)*SELLF),"Verkauf 30 % unter Marktwert");
+ {const x=newShip(1,v.at),y=newShip(1,v.at);S.ships.push(x,y);S.gold+=1e4;for(const z of[x,y]){z.crew=20;z.hold.fill(0);z.arms[1]=2;z.guns=2}S.kon[x.at]=null;assert(!sellShip(x,true)&&S.ships.includes(x),"ohne Kontor keine Waffen behalten");S.kon[x.at]=newKontor(x.at);const c0=costPlan().crew,m=shipSale(x),o=shipSale(x,true);assert.equal(m-o,Math.round(2*WPN[1][1]*SELLF),"mit Waffen teurer");let g=S.gold;assert(sellShip(x,true));assert.equal(S.gold-g,o);assert.equal(S.kon[y.at].arms[1],2);assert(costPlan().crew<c0,"Heuer fällt mit dem Verkauf weg");g=S.gold;assert(sellShip(y));assert.equal(S.gold-g,m);assert.equal(S.kon[y.at].arms[1],2)}
  for(let d=0;d<400;d++)advance(1);assert.equal(S.nests.length,0,"ohne Aufgabe keine Verstecke");
  S.gold=150000;S.rank=4;assert(/Vermögen/.test(gvWhy(GV[0])));S.gold=300000;assert.equal(gvWhy(GV[0]),"");S.rank=3;assert(/Rang/.test(gvWhy(GV[0])));S.rank=4;
  assert.equal(gvTake("g1"),"");assert(S.gv.act.length===1&&S.nests.filter(n=>n.gv==="g1").length===2,"zwei Festungen entstehen");

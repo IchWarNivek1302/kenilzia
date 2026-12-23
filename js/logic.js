@@ -49,6 +49,12 @@ const bonus=(s,tr)=>clamp((s.tr===tr?s.q||0:0)+(s.up?.[tr]||0),-50,100),plus=s=>
 const tough=s=>(KINDS[s.k]?.[9]??1)*(1+bonus(s,"hull")/100);
 const refit=s=>{const K=KINDS[s.k];s.cap=Math.round(K[1]*(1+bonus(s,"cap")/100));s.spd=K[2]*(1+bonus(s,"spd")/400)};
 const label=s=>KINDS[s.k][0]+" "+grade(s);
+/* Visitenkarte: fünf Werte in Sternen (0 bis 5). VKSK: Stützpunkte [Wert, Sterne], dazwischen wird gemittelt.
+   grund = was der Schiffstyp mitbringt (auf halbe Sterne gerundet), jetzt = samt Güte ab Werft und Meisterwerk. */
+const VKSK={cap:[[20,0],[30,.5],[60,1],[90,1.5],[140,2],[200,2.5],[280,3],[380,3.5],[500,4],[620,4.5],[750,5]],spd:[[.5,0],[.6,.5],[.7,1],[.8,1.5],[.9,2],[1,2.5],[1.1,3],[1.2,3.5],[1.3,4],[1.45,4.5],[1.6,5]],hull:[[.4,0],[.6,.5],[.8,1],[.9,1.5],[1,2],[1.2,2.5],[1.5,3],[1.9,3.5],[2.4,4],[3,4.5],[3.6,5]],arm:[[0,0],[2,1],[4,1.5],[6,2],[8,2.5],[12,3],[16,3.5],[20,4],[26,4.5],[30,5]],crew:[[0,0],[10,1],[26,1.5],[30,2],[40,2.5],[60,3],[80,4],[100,4.5],[140,5]]};
+const vkZahl=(w,v)=>{const L=VKSK[w];if(v<=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(v<=L[i][0]){const[a,x]=L[i-1],[b,y]=L[i];return x+(y-x)*(v-a)/(b-a)}return 5};
+function vkWerte(s){const K=KINDS[s.k],cap=K[1]*(1+bonus(s,"cap")/100),spd=K[2]*(1+bonus(s,"spd")/400),arm=slotMax(s),top=slotTop(s.k);
+ return[["cap","Laderaum",K[1],cap,`${Math.round(cap)} Fass`],["spd","Tempo",K[2],spd,`${Math.round(spd*100)}`],["hull","Rumpf",K[9],tough(s),`${Math.round(tough(s)*100)}`],["arm","Waffen",K[7],arm,top>arm?`${arm}, bis ${top}`:`${arm} Plätze`],["crew","Mannschaft",K[6],K[6],`${K[5]} bis ${K[6]}`]].map(([w,n,g,j,tx])=>{const a=Math.round(vkZahl(w,g)*2)/2,d=vkZahl(w,j)-vkZahl(w,g);return{w,n,tx,grund:a,jetzt:clamp(a+(Math.abs(d)<.01?0:d>0?Math.max(.35,d):Math.min(-.35,d)),0,5)}})}
 // Woher die Güte kommt: je Wert die Punkte von der Werft (q, tr) und aus Meisterwerken (up). Gibt Zeilen und die nicht verbesserten Werte.
 const traitEffect=(k,v)=>k==="spd"?`Tempo ${v>0?"+":"−"}${String(Math.abs(v/4)).replace(".",",")} %`:k==="arm"?`${v>=10?"+"+2*Math.floor(v/10)+" Waffenplätze (je Seite "+Math.floor(v/10)+")":"noch kein zusätzlicher Waffenplatz, erst ab 10 Punkten"}`:`${TRAIT[k]} ${v>0?"+":"−"}${Math.abs(v)} %`;
 function gradeParts(q=0,tr="cap",up={},npc=false){const rows=[],done=new Set();
@@ -64,7 +70,6 @@ const WPN=[["Steinschleuder",150,3,200,6,3.2,4,1,"","Billig und robust, aber kur
  ["Brandtopf-Blide",450,7,220,7,3.8,7,1,"fire","Wirft brennendes Pech. Das Feuer frisst weiter.."],["Donnerbüchse",5250,16,270,34,6.5,18,1,"","Riesiges Rohr, verheerender Schaden, sehr schwer.."]];
 const FXT={crew:"tötet Mannschaft",sails:"bremst",fire:"setzt in Brand"};
 const KNIFE=.6,KNIFEP=12,NOARMS=()=>WPN.map(()=>0),armRoom=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][2]))+Math.ceil((s.knives||0)/10),armPow=x=>x.arms?sum(x.arms.map((n,i)=>n*WPN[i][6])):(x.guns||0)*6,armVal=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][1])),slotsUsed=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][7]));
-const NAMES=["Möwe","Seestern","Nordlicht","Alma","Sturmvogel","Frieda","Walross","Morgenrot","Bernsteinherz","Graugans","Silberling","Hoffnung","Tide","Kranich","Abendstern","Lotte","Seebär","Brise","Margarete","Austernfischer"];
 // Rang: Titel, nötiges Vermögen, nötiges Ansehen in der Heimatstadt
 const RANKS=[["Hausierer",0,0],["Krämer",4000,8],["Händler",12000,15],["Kaufmann",35000,25],["Großkaufmann",90000,35],["Ratsherr",200000,50],["Ratsältester",400000,65],["Bundesvogt",800000,80],
  // Ab hier: Vermögen, Ansehen und Meisterbriefe [3]. Jeder Rang bringt +1 Kontor, +2 Schiffe, 10 % weniger Sundzoll und Rangsold (RANKPAY).
@@ -244,7 +249,7 @@ const loadF=x=>{const c=x.hold?room(x):KINDS[x.k??1][1],l=x.hold?load(x):(x.n||0
 const eff=s=>Math.min(s.spd*cond(s)*loadF(s)*capF(s),...flock(s).map(x=>x.spd*cond(x)*loadF(x)*capF(x)));
 // Gefahr in Bomben: 0,5 schwach bis 5 übermächtig, gemessen an der eigenen Stärke
 const bombs=(a,b)=>clamp(Math.round((1-winChance(a,b))*10)/2,.5,5);
-const newShip=(k,at,q=0,tr="cap")=>({id:S.nid++,name:NAMES.find(n=>!S.ships.some(s=>s.name===n)&&!(S.orders||[]).some(o=>o.s.name===n))||"Schiff "+S.nid,k,q,tr,cap:Math.round(KINDS[k][1]*(tr==="cap"?1+q/100:1)),spd:KINDS[k][2]*(tr==="spd"?1+q/400:1),val:Math.round(shipPrice(k,q)*.6),lead:null,up:{},hold:G.map(()=>0),paid:G.map(()=>0),at,from:at,to:at,dist:0,route:null,hp:100,crew:KINDS[k][5],guns:0,arms:NOARMS()});
+const newShip=(k,at,q=0,tr="cap")=>({id:S.nid++,name:schiffsName(k),k,q,tr,cap:Math.round(KINDS[k][1]*(tr==="cap"?1+q/100:1)),spd:KINDS[k][2]*(tr==="spd"?1+q/400:1),val:Math.round(shipPrice(k,q)*.6),lead:null,up:{},hold:G.map(()=>0),paid:G.map(()=>0),at,from:at,to:at,dist:0,route:null,hp:100,crew:KINDS[k][5],guns:0,arms:NOARMS()});
 const windF=a=>1+.45*Math.cos(a-S.wind),SPEED=110;
 const inStorm=(x,y)=>S.storms.some(o=>Math.hypot(o.x-x,o.y-y)<o.r);
 // Nebelbänke S.fog {x,y,r,end}: Schiffe darin sieht man erst aus nächster Nähe, das gilt auch für Piraten
@@ -426,8 +431,10 @@ function yardWork(){
  }
  S.orders=S.orders.filter(o=>{if(o.end>S.t)return true;o.s.at=o.t;S.ships.push(o.s);finMsg(`Die ${o.s.name} (${KINDS[o.s.k][0]}) läuft in ${T[o.t][0]} vom Stapel und liegt dort im Hafen, mit Mannschaft an Bord.`);return false});
  for(const s of S.ships)if(s.work&&s.work.w!=="x"&&s.work.end<=S.t){const w=s.work;delete s.work;if(w.w==="repair"){s.hp=Math.min(100,s.hp+w.points);ev("ausbessern",s.at);if(!w.quiet)finMsg(w.conv?`Der Konvoi der ${s.name} ist repariert: ${w.conv} Schiffe sind wieder einsatzbereit.`:`${s.name} ist repariert und wieder einsatzbereit.`)}else if(w.w==="f"){if(s.route&&s.at>=0)depart(s,w.to)}else if(w.w==="u")doUmbau(s,w.k);else if(w.w==="lern")finMsg(`Der Werftmeister gibt die ${s.name} zurück. Sie kann wieder auslaufen.`);else refitRoll(s,w.i,w.r,w.j)}}
-const shipSale=s=>Math.round(shipMarket(s)*SELLF);
-function sellShip(s){if(s.lead||flock(s).length||s.work||S.ships.length<2||s.at<0||load(s)||s.route)return false;postGold("Schiffsverkauf",shipSale(s));ashore(s);S.ships.splice(S.ships.indexOf(s),1);jobsWeg(s);ev("schiffverkauf",s.at);say(`Die ${s.name} ist verkauft.`);return true}
+const shipSale=(s,ohne=false)=>Math.round((shipMarket(s)-(ohne?armVal(s):0))*SELLF);
+// Warum das Schiff gerade nicht zu verkaufen ist, "" wenn es geht. ohne: Waffen vorher ins eigene Kontor der Stadt
+const sellWhy=(s,ohne=false)=>s.at<0?"Verkaufen geht nur im Hafen.":s.work?"Das Schiff liegt noch in der Werft.":s.route?"Erst die Route beenden.":s.lead||flock(s).length?"Erst den Konvoi auflösen.":S.ships.length<2?"Dein letztes Schiff bleibt bei dir.":load(s)?"Erst die Ladung löschen.":ohne&&!S.kon[s.at]?`Die Waffen behalten geht nur mit eigenem Kontor in ${T[s.at][0]}.`:"";
+function sellShip(s,ohne=false){if(ohne&&sellWhy(s,true))return false;if(s.lead||flock(s).length||s.work||S.ships.length<2||s.at<0||load(s)||s.route)return false;postGold("Schiffsverkauf",shipSale(s,ohne));if(ohne){const k=S.kon[s.at];k.arms??=WPN.map(()=>0);s.arms.forEach((n,i)=>k.arms[i]=(k.arms[i]||0)+n)}const leute=s.crew;ashore(s);S.ships.splice(S.ships.indexOf(s),1);jobsWeg(s);ev("schiffverkauf",s.at);say(`Die ${s.name} ist verkauft${ohne?", ihre Waffen liegen in deinem Kontor":""}.${leute?` ${leute} Mann sind abgemustert und kosten keine Heuer mehr.`:""}`);return true}
 // Reparieren: Heimatstadt am billigsten, mit Kontor billiger, fremde Stadt 20 % teurer
 const yardF=t=>t===HOME?.6:t>=0&&S.kon[t]?.75:1.2;
 const fixPer=s=>KINDS[s.k][3]/260*(s.at>=0&&has(s.at,1)?.7:1)*yardF(s.at),fixCost=s=>Math.ceil((100-s.hp)*fixPer(s));

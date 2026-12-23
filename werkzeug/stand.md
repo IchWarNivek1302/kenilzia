@@ -1,6 +1,18 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-115
+- Zustand sichtbar: Balken unter beschädigten Schiffen auf Seekarte und im Hafen, in der Schiffsleiste und als Klappe oben im Schiffsblatt mit Knopf zur Werft. Rauch in fünf Stufen (80, 60, 40, 20 %), zuletzt mit Schlagseite und Glut.
+- Schiffe auf der Seekarte 20 % kleiner.
+- In der Werft liegende Schiffe machen längsseits an der Werft fest, mit Schild (Hammer und Schraubenzieher) und Resttagen.
+- Schiff verkaufen: mit Waffen oder Waffen ins eigene Kontor, mit Nachfrage. Zeigt, dass die Mannschaft abgemustert wird.
+- Visitenkarte je Schiff: Beschreibung und Sterne, silbern vom Schiffstyp, golden dazugewonnen, rot verloren. Im Schiffsblatt und in der Werft (eigene, Angebot, Neubau).
+- Über 100 Namen je Schiffstyp (`js/namen.js`), zufällig vergeben. Würfel im Umbenennen-Fenster.
+- Grünstich weg: Schiffs- und Deckbilder nachgefärbt, Schein veredelter Schiffe jetzt Bernstein statt Gelb und Grün.
+- Höchstens drei Geschichten auf einmal, die nächste rückt nach.
+- Fremde Schiffe: nur noch wie viel sie geladen haben, nicht was.
+- Prisen tragen in Schiffsleiste und Flotte ein Schild.
+
 ## 23.12.2026 · kz-114
 - Geentertes Schiff (Prise): fährt nicht mehr still im Konvoi mit, sondern allein mit einer Notbesatzung in den nächsten Hafen. Die Beute bleibt an Bord, nach dem Gefecht sieht man sie und kann über „Prise ansehen“ zum Schiff springen. Unterwegs lassen Piraten sie in Ruhe, bei der Ankunft kommt eine Meldung. Dem Sieger bleiben genug Leute.
 - „Reparatur verfolgen“ heißt jetzt „Zur Werft schicken“ und tut das auch: Das Schiff läuft die nächste Stadt mit Werft an. Schiffe auf Routen fahren weiter.

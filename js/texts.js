@@ -10,6 +10,14 @@ function infoNote(t){if(infoLive(t))return`<small class="infn live">${S.inf.incl
  return knownOk(t)?`<small class="infn">${head}: Daher keine Live-Infos, was gerade knapp ist oder zu viel da ist. Du kennst nur den Stand vom ${date(k.d)}, in ${left} ${left===1?"Tag":"Tagen"} hast du ihn vergessen.</small>`
   :`<small class="infn none">${head}: Daher keine Infos über Preise, Lager und Bedarf. Dein letzter Stand ist über ${KNOWDAYS} Tage alt und vergessen. Fahr hin, dort kannst du auch einen Informanten anheuern.</small>`}
 const rows=(a,p)=>a.map(g=>`<div class="pl"><span>${ico(g)}${G[g][0]}</span><b>${p[g]}</b></div>`).join("");
+// Zustand eines Schiffs: [Wort, Farbklasse, Farbe]. hpTief: der schlechteste Rumpf im Konvoi
+const hpSt=h=>h>=90?["in gutem Zustand","gut","#3fae72"]:h>=60?["leicht beschädigt","mit","#f0b429"]:h>=40?["beschädigt","mit","#f0912b"]:h>=15?["schwer beschädigt","bad","#e0452f"]:["kaum noch seetüchtig","bad","#e0452f"];
+const hpTief=v=>Math.min(...members(v).map(x=>x.hp??100)),HPZEIG=90;
+// Rauch in fünf Stufen: 0 heil, 1 ab 80 % ein Hauch, 2 ab 60 %, 3 ab 40 % viel, 4 ab 20 % kurz vorm Sinken (dazu Schlagseite und Glut)
+const hpStufe=h=>h>80?0:h>60?1:h>40?2:h>20?3:4;
+// Je Stufe: Wölkchen, Größe, Deckkraft, Farbe, Steighöhe
+const RAUCHST=[null,[3,4.5,.26,"#8d8883",34],[5,6,.4,"#6d6863",44],[8,7.5,.55,"#46413d",56],[11,9.5,.72,"#221e1b",68]];
+const hpBar=(h,cls="")=>`<span class="hpb ${hpSt(h)[1]} ${cls}" role="img" aria-label="Zustand ${Math.round(h)} Prozent"><i style="width:${clamp(h,0,100)}%"></i></span>`;
 const bar=(v,max=100,cls="")=>`<span class="bar ${cls}" role="img" aria-label="${Math.round(v/max*100)} Prozent"><i style="width:${clamp(v/max*100,0,100)}%"></i></span>`;
 const repWord=r=>r<5?"unbekannt":r<15?"bekannt":r<30?"geachtet":r<50?"angesehen":r<70?"geschätzt":r<85?"verehrt":"gefeiert";
 const kindOf=s=>KINDS[s.k][0];
