@@ -12,7 +12,7 @@ const KZLEUTE=(()=>{
   const road=(i,j)=>j===P.mj&&(i<P.a||i>P.b)||i===P.mi&&j<P.c;
   return{t,P,street:(i,j)=>{const c=P.g[i]?.[j];return!block.has(i+","+j)&&!!c&&!c.o&&(c.k==="pflaster"||c.k==="kai"&&Math.abs(i-P.mi)<=P.h)||road(i,j)&&i>P.a-8&&i<P.b+8&&j>P.c-8&&!c?.o},
    wild:(i,j)=>{const c=P.g[i]?.[j];return!out.has(i+","+j)&&j<P.Q-1&&!(c&&(c.o||c.k!=="gras"))&&!(i>=P.a-1&&i<=P.b+1&&j>=P.c-1)&&!road(i,j)}}}
- const cells=(f,P)=>{const o=[];for(let i=-6;i<P.n+6;i++)for(let j=-6;j<P.WT;j++)if(f(i,j))o.push([i,j]);return o};
+ const cells=(f,P)=>{const o=[];for(let i=P.i0-6;i<P.i1+6;i++)for(let j=P.j0-6;j<P.WT;j++)if(f(i,j))o.push([i,j]);return o};
  // Bilder je Blickrichtung erst anlegen, wenn die Figur sich so dreht
  function face(a,d){if(a.d===d)return;if(a.views[a.d])a.views[a.d].g.style.display="none";a.d=d;let v=a.views[d];
   if(!v){const w=a.w,h=a.h,g=mk("g",{}),im=[];let src=s=>`img/stadt/lauf/${a.k}_${d}_${s}.webp`,flip=false;

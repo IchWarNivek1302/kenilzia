@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-121
+- Stadtmauer erweitern: kein Bürgerentscheid mehr, sondern Baumenü → Stadt → „Bauen“ (auch im Rathaus und unter Stadt). Sechs statt drei Erweiterungen (`WIDEMAX`), 40 bis 90 Tage, 150 bis 650 Ziegel und 40 bis 140 Holz. Die Maurer holen das Material täglich aus dem Kontor (`mauerDay`, `S.wbau`), fehlt etwas, ruht der Bau. In der Stadt wächst die neue Mauer sichtbar mit Gerüst.
+- Jede Erweiterung bringt ein ganzes Viertel mit Straßen, Bürgerhäusern und rund 20 Bauplätzen (`weitLots`, Nummern ab `WL0`). Wer schon erweitert hat, bekommt die Plätze beim Laden.
+
+- Meisterwerk fertig: große Tafel im Fenster, golden „Juhu, geklappt!“ oder rot „Misslungen!“ mit Wackeln und Krachen, dazu Güte vorher → nachher (`mwBox`).
+
 ## 23.12.2026 · kz-120
 - Fischereien stehen am Ufer: 4 Uferplätze neben der Werft vor der Mauer (`UF0`, `UFER`), nur für Fischereien, zählen nicht zu den Bauplätzen der Stadt. Alte Fischereien ziehen beim Laden kostenlos um (`fischUmzug`), sind es mehr als 4, wachsen sie zu höheren Stufen zusammen. Auch die Fischerei der Stadt steht am Wasser.
 - Steg und Boot vor jeder Hütte, das Boot rudert in Betrieb hinaus und zurück (`fischerei` in `city.js`, `fang` in `regung.js`). Bei Eis oder Stillstand bleibt es am Steg. Bilder vorerst aus dem Bestand, A1 bis A3 aus `prompt_offen.md` können sie ersetzen.

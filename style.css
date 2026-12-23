@@ -1345,3 +1345,13 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 .vkv{display:grid;grid-template-columns:auto auto 14px auto;gap:4px 6px;align-items:center;justify-content:space-between;margin:6px 0;padding:8px 10px;border:3px double #6b4a2a99;border-radius:2px;background:#f3e3bd;color:#3b2414;font-size:14.5px}.vkv>b{font:600 17px/1.1 "Grenze Gotisch",Georgia,serif;text-align:right;white-space:nowrap}.vkv>i{font-style:normal;text-align:center;opacity:.35}.vkv>i.an{opacity:1;font-weight:700}
 .vkv .z{display:flex;align-items:center;justify-content:flex-end;gap:5px}.vkv .z b{min-width:27px;text-align:right;font-variant-numeric:tabular-nums}.vkv .auf b{color:#2f6b2a}.vkv .ab b{color:#a3281a}.vkv .vks{flex:none}.vkv .vks i{width:50px;height:10px;-webkit-mask-size:10px 10px;mask-size:10px 10px;background:linear-gradient(90deg,#8d98a2 0 var(--a),#d08c12 var(--a) var(--b),#3f8f38 var(--b) var(--n),#d0bb8c var(--n))}
 .ausp{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.ausp i{display:inline-grid;place-items:center;min-width:24px;height:20px;padding:0 3px;border:1px solid #6b4a2a;border-radius:2px;font:700 13px/1 Georgia,"Times New Roman",serif;opacity:.55}.ausp i.an{opacity:1;background:#c8922f;color:#2c1700}
+
+/* Meisterwerk fertig: gelungen golden, misslungen rot mit Riss und kurzem Wackeln */
+.mwerk{margin:4px 0 12px;padding:14px 12px 12px;text-align:center;border-radius:8px;border:2px solid}.mwerk strong{display:block;font-family:"Grenze Gotisch",Georgia,serif;font-size:clamp(25px,7vw,32px);line-height:1.1}.mwerk p{margin:8px 0 0}
+.mwerk .mwz{margin-top:8px;font-size:20px}.mwerk .mwz b{font-size:30px}.mwerk .mwz i{font-style:normal;font-weight:700;font-size:16px;padding:2px 8px;border-radius:10px;margin-left:4px;color:#fff}
+.mwerk.gut{background:radial-gradient(circle at 50% 20%,#ffe9a3,#f0c04a 75%);border-color:#a8741a;color:#3b2405;animation:mwgut .55s ease-out}.mwerk.gut .mwz i{background:#2f6b2f}
+.mwerk.weh{background:linear-gradient(112deg,transparent 49.4%,#1a0505 49.6% 50.1%,transparent 50.3%) 50% 0/100% 34% no-repeat,radial-gradient(circle at 50% 20%,#8d1f1c,#4d0c0c 80%);border-color:#2b0606;color:#ffe6d2;animation:mwweh .5s linear}.mwerk.weh .mwz i{background:#1f0404}
+.mwerk.heil{background:#e4d3ab;border-color:#7a5a2a;color:#3b2405}
+@keyframes mwgut{0%{transform:scale(.7);opacity:0}65%{transform:scale(1.05);opacity:1}100%{transform:none}}
+@keyframes mwweh{0%,100%{transform:none}15%{transform:translateX(-9px) rotate(-1deg)}35%{transform:translateX(8px) rotate(1deg)}55%{transform:translateX(-6px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.mwerk{animation:none!important}}

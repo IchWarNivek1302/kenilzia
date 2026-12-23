@@ -3,7 +3,7 @@
 
 /* Nachbarschaft: Betriebe, die sich zuarbeiten (Zutat neben Verarbeitung), bringen je Nachbar 6 % mehr, gleiche 3 %, höchstens NBMAX.
    Nachbar ist jedes der acht Felder ringsum im Stadtplan. Fischereien am Ufer beliefern die ganze Stadt und zählen überall als Nachbar. Verschieben im Umbau-Modus zählt sofort. */
-const nbNah=(a,b)=>Math.abs(a.i-b.i)<2&&Math.abs(a.j-b.j)<2||a.lot>=UF0!==b.lot>=UF0;
+const nbNah=(a,b)=>Math.abs(a.i-b.i)<2&&Math.abs(a.j-b.j)<2||istUfer(a.lot)!==istUfer(b.lot);
 const NBMAX=.15,nbFit=(a,b)=>a===b?.03:(NEED[a]||[]).some(x=>x[0]===b)||(NEED[b]||[]).some(x=>x[0]===a)||BETR[a]?.n?.[0]===b||BETR[b]?.n?.[0]===a?.06:0;
 function nbLots(t){const L=S.lots?.[t]||[],a=[];if(L.filter(l=>l?.w==="b").length<2)return a;
  for(const o of cityPlan(t).lots){const l=L[o.lot];if(l?.w==="b"&&!(l.end&&!(l.lv>1)))a.push({g:l.i,lv:l.end?l.lv-1:l.lv||1,i:o.i,j:o.j,lot:o.lot})}

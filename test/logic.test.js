@@ -65,7 +65,7 @@ const run=new Function("assert","ok",src+`
  for(const t of T.keys()){S.wide[t]=0;const P=cityPlan(t),w=where(P);assert.equal(P.lots.length,LOTSIN+VORST+UFER);assert(P.objs.filter(o=>o.ufer).every(o=>o.j===P.Q&&!o.mv&&P.g[o.i][o.j].o===o));assert(P.lots.every((o,k)=>o.lot===k));assert.equal(new Set(P.objs.filter(o=>o.mv).map(o=>o.key)).size,P.objs.filter(o=>o.mv).length);
   for(const x of ["kontor","schenke","bad","pfand","schmiede","rathaus","markt","werft"])assert(P.objs.some(o=>o.go===x),T[t][0]+" ohne "+x);
   for(const o of P.objs)if(o.mv)assert(P.open(o.i,o.j)&&P.g[o.i][o.j].o===o,T[t][0]+" "+o.key);assert(P.out.every(x=>!/undefined/.test(x[2])&&!P.g[x[0]]?.[x[1]]?.o));
-  for(const k of [1,2,3]){S.wide[t]=k;const Q=cityPlan(t);assert.equal(where(Q),w);for(const[i,j]of Q.wall)assert(!Q.g[i][j].o,"Mauer frei")}S.wide[t]=0}
+  const alt=new Map(P.objs.filter(o=>o.key).map(o=>[o.key,o.i+","+o.j]));for(let k=1;k<=WIDEMAX;k++){S.wide[t]=k;const Q=cityPlan(t),nun=new Map(Q.objs.filter(o=>o.key).map(o=>[o.key,o.i+","+o.j]));for(const[x,y]of alt)assert.equal(nun.get(x),y,"bleibt stehen: "+x);for(let j=0;j<WL0+WLN*WIDEMAX;j++)if(lotDa(t,j))assert(Q.lots.some(o=>o.lot===j&&Q.g[o.i][o.j].o===o),T[t][0]+" Platz "+j+" Stufe "+k);assert.equal(new Set(Q.objs.filter(o=>o.mv).map(o=>o.i+","+o.j)).size,Q.objs.filter(o=>o.mv).length);assert(weitN(t,k)>=12&&weitN(t,k)<=WLN);assert.equal(Q.yard,P.yard);for(const[i,j]of Q.wall)assert(!Q.g[i][j].o,"Mauer frei")}S.wide[t]=0}
  const t=HOME;S.kon[t]=null;assert(cityMove(t,"L0",1,1)!=="ok");S.kon[t]=newKontor(t);const P=cityPlan(t),a=P.objs.find(o=>o.key==="L0"),b=P.objs.find(o=>o.go==="schenke"),fr=[P.b+3,P.Q-7],pa=[a.i,a.j],pb=[b.i,b.j];
  const find=k=>{const o=cityPlan(t).objs.find(o=>o.key===k);return[o.i,o.j]};
  assert.equal(cityMove(t,"L0",...pb),"ok");assert.deepEqual(find("L0"),pb);assert.deepEqual(find(b.key),pa);assert.equal(cityMove(t,"L0",...pa),"ok");assert.deepEqual(S.cpos[t],{});
@@ -97,8 +97,8 @@ const run=new Function("assert","ok",src+`
  assert.equal(townLabor(t).beds,5);assert(improveHouse(t,lot));S.t+=18;finishWork();assert.equal(townLabor(t).beds,12);
  const gold=S.gold;assert(tearDown(t,lot));assert.equal(S.gold,gold);assert(lotOk(t,lot));
  for(const g of T[t][4])S.stock[t][g]=0;
- assert(requestWall(t));for(let i=0;i<14;i++){S.t++;wallDay()}assert(!S.wide[t]);
- assert(canBiz(t,2));ok("Leere Schiffe, Wohnraum, Abriss und abgelehnte Mauererweiterung")
+ const kh=S.kon[t].hold;kh.fill(0);assert(requestWall(t)&&!requestWall(t));for(let i=0;i<5;i++){S.t++;mauerDay()}assert(!S.wide[t]&&S.wbau[t].p===0&&S.wbau[t].w,"ohne Ziegel ruht der Bau");kh[10]=100;kh[1]=100;for(let i=0;i<60;i++){S.t++;mauerDay()}assert(!S.wide[t]&&S.wbau[t].p>.5&&S.wbau[t].p<.8);S=JSON.parse(JSON.stringify(S));defaults();S.kon[t].hold[10]+=60;const vor=plots(t);for(let i=0;i<30;i++){S.t++;mauerDay()}assert(S.wide[t]===1&&!S.wbau[t]&&plots(t)>=vor+15);assert.equal(S.kon[t].hold[10],10);assert.equal(S.kon[t].hold[1],60);assert(buildHouse(t,0,WL0));
+ assert(canBiz(t,2));ok("Leere Schiffe, Wohnraum, Abriss und Mauerbau mit Ziegeln aus dem Kontor")
 }
 {
  fresh();const s=S.ships[0],c=capOf(s);c.sk[3]=2;c.age=25;c.tr=0;
@@ -448,7 +448,7 @@ freshCareer();{const c=S.car;for(const m of CAR)if(m.kap<8)c.done[m.id]=1;c.act=
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=10)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;carFill();assert(c.offer[0]==="F01","Kapitel 11 beginnt mit der Wahl");
  c.offer=[];for(const id of["F01","F03","F04","F05"])carBegin(id);S.mayor.push(HOME);S.gold=1e5;S.kon[HOME]=S.kon[HOME]||newKontor(HOME);S.ships[0].at=HOME;assert(carMet("F01"),"Gewählt zählt");
  assert(feast(HOME)&&carMet("F03"),"Fest zählt");for(const g of T[HOME][4])S.stock[HOME][g]=baseT(HOME,g);
- assert(requestWall(HOME));for(let n=0;n<14;n++){S.t++;wallDay()}assert(carMet("F04"),"Erweitern zählt");ev("haus",HOME,1);ev("haus",HOME,1);assert(carMet("F05"),"Zwei Bürgerhäuser zählen");
+ S.kon[HOME].hold[10]=S.kon[HOME].hold[1]=300;assert(requestWall(HOME));for(let n=0;n<45;n++)mauerDay();assert(carMet("F04"),"Erweitern zählt");ev("haus",HOME,1);ev("haus",HOME,1);assert(carMet("F05"),"Zwei Bürgerhäuser zählen");
  ok("Karriere Kapitel 11: Bürgermeister, Fest, Erweitern, Bürgerhäuser")}
 // Kapitel 12: Bernstein kaufen zählt, Treibgut vor Memel erscheint
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;const l0=S.loot.length;carFill();assert(c.offer[0]==="F11","Kapitel 12 beginnt mit Bernstein");
@@ -1641,7 +1641,7 @@ new Function("assert",src+`
  assert(rentOf(t)*7<homeCost(t),"zu viele Häuser machen Verlust");k.biz[2]=6;const b=townLabor(t);assert(b.tenants>=a.tenants+30,"Betriebe bringen Mieter");
  k.biz[2]=0;const c0=homeCost(t);assert(runCmd("hausZu",[t,0,12]));assert(homeCost(t)<c0&&townLabor(t).beds===40&&hauf(t,0)===8);assert(!runCmd("hausZu",[t,0,21])&&!runCmd("hausZu",[t,0,-1]));
  sellHouse(t,0);assert(hzu(t,0)===11&&hauf(t,0)===8,"geschlossene zuerst verkaufen");S.homes[t][0]=5;settleHomes(t);assert.equal(S.hzu[t][0],5);assert.equal(rentOf(t),0);
- S.gold=1e6;assert(lotOk(t,LOTSIN)&&lotOk(t,UF0,"b",2)&&!lotOk(t,UF0,"h",0)&&!lotOk(t,UF0+UFER)&&plots(t)===plotsIn(t)+VORST);assert(buildHouse(t,0,LOTSIN));S=JSON.parse(JSON.stringify(S));defaults();assert(S.lots[t][LOTSIN].w==="h"&&freeLot(t)<plotsIn(t));
+ S.gold=1e6;assert(lotOk(t,LOTSIN)&&lotOk(t,UF0,"b",2)&&!lotOk(t,UF0,"h",0)&&!lotOk(t,WL0)&&plots(t)===plotsIn(t)+VORST);assert(buildHouse(t,0,LOTSIN));S=JSON.parse(JSON.stringify(S));defaults();assert(S.lots[t][LOTSIN].w==="h"&&freeLot(t)<plotsIn(t));
  const P=cityPlan(t);for(const o of P.lots.slice(LOTSIN,UF0))assert(o.i<P.mi-P.h-1&&o.out,"liegt vor der Mauer");
  for(const k of BASE)for(const tr of["cap","hull","spd"])for(let q=6;q<=30;q+=3)assert(offerCost(t,{k,q,tr,f:1})<=buildCost(t,k)+diyCost(tr,q),KINDS[k][0]+" "+tr+q)}
 `)(assert);

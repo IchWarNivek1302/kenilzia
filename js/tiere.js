@@ -118,7 +118,7 @@ const KZTIERE=(()=>{
   "Gasse":[["pflaster"],null],"Stadttor":[["pflaster","gras"],null],"freier Kai":[["kai"],null],"Grünfläche am Stadtrand":[["gras"],null]};
  const zoneCells=(G,z,rad=1)=>{const P=G.P,[surf,f]=ZONE[z]||[[],null],o=[],near=(i,j,list)=>list.some(([a,b])=>Math.max(Math.abs(a-i),Math.abs(b-j))<=rad);
   let src=null;if(f)src=[...P.objs.filter(f).flatMap(q=>q.big?[[q.i,q.j],[q.i-1,q.j],[q.i,q.j-1],[q.i-1,q.j-1]]:[[q.i,q.j]]),...P.out.filter(([,,img])=>f({img})).map(([i,j])=>[i,j])];
-  for(let i=-3;i<P.n+3;i++)for(let j=-3;j<P.WT;j++){const k=G.cell(i,j);if(!k||!surf.includes(k))continue;const c=P.g[i]?.[j];
+  for(let i=P.i0-3;i<P.i1+3;i++)for(let j=P.j0-3;j<P.WT;j++){const k=G.cell(i,j);if(!k||!surf.includes(k))continue;const c=P.g[i]?.[j];
    if(src?near(i,j,src):z==="Gasse"?!c?.plaza&&k==="pflaster":z==="Stadttor"?P.gates.some(([a,b])=>Math.abs(a-i)+Math.abs(b-j)<=1+rad):z==="freier Kai"?true:
     z==="Grünfläche am Stadtrand"?!(i>=P.a-1&&i<=P.b+1&&j>=P.c-1)&&i>=P.a-3&&i<=P.b+3&&j>=P.c-3:false)o.push([i,j])}
   return o};

@@ -103,7 +103,7 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  s+=`<path d="M${corner(-E-30,P.WT-.5)}L${corner(n+E+30,P.WT-.5)}L${corner(n+E+30,n+E+30)}L${corner(-E-30,n+E+30)}Z" fill="url(#pw)"/>`;
  // Straßen, Platz und Kai als je ein Pfad, damit keine Fugen entstehen
  const bebaut=o=>o&&!o.tree&&!o.ufer&&(o.lot==null||S.lots[t][o.lot]||!lotDa(t,o.lot)||lotTaken(t,o.lot))&&(o.found==null||has(t,o.found));
- let dp="",dk="";for(let i=0;i<n;i++)for(let j=0;j<n;j++){const c=g[i][j];if(c.k==="pflaster"||bebaut(c.o)&&i>=P.a&&i<=P.b&&j>=P.c)dp+=dia(i,j);else if(c.k==="kai")dk+=dia(i,j)}
+ let dp="",dk="";for(let i=P.i0;i<P.i1;i++)for(let j=P.j0;j<n;j++){const c=g[i][j];if(c.k==="pflaster"||bebaut(c.o)&&i>=P.a&&i<=P.b&&j>=P.c)dp+=dia(i,j);else if(c.k==="kai")dk+=dia(i,j)}
  // Feldwege vor den Toren
  const rd=P.roads.map(q=>"M"+q.map(([i,j])=>corner(i,j)).join("L")).join("");
  for(const w of [[58,sn?"#cfd3d6":"#6f6a3c",.35,"3 5 6 4"],[52,sn?"#c9c6c0":"#8b7a57",.75,"9 2 5 3 12 2"],[46,"url(#ps)",1]])s+=`<path d="${rd}" fill="none" stroke="${w[1]}" stroke-width="${w[0]}" opacity="${w[2]}"${w[3]?` stroke-dasharray="${w[3]}"`:""}/>`;
@@ -112,7 +112,9 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  const L=[];const add=(i,j,svg,dz=0)=>L.push([i+j+dz+i*.001,svg]);
  // Neben Wehrtürmen im Umland nichts hinstellen
  const TPOS=P.tow.filter((_,k)=>S.tow[t].at[k]||S.tow[t].b&&S.tow[t].bk===k),nearT=(i,j)=>TPOS.some(([a,b])=>Math.abs(a-i)<=1&&Math.abs(b-j)<=1);
- for(const[i,j,img]of P.out)if(!nearT(i,j))add(i,j,spr(weide(img),X(i,j),Y(i,j)+TH/2,TW*1.02));
+ // Mauerbau: die neue Linie wächst Stück für Stück, vorn stehen Gerüst und Maurer
+ const wb=S.wbau?.[t],neu=wb?mauerNeu(P,wb.k):[],fertig=wb?Math.floor(wb.p*neu.length):0,neuK=new Set(neu.map(q=>q[0]+","+q[1]));
+ for(const[i,j,img]of P.out)if(!nearT(i,j)&&!neuK.has(i+","+j)&&!neuK.has(i-1+","+j)&&!neuK.has(i+","+(j-1)))add(i,j,spr(weide(img),X(i,j),Y(i,j)+TH/2,TW*1.02));
  const lotsOk=!!S.kon[t];
  for(const o of P.objs){const add=(i,j,svg)=>L.push([i+j+i*.001,cityEdit&&o.mv?`<g data-mv="${o.key}">${svg}</g>`:svg]);const x=X(o.i,o.j),y=Y(o.i,o.j)+TH/2,w=(o.big?TW*1.9:TW*(o.w||1.02))*(o.deco?.62:1);
   if(hideLots&&o.found!=null)continue;
@@ -145,6 +147,7 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  const wall=has(t,4),tw=S.tow[t];
  if(wall)stoneWall(P,X,Y,add,sn);
  if((S.fwork[t]||[]).some(f=>f.i===4))s+=pin(X(P.mi,P.c-1),Y(P.mi,P.c-1)-TW*1.2,"Stadtmauer im Bau","site");
+ neu.forEach(([i,j,n],k)=>{const x=X(i,j),y=Y(i,j);if(P.g[i]?.[j]?.o)return;if(k<fertig){if(n)add(i,j,stein(n,x,y,sn))}else if(k<fertig+2)add(i,j,spr("bau/bau"+(k===fertig?2:1),x,y+TH/2,TW*.9)+(k===fertig?person(x-22,y+TH/2-6,"#6b3a7a","work")+pin(x,y-TW,`Stadtmauer ${Math.floor(wb.p*100)} %${wb.w?" · Ziegel und Holz fehlen":""}`,"site"):""));else add(i,j,`<path d="M${x-9} ${y}v-12M${x+9} ${y}v-12M${x-11} ${y-9}h22" stroke="#6b4a28" stroke-width="3" fill="none"/>`)});
  // Türme: mit Mauer stehen an Ecken und Hafen immer einfache Mauertürme, der Rest kommt durch den Bürgermeister dazu
  P.tow.forEach(([i,j],k)=>{const st=tw.at[k],x=X(i,j),y=Y(i,j),bau=tw.b&&tw.bk===k;if(!st&&!bau&&!(wall&&k<4))return;
   const art=st||wall&&k<4?stein("t"+st,x,y,sn):spr("bau/bau2",x,y+TH/2,TW),say=`${TOWN[k]}: ${st?`${TSTAGE[st][0]}, Stufe ${st} von 3`:"einfacher Mauerturm"}.${bau?` Der Ausbau ist am ${dstr(tw.b)} fertig.`:mayor(t)?st<3?" Ausbauen kannst du ihn im Rathaus.":"":" Ausbauen lässt ihn der Bürgermeister."}`,hh=TW*(st?1.15:.75);
@@ -171,7 +174,7 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  for(let d=-2*E-2;d<=2*n+2*E+2;d++)L.push([d-.005,`<g class="kzz" data-z="${d}"></g>`]);
  L.sort((p,q)=>p[0]-q[0]);const base=s;s="";
  // Umbau: freie Felder grün, belegte golden (tauschen), das gewählte Ding obenauf
- if(cityEdit&&cityMv){let fr="",sw="";const me=P.objs.find(o=>o.key===cityMv);for(let i=0;i<n;i++)for(let j=0;j<P.Q;j++)if(P.open(i,j)){const o=g[i][j].o;if(o!==me)o&&!(o.lot!=null&&o.out&&!lotDa(t,o.lot)&&!S.lots[t][o.lot])?sw+=dia(i,j):fr+=dia(i,j)}
+ if(cityEdit&&cityMv){let fr="",sw="";const me=P.objs.find(o=>o.key===cityMv);for(let i=P.i0;i<P.i1;i++)for(let j=P.j0;j<P.Q;j++)if(P.open(i,j)){const o=g[i][j].o;if(o!==me)o&&!(o.lot!=null&&o.out&&!lotDa(t,o.lot)&&!S.lots[t][o.lot])?sw+=dia(i,j):fr+=dia(i,j)}
   s+=`<g class="mvmap"><path d="${fr}" fill="#59c36a66" stroke="#eaffd9" stroke-width="2"/><path d="${sw}" fill="#f0b42933" stroke="#ffe08a88" stroke-width="1.500"/>`;
   if(me){const x=X(me.i,me.j),y=Y(me.i,me.j)+TH/2,l=me.lot!=null?S.lots[t][me.lot]:null,img=me.lot==null?me.img:!l?"bau/bauplatz":l.end?"bau/bau2":l.w==="h"?HOUSEIMG[l.i]:l.w==="b"?BIZIMG[l.i]:"geb/schule";s+=`<path d="${dia(me.i,me.j)}" fill="#fff6" stroke="#fff" stroke-width="3"/><g class="mvsel">${spr(img,x,y,TW*1.02)}</g>`}s+="</g>"}
  if(banned(t))s+=`<rect x="-2000" y="-2000" width="${P.W+4000}" height="${P.H+4000}" fill="#3a0a0a55"/>`+pin(P.W/2,TOP,"Du bist hier geächtet!","site");
@@ -216,6 +219,7 @@ function camClamp(){
  CV.x=clamp(CV.x,P.bx[0],P.bx[1]-vbW());CV.y=clamp(CV.y,P.by[0],P.by[1]-vbH());
  tsv.style.transform="translate3d("+((P.bx[0]-CV.x)*k)+"px,"+((P.by[0]-CV.y)*k)+"px,0) scale("+k+")"
 }
+const sichtBox=()=>{const P=cityPlan(cityOn);return[P.bx[0],P.by[0],P.bx[1]-P.bx[0],P.by[1]-P.by[0]].join(" ")};
 function camSize(){
  const b=$("town").getBoundingClientRect();if(!b.width||cityOn<0)return;
  const P=cityPlan(cityOn),bw=P.bx[1]-P.bx[0],bh=P.by[1]-P.by[0];
@@ -224,21 +228,21 @@ function camSize(){
  CV.base=Math.max(min*1.35,b.width/(TW*(b.width<700?6.5:9)));
  const lo=Math.max(.56,min/CV.base);
  CV.levels=[lo,(lo+1)/2,1,1.22];CV.z=CV.levels[CV.level??2];
- tsv.setAttribute("viewBox",[P.bx[0],P.by[0],bw,bh].join(" "));
+ tsv.setAttribute("viewBox",sichtBox());
  tsv.style.width=bw+"px";tsv.style.height=bh+"px";camClamp()
 }
 function prosperity(t){
  return clamp(Math.floor((S.pop[t]/T[t][5]-1)*6+sum(S.homes[t])*.5+S.found[t].length*.5+(S.wide[t]||0)+satisfaction(t)/32),0,5)
 }
 function streetCrowd(t){return clamp(8+Math.floor(S.pop[t]/650)+Math.ceil((S.residents?.[t]||0)/5),9,36)}
-function cityKey(t){return[t,homeMix(t),month(),S.wide[t]||0,JSON.stringify(S.cpos?.[t]||0),cityEdit,cityMv,bauWahl?1:0,plots(t),fischLauf(t),JSON.stringify(S.lots[t]),S.found[t].join(),(S.fwork[t]||[]).map(f=>f.i+":"+f.end).join(),JSON.stringify(S.tow[t]),S.kon[t]?.cap||0,S.offers.some(o=>o.t===t),banned(t),!buildRight(t,"h"),S.debt?1:0,sites(t).length?Math.floor(S.t):0].join("|")}
+function cityKey(t){return[t,homeMix(t),month(),S.wide[t]||0,JSON.stringify(S.cpos?.[t]||0),cityEdit,cityMv,bauWahl?1:0,plots(t),fischLauf(t),JSON.stringify(S.lots[t]),S.found[t].join(),(S.fwork[t]||[]).map(f=>f.i+":"+f.end).join(),JSON.stringify(S.tow[t]),S.wbau?.[t]?Math.floor(S.wbau[t].p*50)+":"+(S.wbau[t].w?1:0):"",S.kon[t]?.cap||0,S.offers.some(o=>o.t===t),banned(t),!buildRight(t,"h"),S.debt?1:0,sites(t).length?Math.floor(S.t):0].join("|")}
 function cityRefresh(force){if(cityOn<0)return;
  $("trep").textContent=`Ansehen ${Math.floor(S.rep[cityOn])} · ${repWord(S.rep[cityOn])}`;const no=buildRight(cityOn,"h");$("tinfo").textContent="Wohlstand "+prosperity(cityOn)+"/5 · "+(no||`Du hast Baurecht · ${usedPlots(cityOn)} von ${plots(cityOn)} Bauplätzen belegt`);
  const k=cityKey(cityOn),lk=cityOn+"|"+streetCrowd(cityOn);if(!force&&(k===citySig||k===cityWart)){HAFEN.sync();if(lk!==cityLeut&&k===citySig){cityLeut=lk;KZLEUTE.rebuilt()}return}
  const scene=cityScene(cityOn),first=!tsv.childElementCount,wait=cityImages(scene.base+scene.L.join("")+scene.tail);
  // Neue Bilder erst laden, dann tauschen, sonst fehlt das Haus einen Augenblick
  if(!first&&!force&&!wait.da){const t=cityOn;cityWart=k;HAFEN.sync();Promise.race([wait,new Promise(r=>setTimeout(r,1200))]).then(()=>{if(cityWart!==k)return;cityWart="";if(cityOn===t)cityRefresh(true)});return}
- cityWart="";citySig=k;cityLeut=lk;
+ cityWart="";citySig=k;cityLeut=lk;if(tsv.getAttribute("viewBox")!==sichtBox())camSize();
  if(first)$("town").classList.add("arriving");
  cityBild(scene);REGUNG.neu();HAFEN.sync();KZLEUTE.rebuilt();KZTIERE.cityRebuilt();
  if($("town").classList.contains("arriving")){
@@ -294,7 +298,7 @@ function bauStart(t,w,i){const no=whyNot(t,w,i);if(no)return toast(no);if(cityOn
  const P=cityPlan(t),mx=CV.x+vbW()/2,my=CV.y+vbH()/2,o=P.lots.filter(o=>lotOk(t,o.lot,w,i)).map(o=>[isoX(P,o.i,o.j),isoY(P,o.i,o.j)]).sort((a,b)=>Math.hypot(a[0]-mx,a[1]-my)-Math.hypot(b[0]-mx,b[1]-my))[0];
  if(o){CV.x=o[0]-vbW()/2;CV.y=o[1]-vbH()/2;moveCity()}}
 function bauTipp(el){const t=cityOn,{w,i}=bauWahl,L=+el.dataset.lot;
- if(el.dataset.go==="lotzu")return toast(isOwn(t)?"Dieser Platz wird frei, wenn deine Stadt wächst.":`Dieser Platz wird frei, wenn ${T[t][0]} ${f((L-5-4*(S.wide[t]||0))*1200)} Einwohner hat oder die Stadtmauer erweitert wird.`);
+ if(el.dataset.go==="lotzu")return toast(isOwn(t)?"Dieser Platz wird frei, wenn deine Stadt wächst.":`Dieser Platz wird frei, wenn ${T[t][0]} ${f((L-5-8*(S.wide[t]||0))*1200)} Einwohner hat oder die Stadtmauer erweitert wird.`);
  if(el.dataset.go==="lot"&&lotOk(t,L,w,i))return bauLos(t,w,i,L);toast("Hier ist kein freier Bauplatz. Tippe auf ein Feld mit Plus.")}
 function bauEnde(){if(!bauWahl)return;bauWahl=null;$("baubar").hidden=true;document.body.classList.remove("bauwahl");if(cityOn>=0)cityRefresh(true)}
 $("bauegal").onclick=()=>{const{w,i}=bauWahl;bauLos(cityOn,w,i)};$("bauweg").onclick=()=>bauEnde();
@@ -369,6 +373,9 @@ function warmHarbour(){
 const STEINBOX={m:[-50,-78,100,112],tor:[-60,-152,172,196],t:[-40,-184,128,216]};
 const stein=(name,x,y,sn)=>{const[a,b,w,h]=STEINBOX[/^tor/.test(name)?"tor":name[0]==="t"?"t":"m"];return`<image href="img/stadt/stein/${sn?"w_":""}${name}.webp" x="${x+a}" y="${y+b}" width="${w}" height="${h}" pointer-events="none"/>`};
 // Kacheln 0 und 1 wechseln sich ab, 2 und 3 sind halbe Stücke, die in Ecktürme und Hafentürme laufen
+// Neue Mauerlinie der k-ten Erweiterung: [i, j, Bild], vom Kai oder von links her. Leer bleibt der Weg vor dem Tor
+function mauerNeu(P,k){const m=stadtMass(P.h,k),s=(k-1)%3,o=[],c=P.Q-m.top;if(s<2){const i=s?P.mi-m.bl-1:P.mi+m.br+1;for(let j=P.Q-1;j>=c;j--)o.push([i,j,j===P.mj?"":(s?"w":"o")+(j&1)])}
+ else for(let i=P.mi-m.bl;i<=P.mi+m.br;i++)o.push([i,c-1,i===P.mi?"":"n"+(i&1)]);return o}
 function stoneWall(P,X,Y,add,sn){
  for(const[i,j,ax]of P.wall){const x=X(i,j),y=Y(i,j),w=ax==="x"?"n":i<P.mi?"w":"o",put=n=>add(i,j,stein(n,x,y,sn));
   if(P.gates.some(([a,b])=>a===i&&b===j))put("tor"+w);
