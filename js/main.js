@@ -124,6 +124,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.xsup!=null)cmd("xSupply",[XP.ships,XP.stops,XP.mode],x=>{toast(x);sfx("coin");save();draw(true)});
  if(d.xagain!=null){const l=S.exp.log[+d.xagain];if(l?.plan){XP.stops=JSON.parse(JSON.stringify(l.plan)).map(s=>s.p!=null?{p:s.p,buy:s.buy||[]}:{at:s.at});XP.mode=l.mode||0;toast("Ziele übernommen. Jetzt Schiffe wählen.")}}
  if(d.yu!=null)cmd("yardUp",[+d.yu],built);
+ if(d.honanimm)return cmd("honaNimm",[d.honanimm],r=>{if(r)toast(r);save();draw(true)});if(d.honaweg)return cmd("honaWeg",[d.honaweg],()=>{save();draw(true)});
  if(d.last!=null)cmd("auslastung",[t,+d.last,+d.n],()=>{save();draw(true)});if(d.bk){bauK=d.bk;return draw(true)}if(d.bp){bauP=d.bp;return draw(true)}if(d.wo){const[w,i]=d.wo.split(":");return bauStart(t,w,+i)}
  if(d.hzu!=null)cmd("hausZu",[t,+d.hzu,+d.n],()=>{save();draw(true)});
  if(d.houseSale!=null)cmd("sellHouse",[t,+d.houseSale]);

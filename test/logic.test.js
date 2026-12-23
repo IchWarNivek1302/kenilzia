@@ -340,7 +340,7 @@ fresh();{const s=S.ships[0],t=s.at,r=S.riv[0];r.n=20;s.at=-1;s.w=null;s.anchor=[
  rivalWon(s,S.riv[1],false);S.t=S.suits[0].due;suitsDue();assert(S.ban[nearest(s.anchor)]>S.t,"unbezahlte Klage ächtet")}
 ok("Kaperei vor Zeugen bringt Klagen");
 CARAUTO=true;freshCareer();{
- const s=S.ships[0];S.loot=[];S.t=S.lootNext;assert(drift());const l=S.loot[0];s.at=-1;s.w=null;s.to=-1;s.anchor=[l.x+45,l.y];advance(.05);
+ const s=S.ships[0];S.loot=[];S.t=S.lootNext;assert(drift());const l=S.loot[0];s.at=-1;s.w=null;s.to=-1;s.anchor=[l.x+22,l.y];advance(.05);
  assert(lootMini(l));s.anchor=[l.x+800,l.y];S.t=l.lastSeen+27.99;assert(lootMini(l));S.t=l.lastSeen+28;assert(!lootMini(l)&&lootSeen(l));
  s.anchor=[l.x,l.y];advance(.05);assert(lootMini(l));CARON.amber();const q=S.loot.find(x=>x.quest);assert(q);
  upgrade(JSON.parse(JSON.stringify(S)));S.t=l.end-.01;renewLoot();assert(S.loot.some(o=>o.x===l.x&&o.y===l.y));
@@ -349,9 +349,9 @@ CARAUTO=true;freshCareer();{
 }
 fresh();{
  const s=S.ships[0],c=capOf(s);c.sk[0]=2.5;c.tr=0;
- assert.equal(seeR(s),95*1.21);assert.equal(lootSee(s),54);
+ assert.equal(seeR(s),95*1.21);assert(Math.abs(lootSee(s)-35)<1.5);c.sk[0]=5;assert.equal(lootSee(s),63);c.sk[0]=1;assert.equal(lootSee(s),24);c.sk[0]=2.5;
  s.at=-1;s.w=null;s.to=-1;s.anchor=[1200,1200];
- assert(!lootInSight({x:1255,y:1200}));assert(lootInSight({x:1253,y:1200}));
+ assert(!lootInSight({x:1238,y:1200}));assert(lootInSight({x:1233,y:1200}));
  assert(!drift());S.t=42;assert(drift());const next=S.lootNext;assert.equal(next,84);
  S.loot=[];assert(!drift());assert(!drift(true));assert(!addDrift({x:1200,y:1200,g:0,n:1}));
  const r=S.riv[0];r.n=20;jettison(r,1200,1200);assert.equal(r.n,10);assert.equal(S.loot.length,0);
@@ -362,10 +362,10 @@ fresh();{
 }
 {
  // Treibgut bleibt erreichbar, streut über die See, und liegt nicht in der Mitte des Suchkreises
- fresh();S.car=null;S.loot=[];const L=[];for(let i=0;i<150;i++){const q=driftSpot(i%5>0);assert(q&&lootOk(...q)&&isFree(q),"Fund im Fundgebiet");L.push(q)}
+ fresh();S.car=null;S.loot=[];const L=[];for(let i=0;i<150;i++){const q=driftSpot(i%5>0);assert(q&&lootOk(...q)&&isFree(q),"Fund im Fundgebiet");assert(i%5===0||bahnWeit(...q)>=ABSEITS,"abseits der Fahrbahnen");L.push(q)}
  const ost=L.filter(q=>q[0]>1200).length;assert(ost>45&&ost<125,"Nord- und Ostsee: "+ost);assert(new Set(L.map(q=>q.map(v=>v/200|0).join())).size>20,"verschiedene Gegenden");
  for(const q of L.slice(0,25))assert(find(PORT[HOME],nearFree(q),xy(PORT[HOME]),q)?.len>0,"dorthin führt ein Weg");
- let mitte=0,weit=0,zwei=0;const F=new Set();for(let i=0;i<400;i++){const q=L[i%L.length],p=tipGeruecht(...q);assert(tipHat(p,...q),"immer im Gebiet");F.add(p.f);if(p.b){zwei++;assert(tipIn(p,...q)!==tipIn(p.b,...q),"nur in einer Stelle");continue}const d=Math.hypot(p.x-q[0],p.y-q[1]);assert(p.r===340);if(d<90)mitte++;if(d>180)weit++}assert(mitte<weit&&zwei>70&&zwei<220&&F.size===2,"nicht in der Mitte: "+mitte+"/"+weit+"/"+zwei);assert(tipIn({x:0,y:0},169,0)&&!tipIn({x:0,y:0},171,0),"alter Kreis");
+ let mitte=0,weit=0,zwei=0;const F=new Set();for(let i=0;i<400;i++){const q=L[i%L.length],p=tipGeruecht(...q);assert(tipHat(p,...q),"immer im Gebiet");F.add(p.f);if(p.b){zwei++;assert(tipIn(p,...q)!==tipIn(p.b,...q),"nur in einer Stelle");continue}const d=Math.hypot(p.x-q[0],p.y-q[1]);assert(p.r===230);if(d<60)mitte++;if(d>120)weit++}assert(mitte<weit&&zwei>70&&zwei<220&&F.size===2,"nicht in der Mitte: "+mitte+"/"+weit+"/"+zwei);assert(tipIn({x:0,y:0},169,0)&&!tipIn({x:0,y:0},171,0),"alter Kreis");
  // Alter Fund am Rand zieht um, das Gerücht mit; gesehene bleiben liegen
  S.loot=[{x:170,y:110,g:14,n:20,annual:true,end:S.t+300,tip:{x:200,y:100}},{x:150,y:130,g:14,n:3,annual:true,end:S.t+300,lastSeen:S.t}];renewLoot();const[a,b]=S.loot;
  assert(lootOk(a.x,a.y)&&tipHat(a.tip,a.x,a.y)&&a.n===20&&b.x===150);
@@ -507,7 +507,9 @@ fresh();S.car=null;{const t=HOME;for(let i=0;i<BIT.length;i++){const b=BIT[i];if
  let made=0;for(let i=0;i<400;i++){S.t+=1;bitDay();made=Math.max(made,Object.keys(S.bit.off).length)}assert(made>0,"Städte bitten von selbst");}
 ok("Bitten der Städte und Jahreszeit-Aufgaben")
 // Ehrenaufgaben ab Ratsherr
-{fresh();S.car=null;honDay();S.rep=S.rep.map(()=>90);honDay();assert(!S.hon.e16,"vor Ratsherr keine Ehrenaufgabe");S.rank=5;const g0=S.gold;honDay();assert(S.hon.e16&&S.gold>=g0+12000&&S.gold<g0+4e4,"Freund aller Städte mit Lohn");
+{fresh();S.car=null;honDay();S.rep=S.rep.map(()=>90);honDay();assert(!S.hon.e16,"vor Ratsherr keine Ehrenaufgabe");S.rank=5;const g0=S.gold;honDay();assert(!S.hon.e16&&S.gold===g0,"nur angenommene zählen");assert(honaNimm("e16"));assert(S.hona.e16.p);honDay();assert(S.hon.e16&&!S.hona.e16&&S.gold>g0&&S.gold<g0+4e3,"schon erfüllt: ein Fünftel");
+ honaNimm("e15");honaNimm("e08");honaNimm("e01");assert(/Höchstens/.test(honaNimm("e02"))&&!S.hona.e02);assert(honaWeg("e01"));while(S.ships.length<3)S.ships.push(newShip(1,HOME));
+ S.t+=300;honDay();ev("ueberfall");honDay();assert.equal(honaTage("e08"),0,"Überfall: von vorn");S.t+=359;S.hona.e15.d=Math.floor(S.t);honDay();assert(!S.hon.e08);S.t++;const j8=S.jokers||0;honDay();assert(S.hon.e08&&S.jokers===j8+1,"Friedensjahr");
 ev("verkauf",3,14,2100);honDay();assert(S.hon.e15,"Pelzfürst");for(const h of HONA)h[3]();ok("Ehrenaufgaben")}
 {// Woher das Geld kam: große Beträge mit Namen, Ware gekennzeichnet, alte Stände übernehmen ihre Glocke
  fresh();S.car=null;S.gross=[];delete S.grossH;postGold("Ehrungen",60000,"Ehrenaufgabe „X“");postGold("Handel von Hand",1500);let L=grossListe();assert(L.length===1&&L[0][2]===60000&&L[0][3]==="Ehrenaufgabe „X“","nur was heraussticht");
@@ -1212,7 +1214,7 @@ new Function("assert",src+`
  const o2={...o,id:S.nid++};S.offers.push(o,o2);S.jobs=[];assert.equal(accept(o),null);assert(/30 Tage/.test(accept(o2)),"Sperre");
  S.t+=30;assert.equal(accept(o2),null);
  // Ehrenaufgaben zahlen nach der Lohnregel plus Meisterbrief
- S.rank=5;S.hon={};const h=HONA[0];const j1=S.jokers;S.ships.length=0;for(let i=0;i<18;i++)S.ships.push(newShip(1,HOME));const g1=honaLohn(h[4]),before=S.gold;honDay();assert(S.hon.e01);assert(S.jokers>=j1+1&&S.gold>=before+g1-10);
+ S.rank=5;S.hon={};S.hona={};honaNimm("e01");const h=HONA[0];const j1=S.jokers;S.ships.length=0;for(let i=0;i<18;i++)S.ships.push(newShip(1,HOME));const g1=honaLohn(h[4]),before=S.gold;honDay();assert(S.hon.e01);assert(S.jokers>=j1+1&&S.gold>=before+g1-10);
 `)(assert);
 ok("Lohnregel: Aufwand A1 bis A5, Rechenwert über 2 Mio, Meisterbriefe, Lieferaufträge je 30 Tage");
 new Function("assert",src+`

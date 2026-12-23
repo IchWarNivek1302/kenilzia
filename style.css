@@ -322,6 +322,7 @@ details.ctrl summary h3{margin:0}
 
 .hon{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}.hon>div{display:flex;gap:6px;align-items:center;padding:4px 6px;border:1px solid var(--line);border-radius:6px;opacity:.55;font-size:13px}.hon>div.on{opacity:1;background:rgba(200,160,60,.12)}.hon i{font-style:normal;width:34px;flex:none;text-align:center}.hon i img{width:34px;height:34px;display:block}.hon b,.hon small{display:block;line-height:1.2}
 .yr{border-top:1px solid var(--line);padding:6px 0}.yr small{display:block}.yr .up{color:light-dark(#17683e,#8be5ae)}.yr .dn{color:light-dark(#a02614,#ffb3a6)}#ask .yr{border:0}
+.honx.an{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:rgba(200,160,60,.1)}.honx.an small,.honw small{display:block}.honx.an button{margin-top:6px;min-height:36px}.honp{height:8px;border-radius:4px;background:rgba(0,0,0,.18);margin:6px 0 3px;overflow:hidden}.honp i{display:block;height:100%;background:#c8952f}.honw{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}.honw button{flex:none;min-height:36px}
 .honx{margin:6px 0}.honx summary{cursor:pointer;padding:8px 0;min-height:36px}
 
 /* Stadt: Name klein oben, raus zur Karte nur als Kartensymbol unten rechts */

@@ -1,7 +1,7 @@
 // Seegefecht zum selbst Steuern: Wind, Breitseiten, Entern. Ergebnis geht an die Regeln in logic.js.
 /* Seegefecht */
 let war=null;
-// Große See: wer fliehen will, muss weit segeln. AGR: so weit außerhalb liegt die Grenze mit den Bojen, wer sie überquert, ist aus dem Gefecht
+// Große See: wer fliehen will, muss weit segeln. AGR: so weit außerhalb liegt der Rand, wer sie überquert, ist aus dem Gefecht
 const AW=5200,AH=3600,AGR=60,BALL=300;
 // Piraten halten im Gefecht mehr aus und treffen härter, je stärker dein Verband ist (sonst gewinnt ein Kriegsschiff immer)
 const PIREDGE=.35,PIRTOUGH=1.1,NESTT=1.3,NESTD=1.15;
@@ -174,7 +174,7 @@ function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){
   if(war.land&&u.y<war.land+u.len){u.y=war.land+u.len;u.v*=.5}
   for(const o of war.isles){const a=Math.atan2(u.y-o.y,u.x-o.x),R0=isleR(o,a)+u.wid+4,d=Math.hypot(u.x-o.x,u.y-o.y);if(d<R0){u.x=o.x+Math.cos(a)*R0;u.y=o.y+Math.sin(a)*R0;if(u.v>18){u.hp-=Math.min(6,(u.v-18)*.12);if(u.me){war.msg="Aufgelaufen! Der Rumpf ächzt.";sfx("ground")}}u.v*=.3}}
   const rand=Math.min(u.x,AW-u.x,AH-u.y,war.land?1e9:u.y)+AGR;
-  if(u.me&&!u.gone&&rand>420)u.randW=0;if(u.me&&!u.gone&&rand<260&&!u.randW){u.randW=1;war.msg="Vor dir liegt die Grenze mit den Bojen. Dahinter bist du entkommen."}
+  if(u.me&&!u.gone&&rand>420)u.randW=0;if(u.me&&!u.gone&&rand<260&&!u.randW){u.randW=1;war.msg="Vor dir liegt der Rand des Gefechts. Dahinter bist du entkommen."}
   if(!u.gone&&rand<0){u.gone=true;u.fled=true;if(u.ally)u.safe=true;war.msg=u.ally?`Die ${u.name} ist durch!`:`${u.name} ist entkommen.`}
   if(u.hp<70&&R()<dt*(2+(70-u.hp)/6))war.fx.push({x:u.x+(R()-.5)*u.len*.6,y:u.y-u.len*.4+(R()-.5)*u.wid,t:0,k:"smoke",s:1+(70-u.hp)/70})}
  bump();
@@ -271,13 +271,11 @@ function paintSea(c,now,box,z=1){const g=warSea(),[x0,y0,x1,y1]=box,bw=x1-x0,bh=
  const far=(x,y)=>x<x0-30||x>x1+30||y<y0-30||y>y1+30,m=still?0:t*20;c.lineCap="round";
  for(const lay of[0,1]){c.strokeStyle=lay?"rgba(190,232,232,.3)":"rgba(150,205,212,.18)";c.lineWidth=lay?1.8:1.4;c.beginPath();for(const[X,Y,l,f]of g.rip){if((f>.5?1:0)!==lay||z<.3&&f*100%2<1)continue;const xa=wrap(X+wx*m*(.7+f*.6),AW),ya=wrap(Y+wy*m*(.7+f*.6),AH);for(const kx of KX)for(const ky of KY){const x=xa+kx,y=ya+ky;if(far(x,y))continue;c.moveTo(x-wy*l,y+wx*l);c.quadraticCurveTo(x+wx*l*.7,y+wy*l*.7,x+wy*l,y-wx*l)}}c.stroke()}
  for(const[X,Y,l,ph,f]of g.caps){const a=Math.sin((still?1:t)*(.5+f*.5)+ph);if(a<=.25)continue;const xa=wrap(X+wx*m*.8,AW),ya=wrap(Y+wy*m*.8,AH);for(const kx of KX)for(const ky of KY){const x=xa+kx,y=ya+ky;if(far(x,y))continue;c.strokeStyle=`rgba(238,250,250,${(a-.25)*.75})`;c.lineWidth=2.4;c.beginPath();c.moveTo(x-wy*l,y+wx*l);c.quadraticCurveTo(x+wx*l*.45,y+wy*l*.45,x+wy*l,y-wx*l);c.stroke();c.lineWidth=1.2;c.beginPath();c.moveTo(x-wy*l*.5-wx*7,y+wx*l*.5-wy*7);c.lineTo(x+wy*l*.35-wx*7,y-wx*l*.35-wy*7);c.stroke()}}c.lineCap="butt"}
-// Grenze des Gefechts: draußen etwas dunkler, dazu eine Leine mit Bojen. An Land gibt es oben keine
+// Grenze des Gefechts: draußen etwas dunkler, dazu ein schlichter Rahmen. An Land gibt es oben keine
 function paintRand(c,box,z){const[x0,y0,x1,y1]=box,a=-AGR,X=AW+AGR,Y=AH+AGR,oben=war.land?war.land:a;if(x0>a&&x1<X&&y0>oben&&y1<Y)return;
  c.save();c.fillStyle="rgba(3,18,32,.42)";c.beginPath();c.rect(x0,y0,x1-x0,y1-y0);c.rect(a,Math.min(oben,y0),X-a,Y-Math.min(oben,y0));c.fill("evenodd");
  const zug=()=>{c.beginPath();if(war.land){c.moveTo(a,oben);c.lineTo(a,Y);c.lineTo(X,Y);c.lineTo(X,oben)}else c.rect(a,a,X-a,Y-a)};
- zug();c.strokeStyle="rgba(255,240,200,.85)";c.lineWidth=Math.max(3,2/z);c.setLineDash([26,18]);c.stroke();c.setLineDash([]);
- const r=Math.max(9,4/z),boje=(x,y)=>{if(x<x0-r||x>x1+r||y<y0-r||y>y1+r)return;const h=calm.matches?0:Math.sin(war.t*1.7+x*.01+y*.013)*2;c.fillStyle="rgba(0,20,30,.35)";c.beginPath();c.ellipse(x+3,y+5,r,r*.7,0,0,7);c.fill();c.fillStyle="#c8332a";c.beginPath();c.arc(x,y+h,r,0,7);c.fill();c.fillStyle="#fff3d6";c.beginPath();c.arc(x,y+h,r*.5,0,7);c.fill()};
- const n=Math.round((X-a)/266),k=Math.round((Y-a)/266);for(let i=0;i<=n;i++){const x=a+(X-a)*i/n;if(!war.land)boje(x,a);boje(x,Y)}for(let i=1;i<k;i++){const y=a+(Y-a)*i/k;if(y>oben){boje(a,y);boje(X,y)}}c.restore()}
+ zug();c.strokeStyle="rgba(255,240,200,.75)";c.lineWidth=2.5/z;c.stroke();c.restore()}
 // Wohin ein Gegner gleich feuert: rote Bahn, die kurz vor der Salve kräftiger wird. Wer sie verlässt, ist ausgewichen
 function paintAim(c,u,z){const w=u.tele;if(!w)return;const k=clamp(1-(w.t-war.t)/AIMT,0,1),p=u.a+(w.sd?1:-1)*Math.PI/2,a=u.still?u.aim:p+clamp(ang(w.aim-p),-.38,.38),L=Math.min(Math.max(...warArms(u,w.sd).map((n,i)=>n&&!u.rl[w.sd][i]?WPN[i][3]:0)),w.d+90),h=u.still?16:u.len*.62;
  c.save();c.translate(u.x,u.y);c.rotate(a);const g=c.createLinearGradient(0,0,L,0);g.addColorStop(0,`rgba(255,92,60,${.12+k*.3})`);g.addColorStop(1,"rgba(255,92,60,0)");c.fillStyle=g;c.beginPath();c.moveTo(0,-h);c.lineTo(L,-h-L*.08);c.lineTo(L,h+L*.08);c.lineTo(0,h);c.fill();c.restore();

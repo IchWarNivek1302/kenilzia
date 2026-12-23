@@ -140,6 +140,7 @@ const CMD={
   const n=b&&s?[3,...buy,...sell]:b?[2,...buy,...sell]:s?[1,...sell,...sell,...buy]:[0,0,0,...sell,...buy];m.length=0;m.push(...n);return true},
  brief(i){if(S.letters?.[i])delete S.letters[i].hidden;return true},
  lohnHolen(id){return lohnHolen(id)},
+ honaNimm(id){return honaNimm(id)},honaWeg(id){return honaWeg(id)},
  karteWeg(id){return karteWeg(id)},
  auftragZeigen(id){const j=S.jobs.find(o=>o.id===+id);if(j)delete j.hiddenQuest;return true},
  // Regeln, die schon nur einfache Werte nehmen (Stadt, Nummer, Menge)

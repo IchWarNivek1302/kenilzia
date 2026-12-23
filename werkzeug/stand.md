@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-107
+- Ehrenaufgaben nimmt man jetzt an (Kontorbuch, Chronik), höchstens 3 zugleich, mit Fortschritt. Gezählt wird ab dem Annehmen, das Friedensjahr sind 360 Tage am Stück. Lohn etwa 3 % vom Vermögen. Was beim Annehmen schon erfüllt ist, bringt ein Fünftel.
+- Treibgut: Sichtweite viel kleiner (1 Stern direkt daneben, 5 Sterne ein Kreis von drei Schiffslängen), Funde liegen neben den Fahrbahnen, Gerüchte nennen kleinere Gebiete, Schätze 20 % weniger wert.
+- Gefecht: schlichter Rahmen statt Bojen.
+- Als Nächstes: übrige Schiffe in 3D, danach Anmeldung mit Name und Passwort (Spielstand auf jedem Gerät, über den Cloudflare-Server).
+
 ## 23.12.2026 · kz-106
 - Holk und Kraweel in 3D, im Hafen und im Gefecht. Der Holk mit zwei Masten, Kastellen vorn und achtern, Mastkorb und Geschützpforten, die Kraweel mit drei Masten, vier Rahsegeln und Lateinsegel am Besan. Jedes Segel dreht um seinen eigenen Mast.
 - Übrig für 3D: Karacke, Ewer, Kaperjolle, Hulk, Orlog, Windläufer, Kriegsholk, Pirat.
