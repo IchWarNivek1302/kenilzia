@@ -507,8 +507,13 @@ fresh();S.car=null;{const t=HOME;for(let i=0;i<BIT.length;i++){const b=BIT[i];if
  let made=0;for(let i=0;i<400;i++){S.t+=1;bitDay();made=Math.max(made,Object.keys(S.bit.off).length)}assert(made>0,"Städte bitten von selbst");}
 ok("Bitten der Städte und Jahreszeit-Aufgaben")
 // Ehrenaufgaben ab Ratsherr
-{fresh();S.car=null;honDay();S.rep=S.rep.map(()=>90);honDay();assert(!S.hon.e16,"vor Ratsherr keine Ehrenaufgabe");S.rank=5;const g0=S.gold;honDay();assert(S.hon.e16&&S.gold>=g0+60000,"Freund aller Städte mit Lohn");
+{fresh();S.car=null;honDay();S.rep=S.rep.map(()=>90);honDay();assert(!S.hon.e16,"vor Ratsherr keine Ehrenaufgabe");S.rank=5;const g0=S.gold;honDay();assert(S.hon.e16&&S.gold>=g0+12000&&S.gold<g0+4e4,"Freund aller Städte mit Lohn");
 ev("verkauf",3,14,2100);honDay();assert(S.hon.e15,"Pelzfürst");for(const h of HONA)h[3]();ok("Ehrenaufgaben")}
+{// Woher das Geld kam: große Beträge mit Namen, Ware gekennzeichnet, alte Stände übernehmen ihre Glocke
+ fresh();S.car=null;S.gross=[];delete S.grossH;postGold("Ehrungen",60000,"Ehrenaufgabe „X“");postGold("Handel von Hand",1500);let L=grossListe();assert(L.length===1&&L[0][2]===60000&&L[0][3]==="Ehrenaufgabe „X“","nur was heraussticht");
+ S.t+=1;postGold("Miete",5);assert(S.gross.length===1&&S.yr.q.Ehrungen===60000,"am nächsten Tag abgelegt");
+ delete S.gross;delete S.grossH;S.box=[[1,5,"Treibgut geborgen! Die Alma hat jetzt 117 Pelzmantel mehr im Laderaum."],[2,6,"Ehrentafel: Ehrenaufgabe „Friedensjahr“ geschafft (ein ganzes Jahr ohne Überfall, mit mindestens 3 Schiffen). Ehrentitel, 60.000 Taler und ein Meisterbrief."]];
+ S.bit.act=[{id:1,jz:1,t:-1,ti:"Durst",go:[],pay:3000,due:99}];defaults();assert(S.gross.length===2&&S.gross[0][2]===60000&&S.gross[1][4]===1&&S.bit.act[0].pay===600,"alter Stand");defaults();assert(S.bit.act[0].pay===600&&S.gross.length===2,"nur einmal");ok("Woher das Geld kam")}
 // Messen und Sundzoll
 {fresh();S.car=null;const i=0,a=fairStart(i,S.t);S.t=a+1;const t=FAIRS[i][0],g=FAIRS[i][2][0];assert(fairLive(i)&&fairOn(t,g),"Messe läuft");const p1=sellP(t,g);S.t=a+FAIRDAYS+1;assert(!fairOn(t,g)&&sellP(t,g)<p1,"nach der Messe billiger");assert(fairStart(i)>S.t&&fairStart(i)-a===360,"nächstes Jahr wieder");
  S.t=a-30+.2;S.log=[];fairDay();assert(S.log.some(l=>/In 30 Tagen beginnt die Bernsteinmesse/.test(l[1])),"Messe angekündigt");
@@ -1207,7 +1212,7 @@ new Function("assert",src+`
  const o2={...o,id:S.nid++};S.offers.push(o,o2);S.jobs=[];assert.equal(accept(o),null);assert(/30 Tage/.test(accept(o2)),"Sperre");
  S.t+=30;assert.equal(accept(o2),null);
  // Ehrenaufgaben zahlen nach der Lohnregel plus Meisterbrief
- S.rank=5;S.hon={};const h=HONA[0];const j1=S.jokers;S.ships.length=0;for(let i=0;i<18;i++)S.ships.push(newShip(1,HOME));const g1=lohn(h[4]),before=S.gold;honDay();assert(S.hon.e01);assert(S.jokers>=j1+1&&S.gold>=before+g1-10);
+ S.rank=5;S.hon={};const h=HONA[0];const j1=S.jokers;S.ships.length=0;for(let i=0;i<18;i++)S.ships.push(newShip(1,HOME));const g1=honaLohn(h[4]),before=S.gold;honDay();assert(S.hon.e01);assert(S.jokers>=j1+1&&S.gold>=before+g1-10);
 `)(assert);
 ok("Lohnregel: Aufwand A1 bis A5, Rechenwert über 2 Mio, Meisterbriefe, Lieferaufträge je 30 Tage");
 new Function("assert",src+`

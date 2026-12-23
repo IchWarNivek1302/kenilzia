@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-103
+- Chronik beginnt mit „Woher das Geld kam“: große Beträge mit Namen (`S.gross`, laufender Tag in `S.grossH`, Text als dritter Wert von `postGold`) und je Monat der Saldo pro Posten. Alte Stände übernehmen, was noch in Glocke und Kassenbuch steht. Der Jahresrückblick nennt die größten Posten (`S.yr.q`).
+- Ehrenaufgaben und Aufgaben der Jahreszeit laufen ohne Annehmen mit und bringen nur noch 20 % (`PASSIV`).
+- Fenster „Fertig!“: neue Angebote (Großvorhaben, Briefe) stehen getrennt unter „Neue Angebote“. Hafenzettel nennt aufgeklappt auch den Gewinn je Stück.
+- Gefecht: Karte 5200 × 3600 statt 3200 × 2200, Wasser auch außerhalb, Grenze mit Bojenleine (`paintRand`, `AGR`), mehr Inseln und Nebel. „Der Vorstoß“ behält seinen Fluchtweg.
+
 ## 23.12.2026 · kz-102
 - Verwalter: Haken „auch für Routen“ neben „davon behalten“. Dann geht ein Feld auf, wie viel alle Handelsrouten im Kontor liegen lassen (derselbe Wert `k.keep` wie unter Lager, Befehl `behalten`). Ohne Haken dürfen Routen alles abholen.
 - Bauen in einer Stadt braucht kein Schiff im Hafen mehr, das eigene Kontor reicht (`buildRight`).

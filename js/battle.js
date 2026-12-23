@@ -1,8 +1,8 @@
 // Seegefecht zum selbst Steuern: Wind, Breitseiten, Entern. Ergebnis geht an die Regeln in logic.js.
 /* Seegefecht */
 let war=null;
-// Große See: wer fliehen will, muss weit segeln
-const AW=3200,AH=2200,BALL=300;
+// Große See: wer fliehen will, muss weit segeln. AGR: so weit außerhalb liegt die Grenze mit den Bojen, wer sie überquert, ist aus dem Gefecht
+const AW=5200,AH=3600,AGR=60,BALL=300;
 // Piraten halten im Gefecht mehr aus und treffen härter, je stärker dein Verband ist (sonst gewinnt ein Kriegsschiff immer)
 const PIREDGE=.35,PIRTOUGH=1.1,NESTT=1.3,NESTD=1.15;
 // Gegner zielen sichtbar: So lange vorher steht fest, wohin die Salve geht. Wer dann Kurs oder Tempo ändert, weicht aus.
@@ -22,16 +22,16 @@ function startBattle(kind,s,foe){speed=.1;mpWar(true,s);if(MP.on&&foe&&typeof fo
  if(kind==="nest"){land=160;const nb=4,q=(pstr(foe)/nb/80)**.75,G=foe.arms.flatMap((c,i)=>Array(c).fill(i));them=Array.from({length:nb},(_,i)=>{const a=NOARMS();for(let k=0;k<4&&G.length;k++)a[G[Math.floor((i*4+k+.5)/(nb*4)*G.length)]]++;return Object.assign(battery(420+i*250,150,a,"Schanze"),{tough:NESTT*q,df:NESTD*q})});
   const g=foe.crew>200?3:foe.crew>90?2:foe.crew>30?1:0,cr=Math.round(Math.min(60,foe.crew*.4/Math.max(1,g)));for(let i=0;i<g;i++)them.push(Object.assign(unitOf({k:cr>30?8:6,arms:kit(cr*.5,8),crew:cr,q:0},1),{x:900+i*160,y:430+(i%2)*110,a:Math.PI,name:g>1?"Wachschiff "+(i+1):"Wachschiff",pir:true,brave:R()<.6,knives:Math.round(cr*PKNIFE)}))}
  if(kind==="stadt"){land=160;const t=foe,lv=S.tow[t].lv;for(let i=0;i<lv;i++){const a=NOARMS();a[1]=2+i*2;a[2]=1+i;a[4]=i;them.push(battery(300+i*(1000/Math.max(1,lv-1||1)),150,a,TOWER[lv][0]))};them.push(Object.assign(unitOf(guard(t),1),{x:1150,y:480,a:Math.PI}))}
- {const dx=(AW-1600)/2,dy=land?0:(AH-1100)/2;for(const u of[...us,...them]){u.x+=dx;u.y+=dy}}
+ {const dx=kind==="vorstoss"?800:(AW-1600)/2,dy=land?0:(AH-1100)/2;for(const u of[...us,...them]){u.x+=dx;u.y+=dy}}
  war={kind,s,foe,units:[...us,...them],isles:isles(land,[...us,...them]),fog:fogs(land,[...us,...them]),balls:[],fx:[],t:0,land,msg:kind==="vorstoss"?"Bring die Händler nach links aus dem Bild. Schick ein schnelles Schiff vor!":"Schiff ziehen oder Wasser wählen. Selbst feuern.",keys:{},auto:false,over:null,zm:1,sel:null,ord:"a",first:null};
  $("war").hidden=false;$("warname").textContent=kind==="stadt"?`Überfall auf ${T[foe][0]}`:kind==="nest"?`Angriff auf ${foe.name}`:kind==="handel"?"Kaperfahrt":kind==="vorstoss"?"Der Vorstoß":`Gefecht gegen ${foe.name}`;
  war.contacts=new Set();war.points=new Map();wsize();warT0=performance.now();requestAnimationFrame(wframe)}
 // Kleine Inseln: Deckung vor Kugeln, Hindernis zum Umfahren. Auflaufen bremst und kostet Rumpf.
-function isles(land,units){const L=[],n=3+Math.floor(R()*5),top=(land||0)+170;for(let k=0;k<200&&L.length<n;k++){const r=38+R()*48,x=430+R()*(AW-860),y=top+R()*(AH-top-150);
+function isles(land,units){const L=[],n=7+Math.floor(R()*8),top=(land||0)+170;for(let k=0;k<400&&L.length<n;k++){const r=38+R()*48,x=430+R()*(AW-860),y=top+R()*(AH-top-150);
   if(L.some(o=>Math.hypot(o.x-x,o.y-y)<o.r+r+170)||units.some(u=>Math.hypot(u.x-x,u.y-y)<r+150))continue;
   const sh=Array.from({length:12},()=>.82+R()*.3),tr=Array.from({length:Math.floor(r/30)},()=>[R()*6.283,R()*.5,pick(["kiefer","birke","fichte","eiche","busch"])]);L.push({x,y,r,sh,tr,rock:R()<.4})}return L}
 // Nebelbänke: wer drin steckt, ist aus der Ferne unsichtbar. Sie ziehen langsam mit dem Wind.
-function fogs(land,units=[]){const n=R()<.25?0:1+Math.floor(R()*4),L=[];for(let k=0;k<60&&L.length<n;k++){const x=350+R()*(AW-700),y=(land||0)+200+R()*(AH-(land||0)-350);if(units.some(u=>Math.hypot(u.x-x,u.y-y)<420))continue;L.push({x,y,r:120+R()*90,p:Array.from({length:7},()=>[R()*6.283,.3+R()*.6,.45+R()*.4])})}return L}
+function fogs(land,units=[]){const n=R()<.25?0:2+Math.floor(R()*7),L=[];for(let k=0;k<60&&L.length<n;k++){const x=350+R()*(AW-700),y=(land||0)+200+R()*(AH-(land||0)-350);if(units.some(u=>Math.hypot(u.x-x,u.y-y)<420))continue;L.push({x,y,r:120+R()*90,p:Array.from({length:7},()=>[R()*6.283,.3+R()*.6,.45+R()*.4])})}return L}
 const inFog=u=>war.fog.some(f=>Math.hypot(u.x-f.x,u.y-f.y)<f.r*.9);
 const seen=(u,by)=>!inFog(u)||Math.hypot(u.x-by.x,u.y-by.y)<140;
 const windWord=a=>{const w=wf(a);return w>.82?["Rückenwind","#7bd88f"]:w>.55?["Halber Wind","#f0d35a"]:["Gegenwind","#ff7a6b"]};
@@ -173,7 +173,9 @@ function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){
   u.a+=u.steer*u.turn*(u.side===0?1.5:1)*dt*(.5+.5*Math.min(1,Math.abs(u.v)/50))*(.6+.4*u.hp/100);u.x+=Math.cos(u.a)*u.v*dt;u.y+=Math.sin(u.a)*u.v*dt;
   if(war.land&&u.y<war.land+u.len){u.y=war.land+u.len;u.v*=.5}
   for(const o of war.isles){const a=Math.atan2(u.y-o.y,u.x-o.x),R0=isleR(o,a)+u.wid+4,d=Math.hypot(u.x-o.x,u.y-o.y);if(d<R0){u.x=o.x+Math.cos(a)*R0;u.y=o.y+Math.sin(a)*R0;if(u.v>18){u.hp-=Math.min(6,(u.v-18)*.12);if(u.me){war.msg="Aufgelaufen! Der Rumpf ächzt.";sfx("ground")}}u.v*=.3}}
-  if(!u.gone&&(u.x<-60||u.x>AW+60||u.y<-60||u.y>AH+60)){u.gone=true;u.fled=true;if(u.ally)u.safe=true;war.msg=u.ally?`Die ${u.name} ist durch!`:`${u.name} ist entkommen.`}
+  const rand=Math.min(u.x,AW-u.x,AH-u.y,war.land?1e9:u.y)+AGR;
+  if(u.me&&!u.gone&&rand>420)u.randW=0;if(u.me&&!u.gone&&rand<260&&!u.randW){u.randW=1;war.msg="Vor dir liegt die Grenze mit den Bojen. Dahinter bist du entkommen."}
+  if(!u.gone&&rand<0){u.gone=true;u.fled=true;if(u.ally)u.safe=true;war.msg=u.ally?`Die ${u.name} ist durch!`:`${u.name} ist entkommen.`}
   if(u.hp<70&&R()<dt*(2+(70-u.hp)/6))war.fx.push({x:u.x+(R()-.5)*u.len*.6,y:u.y-u.len*.4+(R()-.5)*u.wid,t:0,k:"smoke",s:1+(70-u.hp)/70})}
  bump();
  for(const b of war.balls){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(inIsle(b.x,b.y)){b.life=-1;war.fx.push({x:b.x,y:b.y,t:0,k:"hit"});continue}for(const u of war.units){if(u.side===b.side||!alive(u))continue;const dx=b.x-u.x,dy=b.y-u.y,lx=dx*Math.cos(u.a)+dy*Math.sin(u.a),ly=-dx*Math.sin(u.a)+dy*Math.cos(u.a);if((lx/u.len)**2+(ly/u.wid)**2<1){hit(u,b);b.life=-1;break}}if(b.life<=0&&b.life>-1){war.fx.push({x:b.x,y:b.y,t:0,k:"splash"});sfx("splash",.4)}}
@@ -252,19 +254,30 @@ function topShip(u){if(isoShip(u))return;const n=warImg(u);if(picOk("schiffe/kam
  c.fillStyle=u.side?"#d8382a":"#f0b429";c.fillRect(-L-6,-3,7,6);c.restore()}
 // Das Meer im Gefecht: dunkler als auf der Karte, je Gefecht eine andere Stimmung, mit tiefen und flachen Stellen, Wolkenschatten und Schaumkronen
 const SEAS=[["#93b8cc","#04202f","#4fb0b4"],["#92bcba","#052b2c","#62bda6"],["#9dadbe","#111d2e","#8fb0c0"],["#86acca","#031a34","#4a9ac8"]];
-function warSea(){if(war.sea)return war.sea;const rnd=Math.random,mood=pick(SEAS),k=8,w=AW/k,h=AH/k,cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d"),blot=(col,n,a,lo,hi)=>{for(let i=0;i<n;i++){const X=rnd()*w,Y=rnd()*h,q=lo+rnd()*(hi-lo),g=x.createRadialGradient(0,0,0,0,0,q);g.addColorStop(0,col+a);g.addColorStop(1,col+"00");x.save();x.translate(X,Y);x.rotate(rnd()*3);x.scale(1,.35+rnd()*.5);x.fillStyle=g;x.beginPath();x.arc(0,0,q,0,7);x.fill();x.restore()}};
- blot(mood[1],24,"74",35,95);blot(mood[2],18,"48",18,65);blot(mood[1],14,"5c",15,40);
- return war.sea={mood,cv,caps:Array.from({length:240},()=>[rnd()*AW,rnd()*AH,9+rnd()*20,rnd()*6.283,rnd()]),rip:Array.from({length:620},()=>[rnd()*AW,rnd()*AH,6+rnd()*9,rnd()]),clouds:Array.from({length:5},()=>[rnd()*AW,rnd()*AH,300+rnd()*330,.4+rnd()*.4])}}
-function paintSea(c,now,box){const g=warSea(),[x0,y0,x1,y1]=box,t=war.t,wx=Math.cos(S.wind),wy=Math.sin(S.wind),wrap=(v,m)=>((v%m)+m)%m,still=calm.matches;
- const ok=picOk("karte/boden/see");c.fillStyle=ok?(wpat.see||=c.createPattern(pic("karte/boden/see"),"repeat")):"#1a7280";c.fillRect(0,0,AW,AH);
+function warSea(){if(war.sea)return war.sea;const rnd=Math.random,mood=pick(SEAS),k=8,w=AW/k,h=AH/k,cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d"),blot=(col,n,a,lo,hi)=>{for(let i=0;i<n;i++){const X=rnd()*w,Y=rnd()*h,q=lo+rnd()*(hi-lo),g=x.createRadialGradient(0,0,0,0,0,q),dr=rnd()*3,fl=.35+rnd()*.5;g.addColorStop(0,col+a);g.addColorStop(1,col+"00");x.fillStyle=g;
+  // Über den Rand hinaus auf der anderen Seite weiter, damit sich das Bild ohne Naht aneinanderlegen lässt
+  for(const ox of[-w,0,w])for(const oy of[-h,0,h]){if(X+ox+q<0||X+ox-q>w||Y+oy+q<0||Y+oy-q>h)continue;x.save();x.translate(X+ox,Y+oy);x.rotate(dr);x.scale(1,fl);x.beginPath();x.arc(0,0,q,0,7);x.fill();x.restore()}}};
+ blot(mood[1],60,"74",35,95);blot(mood[2],46,"48",18,65);blot(mood[1],36,"5c",15,40);
+ return war.sea={mood,cv,caps:Array.from({length:620},()=>[rnd()*AW,rnd()*AH,9+rnd()*20,rnd()*6.283,rnd()]),rip:Array.from({length:1600},()=>[rnd()*AW,rnd()*AH,6+rnd()*9,rnd()]),clouds:Array.from({length:12},()=>[rnd()*AW,rnd()*AH,300+rnd()*330,.4+rnd()*.4])}}
+// Das Wasser geht außerhalb des Gefechts weiter: box ist der sichtbare Ausschnitt, z der Zoom
+function paintSea(c,now,box,z=1){const g=warSea(),[x0,y0,x1,y1]=box,bw=x1-x0,bh=y1-y0,KX=[],KY=[],t=war.t,wx=Math.cos(S.wind),wy=Math.sin(S.wind),wrap=(v,m)=>((v%m)+m)%m,still=calm.matches;
+ const ok=picOk("karte/boden/see");c.fillStyle=ok?(wpat.see||=c.createPattern(pic("karte/boden/see"),"repeat")):"#1a7280";c.fillRect(x0,y0,bw,bh);
+ for(let i=Math.floor(x0/AW);i*AW<x1;i++)KX.push(i*AW);for(let i=Math.floor(y0/AH);i*AH<y1;i++)KY.push(i*AH);
  // Zweite, größere und gedrehte Lage darüber: so wiederholt sich das Muster nicht mehr sichtbar
- if(ok){wpat.see2||=c.createPattern(pic("karte/boden/see"),"repeat");wpat.see2.setTransform?.(new DOMMatrix().translate(wx*t*5,wy*t*5).rotate(37).scale(2.6));c.globalAlpha=.45;c.fillStyle=wpat.see2;c.fillRect(0,0,AW,AH);c.globalAlpha=1}
- c.globalCompositeOperation="multiply";c.fillStyle=g.mood[0];c.fillRect(0,0,AW,AH);c.globalCompositeOperation="source-over";c.drawImage(g.cv,0,0,AW,AH);
+ if(ok){wpat.see2||=c.createPattern(pic("karte/boden/see"),"repeat");wpat.see2.setTransform?.(new DOMMatrix().translate(wx*t*5,wy*t*5).rotate(37).scale(2.6));c.globalAlpha=.45;c.fillStyle=wpat.see2;c.fillRect(x0,y0,bw,bh);c.globalAlpha=1}
+ c.globalCompositeOperation="multiply";c.fillStyle=g.mood[0];c.fillRect(x0,y0,bw,bh);c.globalCompositeOperation="source-over";for(const kx of KX)for(const ky of KY)c.drawImage(g.cv,kx,ky,AW,AH);
  for(const[X,Y,q,f]of g.clouds){const x=wrap(X+wx*t*14,AW+q*2)-q,y=wrap(Y+wy*t*14,AH+q*2)-q;if(x+q<x0||x-q>x1||y+q<y0||y-q>y1)continue;c.save();c.translate(x,y);c.scale(1,f);const gr=c.createRadialGradient(0,0,q*.2,0,0,q);gr.addColorStop(0,"rgba(2,16,26,.3)");gr.addColorStop(1,"rgba(2,16,26,0)");c.fillStyle=gr;c.beginPath();c.arc(0,0,q,0,7);c.fill();c.restore()}
  // Kleine Wellen und Schaumkronen laufen mit dem Wind, jede in ihrem eigenen Takt
  const far=(x,y)=>x<x0-30||x>x1+30||y<y0-30||y>y1+30,m=still?0:t*20;c.lineCap="round";
- for(const lay of[0,1]){c.strokeStyle=lay?"rgba(190,232,232,.3)":"rgba(150,205,212,.18)";c.lineWidth=lay?1.8:1.4;c.beginPath();for(const[X,Y,l,f]of g.rip){if((f>.5?1:0)!==lay)continue;const x=wrap(X+wx*m*(.7+f*.6),AW),y=wrap(Y+wy*m*(.7+f*.6),AH);if(far(x,y))continue;c.moveTo(x-wy*l,y+wx*l);c.quadraticCurveTo(x+wx*l*.7,y+wy*l*.7,x+wy*l,y-wx*l)}c.stroke()}
- for(const[X,Y,l,ph,f]of g.caps){const a=Math.sin((still?1:t)*(.5+f*.5)+ph);if(a<=.25)continue;const x=wrap(X+wx*m*.8,AW),y=wrap(Y+wy*m*.8,AH);if(far(x,y))continue;c.strokeStyle=`rgba(238,250,250,${(a-.25)*.75})`;c.lineWidth=2.4;c.beginPath();c.moveTo(x-wy*l,y+wx*l);c.quadraticCurveTo(x+wx*l*.45,y+wy*l*.45,x+wy*l,y-wx*l);c.stroke();c.lineWidth=1.2;c.beginPath();c.moveTo(x-wy*l*.5-wx*7,y+wx*l*.5-wy*7);c.lineTo(x+wy*l*.35-wx*7,y-wx*l*.35-wy*7);c.stroke()}c.lineCap="butt"}
+ for(const lay of[0,1]){c.strokeStyle=lay?"rgba(190,232,232,.3)":"rgba(150,205,212,.18)";c.lineWidth=lay?1.8:1.4;c.beginPath();for(const[X,Y,l,f]of g.rip){if((f>.5?1:0)!==lay||z<.3&&f*100%2<1)continue;const xa=wrap(X+wx*m*(.7+f*.6),AW),ya=wrap(Y+wy*m*(.7+f*.6),AH);for(const kx of KX)for(const ky of KY){const x=xa+kx,y=ya+ky;if(far(x,y))continue;c.moveTo(x-wy*l,y+wx*l);c.quadraticCurveTo(x+wx*l*.7,y+wy*l*.7,x+wy*l,y-wx*l)}}c.stroke()}
+ for(const[X,Y,l,ph,f]of g.caps){const a=Math.sin((still?1:t)*(.5+f*.5)+ph);if(a<=.25)continue;const xa=wrap(X+wx*m*.8,AW),ya=wrap(Y+wy*m*.8,AH);for(const kx of KX)for(const ky of KY){const x=xa+kx,y=ya+ky;if(far(x,y))continue;c.strokeStyle=`rgba(238,250,250,${(a-.25)*.75})`;c.lineWidth=2.4;c.beginPath();c.moveTo(x-wy*l,y+wx*l);c.quadraticCurveTo(x+wx*l*.45,y+wy*l*.45,x+wy*l,y-wx*l);c.stroke();c.lineWidth=1.2;c.beginPath();c.moveTo(x-wy*l*.5-wx*7,y+wx*l*.5-wy*7);c.lineTo(x+wy*l*.35-wx*7,y-wx*l*.35-wy*7);c.stroke()}}c.lineCap="butt"}
+// Grenze des Gefechts: draußen etwas dunkler, dazu eine Leine mit Bojen. An Land gibt es oben keine
+function paintRand(c,box,z){const[x0,y0,x1,y1]=box,a=-AGR,X=AW+AGR,Y=AH+AGR,oben=war.land?war.land:a;if(x0>a&&x1<X&&y0>oben&&y1<Y)return;
+ c.save();c.fillStyle="rgba(3,18,32,.42)";c.beginPath();c.rect(x0,y0,x1-x0,y1-y0);c.rect(a,Math.min(oben,y0),X-a,Y-Math.min(oben,y0));c.fill("evenodd");
+ const zug=()=>{c.beginPath();if(war.land){c.moveTo(a,oben);c.lineTo(a,Y);c.lineTo(X,Y);c.lineTo(X,oben)}else c.rect(a,a,X-a,Y-a)};
+ zug();c.strokeStyle="rgba(255,240,200,.85)";c.lineWidth=Math.max(3,2/z);c.setLineDash([26,18]);c.stroke();c.setLineDash([]);
+ const r=Math.max(9,4/z),boje=(x,y)=>{if(x<x0-r||x>x1+r||y<y0-r||y>y1+r)return;const h=calm.matches?0:Math.sin(war.t*1.7+x*.01+y*.013)*2;c.fillStyle="rgba(0,20,30,.35)";c.beginPath();c.ellipse(x+3,y+5,r,r*.7,0,0,7);c.fill();c.fillStyle="#c8332a";c.beginPath();c.arc(x,y+h,r,0,7);c.fill();c.fillStyle="#fff3d6";c.beginPath();c.arc(x,y+h,r*.5,0,7);c.fill()};
+ const n=Math.round((X-a)/266),k=Math.round((Y-a)/266);for(let i=0;i<=n;i++){const x=a+(X-a)*i/n;if(!war.land)boje(x,a);boje(x,Y)}for(let i=1;i<k;i++){const y=a+(Y-a)*i/k;if(y>oben){boje(a,y);boje(X,y)}}c.restore()}
 // Wohin ein Gegner gleich feuert: rote Bahn, die kurz vor der Salve kräftiger wird. Wer sie verlässt, ist ausgewichen
 function paintAim(c,u,z){const w=u.tele;if(!w)return;const k=clamp(1-(w.t-war.t)/AIMT,0,1),p=u.a+(w.sd?1:-1)*Math.PI/2,a=u.still?u.aim:p+clamp(ang(w.aim-p),-.38,.38),L=Math.min(Math.max(...warArms(u,w.sd).map((n,i)=>n&&!u.rl[w.sd][i]?WPN[i][3]:0)),w.d+90),h=u.still?16:u.len*.62;
  c.save();c.translate(u.x,u.y);c.rotate(a);const g=c.createLinearGradient(0,0,L,0);g.addColorStop(0,`rgba(255,92,60,${.12+k*.3})`);g.addColorStop(1,"rgba(255,92,60,0)");c.fillStyle=g;c.beginPath();c.moveTo(0,-h);c.lineTo(L,-h-L*.08);c.lineTo(L,h+L*.08);c.lineTo(0,h);c.fill();c.restore();
@@ -278,18 +291,18 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
  const xs=ships.map(u=>u.x).concat(m.x),ys=ships.map(u=>u.y).concat(m.y);
  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
  const fit=Math.min(WV.z,(WV.w-100)/(right-left+1),Math.max(130,WV.h-410)/(bottom-top+1));
- const z=war.zoom||Math.max(.21,fit);
+ const z=war.zoom||Math.max(.21,fit),P=AGR+Math.min(160,WV.w*.2/z);
  const [cx,cy]=war.pan||(war.zoom?[m.x,m.y]:[(left+right)/2,(top+bottom)/2]);
- const cxp=WV.w>AW*z?AW/2:clamp(cx,WV.w/2/z,AW-WV.w/2/z),cyp=WV.h>AH*z?AH/2:clamp(cy,WV.h/2/z,AH-WV.h/2/z);
+ const cxp=WV.w>(AW+2*P)*z?AW/2:clamp(cx,WV.w/2/z-P,AW+P-WV.w/2/z),cyp=WV.h>(AH+2*P)*z?AH/2:clamp(cy,WV.h/2/z-(war.land?0:P),AH+P-WV.h/2/z),box=[cxp-WV.w/2/z,cyp-WV.h/2/z,cxp+WV.w/2/z,cyp+WV.h/2/z];
  if(war.pan)war.pan=[cxp,cyp];war.cam=[cxp,cyp,z];c.setTransform(1,0,0,1,0,0);c.fillStyle="#0b3a4a";c.fillRect(0,0,wcv.width,wcv.height);c.setTransform(r*z,0,0,r*z,(WV.w/2-cxp*z)*r,(WV.h/2-cyp*z)*r);
- paintSea(c,now,[cxp-WV.w/2/z,cyp-WV.h/2/z,cxp+WV.w/2/z,cyp+WV.h/2/z]);c.strokeStyle="#ffffff22";c.lineWidth=4;c.strokeRect(0,0,AW,AH);
+ paintSea(c,now,box,z);paintRand(c,box,z);
  for(const o of war.isles){const path=g=>{c.beginPath();for(let i=0;i<=48;i++){const a=i/48*6.283,r=isleR(o,a)+g;c[i?"lineTo":"moveTo"](o.x+Math.cos(a)*r,o.y+Math.sin(a)*r)}c.closePath()};
   path(26);c.fillStyle="#7fd3d044";c.fill();path(9);c.fillStyle="#e8d39a";c.fill();path(0);c.fillStyle=picOk("karte/boden/wiese")?(wpat.wiese||=c.createPattern(pic("karte/boden/wiese"),"repeat")):"#6f9a45";c.fill();
   if(o.rock){c.fillStyle="#8a8a80";c.beginPath();c.ellipse(o.x-o.r*.35,o.y+o.r*.2,o.r*.28,o.r*.18,0,0,7);c.fill()}
   for(const[a,f,t]of o.tr)picDraw(c,"stadt/baum/"+t,o.x+Math.cos(a)*o.r*f,o.y+Math.sin(a)*o.r*f+16,44)}
  const wx=Math.cos(S.wind),wy=Math.sin(S.wind);
  for(const u of war.units)if(u.side===1&&alive(u)&&u.tele&&seen(u,m))paintAim(c,u,z);
- if(war.land){c.fillStyle=picOk("karte/boden/wiese")?(wpat.wiese||=c.createPattern(pic("karte/boden/wiese"),"repeat")):"#d9b34c";c.beginPath();c.moveTo(0,0);c.lineTo(AW,0);c.lineTo(AW,war.land-20);for(let x=AW;x>=0;x-=80)c.lineTo(x,war.land-10+Math.sin(x*.03)*14);c.closePath();c.fill();c.strokeStyle="#f3dc94";c.lineWidth=10;c.stroke();
+ if(war.land){c.fillStyle=picOk("karte/boden/wiese")?(wpat.wiese||=c.createPattern(pic("karte/boden/wiese"),"repeat")):"#d9b34c";const lx=Math.floor(Math.min(0,box[0])/80)*80-80,rx=Math.ceil(Math.max(AW,box[2])/80)*80+80,ly=Math.min(0,box[1])-20;c.beginPath();c.moveTo(lx,ly);c.lineTo(rx,ly);c.lineTo(rx,war.land-20);for(let x=rx;x>=lx;x-=80)c.lineTo(x,war.land-10+Math.sin(x*.03)*14);c.closePath();c.fill();c.strokeStyle="#f3dc94";c.lineWidth=10;c.stroke();
   const hs=war.kind==="nest"?["karte/orte/nest"]:["stadt/haus/haus_back","stadt/haus/haus_fach","stadt/haus/haus_creme","stadt/geb/kirche","stadt/haus/haus_ocker","stadt/haus/haus_rot"];if(picOk(hs[0])){for(let x=60,i=0;x<AW;x+=war.kind==="nest"?260:110,i++)picDraw(c,hs[i%hs.length],x+17,war.land-30,war.kind==="nest"?150:84)}else for(let x=60;x<AW;x+=110){c.fillStyle=war.kind==="nest"?"#4a3b2e":"#e0894f";c.fillRect(x,war.land-70,34,26);c.fillStyle=war.kind==="nest"?"#2b211a":"#8e2415";c.beginPath();c.moveTo(x-4,war.land-70);c.lineTo(x+17,war.land-88);c.lineTo(x+38,war.land-70);c.fill()}}
  for(const u of war.units)if(u.still&&!u.gone){c.save();c.globalAlpha=u.dead?Math.max(0,1-u.dead):1;c.fillStyle="#7d7466";c.beginPath();c.arc(u.x,u.y,u.len,0,7);c.fill();c.fillStyle="#5d564b";c.beginPath();c.arc(u.x,u.y,u.len*.6,0,7);c.fill();c.strokeStyle="#2a2622";c.lineWidth=5;c.beginPath();c.moveTo(u.x,u.y);c.lineTo(u.x+Math.cos(u.aim||1.57)*u.len*1.3,u.y+Math.sin(u.aim||1.57)*u.len*1.3);c.stroke();c.restore()}
  for(const u of war.units)if(!u.still&&!u.gone&&(u.side===0||seen(u,m)))topShip(u);
@@ -441,7 +454,7 @@ function warWorld(X,Y){
  const [x,y,z]=war.cam;
  return {x:x+(X-WV.w/2)/z,y:y+(Y-WV.h/2)/z}
 }
-function warZoom(f){war.zoom=clamp((war.zoom||war.cam[2])*f,.21,1.9)}
+function warZoom(f){war.zoom=clamp((war.zoom||war.cam[2])*f,clamp(WV.w/(AW+600),.13,.21),1.9)}
 $("whome").onclick=()=>{war.edge=null;war.pan=null;war.zoom=null};
 wcv.onwheel=e=>{e.preventDefault();if(war?.cam)warZoom(Math.exp(-e.deltaY*.0015))};
 wcv.oncontextmenu=e=>e.preventDefault();
@@ -494,8 +507,8 @@ function warRelease(e){
  if(inIsle(p.x,p.y,4)||p.y<(war.land||0)){war.msg="Dort ist Land.";return}
  warMode(false);war.mehr=false;
  // Gruppe: nebeneinander quer zur Fahrtrichtung aufstellen
- if(G.length>1){const n=G.length,a=Math.atan2(p.y-sum(G.map(u=>u.y))/n,p.x-sum(G.map(u=>u.x))/n)+Math.PI/2;[...G].sort((u,v)=>(u.x*Math.cos(a)+u.y*Math.sin(a))-(v.x*Math.cos(a)+v.y*Math.sin(a))).forEach((u,i)=>{const k=(i-(n-1)/2)*95;u.ord=u.tgt=u.flk=null;u.go={x:clamp(p.x+Math.cos(a)*k,-40,AW+40),y:clamp(p.y+Math.sin(a)*k,(war.land||0)+60,AH+40)}});war.msg=`Kurs für ${n} Schiffe gesetzt.`;sfx("click",.4);return}
- m.ord=null;m.go={x:clamp(p.x,-40,AW+40),y:clamp(p.y,0,AH+40)};
+ if(G.length>1){const n=G.length,a=Math.atan2(p.y-sum(G.map(u=>u.y))/n,p.x-sum(G.map(u=>u.x))/n)+Math.PI/2;[...G].sort((u,v)=>(u.x*Math.cos(a)+u.y*Math.sin(a))-(v.x*Math.cos(a)+v.y*Math.sin(a))).forEach((u,i)=>{const k=(i-(n-1)/2)*95;u.ord=u.tgt=u.flk=null;u.go={x:clamp(p.x+Math.cos(a)*k,-AGR-140,AW+AGR+140),y:clamp(p.y+Math.sin(a)*k,war.land?war.land+60:-AGR-140,AH+AGR+140)}});war.msg=`Kurs für ${n} Schiffe gesetzt.`;sfx("click",.4);return}
+ m.ord=null;m.go={x:clamp(p.x,-AGR-140,AW+AGR+140),y:clamp(p.y,war.land?0:-AGR-140,AH+AGR+140)};
  war.msg="Kurs gesetzt.";sfx("click",.4)
 }
 wcv.onpointerup=wcv.onpointercancel=warRelease;

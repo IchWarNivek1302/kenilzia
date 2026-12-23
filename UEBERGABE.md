@@ -121,6 +121,7 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Re
 9. **Eigene Städte**: gebaut in kz-40. Offen: Balancing nach echtem Spielen.
 10. **Mehrspieler** (später): erst Koop (eine Familie), dann zwei Familien. Plan: kostenloser Vermittler (z. B. Cloudflare Worker mit Durable Object und WebSocket), erst ein Gastgeber rechnet die Welt, später der Server. Eigenes Repo als Klon, Bernsteinkurs bleibt Einzelspieler. Neue Knöpfe so bauen, dass jeder genau eine Logik-Funktion mit einfachen Werten aufruft.
 11. **Ganz am Ende Balancing**: Startgeld je Schwierigkeit, Piraten erst ab Krämer, Miete der Häuser, Kontor-Preis, Verwalter-Menge, Lohn der Aufgaben im Verhältnis zum Vermögen, Großvorhaben (Lohn, Stärke der Festungen, Fristen), Expeditionen gegen normalen Handel, Jahreszeit-Aufgaben, Bürgermeistergehalt. Vorher ein Node-Skript, das viele Jahre mit einfachen Regeln spielt und Vermögen, Rang und Gewinn je Monat aufschreibt.
+    - Aus einem echten Stand (kz-102, Vermögen 200.000 bis 300.000): In 14 Tagen kamen 60.000 aus „Friedensjahr“ (seit kz-103 nur 20 %), dazu Treibgut für 19.900 und 33.400 Taler (`LOOTV`, ein Fund ist rund ein Zehntel des Vermögens). Großauftrag 500 Getreide für 100.000 Taler, Einkauf etwa 6.000 (`grandOrder`). Normaler Handel bringt dort 5.000 bis 8.000 im Monat.
 
 ## 6. Ideen für später
 **Langfristige Wünsche des Spielers (22.12.2026), noch nicht beauftragt, vorher fragen:**
