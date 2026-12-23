@@ -35,7 +35,7 @@ function bellDraw(){const b=$("bell"),n=NTAB.reduce((a,[t])=>a+(t==="welt"?0:bel
 function bellTodoHtml(){if(!bellTodo.length)return`<p class="bnone">Alles erledigt. Gerade wartet nichts auf dich.</p>`;
  return bellTodo.map((o,i)=>`<button class="bi${o.u?" u":""}" data-bgo="${i}"><span>${o.x}<small>${o.h||""}</small></span><em aria-hidden="true">›</em></button>`).join("")}
 // Wohin eine Nachricht führt: zuerst ein eigenes Schiff mit diesem Namen, sonst die genannte Stadt
-function bellZiel(x){const s=S.ships.find(v=>new RegExp(`(^|[^\\wäöüß])${v.name.replace(/[^\wäöüßÄÖÜ ]/g,".")}($|[^\\wäöüß])`).test(x));if(s)return{s:s.id};
+function bellZiel(x){const s=S.ships.find(v=>new RegExp(`(^|[^\\wäöüß])${v.name.replace(/[^\wäöüßÄÖÜ ]/g,".")}($|[^\\wäöüß])`).test(x));if(s)return{s:s.id};if(/^(Ein )?Großvorhaben|Das Vorhaben steht jetzt/.test(x))return{b:"lage",band:1};
  let b=-1,p=1e9;T.forEach(([n],i)=>{const j=x.indexOf(n);if(j>=0&&j<p){p=j;b=i}});return b>=0?{c:b}:null}
 function bellListHtml(t){const L=bellRows(t).slice(-60).reverse();if(!L.length)return`<p class="bnone">Noch keine Nachricht.</p>`;let dd=-1;
  return L.map(e=>{const[n,d,x,k,m]=e,neu=n>bellFrom,day=d!==dd?`<h4>${date(d)} ${year(d)}</h4>`:"";dd=d;
@@ -46,7 +46,7 @@ function bellSet(){return NTAB.map(([t,n])=>`<h4>${n}</h4>${Object.entries(NTHEM
 function bellShow(on,t){bellLoad();bellOpen=on;if(on){if(sheet&&!wide())shut();bellTodo=todo().filter(o=>bellOn(o.k));bellTab=t||(bellNew("tun")?"tun":NTAB.find(([x])=>bellNew(x))?.[0]||(bellTab==="rad"?"tun":bellTab));bellFrom=bellSeen[bellTab]||0;$("bellbox")._k="";bellSee(bellTab);sfx("page",.4);carUI("glocke")}bellDraw()}
 function bellGo(g){if(!g)return;if(!wide())bellOpen=false;
  if(g.car){carNews();bellDraw();return}
- if(g.b){if(cityOn>=0)leaveTown();book(g.b)}
+ if(g.b){if(cityOn>=0)leaveTown();book(g.b,g.band)}
  else if(g.s!=null){const i=S.ships.findIndex(v=>v.id===g.s);if(i<0)return;if(cityOn>=0)leaveTown();cur=i;mark=null;part="";open(-1);centre(pos(ship()))}
  else if(g.c!=null){if(cityOn>=0)leaveTown();shut();centre({x:T[g.c][1],y:T[g.c][2]})}
  else if(g.t>=0){if(g.tab!=="markt"&&cityOn!==g.t)enterTown(g.t);open(g.t,g.tab)}

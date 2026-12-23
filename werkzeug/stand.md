@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-116
+- Großvorhaben haben im Kontorbuch ein eigenes rotes Band wie der Aushang am Markt, mit Zahl der annehmbaren. Klick rollt das Blatt aus. Glocke und „Ansehen“ führen direkt dorthin. Unter Lage stehen sie nicht mehr.
+
 ## 23.12.2026 · kz-115
 - Zustand sichtbar: Balken unter beschädigten Schiffen auf Seekarte und im Hafen, in der Schiffsleiste und als Klappe oben im Schiffsblatt mit Knopf zur Werft. Rauch in fünf Stufen (80, 60, 40, 20 %), zuletzt mit Schlagseite und Glut.
 - Schiffe auf der Seekarte 20 % kleiner.

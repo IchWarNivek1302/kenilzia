@@ -4,7 +4,7 @@ const HOLD=480;let hold=null,moved=0,lastTap=[0,0,0],mouse=false;const pts=new M
 const open=(v,t)=>{if(v>=0&&t&&t!=="markt"&&cityOn!==v){enterTown(v);toast(`Du bist in ${T[v][0]}. Tippe auf das Gebäude, das du brauchst.`);return}mark=null;const was=sheet;sheet=true;subReset();tip(-1);
  if(v>=0){mode="town";view=v;tab=t||"markt"}else{mode="ship";view=-1;tab=t||"ladung"}carUI(v<0?"schiffblatt":cityOn===v?"gebaeude":"stadtblatt");
  draw(true);if(!was||v>=0)$("body").scrollTop=0;if(v>=0)near({x:T[v][1],y:T[v][2]-20});else limit()};
-const book=t=>{sfx("page",.6);mode="book";view=-1;tab=t||"lage";carUI("buch");carUI("buch."+tab);mark=null;sheet=true;tip(-1);draw(true);$("body").scrollTop=0;limit()};
+const book=(t,band)=>{sfx("page",.6);mode="book";postSide=!!band;view=-1;tab=t||"lage";carUI("buch");carUI("buch."+tab);mark=null;sheet=true;tip(-1);draw(true);$("body").scrollTop=0;limit()};
 const shut=()=>{sheet=false;rDuoAuf=-1;view=-1;draw(true);limit()};
 // Segeln auf Befehl, auch aus einer Route heraus (die Route wartet dann); schnell = Zeitraffer
 // Nur zum Lesen: ein Knopf zum Schließen

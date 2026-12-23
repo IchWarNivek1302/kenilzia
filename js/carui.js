@@ -279,7 +279,7 @@ $("questRows").onclick=e=>{
  if(zd){
   if(zd.zielweg)zielWegTun(zd.zielweg);
   else if(zd.zielort){if(cityOn>=0)leaveTown();shut();centre({x:T[+zd.zielort][1],y:T[+zd.zielort][2]})}
-  else book(zd.zielbuch.startsWith("tale:")?"karriere":"lage");
+  else book(zd.zielbuch.startsWith("tale:")?"karriere":"lage",zd.zielbuch.startsWith("gv:"));
   return
  }
  const hide=e.target.closest("[data-quest-hide]")?.dataset.questHide;

@@ -1334,3 +1334,8 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 #tsv .wsym text{font:700 11.5px "Alegreya Sans",system-ui,sans-serif;fill:#f3e2bd}#tsv .wham{animation:wham 1.6s ease-in-out infinite;transform-origin:0 0}@keyframes wham{0%,60%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}40%{transform:rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){#tsv .qualm circle{animation:none;opacity:calc(var(--o)*.7)}#tsv .glut,#tsv .wham{animation:none}}
 #fleet button[aria-pressed=true]:has(.hpr){padding-top:7px;padding-bottom:5px}
+#body.rollt{animation:rollt .45s cubic-bezier(.2,.7,.3,1)}@keyframes rollt{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}@media(prefers-reduced-motion:reduce){#body.rollt{animation:none}}
+#postbtn>span+span{font-size:15px;font-weight:700}
+@media(max-width:799px){#sheet.gvband:has(#postbtn:not([hidden])) #grip{padding-top:34px}}
+@media(min-width:800px) and (max-width:1050px){#sheet.gvband #postbtn{top:190px}#sheet.gvband #postbtn span+span,#sheet.gvband #postbtn svg+span{display:none}}
+#body .bit.gv>.gvpic+small{margin-top:9px;display:block}

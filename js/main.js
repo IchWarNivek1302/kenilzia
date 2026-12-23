@@ -16,7 +16,7 @@ $("purse").onclick=e=>e.target.closest("#kozei")?book("opt"):sheet&&mode==="book
 const keys={Digit1:.1,Digit2:.5,Digit3:5};
 addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||$("fin").open||$("ask").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="KeyM")return worldMap();// Esc räumt der Reihe nach weg: fremdes Schiff, Blatt, Stadt, zuletzt die Auswahl. Das Schiffsblatt schließt samt Auswahl
  if(e.code==="Escape"){if(kvZu())return;mark=null;if(!$("foe").hidden){$("foe").hidden=true;return}if(bauWahl){bauEnde();return}if(!sheet&&cityOn>=0)leaveTown();else{if(!sheet||mode==="ship")abwahl();shut()}return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===5?.1:5);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
-$("tabs").onclick=e=>{const t=e.target.closest("[data-tab]")?.dataset.tab;if(t){tab=t;if(mode==="book")carUI("buch."+t);$("body").scrollTop=0;draw(true);limit()}};
+$("tabs").onclick=e=>{const t=e.target.closest("[data-tab]")?.dataset.tab;if(t){tab=t;postSide=false;if(mode==="book")carUI("buch."+t);$("body").scrollTop=0;draw(true);limit()}};
 $("close").onclick=shut;
 {let y0=null;const g=$("grip");g.onpointerdown=e=>{if(e.target.id==="close"||wide())return;y0=e.clientY;g.setPointerCapture(e.pointerId);$("sheet").style.transition="none"};
  g.onpointermove=e=>{if(y0!==null)$("sheet").style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`};
@@ -275,7 +275,9 @@ $("mktbtn").onclick=()=>{sfx("page",.7);kDuoSet(!duoK());draw(true);limit()};
 $("routebtn").onclick=()=>{sfx("page",.7);if(wide()&&mode==="town"&&tab==="markt"){const du=duoS(),x=du||routeShip()||convLead(ship());rDuoAuf=du?-1:x.id;if(x.route){rDuo=!du;try{localStorage.setItem("kz-duo",rDuo?"1":"0")}catch{}}draw(true);limit();if(!du)carUI("schiffblatt");return}if(mode==="ship"&&tab==="route"){const b=routeBack;routeBack=null;if(b?.view>=0){open(b.view,b.tab);return}tab="ladung"}
  else{const s=routeShip();if(!s)return;const b={view:mode==="town"?view:-1,tab};cur=S.ships.indexOf(s);if(b.view>=0)part=pool(s,b.view)?.id||"s"+s.id;mode="ship";view=-1;tab="route";routeBack=b;carUI("schiffblatt")}
  draw(true);$("body").scrollTop=0;limit()};
-$("postbtn").onclick=()=>{postSide=!postSide;sfx("page",.7);draw(true);$("body").scrollTop=0};
+// Das Band rollt das Blatt aus: erst neu füllen, dann von oben aufdecken
+$("postbtn").onclick=()=>{postSide=!postSide;sfx("page",.7);draw(true);const b=$("body");b.scrollTop=0;b.classList.remove("rollt");void b.offsetWidth;b.classList.add("rollt")};
+$("body").addEventListener("animationend",e=>{if(e.target===$("body"))e.target.classList.remove("rollt")});
 
 /* Begegnungen auf See: Piraten, Verstecke, Händler unter schwarzer Flagge */
 let encNow=null;

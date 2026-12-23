@@ -1927,7 +1927,7 @@ function goalWhy(){const M=new Map(),add=(t,k,art,ti,l)=>{if(typeof t!=="number"
  for(const b of S.bit?.act||[])for(const g of b.go)if(g.ts&&bitHave(g)<g.x)for(const t of g.ts)add(t,"bit:"+b.id,b.jz?"Jahreszeit":"Bitte",b.ti,g.x>1?`${g.l} (${f0(bitHave(g))} von ${f0(g.x)})`:g.l);
  const c=S.car;if(c?.act&&typeof CARM!=="undefined")for(const id of Object.keys(c.act)){const m=CARM[id];if(!m)continue;add(m.town,"car:"+id,"Karriere",m.ti,m.go?.[0]?.l||"");for(const g of m.go||[])add(g.t,"car:"+id,"Karriere",m.ti,g.l||"")}
  if(c?.tales?.runs&&typeof taleStep!=="undefined")for(const[id,r]of Object.entries(c.tales.runs)){const q=taleStep(id,r);if(q)add(q.t,"tale:"+id,"Geschichte",TALE_TEXT[id][0],q.txt||"")}
- for(const a of S.gv?.act||[]){const g=gvDef(a.id);add(a.t,"gv:"+a.id,"Großvorhaben",gvTi(g,a),"Mehr dazu im Kontorbuch unter Lage")}
+ for(const a of S.gv?.act||[]){const g=gvDef(a.id);add(a.t,"gv:"+a.id,"Großvorhaben",gvTi(g,a),"Mehr dazu im Kontorbuch hinter dem roten Band")}
  for(const v of S.vtr?.act||[])add(v.t,"vt:"+v.id,"Liefervertrag",`${v.n} ${G[v.g][0]} im Monat`,`Nach ${T[v.t][0]} liefern`);
  if(S.linie?.st==="an")add(S.linie.t,"linie:"+S.linie.id,"Linie gegen Linie",`Du gegen ${S.houses[S.linie.h].n}`,"Hier mehr Ware abliefern");return M}
 const goalTowns=()=>new Set(goalWhy().keys());
@@ -2069,7 +2069,7 @@ function gvTip(grp){if(!present(HOME))return`Nur in der Schenke von ${T[HOME][0]
  if(!g)return`${who}: „Mehr weiß ich nicht. Komm wieder, wenn die Welt sich weitergedreht hat.“`;
  if(worth()<g.need||S.rank<g.rank)return`${who}: „Da gibt es was, aber nicht für jemanden wie dich. Komm wieder mit ${f0(g.need)} Talern Vermögen${S.rank<g.rank?` und dem Rang ${RANKS[g.rank][0]}`:""}.“`;
  const c=gvTipCost(grp);if(S.gold<c)return"Zu wenig Geld.";postGold("Informanten",-c);S.gv.tip[g.id]=1;ev("informant",HOME);
- say(`${who}: „${g.tip}“ Das Vorhaben steht jetzt im Kontorbuch unter Lage.`);return""}
+ say(`${who}: „${g.tip}“ Das Vorhaben steht jetzt im Kontorbuch hinter dem roten Band.`);return""}
 function gvEv(k,t,g,n){for(const a of S.gv?.act||[]){if(k==="sieg"||k==="verkauf"||k==="gesetz")gvHit(a,k,n);gvDef(a.id).ev?.(a,k,t,g,n)}}
 function gvRival(r,take){for(const a of S.gv?.act||[])gvDef(a.id).riv?.(a,r,take)}
 function gvXEnd(c){for(const a of S.gv?.act||[])gvDef(a.id).xend?.(a,c)}
@@ -2104,7 +2104,7 @@ function gvDay(){const G0=S.gv;if(!G0)return;
   if(a.id==="g7"){if(!a.c.sperre)gvBlock(a);if(S.t>=(a.burn??a.start+30)){a.burn=S.t+30;const t=pick(T.map((_,i)=>i).filter(i=>i!==HOME));for(let k=0;k<NG;k++)S.stock[t][k]*=.6;fame(t,-2);say(`Die Schwarze Armada hat die Speicher von ${T[t][0]} geplündert. Die Leute dort hungern.`)}}
   if(gvMet(a))gvEnd(a,true);else if(a.end<=S.t||a.sunk)gvEnd(a,false)}
  for(const g of GV){if(G0.off[g.id]||G0.done[g.id]||worth()<g.need||S.rank<g.rank)continue;
-  if(gvOpen(g)){if(!gvWhy(g)){G0.off[g.id]=1;finMsg(`Ein Großvorhaben wartet: „${gvTi(g,gvPreview(g))}“. Lohn ${gvPayText(g)}. Im Kontorbuch unter Lage annehmen.`)}}
+  if(gvOpen(g)){if(!gvWhy(g)){G0.off[g.id]=1;finMsg(`Ein Großvorhaben wartet: „${gvTi(g,gvPreview(g))}“. Lohn ${gvPayText(g)}. Im Kontorbuch hinter dem roten Band annehmen.`)}}
   else if(!G0.tip[g.id]&&!G0.act.some(a=>gvDef(a.id).grp===g.grp)&&!(g.req?.())){G0.off[g.id]=1;say(`In der Schenke von ${T[HOME][0]} hat ${GVWHO[g.grp]} nach dir gefragt. Es soll um etwas Großes gehen.`)}}}
 // ---------- Messen: feste Termine im Jahr, dort zahlen Händler aus aller Welt mehr ----------
 // [Stadt, Monat, Waren, Name]; Monat wie month(), eine Messe dauert die erste Monatshälfte
