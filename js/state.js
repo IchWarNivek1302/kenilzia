@@ -21,13 +21,14 @@ const gamesSet=()=>{try{localStorage.setItem("kz-spiele",JSON.stringify(GL))}cat
 const gameAct=()=>{let id=0;try{id=+(localStorage.getItem("kz-aktiv")||0)}catch{}const a=games();return a.find(g=>g.id===id&&g.art==="allein")||a.find(g=>g.art==="allein")||{key:"kenilzia"}};
 function gameNew(art,name){const a=games(),id=Math.max(0,...a.map(g=>g.id))+1,g={id,key:"kenilzia-g"+id,art,name:String(name||"Spiel "+id).slice(0,30)};a.push(g);gamesSet();return g}
 function gameDel(id){const a=games(),g=a.find(x=>x.id===id);if(!g)return;try{localStorage.removeItem(g.key)}catch{}GL=a.filter(x=>x!==g);if(!GL.some(x=>x.art==="allein"))GL.push({id:Math.max(0,...a.map(x=>x.id))+1,key:"kenilzia-g"+(Math.max(0,...a.map(x=>x.id))+1),art:"allein",name:"Mein Spiel"});gamesSet()}
-const gameInfo=o=>o?`${date(o.t)} ${year(o.t)}, ${Math.round(o.gold).toLocaleString("de-DE")} Taler`:"";
+// Kurzbeschreibung eines Spielstands. Das Vermögen steht als letzter Tageswert in hist, so geht es auch bei alten und fremden Ständen
+const gameInfo=o=>{if(!o)return"";const w=o.hist?.at?.(-1)?.[1];return`${date(o.t)} ${year(o.t)}, ${f(o.gold)} Taler${w!=null?` · Vermögen ${f(w)}`:""}`};
 let saveWarn=0;
 const save=()=>{const mp=typeof MP!=="undefined"&&MP.on;if(mp&&!MP.host)return;saved=JSON.stringify(S);const key=mp?MP.key||"kenilzia-mp":gameAct().key;
  try{localStorage.setItem(key,saved)}catch{if(Date.now()-saveWarn>6e4){saveWarn=Date.now();toast("Der Speicher ist voll: Lösch ein altes Spiel (Einstellungen → Deine Spiele).")}return}
  const g=games().find(x=>x.key===key),i=gameInfo(S);if(g&&g.info!==i){g.info=i;gamesSet()}};
 // Drei Sicherungsplätze für den Spielstand
-const slotInfo=i=>{try{const x=localStorage.getItem("kenilzia-"+i);if(!x)return"";const o=JSON.parse(x);return`${date(o.t)} ${year(o.t)}, ${Math.round(o.gold).toLocaleString("de-DE")} Taler`}catch{return""}};
+const slotInfo=i=>{try{const x=localStorage.getItem("kenilzia-"+i);if(!x)return"";return gameInfo(JSON.parse(x))}catch{return""}};
 const saveSlot=i=>{try{localStorage.setItem("kenilzia-"+i,JSON.stringify(S));return true}catch{return false}};
 const loadSlot=i=>{try{const o=JSON.parse(localStorage.getItem("kenilzia-"+i));if(!o)return false;resetDesk();upgrade(o);cur=0;part="";enc=[];draft={};save();return true}catch{return false}};
 // Spielstand-Code: der Stand gepackt als Text, um auf einem anderen Gerät weiterzuspielen (KZ1 = deflate, KZ0 = ungepackt)

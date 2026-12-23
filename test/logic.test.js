@@ -1417,7 +1417,7 @@ new Function("assert",src+`
    if(e.k){Z[0]++;assert(c.sk[3]===2.5&&e.k.a[3]===2&&e.k.b[3]===2.5)}else assert(c.sk[3]===2);if(e.w){assert(e.w[0]===3&&e.w[1]>=3&&e.w[1]<=5&&s.hold[3]===20-e.w[1]&&Math.abs(s.paid[3]-10*s.hold[3])<1e-6)}else assert(s.hold[3]===20);
    assert(S.gold===5000-(e.g||0)&&S.rep[HOME]===30-(e.u||0));if(e.w||e.g)Z[2]++;else if(e.weg)Z[3]++;else if(!e.k)Z[1]++}
   [400,800,600,200].forEach((x,i)=>assert(Math.abs(Z[i]-x)<90,"Verteilung "+Z));s.hold=h0;s.paid=p0;c.sk=sk;c.ship=alt;S.gold=g0;S.rep[HOME]=r0}
- STOW.forEach((x,w)=>x[2].forEach((_,i)=>{S.stow.cur={w,s:S.ships[0].id,h:1};const e=stowDo(i);assert(e.n&&e.t&&!/undefined|NaN|[{}]/.test(e.t+(e.x||"")));const d=S.stow.done.at(-1);assert(!!d.ok===!!e.weg);delete d.ok;S.t=d.due+1;const n=DONE.length;stowDay();assert(d.ok&&DONE.length===n+1&&!/undefined|NaN/.test(DONE.at(-1)))}));
+ STOW.forEach((x,w)=>x[2].forEach((_,i)=>{S.stow.cur={w,s:S.ships[0].id,h:1,...(w>=STOWEIN?{n:"Joost Tamm"}:{})};const e=stowDo(i);assert(e.n&&e.t&&!/undefined|NaN|[{}]/.test(e.t+(e.x||"")));const d=S.stow.done.at(-1);assert(!d.ok===!!e.sp&&(w>=STOWEIN||!!d.ok===!!e.weg));if(w>=STOWEIN&&!i)assert(STOWAB[w+"/0"].length===5);if(!x[2][i][4]){S.stow.done.pop();return}delete d.ok;S.t=d.due+1;const n=DONE.length;stowDay();assert(d.ok&&DONE.length===n+1&&!/undefined|NaN/.test(DONE.at(-1)))}));
  // Vorschlag nur auf Leicht
  T.forEach((_,i)=>see(i));assert.equal(routeTips(S.ships[0]).length,0);S.diff.handel=.7;const tips=routeTips(S.ships[0]);assert(tips.length&&tipStops(tips[0]).length===2);
  startRoute(S.ships[0],tipStops(tips[0]));assert(!S.ships[0].route||routeState(S.ships[0]).k);

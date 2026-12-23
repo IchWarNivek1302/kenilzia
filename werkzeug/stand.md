@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-96
+- Konvoi in der Schiffsleiste: Tippen auf das Schiff mit dem Anker klappt alle Schiffe des Konvois nach oben auf, viele scrollen. Antippen öffnet das einzelne Schiff.
+- Blinde Passagiere alle 250 bis 350 Tage, dazu sechs neue Leute mit zufälligen Namen, die immer wieder kommen.
+- Sicherungen, Plätze und Spieleliste zeigen neben Datum und Talern das Vermögen, die Sicherungsdatei trägt es im Namen.
+
 ## 23.12.2026 · kz-95
 - Blinder Passagier: Wer an Bord bleibt, bringt dem Kapitän mit 20 % einen halben Stern, mit 40 % passiert nichts, mit 30 % wird etwas Geld oder 3 bis 5 Fass gestohlen, mit 10 % kostet es 5 Ansehen in der Heimatstadt und die Person ist fort. Das Fenster zeigt danach alle Folgen, beim Kapitän die Werte vorher und nachher.
 - Abgeben im Rathaus (Aufträge, Aufgaben, Spenden im Hungerwinter): Ein Fenster zeigt, was es gebracht hat, also Lohn, Ansehen, Verdienste und den Stand der Aufgabe. Beim Spenden steht das schon vorher am Knopf.

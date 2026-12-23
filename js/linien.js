@@ -67,7 +67,9 @@ function linieDay(){const W=S.linie;if(!W){if(S.t>=(S.linT??=S.t+60)&&S.rank>=1&
 // Aufschlag der Stammkunden auf den Erlös (aus trade)
 function custPay(t,x,gold){if(!S.cust?.[t]||gold<=0)return;const p=Math.round(gold*CUSTP);if(p){postGold(tradeSource(x),p);if(!x.kon)flow(x,p)}}
 
-/* Der blinde Passagier: [Name, Text, [[Knopf, Folge jetzt (Text), Wirkung jetzt, Tage bis später, Wirkung später (Text)]]] */
+/* Der blinde Passagier: [Name, Text, [[Knopf, Folge jetzt (Text), Wirkung jetzt, Tage bis später, Wirkung später (Text)]]].
+   Die ersten vier (STOWEIN) kommen je Spiel nur einmal. Danach stehen Leute mit "m" oder "f" statt Namen: zufälliger Name w.n
+   (im Text {n}, Vorname {v}), sie kommen immer wieder. Ohne Tage bis später: keine spätere Folge. Neue nur hinten anhängen. */
 const stowGold=(n,why)=>{const g=lohn(n,1);postGold("Geschenke",g);return`${f0(g)} Taler${why||""}`};
 const STOW=[
  ["Jöns","Zwischen den Tauen hockt ein Junge, elf Jahre alt, mager, mit hellwachen Augen. „Ich kann klettern“, sagt er. „Und ich esse nicht viel.“",[
@@ -85,13 +87,45 @@ const STOW=[
  ["Meister Ansgar","Im Kartenschrank findet ihr einen alten Kartenzeichner. Seine Gläubiger stehen noch am Kai.",[
   ["Seine Schulden zahlen","Er weint vor Erleichterung und beginnt noch am selben Abend zu zeichnen.",()=>postGold("Geschenke",-Math.min(S.gold,500*(S.rank+1))),900,()=>{const n=stowChart(2);S.jokers=(S.jokers||0)+1;return`Meister Ansgar hat sein Lebenswerk vollendet und schenkt es dir: ${n?`eine Seekarte, auf der ${n} ferne Orte verzeichnet sind, dazu`:"eine Seekarte und"} einen Meisterbrief.`}],
   ["An Bord arbeiten lassen","Ansgar rollt in der Kapitänskajüte seine Karten aus.",null,900,()=>{const n=stowChart(1);return n?"Ein Paket von Meister Ansgar: die Karte eines fernen Hafens, den noch keiner deiner Leute gesehen hat.":`Ein Paket von Meister Ansgar: Er hat endlich verkauft und teilt mit dir, ${stowGold(1500)}.`}],
-  ["Seinen Gläubigern übergeben","Sie zahlen dir eine kleine Belohnung.",()=>stowGold(500),900,()=>{const h=pick(S.houses);h.w=Math.round(h.w*1.08);return`Meister Ansgar zeichnet jetzt für ${h.n}. Deren Schiffe finden seitdem die besseren Wege.`}]]]];
+  ["Seinen Gläubigern übergeben","Sie zahlen dir eine kleine Belohnung.",()=>stowGold(500),900,()=>{const h=pick(S.houses);h.w=Math.round(h.w*1.08);return`Meister Ansgar zeichnet jetzt für ${h.n}. Deren Schiffe finden seitdem die besseren Wege.`}]]],
+ ["m","Unter der Treppe zum Laderaum sitzt {n}, Lehrling bei einem Böttcher, mit einem blauen Auge. Zu seinem Meister will er nie wieder.",[
+  ["An Bord behalten","{v} bekommt eine Hängematte und flickt am ersten Tag drei Fässer."],
+  ["Ihm eine neue Lehre bezahlen (100 Taler)","Ein freundlicher Küfer nimmt ihn auf. {v} winkt, bis das Schiff nicht mehr zu sehen ist.",()=>postGold("Geschenke",-Math.min(100,Math.max(0,S.gold))),700,w=>`${w.n} hat ausgelernt und eine eigene Werkstatt. Er schickt dir das Lehrgeld zurück und legt etwas drauf: ${stowGold(1200)}.`],
+  ["Zum Meister zurückbringen","Der Meister zahlt dir einen Finderlohn. {v} schaut zu Boden.",()=>stowGold(300)]]],
+ ["f","Unter dem Ersatzsegel schläft {n} mit einer Laute im Arm. Geld für die Überfahrt hat sie keins, dafür hundert Lieder.",[
+  ["An Bord behalten","Ab jetzt wird beim Segelsetzen gesungen."],
+  ["Im nächsten Hafen an Land setzen","{v} zieht singend davon.",null,400,w=>{const t=Math.floor(R()*24);fame(t,4);return`In ${T[t][0]} singt man ein Lied über dein Schiff. Es ist von ${w.n}. Dein Ansehen dort steigt um 4.`}],
+  ["Fahrgeld verlangen","{v} zahlt mit ihren letzten Münzen und schreibt sich etwas auf.",()=>postGold("Geschenke",40),400,w=>{fame(HOME,-2);return`${w.n} hat ein Spottlied über deinen Geiz geschrieben. In ${T[HOME][0]} kann es jeder mitsingen, dein Ansehen sinkt um 2.`}]]],
+ ["m","Hinter den Ankertauen hockt {n}, ein Söldner. Sein Hauptmann schuldet ihm seit einem Jahr den Sold, also ist er gegangen.",[
+  ["An Bord behalten","{v} schläft mit einem Auge offen und schärft allen die Messer."],
+  ["Nachts laufen lassen","Am Morgen sind nur noch nasse Fußspuren da.",null,500,w=>`${w.n} hat seinen Sold doch noch bekommen und denkt an dich: ${stowGold(700)}.`],
+  ["Seinem Hauptmann ausliefern","Der Hauptmann hat plötzlich doch Geld, allerdings für dich.",()=>stowGold(400)]]],
+ ["f","Im Mehllager sitzt {n} mit einem Korb voller Kräuter. In ihrer Stadt hat man sie eine Hexe genannt, weil ihre Kranken gesund wurden.",[
+  ["An Bord behalten","{v} hängt überall Kräuter auf. Die Kombüse riecht zum ersten Mal gut."],
+  ["Im nächsten Hafen an Land setzen","{v} drückt dir ein Säckchen Kamille in die Hand.",null,600,w=>{const t=Math.floor(R()*24);fame(t,5);return`${w.n} hat in ${T[t][0]} viele Kranke geheilt und erzählt jedem, wer sie mitgenommen hat. Dein Ansehen dort steigt um 5.`}],
+  ["Zurückbringen","Der Rat lobt dich. Deine Mannschaft redet zwei Tage kein Wort mit dir.",()=>fame(HOME,2)]]],
+ ["m","Im Laderaum betet jemand sehr laut. {n} trägt eine Mönchskutte, und unter der Kutte klimpert es.",[
+  ["An Bord behalten","{v} segnet jeden Morgen das Schiff und jeden Abend das Bier."],
+  ["Den Beutel abnehmen","{v} schimpft gar nicht fromm und springt im nächsten Hafen von Bord.",()=>stowGold(600),500,()=>{fame(HOME,-3);return`In dem Beutel des Mönchs war die Kollekte einer Kirche. Das hat sich herumgesprochen, dein Ansehen in ${T[HOME][0]} sinkt um 3.`}],
+  ["Im Hafen gehen lassen","{v} macht ein Kreuz in die Luft, leider falsch herum."]]],
+ ["f","Zwischen den Kisten sitzt {n}. Eine der Kisten gehört nicht dir. Darin liegt feine Ware ohne Zollsiegel.",[
+  ["An Bord behalten","{v} wirft die Kiste über Bord und will neu anfangen."],
+  ["Die Ware mit ihr teilen","Ihr verkauft die Kiste leise und schnell.",()=>stowGold(500),500,()=>{fame(HOME,-3);return`Der Zoll hat nachgerechnet und ist auf die Kiste ohne Siegel gestoßen. Dein Ansehen in ${T[HOME][0]} sinkt um 3.`}],
+  ["Der Zollwache übergeben","Der Zöllner schreibt deinen Namen in das gute Buch.",()=>fame(HOME,2)]]]];
+const STOWEIN=4,STOWM=["Hinnerk","Matthes","Lorenz","Bartel","Eggert","Joost","Kersten","Henneke","Valentin","Drewes","Asmus","Titus"],STOWF=["Elsebe","Barbara","Grietje","Dorothea","Agneta","Lisbeth","Kunigunde","Wiebke","Birte","Antje","Ottilie","Marlene"],STOWN=["Kiekebusch","Wendland","Pagel","Sommerfeld","Quast","Hagedorn","Butenschön","Nachtigall","Rosenow","Tamm","Lerche","Overbeck","Struve","Zander"];
+const stowName=w=>w.n||STOW[w.w][0],stowTx=(w,t)=>t.replaceAll("{n}",stowName(w)).replaceAll("{v}",stowName(w).split(" ")[0]).replaceAll("{haus}",S.houses[w.h]?.n||"Ihr Haus");
 /* Wer an Bord bleibt, tut dem Schiff etwas (STOWW, je Teil von 1): gut = der Kapitän lernt einen halben Stern, nichts,
    klau = etwas Geld oder 3 bis 5 Fass weg, sonst übel = Ansehen weg und die Person ist fort (keine spätere Folge).
    STOWAB: Passagier/Antwort → [Wert in CSK, gut, nichts, klau, übel] */
 const STOWW={gut:.2,nichts:.4,klau:.3},STOWREP=5,STOWAB={"0/0":[1,"Jöns klettert als Erster in die Wanten und meldet jede Bö. {kap} segelt dadurch sicherer.","Jöns macht sich nützlich, so gut er kann. Sonst ändert sich an Bord nichts.","Jöns hatte Hunger und Freunde am Kai. Eines Morgens fehlt etwas.","Jöns war der Späher einer Diebesbande. In {ort} haben sie nachts Häuser ausgeräumt, und alle wissen, auf wessen Schiff er kam. Jetzt ist er fort."],
  "1/0":[3,"Katharina kennt die Preise aus dem Kontor ihres Vaters und rechnet mit {kap} jeden Abend die Frachtbriefe durch.","Die Frachtbriefe sind jetzt schöner geschrieben. Sonst ändert sich an Bord nichts.","Katharina brauchte Geld für neue Kleider und hat sich heimlich bedient.","Katharina hat in {ort} unter deinem Namen Schulden gemacht und Kaufleute betrogen. Jetzt ist sie fort."],
- "3/1":[0,"{kap} sitzt jeden Abend bei Ansgar und lernt, Küsten zu lesen.","Ansgar zeichnet still vor sich hin. Sonst ändert sich an Bord nichts.","Ansgar hatte noch einen Gläubiger. Er hat ihn heimlich von deinem Hab und Gut bezahlt.","Ansgar hat in {ort} gefälschte Seekarten verkauft, und zwar in deinem Namen. Jetzt ist er fort."]};
+ "3/1":[0,"{kap} sitzt jeden Abend bei Ansgar und lernt, Küsten zu lesen.","Ansgar zeichnet still vor sich hin. Sonst ändert sich an Bord nichts.","Ansgar hatte noch einen Gläubiger. Er hat ihn heimlich von deinem Hab und Gut bezahlt.","Ansgar hat in {ort} gefälschte Seekarten verkauft, und zwar in deinem Namen. Jetzt ist er fort."],
+ "4/0":[1,"{v} bessert mit {kap} jede undichte Stelle aus. So versteht man ein Schiff erst richtig.","{v} schnitzt Löffel für alle. Sonst ändert sich an Bord nichts.","{v} wollte seiner Mutter etwas schicken und hat dafür in deine Vorräte gegriffen.","Das blaue Auge hatte {v} von einer Schlägerei. In {ort} fängt er gleich die nächste an, mit dem halben Rat. Jetzt ist er fort."],
+ "5/0":[1,"Mit ihren Liedern zieht die Mannschaft im Takt. {kap} holt dadurch mehr aus den Segeln.","Alle kennen jetzt vierzehn Strophen über einen Hering. Sonst ändert sich an Bord nichts.","{v} ist nachts verschwunden, wiedergekommen und hat jetzt eine neue Laute. Bezahlt hast du sie.","{v} hat in {ort} in jeder Schenke auf deinen Namen angeschrieben und ist ohne zu zahlen verschwunden."],
+ "6/0":[2,"{v} übt jeden Abend mit {kap} auf dem Achterdeck fechten.","{v} erzählt von Schlachten, die immer größer werden. Sonst ändert sich an Bord nichts.","{v} hat sich seinen Sold selbst ausgezahlt, leider bei dir.","{v} wird in {ort} erkannt: Er hat dort im Krieg geplündert. Jetzt ist er fort, und die Leute reden über dich."],
+ "7/0":[5,"{v} zeigt {kap}, was an fremden Küsten wächst und wo man sicher an Land geht.","Alle trinken jetzt Brennnesseltee, freiwillig keiner. Sonst ändert sich an Bord nichts.","{v} brauchte seltene Kräuter und hat sie mit deinem Hab und Gut bezahlt.","{v} hat in {ort} gefärbtes Wasser als Wundermittel verkauft, direkt von deinem Schiff. Jetzt ist sie fort."],
+ "8/0":[3,"{v} weiß erstaunlich viel über Preise und feilscht mit {kap} um die Wette.","{v} predigt gegen das Fluchen. Ohne Erfolg, sonst ändert sich an Bord nichts.","{v} hat eine Spende für die Armen genommen. Der Arme war er selbst.","{v} hat in {ort} falsche Ablassbriefe verkauft und dich als Bürgen genannt. Jetzt ist er fort."],
+ "9/0":[0,"{v} erkennt jedes Segel am Horizont zuerst und zeigt {kap}, worauf es ankommt.","{v} hält sich an ihr Wort und schrubbt das Deck. Sonst ändert sich an Bord nichts.","{v} konnte es nicht ganz lassen. Diesmal war es deine eigene Ware.","{v} hat dein Schiff in {ort} als Schmuggelversteck benutzt, und der Zoll hat es gefunden. Jetzt ist sie fort."]};
 // Gibt [Text, Folgen] zurück. Folgen: k Kapitän {id, i Wert, a vorher, b nachher (alle Werte)}, w gestohlen [Ware, Menge], g gestohlene Taler, u Ansehen verloren
 function stowBord(w,k){const A=STOWAB[w.w+"/"+k],s=byShip(w.s);if(!A||!s)return null;const c=capOf(s)||capOf(convLead(s)),z=R(),W=STOWW,nix=[A[2],{}];
  if(z<W.gut){if(!c)return nix;let i=A[0];if(c.sk[i]>=5)i=c.sk.map((v,j)=>[v,j]).sort((a,b)=>a[0]-b[0])[0][1];if(c.sk[i]>=5)return nix;const a=[...c.sk];c.sk[i]=Math.min(5.4,c.sk[i]+.5);return[A[1].replace("{kap}",c.name),{k:{id:c.id,i,a,b:[...c.sk]}}]}
@@ -104,14 +138,17 @@ const stowMood=(w,d)=>{const h=S.houses[w.h];if(h)h.mood=clamp((h.mood||0)+d,-10
 const byShip=id=>S.ships.find(s=>s.id===id);
 // Ferne Orte auf der Überseekarte eintragen, die noch niemand gesehen hat
 function stowChart(n){const c=XPL.map((_,i)=>i).filter(i=>!S.exp.known.includes(i));let k=0;while(k<n&&c.length){const i=c.splice(Math.floor(R()*c.length),1)[0];S.exp.known.push(i);k++}return k}
-const stowText=w=>STOW[w.w][1].replace("{haus}",S.houses[w.h]?.n||"");
+const stowText=w=>stowTx(w,STOW[w.w][1]);
 // Ergebnis für das Fenster: {n Name, t Text, x was an Bord geschah, k/w/g/u/weg siehe stowBord, d [[was, Änderung]], sp später meldet sich jemand}
 function stowDo(k){const w=S.stow?.cur,W=w&&STOW[w.w][2][k];if(!W)return"";const h=S.houses[w.h],st=()=>[S.gold,h?.mood||0,S.rep[HOME]],a=st();W[2]?.(w);const b=st(),d=[["Taler",b[0]-a[0]],["Sympathie bei "+(h?.n||""),b[1]-a[1]],["Ansehen in "+T[HOME][0],b[2]-a[2]]].map(([n,v])=>[n,Math.round(v)]).filter(x=>x[1]);
- const B=stowBord(w,k),t=W[1].replace("{haus}",h?.n||"Ihr Haus");S.stow.done.push({w:w.w,c:k,h:w.h,s:w.s,due:S.t+W[3]*(.85+.3*R()),...(B?.[1].weg?{ok:1}:{})});S.stow.cur=null;S.stow.nx=S.t+500+R()*400;ev("passagier");say(`Der blinde Passagier: ${t}${B?" "+B[0]:""}`);return{n:STOW[w.w][0],t,d,...(B?{x:B[0],...B[1]}:{})}}
+ const B=stowBord(w,k),x=B&&stowTx(w,B[0]),t=stowTx(w,W[1]),sp=!!W[4]&&!B?.[1].weg;S.stow.done.push({w:w.w,c:k,h:w.h,s:w.s,...(w.n?{n:w.n}:{}),due:S.t+(W[3]||0)*(.85+.3*R()),...(sp?{}:{ok:1})});S.stow.cur=null;S.stow.nx=S.t+STOWT[0]+R()*(STOWT[1]-STOWT[0]);ev("passagier");say(`Der blinde Passagier: ${t}${x?" "+x:""}`);return{n:stowName(w),t,d,...(sp?{sp:1}:{}),...(B?{x,...B[1]}:{})}}
+// Abstand zwischen zwei blinden Passagieren in Tagen
+const STOWT=[250,350];
 function stowDay(){const X=S.stow;for(const w of X.done)if(!w.ok&&S.t>=w.due){w.ok=1;finMsg(STOW[w.w][2][w.c][4](w));return}
- if(X.cur||S.t<X.nx||S.rank<1||R()>.03)return;const c=STOW.map((_,i)=>i).filter(i=>!X.done.some(w=>w.w===i)),v=S.ships.filter(s=>s.at<0&&!s.lead&&!s.away&&!s.fight&&!s.work);if(!c.length||!v.length)return;
- X.cur={w:pick(c),s:pick(v).id,h:Math.floor(R()*S.houses.length)}}
+ if(X.done.length>30)X.done=X.done.filter(w=>w.w<STOWEIN||!w.ok||w===X.done.at(-1));
+ if(X.cur||S.t<X.nx||S.rank<1||R()>.3)return;const nah=X.done.slice(-3).map(w=>w.w),c=STOW.map((_,i)=>i).filter(i=>i<STOWEIN?!X.done.some(w=>w.w===i):!nah.includes(i)),v=S.ships.filter(s=>s.at<0&&!s.lead&&!s.away&&!s.fight&&!s.work);if(!c.length||!v.length)return;
+ const w=pick(c),g=STOW[w][0];X.cur={w,s:pick(v).id,h:Math.floor(R()*S.houses.length),...(w>=STOWEIN?{n:pick(g==="f"?STOWF:STOWM)+" "+pick(STOWN)}:{})}}
 
-function linInit(){S.vtr??={off:{},act:[],nx:S.t+20};S.cust??={};S.linie??=null;S.stow??={cur:null,done:[],nx:S.t+150+R()*150};S.diff.handel??=1}
+function linInit(){S.vtr??={off:{},act:[],nx:S.t+20};S.cust??={};S.linie??=null;S.stow??={cur:null,done:[],nx:S.t+150+R()*150};if(S.stow.nx>S.t+STOWT[1])S.stow.nx=S.t+STOWT[0]+R()*(STOWT[1]-STOWT[0]);S.diff.handel??=1}
 function linEv(k,t,g,n){if(k!=="verkauf"||!S.vtr)return;for(const v of S.vtr.act)if(v.t===t&&v.g===g)v.c+=n;if(S.linie?.st==="an"&&S.linie.t===t)S.linie.me+=n}
 function linDay(){vtDay();linieDay();stowDay()}
