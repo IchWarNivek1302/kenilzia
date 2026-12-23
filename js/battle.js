@@ -217,7 +217,7 @@ const warImg=u=>u.pir?"pirat":u.side===1&&war.kind==="stadt"?"kriegsholk":"k"+(u
 const warShip=u=>u.pir?(u.len<45?"kaperjolle":"pirat"):u.side===1&&war.kind==="stadt"?"kriegsholk":MAPSHIP[u.k??1]||"kogge";
 // Eigene Schiffe tragen auch im Gefecht die gewählte Segelfarbe
 const mySail=u=>u.side===0&&!u.ally&&u.ref?shipCol(u.ref):null;
-function isoShip(u){const n=warShip(u),[v,fl,rest]=shipView(u.a),p="karte/schiffe/r/"+n+"_"+v;if(S.layers?.classicShips&&!foreign(u.k)&&!DREH[n]&&!picOk(p))return false;const c=wcx,w=u.len*3;c.save();c.translate(u.x,u.y);
+function isoShip(u){const n=warShip(u),[v,fl,rest]=shipView(u.a),p="karte/schiffe/r/"+n+"_"+v;if(S.layers?.classicShips&&!foreign(u.k)&&!DREH[n]&&!picOk(p))return false;const c=wcx,w=u.len*3;if(warDrei(c,n,u))return warBalken(u);c.save();c.translate(u.x,u.y);
  if(u.dead&&picOk("g147/wrecks")){const j=u.pir?19:u.k??1;c.globalAlpha=Math.max(0,1-u.dead/1.4);c.rotate(u.a);c.drawImage(pic("g147/wrecks"),j%5*184,Math.floor(j/5)*184,184,184,-w*.42,-w*.42,w*.84,w*.84);c.restore();return true}
  if(u.dead){c.globalAlpha=Math.max(0,1-u.dead/1.4);c.translate(0,u.dead*6);c.rotate(u.dead*.25)}else if(u.hp<40){const k=(40-u.hp)/40;c.translate(0,k*u.wid*.7);c.rotate(k*.18*(u.side?1:-1))}
  if(u.glow>0){c.shadowColor=`rgba(255,205,70,${Math.min(1,.35+u.glow/110)})`;c.shadowBlur=8+u.glow*.35}
@@ -228,8 +228,13 @@ function isoShip(u){const n=warShip(u),[v,fl,rest]=shipView(u.a),p="karte/schiff
   if(!calm.matches)c.rotate(Math.sin(war.t*1.3+u.x)*.018);
   drawHullView(c,n,u.a,u.len*2.15,u.side===0&&u.ref?shipTier(grade(u.ref)):0,mySail(u))
  }
- c.shadowBlur=0;c.restore();
- if(u.burn>0)picDraw(wcx,"schiffe/kampf/feuer",u.x,u.y,u.len*1.1);
+ c.shadowBlur=0;c.restore();return warBalken(u)}
+// Echtes 3D-Schiff (js/schiff3d.js), bisher nur die Kogge. Schalter „Schiffe im Gefecht“ unter Seekarte. false: Bilder nehmen
+function warDrei(c,n,u){if(n!=="kogge"||S.layers?.flachShips)return false;const glanz=u.glow>0&&!u.dead;
+ if(glanz&&SCHIFF3D.bereit(pic("schiffe/drei/"+n))){c.save();c.translate(u.x,u.y);c.scale(1,.55);const g=c.createRadialGradient(0,0,u.len*.4,0,0,u.len*1.35);g.addColorStop(0,`rgba(255,205,70,${Math.min(.75,.25+u.glow/140)})`);g.addColorStop(1,"rgba(255,205,70,0)");c.fillStyle=g;c.beginPath();c.arc(0,0,u.len*1.35,0,7);c.fill();c.restore()}
+ return SCHIFF3D.zeichne(c,pic("schiffe/drei/"+n),u.d3||={},{a:u.a,wind:S.wind,t:war.t,fahrt:u.v/70,segel:u.sail??1,hp:u.hp,tot:u.dead,phase:u.x0??=u.x,ruhig:calm.matches,farbe:mySail(u)},u.x,u.y+u.wid*.25,u.len*2.2)}
+// Feuer, Punkt und Lebensbalken über dem Schiff
+function warBalken(u){const c=wcx;if(u.burn>0)picDraw(wcx,"schiffe/kampf/feuer",u.x,u.y,u.len*1.1);
  if(!u.dead){c.fillStyle=u.side?"#d8382a":"#f0b429";c.beginPath();c.arc(u.x,u.y-u.len*1.9,5,0,7);c.fill();const bw=u.len*1.3,by=u.y-u.len*1.9-14,h=clamp(u.hp,0,100)/100;c.fillStyle="#0009";c.fillRect(u.x-bw/2-1,by-1,bw+2,7);c.fillStyle=h>.6?"#4cc26a":h>.3?"#f0b429":"#e0442f";c.fillRect(u.x-bw/2,by,bw*h,5)}return true}
 function topShip(u){if(isoShip(u))return;const n=warImg(u);if(picOk("schiffe/kampf/"+n)){const c=wcx;c.save();c.translate(u.x,u.y);
   if(u.dead){c.globalAlpha=Math.max(0,1-u.dead/1.4);picDraw(c,"schiffe/kampf/sinkt",0,0,u.len*2.6,.5,.5);c.restore();return}
