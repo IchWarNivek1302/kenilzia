@@ -9,7 +9,7 @@ const PIREDGE=.35,PIRTOUGH=1.1,NESTT=1.3,NESTD=1.15;
 const AIMT=.9;
 // Einheit im Gefecht aus einem Schiff, Piraten, Händler oder einer Batterie
 function unitOf(x,side,o={}){const k=x.k??1,K=KINDS[k];return{x:0,y:0,a:0,v:0,side,ref:x,k,name:x.name||K[0],hp:x.hp??100,tough:tough(x),pool:60+K[1]*.3+K[7]*5,arms:WPN.map((_,i)=>x.arms?.[i]??(i===1?x.guns||0:0)),crew:x.crew??10,knives:x.knives??(x.pir||side===1&&S.pir?.includes(x)?Math.round((x.crew||10)*PKNIFE):0),min:K[5],
- spd:(x.spd||K[2]*npcSpdF(x))*loadF(x),turn:1.9/(.7+K[1]/220),rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30+K[1]/6,wid:11+K[1]/25,glow:plus(x),col:K[4],sail:1,steer:0,dead:0,gone:false,still:false,...o}}
+ spd:(x.spd||K[2]*npcSpdF(x))*loadF(x),turn:1.9/(.7+K[1]/220),rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30+K[1]/6,wid:11+K[1]/25,glow:Math.min(100,plus(x)),col:K[4],sail:1,steer:0,dead:0,gone:false,still:false,...o}}
 function battery(x,y,arms,name){return{x,y,a:0,v:0,side:1,still:true,name,hp:100,tough:1.4,pool:90,arms,crew:20,min:0,rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30,wid:30,dead:0,gone:false,glow:0}}
 
 function startBattle(kind,s,foe){speed=.1;mpWar(true,s);if(MP.on&&foe&&typeof foe==="object")foe.fight=true;const W=S.wind,us=[s,...flock(s)].map((m,i)=>Object.assign(unitOf(m,0),{x:420-i*60,y:560+i*90,a:0,me:i===0}));let them=[],land=null;

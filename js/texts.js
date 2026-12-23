@@ -31,6 +31,8 @@ function hpBild(h){h=Math.round(clamp(h,0,100));if(HPBILD[h])return HPBILD[h];co
  for(const q of[3,W-e-1]){x.shadowColor="#000b";x.shadowBlur=4;x.shadowOffsetY=2;x.fillStyle=lg(2,H-4,"#8d857c","#5a544d","#38332e","#211d19");x.beginPath();x.roundRect(q,2,e-2,H-8,3);x.fill();x.shadowColor="transparent";x.strokeStyle="#120e0a";x.lineWidth=1.5;x.stroke();x.strokeStyle="#c9beaa66";x.beginPath();x.moveTo(q+3,4);x.lineTo(q+e-5,4);x.stroke();
   for(const y of[12,H-16]){const g=x.createRadialGradient(q+e/2-2.5,y-1.5,.5,q+e/2-1,y,5);g.addColorStop(0,"#fff3d2");g.addColorStop(.5,"#b9a67e");g.addColorStop(1,"#3b3226");x.fillStyle=g;x.beginPath();x.arc(q+e/2-1,y,4.4,0,7);x.fill()}}
  return HPBILD[h]=c}
+// Gewählt: das Schiff (oder sein Konvoi) ist angeklickt oder in der Mehrfachauswahl
+const istWahl=v=>cur>=0&&convLead(ship())===v||multi.has(v.id);
 const hpUrl=h=>{const c=hpBild(h);return c.url??=c.toDataURL()};
 const hpBar=(h,cls="")=>`<span class="hpb ${hpSt(h)[1]} ${cls}" role="img" aria-label="Zustand ${Math.round(h)} Prozent"><i style="width:${clamp(h,0,100)}%;--f:${hpSt(h)[2]}"></i></span>`;
 const bar=(v,max=100,cls="")=>`<span class="bar ${cls}" role="img" aria-label="${Math.round(v/max*100)} Prozent"><i style="width:${clamp(v/max*100,0,100)}%"></i></span>`;

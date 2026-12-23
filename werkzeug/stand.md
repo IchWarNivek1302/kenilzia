@@ -1,12 +1,18 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-119
+- Höchste Güte wächst mit dem Vermögen: bis 200, ab 20 Mio. bis 250, ab 40 Mio. bis 275, ab 100 Mio. bis 300 (über 275 höchstens 5 Schiffe). Je Wert weiter höchstens 100 Punkte. Die Werft zeigt Obergrenze, nächste Schwelle und freie Plätze.
+
+- Zustandsbalken auf Karte und im Hafen nur noch am gewählten Schiff (`istWahl`), sonst zeigt es der Rauch.
+- Schiffsleiste: statt Rumpfbalken nur eine kleine Prozentzahl oben links, der Ladungsbalken ist wieder da.
+- Werft aufgeräumt: Erklärungen zu Meisterwerk, Ausbau und Umbau stehen hinter dem i.
+
 ## 23.12.2026 · kz-118
 - Meisterwerk: Steckbrief vorher und nachher (jetzt → gelingt es) vor dem Versuch, dazu was ein Fehlschlag kostet und wie viele Punkte bis Güte 200 frei bleiben.
 - Neu: Ausbau der Werft in drei Stufen (`AUSBAU`, `s.aus`), nur Geld und Zeit, ohne Risiko, zählt nicht zur Güte. Je Stufe Laderaum +5 %, Tempo +3 %. Umbau nimmt Güte, Meisterwerke und Stufen mit, der Preisunterschied der Stufen wird nachgezahlt.
 - Zustandsbalken als Kerbholz mit Eisenbeschlägen (Schiffsblatt, Leiste, Karte, Hafen), Farben wie in alten Handschriften.
 - Tempo je Gütepunkt ½ % statt ¼ % (`TEMPOT`), auch für fremde Schiffe. Alte Stände rechnen beim Laden neu.
-- Offen, Frage gestellt: Güte bis 250 und später 300.
 
 ## 23.12.2026 · kz-117
 - Zeitraffer hält an (auf 1×), wenn die Werft ein Schiff fertig gebaut, repariert, umgebaut oder verbessert hat, mit kurzer Meldung. Werftpausen auf Routen halten nicht an.

@@ -44,8 +44,8 @@ const YARDQ=[0,15,20,25,25,30],yardQ=t=>{const cap=YARDQ[yardLv(t)]??QMAX;let q=
 const rollQ=()=>R()<.35?0:Math.max(1,Math.round(QMAX*R()**3)),rollTr=()=>pick(["cap","hull","spd"]);
 const shipPrice=(k,q=0)=>Math.round(KINDS[k][3]*(1+q/100*.8)/50)*50;
 // Gesamtbonus eines Merkmals: Bonus ab Werft plus Veredelungen, höchstens +100
-// Güte: 100 ist ein gewöhnliches Schiff, 200 das beste, unter 100 wird es ranzig
-const bonus=(s,tr)=>clamp((s.tr===tr?s.q||0:0)+(s.up?.[tr]||0),-50,100),plus=s=>clamp((s.q||0)+sum(Object.values(s.up||{})),-50,100),grade=s=>100+plus(s);
+// Güte: 100 ist ein gewöhnliches Schiff, 200 (reiche Häuser bis 300, siehe GUETEW) das beste, unter 100 wird es ranzig
+const bonus=(s,tr)=>clamp((s.tr===tr?s.q||0:0)+(s.up?.[tr]||0),-50,100),plus=s=>clamp((s.q||0)+sum(Object.values(s.up||{})),-50,200),grade=s=>100+plus(s);
 /* Ausbau der Werft: drei Stufen je Schiff (s.aus 0 bis 3), kosten nur Geld und Zeit, gelingen immer und zählen nicht zur Güte.
    AUSBAU: Name, Anteil am Schiffspreis, Mindestpreis, Tage, Beschreibung. AUSPLUS: Prozent je Stufe auf jeden Wert */
 const AUSBAU=[["Überholte Takelage",.5,2000,8,"Neues Tauwerk, frisch gekalfaterte Planken, ein sauberer Kiel."],["Verstärkte Spanten",1.25,5000,14,"Dickere Spanten tragen mehr Last und mehr Segel."],["Kupferne Beschläge",3,12000,21,"Kupfer am Kiel, Eisen an den Masten, die Laderäume neu geteilt."]],AUSPLUS={cap:5,spd:3};
@@ -71,7 +71,7 @@ function gradeParts(q=0,tr="cap",up={},npc=false){const rows=[],done=new Set();
  for(const k of["cap","hull","spd","arm"]){const v=up?.[k]||0;if(!v)continue;rows.push(`${v>0?"+":"−"}${Math.abs(v)} Punkte ${npc?"aus Verbesserungen":"aus Meisterwerken"}: ${traitEffect(k,v)}`);done.add(k)}
  return{rows,plain:["cap","hull","spd","arm"].filter(k=>!done.has(k)).map(k=>TRAIT[k])}}
 function gradeInfo(g,q,tr,up,npc=false){const{rows,plain}=gradeParts(q,tr,up,npc);
- return`<b>Güte ${g}</b><br>${g===100?"Ein gewöhnliches Schiff.":`${g>100?"+":"−"}${Math.abs(g-100)} Punkte gegenüber einem gewöhnlichen Schiff:`}${rows.length?"<br>· "+rows.join("<br>· "):""}${plain.length&&g!==100?`<br><br>Gewöhnlich, nicht verbessert: ${plain.join(", ")}.`:""}<br><br><small>Die Güte ist die Summe der Punkte. Jeder Punkt wirkt nur auf seinen Wert: Laderaum und Rumpf +1 % je Punkt, Tempo +½ %, Geschützdeck je 10 Punkte zwei Waffenplätze. ${npc?"Fremde Schiffe verbessern ihre Besitzer selbst. Kaperst du eins, behält es seine Güte.":"Höher kommt ein Schiff nur über das Meisterwerk der Werft."}</small>`}
+ return`<b>Güte ${g}</b><br>${g===100?"Ein gewöhnliches Schiff.":`${g>100?"+":"−"}${Math.abs(g-100)} Punkte gegenüber einem gewöhnlichen Schiff:`}${rows.length?"<br>· "+rows.join("<br>· "):""}${plain.length&&g!==100?`<br><br>Gewöhnlich, nicht verbessert: ${plain.join(", ")}.`:""}<br><br><small>Die Güte ist die Summe der Punkte. Jeder Punkt wirkt nur auf seinen Wert: Laderaum und Rumpf +1 % je Punkt, Tempo +½ %, Geschützdeck je 10 Punkte zwei Waffenplätze. ${npc?"Fremde Schiffe verbessern ihre Besitzer selbst. Kaperst du eins, behält es seine Güte.":`Höher kommt ein Schiff nur über das Meisterwerk der Werft: bis 200, ${GUETEW.slice(1).map(([v,m])=>`ab ${v/1e6} Mio. Vermögen bis ${m}`).join(", ")} (höchstens ${FLAGMAX} Schiffe über ${GUETEFLAG}). Ein einzelner Wert geht bis 100 Punkte.`}</small>`}
 const bonusText=(q,tr)=>q?`Güte ${100+q}: ${TRAIT[tr]} ${q>0?"+":"−"}${String(Math.abs(tr==="spd"?Math.round(q*1000/TEMPOT)/10:q)).replace(".",",")} %`:"Güte 100, gewöhnlich";
 // Waffe: Name, Preis, Laderaum, Reichweite, Schaden, Nachladen in Sekunden, Wucht (Schnellkampf), Waffenplätze, Besonderheit, Beschreibung. Nur hinten anhängen.
 const WPN=[["Steinschleuder",150,3,200,6,3.2,4,1,"","Billig und robust, aber kurze Reichweite."],["Kanone",1200,4,310,8,2.6,6,1,"","Der Allrounder: gute Reichweite, ordentlicher Schaden."],["Bombarde",2100,8,180,16,4.4,9,1,"","Schwer und wuchtig, schlägt große Lecks.."],
@@ -380,16 +380,25 @@ const REFIT=[["Wachssegel","spd",[[32,15],[33,6]],"Segeltuch, mit Wachs getränk
 // Wagnis: Name, Erfolgschance, Gewinn an Güte, Verlust bei Fehlschlag
 const RISK=[["Sacht",.9,2,0],["Sicher",.75,4,1],["Mutig",.45,10,3],["Kühn",.25,18,6],["Toll",.1,30,10],["Irre",.04,50,15]];
 const refitGain=r=>r[2];
+/* Höchste Güte nach Vermögen [ab Vermögen, Güte]. Über GUETEFLAG kommen nur FLAGMAX Schiffe zugleich, laufende Versuche zählen mit (s.work.max).
+   Ein einzelner Wert geht immer nur bis 100 Punkte, mehr Güte heißt also: mehrere Werte gut. Sinkt das Vermögen, behält ein Schiff seine Güte */
+const GUETEW=[[0,200],[2e7,250],[4e7,275],[1e8,300]],GUETEFLAG=275,FLAGMAX=5;
+const flagN=s=>S.ships.filter(o=>o!==s&&(grade(o)>GUETEFLAG||o.work?.max>GUETEFLAG)).length;
+function guteMax(s){const w=worth(),m=GUETEW.filter(x=>w>=x[0]).at(-1)?.[1]??200;return m>GUETEFLAG&&grade(s)<=GUETEFLAG&&flagN(s)>=FLAGMAX?GUETEFLAG:m}
+const guteNext=()=>{const w=worth();return GUETEW.find(x=>w<x[0])};
+const wertRoh=(s,tr)=>(s.tr===tr?s.q||0:0)+(s.up?.[tr]||0);
+// Was ein gelungener Versuch wirklich bringt: höchstens bis zur Obergrenze des Schiffs und bis 100 Punkte je Wert
+const refitPlus=(s,i,r,max=guteMax(s))=>Math.max(0,Math.min(refitGain(RISK[r]),max-grade(s),100-wertRoh(s,REFIT[i][1])));
 // Was fürs Meisterwerk fehlt, kauft die Werft auf dem Markt dazu, mit 15 % Aufschlag wie bei jedem Bau: [[Ware, nötig, eigenes, Zukauf]]
 const refitMat=(s,need)=>{const k=S.kon[s.at];return need.map(([g,n])=>{const own=Math.min(n,s.hold[g]+(k?k.hold[g]:0));return[g,n,own,n-own]})};
 const refitKauf=(s,need)=>s.at<0?0:Math.round(sum(refitMat(s,need).map(([g,,,z])=>z*price(s.at,g)*1.15)));
 const refitLeer=(s,need)=>s.at<0?[]:refitMat(s,need).filter(([g,,,z])=>z>Math.floor(S.stock[s.at][g])).map(([g,,,z])=>[g,z-Math.floor(S.stock[s.at][g])]);
 function useStuff(s,need){for(const[g,,,z]of refitMat(s,need))S.stock[s.at][g]=Math.max(0,S.stock[s.at][g]-z);const k=S.kon[s.at];for(const[g,n]of need){let m=n;const take=x=>{const u=Math.min(m,x.hold[g]);if(u){x.paid[g]-=x.paid[g]/x.hold[g]*u;x.hold[g]-=u;m-=u}};take(s);if(m&&k)take(k)}}
 // Meisterbrief: Joker für schwere Aufträge, schützt bei einem Fehlschlag vor dem Güteverlust
-function upgradeShip(s,i,r,joker=false){const F=REFIT[i],fee=refitFee(s,i)+refitKauf(s,REFIT[i][2]);if(grade(s)>=200||foreign(s.k)&&F[1]==="arm"&&slotMax(s)>=slotTop(s.k)||s.at<0||s.work||s.route||s.lead||flock(s).length||refitLeer(s,F[2]).length||S.gold<fee||(joker&&!S.jokers))return null;useStuff(s,F[2]);postGold("Werft",-fee);
- const end=Math.floor(S.t)+refitDays(r);s.work={w:"r",i,r,j:joker,b:Math.floor(S.t),end};const x=`Der Meister beginnt mit ${F[0]} an der ${s.name}. Fertig am ${dstr(end)}, bis dahin bleibt das Schiff in der Werft.`;say(x);return{start:true,text:x}}
-function refitRoll(s,i,r,joker){const F=REFIT[i],Rk=RISK[r];s.up??={};const tr=F[1],step=refitStep(s,tr);s.mastery??={};s.mastery[tr]=step-1;if(joker&&!S.jokers)joker=false;ev("meisterwerk",null,i);if(joker)ev("brief");
- if(R()<Rk[1]){s.mastery[tr]=step;const g=Math.min(refitGain(Rk,i),100-plus(s));s.up[tr]=(s.up[tr]||0)+g;refit(s);const x=`Meisterwerk! ${F[0]} an der ${s.name}: Güte ${grade(s)}.`;finMsg(x);return{ok:true,text:x}}
+function upgradeShip(s,i,r,joker=false){const F=REFIT[i],fee=refitFee(s,i)+refitKauf(s,REFIT[i][2]);const max=guteMax(s),zu=refitPlus(s,i,r,max);if(!zu||foreign(s.k)&&F[1]==="arm"&&slotMax(s)>=slotTop(s.k)||s.at<0||s.work||s.route||s.lead||flock(s).length||refitLeer(s,F[2]).length||S.gold<fee||(joker&&!S.jokers))return null;useStuff(s,F[2]);postGold("Werft",-fee);
+ const end=Math.floor(S.t)+refitDays(r);s.work={w:"r",i,r,j:joker,b:Math.floor(S.t),end,max:grade(s)+zu>GUETEFLAG?max:Math.min(max,GUETEFLAG)};const x=`Der Meister beginnt mit ${F[0]} an der ${s.name}. Fertig am ${dstr(end)}, bis dahin bleibt das Schiff in der Werft.`;say(x);return{start:true,text:x}}
+function refitRoll(s,i,r,joker,max){const F=REFIT[i],Rk=RISK[r];s.up??={};const tr=F[1],step=refitStep(s,tr);s.mastery??={};s.mastery[tr]=step-1;if(joker&&!S.jokers)joker=false;ev("meisterwerk",null,i);if(joker)ev("brief");
+ if(R()<Rk[1]){s.mastery[tr]=step;const g=refitPlus(s,i,r,max);s.up[tr]=(s.up[tr]||0)+g;refit(s);const x=`Meisterwerk! ${F[0]} an der ${s.name}: Güte ${grade(s)}.`;finMsg(x);return{ok:true,text:x}}
  let x;if(!Rk[3])x=`${F[0]} ist misslungen. Die Waren sind verbraucht, das Schiff bleibt, wie es war.`;
  else if(joker){S.jokers--;x=`${F[0]} ist misslungen, aber der Meisterbrief bewahrt die ${s.name} vor Schaden.`}
  else{s.up[tr]=(s.up[tr]||0)-Rk[3];if(plus(s)<=-50)s.up[tr]+=-50-plus(s);x=`${F[0]} ist misslungen. Die ${s.name} verliert an Güte: nur noch ${grade(s)}.`}
@@ -446,7 +455,7 @@ function yardFertig(){
   if(foreign(+k)&&p.end<=S.t&&!p.told){p.told=true;finMsg(`Die Werft in ${T[p.t][0]} hat die Pläne für „${KINDS[k][0]}“ fertiggestellt. Neubau und normale Reparaturen sind nun in allen Werften möglich.`)}
  }
  S.orders=S.orders.filter(o=>{if(o.end>S.t)return true;o.s.at=o.t;S.ships.push(o.s);finMsg(`Die ${o.s.name} (${KINDS[o.s.k][0]}) läuft in ${T[o.t][0]} vom Stapel und liegt dort im Hafen, mit Mannschaft an Bord.`);return false});
- for(const s of S.ships)if(s.work&&s.work.w!=="x"&&s.work.end<=S.t){const w=s.work;delete s.work;if(w.w==="repair"){s.hp=Math.min(100,s.hp+w.points);ev("ausbessern",s.at);if(!w.quiet)finMsg(w.conv?`Der Konvoi der ${s.name} ist repariert: ${w.conv} Schiffe sind wieder einsatzbereit.`:`${s.name} ist repariert und wieder einsatzbereit.`)}else if(w.w==="f"){if(s.route&&s.at>=0)depart(s,w.to)}else if(w.w==="u")doUmbau(s,w.k);else if(w.w==="a")doAusbau(s);else if(w.w==="lern")finMsg(`Der Werftmeister gibt die ${s.name} zurück. Sie kann wieder auslaufen.`);else refitRoll(s,w.i,w.r,w.j)}}
+ for(const s of S.ships)if(s.work&&s.work.w!=="x"&&s.work.end<=S.t){const w=s.work;delete s.work;if(w.w==="repair"){s.hp=Math.min(100,s.hp+w.points);ev("ausbessern",s.at);if(!w.quiet)finMsg(w.conv?`Der Konvoi der ${s.name} ist repariert: ${w.conv} Schiffe sind wieder einsatzbereit.`:`${s.name} ist repariert und wieder einsatzbereit.`)}else if(w.w==="f"){if(s.route&&s.at>=0)depart(s,w.to)}else if(w.w==="u")doUmbau(s,w.k);else if(w.w==="a")doAusbau(s);else if(w.w==="lern")finMsg(`Der Werftmeister gibt die ${s.name} zurück. Sie kann wieder auslaufen.`);else refitRoll(s,w.i,w.r,w.j,w.max)}}
 const shipSale=(s,ohne=false)=>Math.round((shipMarket(s)-(ohne?armVal(s):0))*SELLF);
 // Warum das Schiff gerade nicht zu verkaufen ist, "" wenn es geht. ohne: Waffen vorher ins eigene Kontor der Stadt
 const sellWhy=(s,ohne=false)=>s.at<0?"Verkaufen geht nur im Hafen.":s.work?"Das Schiff liegt noch in der Werft.":s.route?"Erst die Route beenden.":s.lead||flock(s).length?"Erst den Konvoi auflösen.":S.ships.length<2?"Dein letztes Schiff bleibt bei dir.":load(s)?"Erst die Ladung löschen.":ohne&&!S.kon[s.at]?`Die Waffen behalten geht nur mit eigenem Kontor in ${T[s.at][0]}.`:"";

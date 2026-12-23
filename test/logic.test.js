@@ -1169,6 +1169,20 @@ new Function("assert",src+`
 `)(assert);
 ok("Ausbau in drei Stufen ohne Risiko, Umbau behält Güte und Stufen");
 
+// Höchste Güte wächst mit dem Vermögen, über 275 nur fünf Schiffe, je Wert höchstens 100 Punkte
+new Function("assert",src+`
+ fresh();const mk=up=>{const v=newShip(1,HOME,0);v.up=up;refit(v);S.ships.push(v);return v},s=mk({spd:80,cap:20});const geld=m=>{S.gold=0;S.gold=m-worth()};
+ for(const[m,g]of[[19e6,200],[2e7,250],[4e7,275],[99e6,275],[1e8,300]]){geld(m);assert.equal(guteMax(s),g,"Obergrenze bei "+m)}
+ geld(1e6);assert(!refitPlus(s,1,0)&&upgradeShip(s,1,0)===null,"bei 200 ist ohne Vermögen Schluss");
+ geld(21e6);assert.equal(refitPlus(s,0,4),20,"Tempo nur bis 100 Punkte");assert.equal(refitPlus(s,1,5),50);assert.equal(refitPlus(s,1,4),30);
+ S.stock[HOME].fill(500);assert(upgradeShip(s,1,5)?.start&&s.work.max===250);delete s.work;for(let i=0;i<5000&&grade(s)<=200;i++){s.up={spd:80,cap:20};refitRoll(s,1,5,false,250)}assert.equal(grade(s),250,"gelungen, genau bis zur Obergrenze");assert(upgradeShip(s,1,0)===null);
+ geld(1e6);assert.equal(grade(s),250,"weniger Vermögen nimmt keine Güte weg");
+ geld(2e8);const f=[1,2,3,4].map(()=>mk({spd:100,cap:80}));s.up={spd:100,cap:70};const z=mk({spd:100,cap:70});assert.equal(guteMax(s),300);
+ assert(upgradeShip(s,1,4)?.start&&s.work.max===300);assert.equal(guteMax(z),275,"laufender Versuch belegt den fünften Platz");assert.equal(refitPlus(z,1,4),5);
+ delete s.work;assert.equal(guteMax(z),300,"misslungen, Platz wieder frei");s.up.hull=20;assert(guteMax(s)===300&&guteMax(z)===275&&guteMax(f[0])===300,"fünf dürfen weiter, das sechste nicht");
+`)(assert);
+ok("Höchste Güte nach Vermögen: 200, 250, 275, 300 für fünf Schiffe");
+
 // Höchstens drei Geschichten gleichzeitig
 new Function("assert",src+`
  freshCareer();S.rank=6;S.gold=2e6;S.season=0;const L=taleOffen();assert(L.length===TALEMAX&&Object.keys(TALES).filter(id=>id[0]==="S"&&taleAllowed(id)).length>TALEMAX,"nur drei warten");
