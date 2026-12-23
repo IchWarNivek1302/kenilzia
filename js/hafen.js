@@ -4,11 +4,11 @@ const KAIKURS=Math.atan(.5),HDREH=.95;
 const wDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 // Am Kai liegt das Schiff längsseits, in die Richtung, die näher liegt
 const kaiKurs=(a,v)=>hEins(v)||Math.abs(wDiff(KAIKURS,a))<=Math.PI/2?KAIKURS:KAIKURS+Math.PI;
-// Gemalte Schiffe wie in Werft und Flotte. 8 Richtungen (img/karte/schiffe/r), fremde Bauarten, Hulk und Orlog haben nur eine Ansicht, die wird gespiegelt
+// Gemalte Schiffe wie in Werft und Flotte. 8 Richtungen (img/karte/schiffe/r), fremde Bauarten und der Orlog haben nur eine Ansicht, die wird gespiegelt
 // Größe im Hafen je Bauart (Reihenfolge wie KINDS), fremde Bauarten nach Laderaum
 const HGROSS=[.82,1,1.25,1.4,1.55,.88,.78,1.55,1,1.15,1.38];
 // Bauarten, die bis zu ihren Drehbildern als Foto im Hafen liegen (mit Tuchmaske seite/<name>_s)
-const FOTO={7:1,8:1};
+const FOTO={8:1};
 // Der wievielte Platz am Kai: erst jeder zweite, damit große Schiffe Luft haben, dann die Lücken
 const liegeplatz=(P,n)=>{const m=Math.ceil((P.h+1)/2);return n<m?n*2:(n-m)*2+1};
 const hModell=v=>v.jolly&&!foreign(v.k)?"pirat":MAPSHIP[v.k??1],hEins=v=>foreign(v.k)||!!FOTO[v.k]&&!v.jolly&&!DREH[MAPSHIP[v.k]];

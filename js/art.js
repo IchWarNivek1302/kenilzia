@@ -51,7 +51,7 @@ function sailPic(p,hex){const i=pic(p);if(!i.complete||!i.naturalWidth)return nu
 function picDraw(c,p,x,y,w,ax=.5,ay=1,sail=null){const t=sail&&sailPic(p,sail);if(t){const h=w*t.height/t.width;c.drawImage(t,x-w*ax,y-h*ay,w,h);return true}const i=pic(p);if(!i.complete||!i.naturalWidth)return false;const h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w*ax,y-h*ay,w,h);return true}
 // Echte Schiffe zum Drehen: je Bauart ein Sammelbild mit 36 Ansichten in 5°-Schritten (img/schiffe/dreh, erzeugt mit werkzeug/schiffe_drehen.py),
 // die andere Hälfte wird gespiegelt. Werte: Drehpunkt x, y und Schiffslänge als Anteil einer Ansicht. Bauarten ohne Eintrag werden wie bisher gezeichnet
-const DREH={kogge:[.495,.773,.911],schnigge:[.513,.761,.891],holk:[.511,.78,.887],kraweel:[.494,.781,.899],karacke:[.49,.797,.884],ewer:[.513,.766,.874]};
+const DREH={kogge:[.495,.773,.911],schnigge:[.513,.761,.891],holk:[.511,.78,.887],kraweel:[.494,.781,.899],karacke:[.49,.797,.884],ewer:[.513,.766,.874],hulk:[.453,.769,.923]};
 // Kurs am Bildschirm in Kurs auf dem Boden umrechnen (Boden 2:1)
 const hBoden=a=>Math.atan2(Math.sin(a)*2,Math.cos(a));
 // Schritt 0 bis 71 (je 5°, 0 = Bug rechts, 18 = Bug zum Betrachter) → Spalte, Zeile, gespiegelt

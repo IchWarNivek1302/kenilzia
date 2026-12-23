@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-87
+- Hulk dreht sich in 5°-Schritten (Drehbögen aus `schiffe3d/hulk.py` von ChatGPT, Farbton beim Einbau über `TON` angeglichen).
+
 ## 23.12.2026 · kz-86
 - Schiffsgrößen im Hafen je Bauart (`HGROSS`): Kaperjolle, Schnigge und Ewer deutlich kleiner, Kriegsholk, Hulk und Karacke deutlich größer. Kriegsholk auch auf der Karte größer (hing vorher am kleinen Laderaum).
 - Neue Fotos für Hulk (zweimastiger Riesenfrachter) und Orlog (einmastige Kriegskogge), beide liegen bis zu ihren Drehbildern als Foto im Hafen (`FOTO`), Segelfarbe über `seite/<name>_s.webp`. Orlog auf Karte und im Gefecht noch mit altem Dreimaster.

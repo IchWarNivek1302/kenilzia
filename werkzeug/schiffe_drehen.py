@@ -35,11 +35,17 @@ def klein(rgb,al,w,h):
   """verkleinern mit vormultiplizierter Deckkraft, sonst gibt es dunkle Säume"""
   p=np.dstack([rgb*al[...,None],al*255]);p=cv2.resize(p,(w,h),interpolation=cv2.INTER_AREA);a=p[...,3:]/255
   return np.dstack([p[...,:3]/np.maximum(a,1e-3),p[...,3]]).clip(0,255)
+# Helligkeit und Wärme je Bauart, damit alle Schiffe nebeneinander zusammenpassen (Rot, Grün, Blau)
+TON={"hulk":(1.27,1.18,1.04)}
 def eins(n):
   A={}
   for b,a0,s in(("1",0,1),("2",9,1),("h1",1,-1),("h2",10,-1)):
     im=np.asarray(Image.open(N%(n,b)).convert("RGB"));c=im.shape[0]//3
     for q in range(9):A[s*(a0+q)*5]=frei(im[q//3*c:q//3*c+c,q%3*c:q%3*c+c])
+  if n in TON:
+    # Segel nur neutral aufhellen, sonst passt die Tuchmaske nicht mehr
+    for a,(q,al) in A.items():
+      h=(q*1.12).clip(0,250);M=segel(h,al)[...,None];A[a]=((q*np.array(TON[n],np.float32)).clip(0,250)*(1-M)+h*M,al)
   B={a:np.where(A[a][1]>.4) for a in A};x0=min(v[1].min() for v in B.values());x1=max(v[1].max() for v in B.values());y0=min(v[0].min() for v in B.values());y1=max(v[0].max() for v in B.values())
   C=int(max(x1-x0,y1-y0)*1.04)+6;ox=(x0+x1-C)//2;oy=(y0+y1-C)//2
   unten=lambda a:(lambda ys,xs:(xs[ys>ys.max()-8].mean(),ys.max()))(*B[a])
@@ -55,7 +61,7 @@ def eins(n):
   Image.fromarray(G,"RGBA").save(f"img/schiffe/dreh/{n}.webp",quality=80,method=6);Image.fromarray(T,"RGBA").save(f"img/schiffe/dreh/{n}_s.webp",quality=50,alpha_quality=60,method=6)
   sx=xs.max()-xs.min();return f' {n}:[{(px-ox)/C:.3f},{(py-oy)/C:.3f},{sx/C:.3f}],'
 # Bauarten, die im Hafen noch als Foto liegen, brauchen eine Tuchmaske (seite/<name>_s.webp)
-FOTOTUCH={"hulk","orlog"}
+FOTOTUCH={"orlog"}
 def freifoto(im):
   """wie frei, aber mit weichem Rand: dünne Taue bleiben stehen, lose Krümel fliegen raus"""
   f=im.astype(np.float32);d=f[...,1]-np.maximum(f[...,0],f[...,2]);al=np.clip(1-(d-20)/165,0,1);a=np.maximum(al,.15)[...,None]
