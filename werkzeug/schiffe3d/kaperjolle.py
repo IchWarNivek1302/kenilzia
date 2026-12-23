@@ -13,7 +13,10 @@ tex=A(src);M=len(tex)
 r,g,b=tex.astype(float).transpose(2,0,1)
 mask=g>r*1.01
 tex=tex[tuple(distance_transform_edt(mask,return_distances=False,return_indices=True))]
-tex=np.ascontiguousarray(np.clip(tex*[1.055,1.015,.975],0,255).astype("uint8"))
+# Holz weniger orange: Sattheit senken, der Wimpel bleibt rot
+tex=tex.astype(float);lum=tex@[.3,.59,.11];tex=lum[...,None]*[1.04,1.,.95]*.36+tex*.64*[1.03,1.01,1.];tex=np.where((lum<150)[...,None],tex*1.14,tex)
+fl=slice(0,int(.14*M));tex[fl]=A(src)[fl]
+tex=np.ascontiguousarray(np.clip(tex,0,255).astype("uint8"))
 T=[];U=[];B=[]
 def quad(p,uv,l=1):
  for ids in ((0,1,2),(0,2,3)):
@@ -36,7 +39,7 @@ def tube(a,b,r,l=1,n=7,patch=(508,606,38,7),end=1):
   P=u*cos(i*tau/n)+v*sin(i*tau/n)
   if i:quad([a+L,b+end*L,b+end*P,a+P],rect(*patch),l)
   L=P
-def line(a,b,r=.48,l=.62):tube(a,b,r if r<.2 else max(.54,r),.59,8,(511,613,4,3))
+def line(a,b,r=.48,l=.62):tube(a,b,r if r<.2 else max(.54,r),.72,8,(385,452,3,6))
 def beam(t):return 90*(1-abs(t)**2.32)**.85+max(0,-t)**5*7
 def rail(t):return 29+71*t**4+12*t*t
 def shell(t,h,k):
@@ -63,7 +66,7 @@ for k in [-1,1]:
  post(shell(k,0,1),34,6)
 for i in range(13):
  x=-315+i*7
- plank((x,-49,110),(x,49,110),7,4,1.3,(146+i*3,393,16,6))
+ plank((x,-49,110),(x,49,110),7,4,.8+.07*(i%3),(146+i*3,393,16,6))
 for y in [-49,49]:
  for x in [-315,-271,-229]:
   post((x,y,110),35)
@@ -79,7 +82,7 @@ for j in range(60):
  tube(shell(t,1,1),shell(t+1/30,1,1),3,.83)
 for x in [-201,-143,-85,-27,31,89,147,204]:
  w=beam(x/330)*.96
- plank((x,-w,17),(x,w,17),16,5,1.34,(331,506,17,5))
+ plank((x,-w,17),(x,w,17),16,5,.92,(331,506,17,5))
  post((x,0,-48),62,3)
 for k in [-1,1]:
  for n,x in enumerate([-232,-179,-119,-60,1,62,123,181]):

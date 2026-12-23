@@ -37,6 +37,11 @@ def klein(rgb,al,w,h):
   return np.dstack([p[...,:3]/np.maximum(a,1e-3),p[...,3]]).clip(0,255)
 # Helligkeit und Wärme je Bauart, damit alle Schiffe nebeneinander zusammenpassen (Rot, Grün, Blau)
 TON={"hulk":(1.27,1.18,1.04)}
+# Nur ein Segel: allein die größte Tuchfläche zählt, sonst färbt helles Holz mit
+EINSEGEL={"kaperjolle","orlog"}
+def groesstes(M):
+  c,L,st,_=cv2.connectedComponentsWithStats(cv2.morphologyEx((M>.3).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((9,9),np.uint8)))
+  return M*cv2.dilate((L==1+st[1:,4].argmax()).astype(np.uint8),np.ones((3,3),np.uint8)) if c>1 else M
 def eins(n):
   A={}
   for b,a0,s in(("1",0,1),("2",9,1),("h1",1,-1),("h2",10,-1)):
@@ -53,13 +58,15 @@ def eins(n):
   # Drehpunkt: Mitte zwischen Bug (von vorn) und Heck (von hinten), Länge aus der Seitenansicht
   ys,xs=B[0];u=ys>ys.max()-(ys.max()-ys.min())*.17;lang=xs[u].max()-xs[u].min();px=(xa+xb)/2;py=(ya+yb)/2-lang/4
   G=np.zeros((F*6,F*6,4),np.uint8);T=G.copy();probe=[]
-  ms={a:segel(*A[a]) for a in A};ref=np.median(np.concatenate([A[a][0].mean(2)[ms[a]>.9] for a in A]))
+  ms={a:segel(*A[a]) for a in A}
+  if n in EINSEGEL:ms={a:groesstes(M) for a,M in ms.items()}
+  ref=np.median(np.concatenate([A[a][0].mean(2)[ms[a]>.9] for a in A]))
   for i,a in enumerate(sorted(A)):
     rgb,al=A[a];M=ms[a];rgb=glatt(rgb,M);v=lambda z:z[oy:oy+C,ox:ox+C];g=klein(v(rgb),v(al),F,F);t=tuchbild(rgb,M,ref);t=klein(v(t[...,:3]),v(t[...,3]/255),F,F)
     y,x=i//6*F,i%6*F;G[y:y+F,x:x+F]=g;T[y:y+F,x:x+F]=t
   os.makedirs("img/schiffe/dreh",exist_ok=True)
   Image.fromarray(G,"RGBA").save(f"img/schiffe/dreh/{n}.webp",quality=80,method=6);Image.fromarray(T,"RGBA").save(f"img/schiffe/dreh/{n}_s.webp",quality=50,alpha_quality=60,method=6)
-  sx=xs.max()-xs.min();return f' {n}:[{(px-ox)/C:.3f},{(py-oy)/C:.3f},{sx/C:.3f}],'
+  sx=xs.max()-xs.min();print(n,'Ausschnitt',ox,oy,C,flush=True);return f' {n}:[{(px-ox)/C:.3f},{(py-oy)/C:.3f},{sx/C:.3f}],'
 # Bauarten, die im Hafen noch als Foto liegen, brauchen eine Tuchmaske (seite/<name>_s.webp)
 FOTOTUCH={"orlog"}
 def freifoto(im):

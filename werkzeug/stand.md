@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-88
+- Kaperjolle dreht sich in 5°-Schritten. Holzton, Plattform und Taue habe ich in `schiffe3d/kaperjolle.py` nachgestellt und neu gerendert (Skripte laufen hier im Container, 20 s je Schiff).
+
 ## 23.12.2026 · kz-87
 - Hulk dreht sich in 5°-Schritten (Drehbögen aus `schiffe3d/hulk.py` von ChatGPT, Farbton beim Einbau über `TON` angeglichen).
 

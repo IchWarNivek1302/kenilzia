@@ -8,7 +8,7 @@ Die Schiffe sollen überall wie echte Schiffe aussehen, nicht wie gezeichnet. Je
 
 ## Auftrag für die restlichen sechs Schiffe (ein Schiff nach dem anderen)
 
-Stand 23.12.2026: Kogge, Schnigge, Holk, Kraweel, Karacke, Ewer und Hulk sind fertig und im Spiel. Es fehlen Kaperjolle, Windläufer, Orlog, Kriegsholk und Pirat. Die Methode steckt in `werkzeug/schiffe3d/hulk.py`.
+Stand 23.12.2026: Kogge, Schnigge, Holk, Kraweel, Karacke, Ewer, Hulk und Kaperjolle sind fertig und im Spiel. Es fehlen Windläufer, Orlog, Kriegsholk und Pirat. Die Methode steckt in `werkzeug/schiffe3d/hulk.py`.
 
 ```
 The hulk is great and already in the game. From now on make every ship like this, directly right the first time.
@@ -31,6 +31,7 @@ Learned from the hulk, do it right immediately:
 - Ropes solid, thin, dark brown, never white or dashed. Rope ladders fine, not a dark solid wedge when seen from the side.
 - Sails light and clean, clearly brighter than the wood, soft folds, no hard dark patches (except the pirate).
 - No green remains in the textures at the stern and at the edges.
+- Colours after the photo: weathered grey-brown wood, not orange. Decks and platforms never almost white, clearly darker than the sail. Ropes brown, not black. See the corrected kaperjolle.py.
 - Equally good from all sides, no stretched textures on the far side, the bow, the stern and the back of the sails.
 
 Work like this: first render one view at 35 degrees and one at -50 degrees for yourself, compare them with the photo, and correct the model until it looks like the photo. Do not send me test images. Then render the four sheets, check them once in a small overview (nothing cut off, no jumps), save them as schiff-<name>-1.png, -2.png, -h1.png, -h2.png, save the script as werkzeug/schiffe3d/<name>.py, one commit, push.
