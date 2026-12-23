@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-134
+- Mindestmannschaft noch einmal halbiert, jetzt 20 % der Grundmannschaft (`MINQ`): Kogge 2, Karacke 6, Kriegsholk 8, Eisenkrone 12.
+- Schenke, Matrosen: Knopf „Alle Schiffe auf Mindestbesatzung“ für alle eigenen Schiffe in der Stadt (`minBtn`, `hireMin`), mit Zahl und Preis.
+
 ## 23.12.2026 · kz-133
 - Kontor, Betriebe: Bei jedem Betrieb steht oben, wie viel er pro Woche herstellt, wie viel möglich wäre und woran der Rest liegt (`bizLage`, `bizLeist`), dazu die echte Menge der letzten 7 Tage (`k.h7`). Eigene Betriebe stehen vorn.
 - Fehlende Zutaten kaufen Betriebe selbst am Markt (`zutatHol`), solange es sich lohnt und über 300 Taler da sind. Je Betrieb abschaltbar (`k.zaus`). Vorher standen sie ohne Zutaten im Kontor still.

@@ -480,6 +480,9 @@ fresh();{const t=T.findIndex(x=>x[3].includes(27)),k=S.kon[t]=newKontor(t);S.gol
  k.zaus={27:1};k.hold[1]=20;k.hold[5]=0;L=bizLage(k,27);assert(L.ist===0&&L.mis.join()==="5"&&L.weg[0][2]==="zutat"&&zutatWhy(k,27,5).includes("aus"),"nennt Eisen");assert(plantStatus(k,27).includes("Eisen"));const n0=k.hold[27];work(k);assert.equal(k.hold[27],n0,"abgeschaltet kauft er nichts");
  k.zaus={};S.stock[t][5]=0;assert(zutatWhy(k,27,5).includes("Markt"));S.stock[t][5]=200;S.gold=100;assert(zutatWhy(k,27,5).includes("Geld"));S.gold=1e5;k.last={27:1};L=bizLage(k,27);assert(L.weg.some(x=>x[2]==="last")&&Math.abs(L.ist+sum(L.weg.map(x=>x[1]))-L.soll)<1,"Ist und Fehlendes ergeben das Mögliche");
  k.last={27:0};assert.equal(bizLage(k,27).weg[0][2],"zu");k.last={};k.hold[0]=k.cap;assert(bizLage(k,27).weg.some(x=>x[2]==="lager"),"Lager voll");ok("Betriebe kaufen Zutaten und sagen, woran es liegt")}
+// Alle Schiffe in der Stadt auf Mindestbesatzung
+fresh();{const t=S.ships[0].at,a=newShip(4,t),b=newShip(1,t),c=newShip(1,t===3?4:3);S.ships.push(a,b,c);for(const s of S.ships)s.crew=0;S.sail[t]=100;S.gold=1e5;const n=sum(minFehlt(t).map(minCrew)),g0=S.gold;assert.equal(minFehlt(t).length,3);assert.equal(hireMin(t),n);
+ assert(!minFehlt(t).length&&a.crew===minCrew(a)&&c.crew===0&&g0-S.gold===n*handMoney()&&S.sail[t]===100-n);assert.equal(hireMin(t),0);b.crew=0;a.crew=0;S.sail[t]=minCrew(b);hireMin(t);assert(!short(b)&&short(a),"erst die kleinen Lücken");ok("Alle Schiffe auf Mindestbesatzung")}
 // Waffen am Markt ins Kontor kaufen und umladen
 fresh();{const s=S.ships[0],t=s.at;s.k=1;s.cap=90;s.hold.fill(0);s.up={arm:20};s.arms=NOARMS();s.guns=0;S.gold=1e5;S.kon[t]=null;assert.equal(konWaffe(t,0,1),0,"ohne Kontor kein Kauf");S.kon[t]=newKontor(t);
  S.wst=[];S.wst[t]=WPN.map(()=>3);const g0=S.gold;assert.equal(konWaffe(t,0,1e3),3,"so viele wie da sind");assert.equal(g0-S.gold,3*WPN[0][1]);assert.equal(konArms(S.kon[t],0),3);assert(slotMax(s)>=2);

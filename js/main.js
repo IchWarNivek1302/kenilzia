@@ -134,7 +134,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.xagain!=null){const l=S.exp.log[+d.xagain];if(l?.plan){XP.stops=JSON.parse(JSON.stringify(l.plan)).map(s=>s.p!=null?{p:s.p,buy:s.buy||[]}:{at:s.at});XP.mode=l.mode||0;toast("Ziele übernommen. Jetzt Schiffe wählen.")}}
  if(d.yu!=null)cmd("yardUp",[+d.yu],built);
  if(d.honanimm)return cmd("honaNimm",[d.honanimm],r=>{if(r)toast(r);save();draw(true)});if(d.honaweg)return cmd("honaWeg",[d.honaweg],()=>{save();draw(true)});
- if(d.zk!=null)cmd("zutatAuto",[t,+d.zk],()=>{sfx("click",.4);save();draw(true)});if(d.last!=null)cmd("auslastung",[t,+d.last,+d.n],()=>{save();draw(true)});if(d.bk){bauK=d.bk;return draw(true)}if(d.bp){bauP=d.bp;return draw(true)}if(d.wo){const[w,i]=d.wo.split(":");return bauStart(t,w,+i)}
+ if(d.hm!=null)cmd("heuernMin",[t],n=>{const r=minFehlt(t);if(n)sfx("coin");toast((n?`${n} ${n===1?"Mann":"Leute"} angeheuert. `:"")+(r.length?`Es fehlen noch Leute auf: ${r.map(s=>s.name).join(", ")}.`:"Alle Schiffe hier können auslaufen."));save();draw(true)});if(d.zk!=null)cmd("zutatAuto",[t,+d.zk],()=>{sfx("click",.4);save();draw(true)});if(d.last!=null)cmd("auslastung",[t,+d.last,+d.n],()=>{save();draw(true)});if(d.bk){bauK=d.bk;return draw(true)}if(d.bp){bauP=d.bp;return draw(true)}if(d.wo){const[w,i]=d.wo.split(":");return bauStart(t,w,+i)}
  if(d.hzu!=null)cmd("hausZu",[t,+d.hzu,+d.n],()=>{save();draw(true)});
  if(d.houseSale!=null)cmd("sellHouse",[t,+d.houseSale]);
  if(d.growbiz!=null)cmd("improveBiz",[t,+d.growbiz],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(bizUpgradeBlock(t,S.lots[t][+d.growbiz]))});

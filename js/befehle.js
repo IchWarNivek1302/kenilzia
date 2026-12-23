@@ -65,6 +65,7 @@ const CMD={
  // Schiffe: erster Wert ist die Schiffs-id
  ausbessern(id){const x=byId(id);return!!(x&&repair(x))},
  heuern(id,n){const x=byId(id);return x?hire(x,n):false},
+ heuernMin(t){return hireMin(t)},
  messer(id,n){const x=byId(id);return!!(x&&knives(x,n))},
  konWaffe(t,w,n){return konWaffe(t,w,n)},
  waffeUm(id,w,n){const x=byId(id);return x?waffeUm(x,w,n):0},

@@ -243,7 +243,7 @@ const room=s=>Math.round((s.cap-armRoom(s))*10-(s.crew||0))/10,space=x=>(x.kon?x
 const HPC=[[0,.04],[10,.12],[15,.22],[20,.35],[60,.86],[100,1]],hpF=h=>{h=clamp(h,0,100);for(let i=1;i<HPC.length;i++)if(h<=HPC[i][0]){const[a,x]=HPC[i-1],[b,y]=HPC[i];return x+(y-x)*(h-a)/(b-a)}return 1};
 const cond=s=>s.hp==null?1:hpF(s.hp)*(s.crew>=minK(s.k)?1:.7);
 // Mindestmannschaft zum Fahren: MINQ der Grundmannschaft KINDS[k][5]. Routen heuern bei Bedarf bis zur Grundmannschaft an
-const MINQ=.4,minK=k=>Math.max(1,Math.ceil(KINDS[k][5]*MINQ)),minCrew=s=>minK(s.k),short=s=>s.crew<minCrew(s),NOSAIL=15;
+const MINQ=.2,minK=k=>Math.max(1,Math.ceil(KINDS[k][5]*MINQ)),minCrew=s=>minK(s.k),short=s=>s.crew<minCrew(s),NOSAIL=15;
 // Warum ein Schiff (mit seinem Geleit) nicht aus dem Hafen auslaufen darf
 function blocker(s){if(s.at<0)return null;for(const m of members(s))if(m.at===s.at&&(m.work||m.hp<NOSAIL||short(m)))return m;return null}
 function dissolve(L){const f=flock(L);for(const x of f)x.lead=null;if(f.length)ev("trennen");return f.length}
@@ -505,6 +505,9 @@ const kMehr=s=>{const k=s.knives||0;return Math.max(0,Math.min(s.crew-k,Math.flo
 function knives(s,n){if(s.at<0)return 0;s.knives??=0;const m=n>0?Math.min(n,kMehr(s)):Math.max(n,-s.knives);if(!m)return 0;if(m>0)ev("messer",s.at,null,m);s.knives+=m;postGold("Waffen",-(m>0?m*KNIFEP:Math.round(m*KNIFEP*.5)));return m}
 const handMoney=()=>taleDone("S32")?10:HIRE;
 function hire(s,n){if(s.at<0)return 0;const max=KINDS[s.k][6],m=n>0?Math.min(n,Math.max(0,Math.floor(space(s)*10+1e-6)),max-s.crew,Math.floor(S.sail[s.at]),Math.floor(S.gold/handMoney())):Math.max(n,-s.crew);if(!m)return 0;s.crew+=m;if(m>0){postGold("Personal",-(m*handMoney()));S.sail[s.at]-=m;ev("matrosen",s.at,null,m)}else S.sail[s.at]-=m;return m}
+// Alle Schiffe in der Stadt t auf Mindestmannschaft: Liste derer, denen Leute fehlen, und das Auffüllen in einem Zug
+const minFehlt=t=>S.ships.filter(s=>s.at===t&&!s.away&&short(s));
+function hireMin(t){let n=0;for(const s of minFehlt(t).sort((a,b)=>minCrew(a)-a.crew-minCrew(b)+b.crew))n+=hire(s,minCrew(s)-s.crew);return n}
 /* Waffenschmiede: Waffen in Auftrag geben, sie landen im Kontor. Eisen und Holz kommen aus dem Kontor, was fehlt, kauft der Schmied auf dem Markt. */
 // Was der Schmied selbst auf dem Markt kauft, kostet 25 % Aufschlag
 const FORGEUP=1.25,konArms=(k,w)=>k?.arms?.[w]||0;
