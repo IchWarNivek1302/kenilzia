@@ -4,7 +4,7 @@
 const seeded=n=>()=>(n=n*16807%2147483647)/2147483647,pick2=(r,a)=>a[Math.floor(r()*a.length)];
 // Bilder für Bürgerhäuser und Betriebe (Ware -> Bild)
 const CHOUSES=["haus/haus_fach","haus/haus_back","haus/haus_creme","haus/haus_ocker","haus/haus_blau","haus/haus_rot","haus/haus_fach","haus/haus_back","haus/kate","haus/patrizier","haus/eck","haus/fischer"];
-const BIZIMG=["land/hof","haus/saege","haus/raeucherei","werk/salz","haus/brauerei","haus/schmiede","haus/weberei","werk/bernstein","land/schafe","werk/imker","haus/ziegelei","werk/gerber","werk/kaese","land/wein","werk/kuerschner","haus/werkstatt",
+const BIZIMG=["land/hof","haus/saege","haus/fischer","werk/salz","haus/brauerei","haus/schmiede","haus/weberei","werk/bernstein","land/schafe","werk/imker","haus/ziegelei","werk/gerber","werk/kaese","land/wein","werk/kuerschner","haus/werkstatt",
  "land/hanf","werk/pech","werk/metzger","haus/werkstatt","werk/mine","land/kuehe","werk/lehm","werk/hering","werk/seiler","werk/schneider","werk/kuerschner","werk/boettcher","werk/gold","werk/met","werk/flachs","werk/leinen","werk/schneider","werk/imker","werk/kerzen","werk/lehm","werk/glas"];
 const TREES=["eiche","buche","linde","birke","fichte","kiefer","tanne_k","apfel","weide","fichte","kirsche"];
 // Felder zu je 2 × 2 Flächen
@@ -50,7 +50,9 @@ function cityPlan(t){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringif
  // Gewerbe der Stadt im Nordosten, Höfe und Weiden draußen an der Weststraße
  def(4,9,{img:"haus/schmiede",go:"schmiede",name:"Waffenschmiede",pin:1});
  const biz=[[5,9],[6,9],[4,10],[5,10],...(h>6?[[7,9],[6,10]]:[])],farm=[[-R-1,4],[-R-1,6],[-R-1,3],[-R-1,7],[-R-1,2]];
- for(const x of T[t][3].filter(x=>x!==33)){const o={img:BIZIMG[x],biz:x,go:"info",name:bizName(x),say:`${bizName(x)} der Stadt: ${G[x][0]} gibt es hier auf dem Markt günstig.`};
+ let fisch=null;for(const x of T[t][3].filter(x=>x!==33)){const o={img:BIZIMG[x],biz:x,go:"info",name:bizName(x),say:`${bizName(x)} der Stadt: ${G[x][0]} gibt es hier auf dem Markt günstig.`};
+  // Fischt die Stadt selbst, steht ihre Fischerei am Ufer. Auf dem alten Platz wohnt jemand (ohne Zufallszahl, sonst verschiebt sich der Rest)
+  if(x===2){fisch=o;const q=biz.shift();if(q)def(...q,{img:CHOUSES[t%CHOUSES.length],house:1});continue}
   if(o.img.startsWith("land/")||!biz.length){const[u,d]=farm.shift();put(mi+u,Q-d,o)}else def(...biz.shift(),o)}
  // Bauplätze: Handwerkerviertel im Osten, Hafen, dann die Wiesen im Osten, Norden und Westen
  const lots=[];for(const[p,q]of[[4,3],[7,6]])for(let u=4;u<=h;u++)lots.push([u,p],[u,q]);
@@ -70,6 +72,8 @@ function cityPlan(t){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringif
  // Kai: Werft, Kran und Kram
  const side=r()<.5?-1:1;P.yard=mi+side*(h-1);put(P.yard,Q,{img:"geb/werft",go:"werft",name:"Werft",pin:1,w:1.5});put(mi+2,Q,{img:"geb/kran",found:1});
  for(let u=-h;u<=h;u+=3)if(!g[mi+u][Q].o)put(mi+u,Q,{img:pick2(r,["gasse/poller","gasse/saecke","bau/faesser","gasse/anker","gasse/netze"]),deco:1,w:.7});
+ // Fischerufer neben der Werft, vor der Mauer: erst die Fischerei der Stadt, dann die Uferplätze ab Nummer UF0
+ for(let k=0;k<=UFER;k++){const i=mi+side*(h+1+k);g[i][Q].k="kai";if(k){const o={lot:UF0+k-1,ufer:1,s:i};if(put(i,Q,o))P.lots.push(o)}else if(fisch)put(i,Q,Object.assign(fisch,{ufer:1}))}
  P.light=[mi-side*(h+2),WT+1];put(mi-h+1,WT+1,{img:"gasse/ruderboot",w:.8});
  if(isOwn(t))ownPlan(t,P);
  // Mauer, Tore, Plätze der Wehrtürme (neben Straßen, damit nichts verdeckt wird)

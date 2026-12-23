@@ -348,7 +348,13 @@ function civicGain(t,x){
 }
 const giftPoints=(t,x)=>S.t<(S.civic?.[t]?.next??0)?0:Math.min(civicLeft(t),100-S.rep[t],Math.floor(10*x/(500*patronScale()))/10);
 const houseRep=h=>h.rep??50;
-function rumorTarget(){return S.houses.filter(h=>!h.ally&&houseRep(h)>0).sort((a,b)=>b.w-a.w)[0]}
+// Gerüchte: h.gz = [[Tag, Stadt], …]. Je Handelshaus und je Badehaus höchstens GERMAX in GERZEIT Tagen, danach glaubt es keiner mehr
+const GERMAX=2,GERZEIT=180,gerNeu=h=>(h.gz||[]).filter(x=>x[0]>S.t-GERZEIT),gerStadt=t=>S.houses.flatMap(gerNeu).filter(x=>x[1]===t);
+function rumorTarget(){return S.houses.filter(h=>!h.ally&&houseRep(h)>0&&gerNeu(h).length<GERMAX).sort((a,b)=>b.w-a.w)[0]}
+// Leer heißt: geht. Sonst, warum gerade niemand zuhört und wie lange noch
+function rumorNo(t){const rest=a=>Math.max(1,Math.ceil(Math.min(...a.map(x=>x[0]))+GERZEIT-S.t)),a=gerStadt(t);
+ if(a.length>=GERMAX)return`Hier wurde schon ${GERMAX}-mal getratscht, das glaubt gerade keiner mehr. Wieder in ${rest(a)} Tagen.`;
+ if(rumorTarget())return"";const b=S.houses.filter(h=>!h.ally&&houseRep(h)>0).flatMap(gerNeu);return b.length?`Über alle Handelshäuser ist genug geredet. Wieder in ${rest(b)} Tagen.`:"Kein geeignetes Handelshaus."}
 
 const maxShips=()=>4+S.rank*2,maxKontor=()=>1+S.rank+ownMine().length;
 const kontors=()=>S.kon.filter(Boolean);
@@ -529,7 +535,7 @@ function improveBiz(t,j){
  // Die bisherigen Stufen arbeiten bis zur Fertigstellung weiter.
  startWork(t,"b",l.i,j,bizCost(l.i));S.lots[t][j].lv=(l.lv||1)+1;return true
 }
-function buildBiz(t,g,lot=freeLot(t)){const k=S.kon[t],c=bizCost(g);if(!k||!canBiz(t,g)||sum(k.biz)+sites(t).filter(x=>x.w==="b").length>=MAXBIZ||buildRight(t,"b")||!lotOk(t,lot)||S.gold<c+matCost(t,"b",g))return false;return startWork(t,"b",g,lot,c)}
+function buildBiz(t,g,lot=freeLot(t,g===2)){const k=S.kon[t],c=bizCost(g);if(!k||!canBiz(t,g)||sum(k.biz)+sites(t).filter(x=>x.w==="b").length>=MAXBIZ||buildRight(t,"b")||!lotOk(t,lot,"b",g)||S.gold<c+matCost(t,"b",g))return false;return startWork(t,"b",g,lot,c)}
 function sellBiz(t,g){const k=S.kon[t];if(!k||!k.biz[g])return false;const a=S.lots[t],j=a.findIndex(l=>l?.w==="b"&&l.i===g&&!l.end);
  if(j<0)return false;
  if(a[j].lv>1)a[j].lv--;else a[j]=null;
@@ -579,9 +585,10 @@ const FOUND=[["Brunnen",2500,0,"Frisches Wasser: Die Stadt wächst schneller."],
 const SALARY=60,SAFE=330;
 // Bauplätze: fest verteilt in der Stadt, jeder trägt genau ein Bauwerk (Wohnhaus, Betrieb oder Spital)
 // Bauplätze: LOTSIN wachsen mit der Stadt, dazu VORST Plätze vor der Mauer im Westen (Nummern ab LOTSIN), die von Anfang an frei sind
-const LOTSIN=30,VORST=12,vorstadt=t=>isOwn(t)&&own(t).st<1?0:VORST,lotDa=(t,j)=>j>=0&&(j<plotsIn(t)||j>=LOTSIN&&j<LOTSIN+vorstadt(t)),plots=t=>plotsIn(t)+vorstadt(t);
-const plotsIn=t=>Math.min(LOTSIN,isOwn(t)?ownLots(t)+4*(S.wide[t]||0):6+Math.floor(S.pop[t]/1200)+4*(S.wide[t]||0)),usedPlots=t=>(S.lots[t]||[]).filter(Boolean).length;
-const freeLot=t=>{const a=S.lots[t];for(let j=0;j<LOTSIN+VORST;j++)if(lotDa(t,j)&&!a[j]&&!lotTaken(t,j))return j;return -1};
+// Uferplätze ab UF0: Dort stehen nur Fischereien, und Fischereien nur dort. Sie zählen nicht zu den Bauplätzen der Stadt
+const LOTSIN=30,VORST=12,UF0=LOTSIN+VORST,UFER=4,vorstadt=t=>isOwn(t)&&own(t).st<1?0:VORST,lotDa=(t,j)=>j>=0&&(j<plotsIn(t)||j>=LOTSIN&&j<LOTSIN+vorstadt(t)||j>=UF0&&j<UF0+UFER),amUfer=(w,i)=>w==="b"&&i===2,lotFuer=(j,w,i)=>j>=UF0===amUfer(w,i),lotName=j=>j>=UF0?`Uferplatz ${j-UF0+1}`:`Bauplatz ${j+1}`,plots=t=>plotsIn(t)+vorstadt(t);
+const plotsIn=t=>Math.min(LOTSIN,isOwn(t)?ownLots(t)+4*(S.wide[t]||0):6+Math.floor(S.pop[t]/1200)+4*(S.wide[t]||0)),usedPlots=t=>(S.lots[t]||[]).slice(0,UF0).filter(Boolean).length;
+const freeLot=(t,ufer)=>{const a=S.lots[t];for(let j=ufer?UF0:0;j<(ufer?UF0+UFER:UF0);j++)if(lotDa(t,j)&&!a[j]&&!lotTaken(t,j))return j;return -1};
 // Bauen: Bauzeit in Tagen und Baustoffe [Holz, Ziegel]. Fehlendes kauft der Baumeister auf dem Markt.
 const BAUREP=10,BUILD={h:[[8,8,4],[16,16,14],[26,26,28]],b:[12,14,8],f:[[15,4,14],[20,22,6],[35,10,36],[20,18,26],[40,10,70]]};
 const bplan=(w,i)=>w==="b"?[bizInfo(i).d,BUILD.b[1],BUILD.b[2]]:BUILD[w][i];
@@ -698,8 +705,16 @@ const rentVoll=i=>HOUSE[i][2]*RENT[2][1];
 function rentMood(){T.forEach((_,t)=>{const n=sum(S.homes[t]);if(!n)return;const lv=rentLv(t),m=Math.round(rentOf(t));fame(t,RENT[lv][3]*Math.min(1.5,.5+n*.25));ev("miete",t,null,m);if(lv>=3)ev("hochmiete",t,null,m);if(lv<=1)ev("niedrigtag",t)})}
 const foundCost=(t,i)=>patronCost(FOUND[i][1]*(mayor(t)?.5:1));
 const safe=(x,y)=>S.found.some((a,t)=>a.includes(2)&&Math.hypot(T[t][1]-x,T[t][2]-y)<SAFE);
-const lotOk=(t,lot)=>lotDa(t,lot)&&!S.lots[t][lot]&&!lotTaken(t,lot);
-function buildHouse(t,i,lot=freeLot(t)){const H=HOUSE[i];if(S.rank<H[3]||buildRight(t,"h")||!lotOk(t,lot)||S.gold<H[1]+matCost(t,"h",i))return false;return startWork(t,"h",i,lot,H[1])}
+const lotOk=(t,lot,w,i)=>lotDa(t,lot)&&!S.lots[t][lot]&&!lotTaken(t,lot)&&(!w||lotFuer(lot,w,i));
+// Alte Stände: Fischereien ziehen aus der Stadt ans Ufer, der alte Bauplatz wird frei. Reichen die Uferplätze nicht, wachsen sie zu höheren Stufen zusammen.
+// Die Zahl der Stufen (kon.biz) bleibt gleich. Was gar nicht passt (mehrere Familien), arbeitet weiter, wo es steht
+function fischUmzug(){let n=0;const F=[S,...(S.fams||[]).filter((f,i)=>f&&i!==S.fi)];T.forEach((_,t)=>{const frei=()=>{for(let j=UF0;j<UF0+UFER;j++)if(!F.some(f=>f.lots?.[t]?.[j]))return j;return-1};
+ for(const f of F){const a=f.lots?.[t];if(!a)continue;const alt=a.map((l,j)=>j<UF0&&l&&amUfer(l.w,l.i)?j:-1).filter(j=>j>=0).sort((x,y)=>(a[y].end?1:0)-(a[x].end?1:0));
+  for(const j of alt){const l=a[j],z=frei();if(z>=0){a[z]=l;a[j]=null;n+=f===S;continue}if(l.end)continue;let lv=l.lv||1;
+   for(let k=UF0;k<UF0+UFER;k++){const u=a[k];while(lv&&u&&!u.end&&(u.lv||1)<3){u.lv=(u.lv||1)+1;lv--}}
+   if(lv)l.lv=lv;else a[j]=null;n+=f===S}}});
+ if(n)say("Deine Fischereien stehen jetzt am Ufer. Die alten Bauplätze in der Stadt sind wieder frei.")}
+function buildHouse(t,i,lot=freeLot(t)){const H=HOUSE[i];if(S.rank<H[3]||buildRight(t,"h")||!lotOk(t,lot,"h",i)||S.gold<H[1]+matCost(t,"h",i))return false;return startWork(t,"h",i,lot,H[1])}
 const dropLot=(t,w,i)=>{const a=S.lots[t],j=a.findIndex(l=>l&&l.w===w&&l.i===i&&!l.end);if(j>=0)a[j]=null};
 function improveHouse(t,lot){
  const old=S.lots[t][lot],i=old?.i+1;
@@ -719,7 +734,7 @@ function tearDown(t,lot){
 function sellHouse(t,i){if(!S.homes[t][i])return false;if(hzu(t,i))S.hzu[t][i]=hzu(t,i)-1;S.homes[t][i]--;dropLot(t,"h",i);postGold("Hausverkauf",Math.round(HOUSE[i][1]*SELLF));return true}
 // Die Stadtmauer bezahlt die Stadt, wenn du Bürgermeister bist. Andere Stiftungen sind dein Geschenk
 const wallKas=(t,i)=>i===4&&mayor(t)&&!isOwn(t);
-function found(t,i,lot){const F=FOUND[i],c=foundCost(t,i);if(wallKas(t,i)){if(has(t,4)||building(t,"f",4)||!kasPay(t,F[1]))return false;S.fwork[t].push({i,end:Math.floor(S.t)+bplan("f",i)[0],b:Math.floor(S.t)});say(`${T[t][0]} baut eine Stadtmauer, bezahlt aus der Stadtkasse.`);return true}if(i===3&&lot==null)lot=freeLot(t);if(has(t,i)||building(t,"f",i)||S.rank<F[2]||buildRight(t,"f")||(i===3&&!lotOk(t,lot))||S.gold<c+matCost(t,"f",i))return false;return startWork(t,"f",i,i===3?lot:-1,c)}
+function found(t,i,lot){const F=FOUND[i],c=foundCost(t,i);if(wallKas(t,i)){if(has(t,4)||building(t,"f",4)||!kasPay(t,F[1]))return false;S.fwork[t].push({i,end:Math.floor(S.t)+bplan("f",i)[0],b:Math.floor(S.t)});say(`${T[t][0]} baut eine Stadtmauer, bezahlt aus der Stadtkasse.`);return true}if(i===3&&lot==null)lot=freeLot(t);if(has(t,i)||building(t,"f",i)||S.rank<F[2]||buildRight(t,"f")||(i===3&&!lotOk(t,lot,"f",i))||S.gold<c+matCost(t,"f",i))return false;return startWork(t,"f",i,i===3?lot:-1,c)}
 
 // Stadtgespräch: was man sich auf dem Markt erzählt, wechselt täglich
 function gossip(t){const day=Math.floor(S.t),a=[];
@@ -827,8 +842,8 @@ const bribeCost=t=>banned(t)?patronCost(Math.round(((S.ban[t]-S.t)*S.pop[t]/80+5
 function bribe(t){const c=bribeCost(t);if(!c||!atTown(t)||S.gold<c)return false;postGold("Bestechung",-(c));S.ban[t]=S.t;S.rep[t]=Math.max(S.rep[t],5);ev("bestechung",t);say(`Ein paar Beutel Taler im Badehaus von ${T[t][0]}: Die Ratsherren haben plötzlich alles vergessen.`);return true}
 const rumorCost=t=>patronCost(Math.round((200+S.pop[t]/20)/50)*50);
 function rumor(t){
- const c=rumorCost(t),h=rumorTarget();if(!h||banned(t)||!atTown(t)||S.gold<c)return false;
- postGold("Gerüchte",-c);const drop=Math.min(3,houseRep(h));h.rep=houseRep(h)-drop;
+ const c=rumorCost(t),h=rumorTarget();if(!h||rumorNo(t)||banned(t)||!atTown(t)||S.gold<c)return false;
+ postGold("Gerüchte",-c);const drop=Math.min(3,houseRep(h));h.rep=houseRep(h)-drop;h.gz=[...gerNeu(h),[Math.floor(S.t),t]];
  ev("geruecht",t);say(`Das Ansehen von ${h.n} sinkt um ${drop} auf ${h.rep}.`);return true
 }
 function townWon(s,t){const ms=members(s);let n=0;for(const m of ms){m.hp=Math.max(5,m.hp);const goods=G.map((_,g)=>g).sort((a,b)=>G[b][1]-G[a][1]);for(const g of goods){const k=Math.min(Math.floor(S.stock[t][g]*.6),fits(m,g));if(k>0){m.hold[g]+=k;S.stock[t][g]-=k;n+=k}}}
@@ -1411,7 +1426,7 @@ function expandGoods(){
 function defaults(){S.nm=1;if(!S.lag4){for(const x of[S,...S.fams||[]])for(const k of x?.kon||[])if(k)k.cap=Math.min(STOREMAX,LAG0+Math.ceil((k.cap*4-LAG0)/LAGUP)*LAGUP);S.lag4=1}for(const x of[S,...S.fams||[]]){for(const s of x?.ships||[])s.spd=wSpd(s);for(const o of x?.orders||[])o.s.spd=wSpd(o.s)}boxInit();ownInit();S.rankSince??=S.rank?Math.floor(S.t):0;expandGoods();cashBook(S);S.home??=CAREER_HOME;houseInit();S.laws??={};slotFix();S.inf??=[];S.phoch??=S.known.map(k=>k?.d>0&&k.p?[[Math.floor(k.d/HOCHT),[...k.p]]]:[]);S.been??=[...new Set([S.home,...S.ships.filter(s=>s.at>=0).map(s=>s.at),...S.kon.map((k,t)=>k?t:-1).filter(t=>t>=0)])];S.bit??=bitNew();for(const b of S.bit.act||[])if(b.jz&&!b.pas){b.pas=1;b.pay=passivLohn(b.pay||0)}grossInit();HOME=S.home;S.tot??={};S.hon??={};S.hona??={};S.chron??=[];S.yr??=yrNew();newMap();S.shady??={o:{},j:[],k:{}};S.car??=null;if(S.car)carFix();S.suits??=[];S.rentLv??=T.map(()=>2);S.orders??=[];if(S.tav&&!S.tav3){S.tav3=1;const n=S.tav.filter(c=>!c.pir).slice(0,3),p=S.tav.filter(c=>c.pir).slice(0,1);S.tav=[...n,...p]}S.drink??={};S.diff??={kampf:1,pir:1,kost:1};if(S.pop)S.hanse??=T.reduce((b,_,t)=>S.pop[t]>S.pop[b]?t:b,0);S.elder??={me:false,name:"Hinrik Westphal"};S.tipT??={};S.tipNest??=[];S.caps??=[];S.tav??=[];for(const c of[...S.caps,...S.tav])c.sk[5]??=capErk();if(!S.capInit){S.capInit=1;for(const v of S.ships){const c=newCap(v.at>=0?v.at:HOME);c.sk=c.sk.map(x=>Math.min(x,2.6));c.sk[3]=Math.max(c.sk[3],2.1);c.sk[4]=1.3;c.tr=0;delete c.until;c.ship=v.id;S.caps.push(c)}for(let k=0;k<10;k++)S.tav.push(newCap(Math.floor(R()*T.length)))}S.merit??=T.map(()=>0);S.mayor??=[];S.vote??={};S.jobsDone??=T.map(()=>0);linInit();S.skim??={};maInit();for(const a of S.yard||[])for(const o of a||[])o.q=Math.min(o.q,QMAX);for(const x of[...(S.riv||[]),...(S.pir||[])])if(x.q>QMAX)x.q=QMAX;for(const r of S.riv||[])r.spd=.9*npcSpdF(r);S.leg??={};S.fear??=0;S.mem??=[];S.fam??=null;S.war??=null;S.nests??=[];if(!S.gv){S.gv={act:[],done:{},fail:{},tip:{},off:{}};S.nests=S.nests.filter(n=>n.gv||n.name==="Nebelschlund"||nestWant());S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id))}for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}trafficInit();xinit();for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;delete S.ph;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));towFix();S.wide??=T.map(()=>0);S.cpos??={};S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);if(!S.pirNerf){S.pirNerf=1;for(const p of S.pir){p.hp=Math.round(55+R()*30);p.crew=Math.max(6,Math.round(p.crew*.6));p.arms=p.arms.map(n=>Math.floor(n*.6));p.guns=sum(p.arms)}}if(!S.wallInit){S.wallInit=1;T.forEach((x,t)=>{if(x[5]>=5500&&!S.found[t].includes(4))S.found[t].push(4)})}S.rigs??={};S.loot??=[];S.lootNext??=S.t+DRIFT_WAIT;
  // Alte Suchgebiete können Questfunde sein. Im Zweifel erhalten.
  for(const l of S.loot)if(!l.quest&&!l.annual){if(l.tip||l.cast||l.reimar)l.quest=true;else{l.end=S.t+360;l.annual=true}}
- S.storms??=[];S.fog??=[];S.pir??=[];S.offers??=[];S.jobs??=[];S.hist??=[];S.pawn??=T.map(()=>null);S.loans??=[];S.fwork??=T.map(()=>[]);S.lots??=T.map((_,t)=>{const a=[];HOUSE.forEach((_,i)=>{for(let k=0;k<S.homes[t][i];k++)a.push({w:"h",i})});S.kon[t]?.biz.forEach((n,g)=>{for(let k=0;k<n;k++)a.push({w:"b",i:g})});if(S.found[t].includes(3))a.push({w:"f",i:3});return a});popInit()}
+ S.storms??=[];S.fog??=[];S.pir??=[];S.offers??=[];S.jobs??=[];S.hist??=[];S.pawn??=T.map(()=>null);S.loans??=[];S.fwork??=T.map(()=>[]);S.lots??=T.map((_,t)=>{const a=[];HOUSE.forEach((_,i)=>{for(let k=0;k<S.homes[t][i];k++)a.push({w:"h",i})});S.kon[t]?.biz.forEach((n,g)=>{for(let k=0;k<n;k++)a.push({w:"b",i:g})});if(S.found[t].includes(3))a.push({w:"f",i:3});return a});fischUmzug();popInit()}
 
 /* Kapitäne: fünf Werte mit 1 bis 5 Sternen. Ohne Kapitän führt der Maat, dann gilt überall 1 Stern.
    Sie warten in den Schenken (weltweit höchstens 4, gut jeder dritte in deiner Heimatstadt) und ziehen weiter, Piraten sind selten (höchstens zwei). */
@@ -1689,6 +1704,7 @@ function tick(){if(S.storms.length){for(const s of S.ships)if(s.route)umfahren(s
  if(p0&&!FAMX){if(S.nests.filter(n=>!n.gv).length<nestWant()&&R()<.05)newNest();
   const most=Math.min(3,1+Math.floor((S.t-p0)/360)+Math.floor(S.rank/4));if(S.pir.length<most&&S.t>=(S.calm||0)&&R()<.015*dif("pir")*(lawOn("flotte")?.5:1))spawnPirate()}
  if(day%4===0&&!FAMX){for(const n of S.nests)if(!n.found)n.hint=hintOf(n)}
+ if(!FAMX&&day%30===0)for(const h of S.houses)if(houseRep(h)<50)h.rep=Math.min(50,houseRep(h)+1);// Ruf erholt sich von Gerüchten
  if(!FAMX)S.houses.forEach(h=>h.w=Math.round(h.w*(1.0022+(houseRep(h)-50)*.000025+(R()-.5)*.008)));
  S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();boxDay(day);checkRank();yearDay();honDay();bitDay();linDay();ownDay();gvDay();maDay();if(!FAMX){legendDay();houseUpDay()}warDay();echoDay();famDay();if(S.fear)S.fear=Math.max(0,S.fear-.03);unsealLetters(S);taleDay();if(!FAMX)fairDay();monoDay();blockDay();if(!FAMX)hungerDay();pestDay();houseDay();if(!FAMX){htagDay();trafficDay()}xDay();xPostDay()}
 // Zeit vorrücken; liefert Meldungen, auf die der Spieler reagieren muss: {s} wartet auf Befehl, {s,p} Piratenbegegnung

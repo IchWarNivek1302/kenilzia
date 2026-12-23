@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-120
+- Fischereien stehen am Ufer: 4 Uferplätze neben der Werft vor der Mauer (`UF0`, `UFER`), nur für Fischereien, zählen nicht zu den Bauplätzen der Stadt. Alte Fischereien ziehen beim Laden kostenlos um (`fischUmzug`), sind es mehr als 4, wachsen sie zu höheren Stufen zusammen. Auch die Fischerei der Stadt steht am Wasser.
+- Steg und Boot vor jeder Hütte, das Boot rudert in Betrieb hinaus und zurück (`fischerei` in `city.js`, `fang` in `regung.js`). Bei Eis oder Stillstand bleibt es am Steg. Bilder vorerst aus dem Bestand, A1 bis A3 aus `prompt_offen.md` können sie ersetzen.
+- Fischereien am Ufer zählen für den Nachbarschaftsbonus überall als Nachbar (`nbNah`).
+- Badehaus: höchstens 2 Gerüchte je Handelshaus und je Stadt in 180 Tagen (`rumorNo`, `h.gz`), der Ruf erholt sich um 1 Punkt im Monat bis 50.
+- Fertig-Fenster: kleiner Erfolgsklang (`mini`) statt Baustellengeräusch, bei schlechten Nachrichten das Horn, bei neuen Angeboten Papier.
+
 ## 23.12.2026 · kz-119
 - Höchste Güte wächst mit dem Vermögen: bis 200, ab 20 Mio. bis 250, ab 40 Mio. bis 275, ab 100 Mio. bis 300 (über 275 höchstens 5 Schiffe). Je Wert weiter höchstens 100 Punkte. Die Werft zeigt Obergrenze, nächste Schwelle und freie Plätze.
 
@@ -51,7 +58,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Kogge und Windläufer ohne Grünstich in Segel und Rumpf (`werkzeug/schiffe3d/entgruenen.py`), lange Schatten laufen im Gefecht weich aus statt abgeschnitten zu sein.
 - Kontor: Bei selbst hergestellten Waren heißt der Durchschnitt „Selbstkosten Ø“ (Löhne, Unterhalt und verbrauchte Rohstoffe waren schon immer drin).
 - Alle noch fehlenden Bild-Prompts stehen in `werkzeug/prompt_offen.md`: Fischerei am Ufer, sechs Schiffe fremder Bauweise, Handwerker bei der Arbeit, neue Leute.
-- Idee vom Spieler, wartet auf die Bilder: Fischerei gehört ans Ufer, kleine Boote fahren raus, man sieht die Fischer arbeiten.
+- Idee vom Spieler, wartet auf die Bilder: eigene Bilder für die Fischerei am Ufer (seit kz-120 dort, mit Bildern aus dem Bestand), Fischer bei der Arbeit.
 
 ## 23.12.2026 · kz-110
 - Beim allerersten Start kommt zuerst die Frage nach dem Konto: anlegen, anmelden oder „Zunächst ohne Konto spielen“, danach die Wahl des Spiels (`pickTeil`). Wer schon angemeldet ist oder ein weiteres Spiel beginnt, sieht die Frage nicht.
