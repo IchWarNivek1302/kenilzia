@@ -11,13 +11,28 @@ function infoNote(t){if(infoLive(t))return`<small class="infn live">${S.inf.incl
   :`<small class="infn none">${head}: Daher keine Infos über Preise, Lager und Bedarf. Dein letzter Stand ist über ${KNOWDAYS} Tage alt und vergessen. Fahr hin, dort kannst du auch einen Informanten anheuern.</small>`}
 const rows=(a,p)=>a.map(g=>`<div class="pl"><span>${ico(g)}${G[g][0]}</span><b>${p[g]}</b></div>`).join("");
 // Zustand eines Schiffs: [Wort, Farbklasse, Farbe]. hpTief: der schlechteste Rumpf im Konvoi
-const hpSt=h=>h>=90?["in gutem Zustand","gut","#3fae72"]:h>=60?["leicht beschädigt","mit","#f0b429"]:h>=40?["beschädigt","mit","#f0912b"]:h>=15?["schwer beschädigt","bad","#e0452f"]:["kaum noch seetüchtig","bad","#e0452f"];
+// Farben wie auf alten Handschriften: Grünspan, Ocker, Mennige, Krapprot
+const hpSt=h=>h>=90?["Planken heil","gut","#6f9a55"]:h>=60?["leicht beschädigt","mit","#d6a033"]:h>=40?["leckgeschlagen","mit","#cf762b"]:h>=15?["schwer leckgeschlagen","bad","#b5372a"]:["kaum noch seetüchtig","bad","#b5372a"];
 const hpTief=v=>Math.min(...members(v).map(x=>x.hp??100)),HPZEIG=90;
 // Rauch in fünf Stufen: 0 heil, 1 ab 80 % ein Hauch, 2 ab 60 %, 3 ab 40 % viel, 4 ab 20 % kurz vorm Sinken (dazu Schlagseite und Glut)
 const hpStufe=h=>h>80?0:h>60?1:h>40?2:h>20?3:4;
 // Je Stufe: Wölkchen, Größe, Deckkraft, Farbe, Steighöhe
 const RAUCHST=[null,[3,4.5,.26,"#8d8883",34],[5,6,.4,"#6d6863",44],[8,7.5,.55,"#46413d",56],[11,9.5,.72,"#221e1b",68]];
-const hpBar=(h,cls="")=>`<span class="hpb ${hpSt(h)[1]} ${cls}" role="img" aria-label="Zustand ${Math.round(h)} Prozent"><i style="width:${clamp(h,0,100)}%"></i></span>`;
+// Derselbe Balken als Bild für Seekarte und Hafen: Holz mit Maserung, fünf Planken, genietete Eisenbeschläge. Je volles Prozent einmal gemalt
+const HPBILD={},HPBR=6.2;
+function hpBild(h){h=Math.round(clamp(h,0,100));if(HPBILD[h])return HPBILD[h];const c=document.createElement("canvas"),W=c.width=310,H=c.height=50,x=c.getContext("2d"),lg=(a,b,...f)=>{const g=x.createLinearGradient(0,a,0,b);f.forEach((q,i)=>g.addColorStop(i/(f.length-1),q));return g};
+ const e=26,y0=6,y1=H-8,i0=11,i1=H-13,L=W-2*e,w=L*h/100;
+ x.shadowColor="#000a";x.shadowBlur=5;x.shadowOffsetY=3;x.fillStyle=lg(y0,y1,"#5a3a1e","#38210f","#1d1007");x.fillRect(8,y0,W-16,y1-y0);x.shadowColor="transparent";
+ x.fillStyle=lg(i0,i1,"#120903","#2b190c","#1a0e06");x.fillRect(e,i0,L,i1-i0);
+ x.save();x.beginPath();x.rect(e,i0,w,i1-i0);x.clip();x.fillStyle=hpSt(h)[2];x.fillRect(e,i0,w,i1-i0);x.lineWidth=1.3;
+ for(let j=0;j<7;j++){const y=i0+2+j*3.7;x.strokeStyle=j%2?"#2a180c4d":"#ffe9b82e";x.beginPath();x.moveTo(e,y);for(let q=0;q<=L;q+=14)x.lineTo(e+q,y+Math.sin(q*.05+j*2.3)*1.5);x.stroke()}
+ x.fillStyle=lg(i0,i1,"#ffffff5e","#ffffff14","#0000001a","#0000008c");x.fillRect(e,i0,w,i1-i0);x.restore();
+ for(let j=1;j<5;j++){const q=e+L*j/5;x.fillStyle="#170c05";x.fillRect(q-2,i0,3.4,i1-i0);x.fillStyle="#f3d9a055";x.fillRect(q+1.4,i0,1.4,i1-i0)}
+ for(const q of[3,W-e-1]){x.shadowColor="#000b";x.shadowBlur=4;x.shadowOffsetY=2;x.fillStyle=lg(2,H-4,"#8d857c","#5a544d","#38332e","#211d19");x.beginPath();x.roundRect(q,2,e-2,H-8,3);x.fill();x.shadowColor="transparent";x.strokeStyle="#120e0a";x.lineWidth=1.5;x.stroke();x.strokeStyle="#c9beaa66";x.beginPath();x.moveTo(q+3,4);x.lineTo(q+e-5,4);x.stroke();
+  for(const y of[12,H-16]){const g=x.createRadialGradient(q+e/2-2.5,y-1.5,.5,q+e/2-1,y,5);g.addColorStop(0,"#fff3d2");g.addColorStop(.5,"#b9a67e");g.addColorStop(1,"#3b3226");x.fillStyle=g;x.beginPath();x.arc(q+e/2-1,y,4.4,0,7);x.fill()}}
+ return HPBILD[h]=c}
+const hpUrl=h=>{const c=hpBild(h);return c.url??=c.toDataURL()};
+const hpBar=(h,cls="")=>`<span class="hpb ${hpSt(h)[1]} ${cls}" role="img" aria-label="Zustand ${Math.round(h)} Prozent"><i style="width:${clamp(h,0,100)}%;--f:${hpSt(h)[2]}"></i></span>`;
 const bar=(v,max=100,cls="")=>`<span class="bar ${cls}" role="img" aria-label="${Math.round(v/max*100)} Prozent"><i style="width:${clamp(v/max*100,0,100)}%"></i></span>`;
 const repWord=r=>r<5?"unbekannt":r<15?"bekannt":r<30?"geachtet":r<50?"angesehen":r<70?"geschätzt":r<85?"verehrt":"gefeiert";
 const kindOf=s=>KINDS[s.k][0];

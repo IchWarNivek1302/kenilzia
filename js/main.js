@@ -141,6 +141,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.lend)cmd("lend",[t,+d.lend],r=>r&&sfx("coin"));if(d.sz)cmd("seize",[+d.sz],r=>{if(r){toast(r);sfx("coin")}});if(d.dfr)cmd("defer",[+d.dfr]);
  if(d.ub){const[id,k]=d.ub.split(":");cmd("umbauen",[+id,+k],ok=>{if(ok){sfx("build");toast(S.log[0][1])}})}
  if(d.bl){const[w,i]=d.bl.split(":");return bauLos(t,w,+i,+d.lot>=0?+d.lot:undefined)}
+ if(d.ab)cmd("ausbauen",[+d.ab],ok=>{if(!ok)return;toast("Die Werft beginnt mit dem Ausbau.");sfx("build");save();draw(true)});
  if(d.ug)cmd("meisterwerk",[+d.ug,fit.i,fit.r,fit.j],r=>{if(r){fit.j=false;toast(r);sfx("build")}});
  if(d.jn){const L=byId(d.jn);if(L)cmd("anschliessen",[s.id,L.id],r=>{if(r==="ok")toast(`Die ${s.name} folgt jetzt der ${L.name}.`);else if(r)toast(r)})}if(d.lv||d.dis){
   const x=byId(d.lv||d.dis);if(!x)return;

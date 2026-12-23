@@ -1156,6 +1156,19 @@ new Function("assert",src+`
 `)(assert);
 ok("Fertige Werftarbeit hält den Zeitraffer an, Werftpausen auf Routen nicht");
 
+// Ausbau in drei Stufen ohne Risiko, Umbau nimmt Güte, Meisterwerke und Stufen mit
+new Function("assert",src+`
+ fresh();const s=S.ships[0];s.k=1;s.q=0;s.up={spd:47};refit(s);S.gold=1e6;s.hold.fill(0);while(!built(s.at,"werft"))s.at++;
+ const g=S.gold,c0=s.cap,v0=s.spd,r0=tough(s);assert(ausbau(s)&&s.work.w==="a"&&S.gold===g-ausKost(1,0)&&!ausbau(s),"kostet Geld und dauert");FERTIG.length=0;S.t=s.work.end;yardWork();
+ assert(s.aus===1&&s.cap===95&&s.cap>c0&&s.spd>v0&&tough(s)===r0&&grade(s)===147&&FERTIG.length===1,"mehr Laderaum und Tempo, Güte gleich");
+ for(let i=0;i<2;i++){assert(ausbau(s));S.t=s.work.end;yardWork()}assert(s.aus===3&&ausWhy(s)&&!ausbau(s),"nach drei Stufen ist Schluss");
+ const nach=ausNach(s,2);assert(nach>0&&umbauCost(s,2)>=nach);s.crew=20;S.rank=6;assert(!umbauWhy(s,2),umbauWhy(s,2));assert(umbau(s,2));S.t=s.work.end;yardWork();
+ assert(s.k===2&&grade(s)===147&&s.up.spd===47&&s.aus===3&&Math.abs(s.spd-KINDS[2][2]*(1+47/200)*1.09)<1e-9,"Umbau behält Güte 147, Meisterwerk und Ausbau");
+ s.spd=.5;upgrade(JSON.parse(JSON.stringify(S)));assert(Math.abs(S.ships[0].spd-KINDS[2][2]*(1+47/200)*1.09)<1e-9,"alte Stände bekommen das neue Tempo beim Laden");
+ S.gold=0;const x=newShip(0,s.at);S.ships.push(x);assert(!ausbau(x)&&x.aus===undefined,"ohne Geld kein Ausbau, alte Schiffe ohne Feld");
+`)(assert);
+ok("Ausbau in drei Stufen ohne Risiko, Umbau behält Güte und Stufen");
+
 // Höchstens drei Geschichten gleichzeitig
 new Function("assert",src+`
  freshCareer();S.rank=6;S.gold=2e6;S.season=0;const L=taleOffen();assert(L.length===TALEMAX&&Object.keys(TALES).filter(id=>id[0]==="S"&&taleAllowed(id)).length>TALEMAX,"nur drei warten");
@@ -1315,7 +1328,7 @@ ok("Güte: Werft und Funde höchstens 130 %, steiler Preis über 105 %, ab 125 %
 new Function("assert",src+`
  fresh();
  const a=gradeParts(24,"cap",{});assert.equal(a.rows.length,1);assert(/Laderaum \\+24 %/.test(a.rows[0]));assert.deepEqual(a.plain,["Rumpf","Tempo","Waffenplätze"]);
- const b=gradeParts(10,"spd",{hull:20,arm:20});assert.equal(b.rows.length,3);assert(/Tempo \\+2,5 %/.test(b.rows[0]));assert(/\\+4 Waffenplätze/.test(b.rows[2]));assert.deepEqual(b.plain,["Laderaum"]);
+ const b=gradeParts(10,"spd",{hull:20,arm:20});assert.equal(b.rows.length,3);assert(/Tempo \\+5 %/.test(b.rows[0]));assert(/\\+4 Waffenplätze/.test(b.rows[2]));assert.deepEqual(b.plain,["Laderaum"]);
  const s=newShip(1,HOME,24,"cap");assert(/Güte 124/.test(gradeInfo(grade(s),s.q,s.tr,s.up))&&/Laderaum \\+24 %/.test(gradeInfo(grade(s),s.q,s.tr,s.up)));
  assert(/gewöhnliches/.test(gradeInfo(100,0,"cap",{})));assert(!/NaN|undefined/.test(gradeInfo(87,-13,"hull",{spd:0})));
 `)(assert);
