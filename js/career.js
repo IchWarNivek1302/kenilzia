@@ -835,7 +835,7 @@ function taleSatz(q){const wo=q.t==null?"":`${T[q.t][0]}, ${({rathaus:"Rathaus",
  if(q.options)return"Entscheide dich: "+q.options.map(o=>o[0]).join(" oder ");
  return(wo?wo+": ":"")+q.txt+(q.fee?` (${f0(q.fee)} Taler)`:"")}
 // Weg durch die Geschichte: erledigt, jetzt dran, und was als Lieferung noch kommt. Andere Schritte bleiben eine Überraschung
-function taleWeg(id,r){const A=TALES[id].steps,o=[];let z=0;A.forEach((q,i)=>{if(i<r.i)o.push(["ok",q.options?"Entschieden: "+(r.log.find(l=>q.options.some(x=>x[0]===l))||q.options[r.choice]?.[0]||""):taleSatz(q)]);else if(i===r.i)o.push(["jetzt",taleSatz(taleStep(id,r))]);else if(q.cargo)o.push(["",taleSatz(q)]);else z++});
+function taleWeg(id,r){const A=TALES[id].steps,o=[];let z=0;A.forEach((q,i)=>{if(i<r.i)o.push(["ok",q.options?"Entschieden: "+(r.log.find(l=>q.options.some(x=>x[0]===l))||q.options[r.choice]?.[0]||""):taleSatz(q)+(q.dice&&r.wurf?`, gewonnen mit einer ${r.wurf}`:"")]);else if(i===r.i)o.push(["jetzt",taleSatz(taleStep(id,r))]);else if(q.cargo)o.push(["",taleSatz(q)]);else z++});
  if(z)o.push(["",z>1?`Danach noch ${z} weitere Schritte`:"Danach noch ein weiterer Schritt"]);return o}
 const taleCount=(r,q)=>(S.car.c[q.key]||0)-(r.base[q.key]||0);
 function taleCargo(t,g,n){
@@ -857,7 +857,7 @@ function taleAct(id,i,opt=0){
   for(const [g,n] of q.cargo){const a=r.paid[g]||0;r.paid[g]=a+taleCargo(t,g,n-a)}
   if(q.cargo.some(([g,n])=>r.paid[g]<n))return "Noch offen: "+q.cargo.filter(([g,n])=>r.paid[g]<n).map(([g,n])=>(n-r.paid[g])+" "+G[g][0]).join(", ")
  }
- if(q.dice){const roll=1+Math.floor(R()*6);if(roll<4)return "Du würfelst "+roll+". Versuch es noch einmal."}
+ let wurf="";if(q.dice){const n=r.wurf=1+Math.floor(R()*6);wurf=`Du würfelst ${n}. `;if(n<4)return wurf+"Versuch es noch einmal."}
  if(q.board){
   const s=S.ships.find(s=>s.at===t&&q.board(s));
   if(!s)return "Ein passendes Schiff muss hier anlegen.";
@@ -889,7 +889,7 @@ function taleAct(id,i,opt=0){
  }
  if(cost)postGold("Geschichten",-cost);
  taleAdvance(id,r);
- return taleDone(id)?"Geschafft: "+TALE_TEXT[id][0]:"Etappe geschafft."
+ return wurf+(taleDone(id)?"Geschafft: "+TALE_TEXT[id][0]:"Etappe geschafft.")
 }
 
 function rescueCamp(){

@@ -42,7 +42,7 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map,kv=new Map;let
  const platz=(P,n,v)=>{if(n<-1){const j=P.WT+(-2-n)*2.6;return[isoX(P,P.yard,j),isoY(P,P.yard,j)+TH*.7]}
   const k=liegeplatz(P,n),i=P.mi-P.h+k*2,j=P.WT+(k%2&&HGROSS[v.k??1]>=1.3?1.5:0);return[isoX(P,i,j),isoY(P,i,j)+TH*.7]};
  // Punkt draußen auf dem Wasser, möglichst außerhalb des Bildes
- const draussen=(x,y)=>{let m=6;while(m<18&&x-m*TW/2>CV.x-120&&y+m*TH/2<CV.y+vbH()+170)m++;return[x-m*TW/2,y+m*TH/2]};
+ const draussen=(x,y)=>{let m=6;while(m<32&&x-m*TW/2>CV.x-120&&y+m*TH/2<CV.y+vbH()+170)m++;return[x-m*TW/2,y+m*TH/2]};
  const ziel=(c,x,y,nah)=>{c.tx=x;c.ty=y;c.nah=nah;c.fa=null;c.z=0;const d=wDiff(Math.atan2(y-c.y,x-c.x),c.a);
   // Kehrtwende am Kai immer über die Wasserseite
   c.um=Math.abs(d)>2.2?Math.sign(wDiff(Math.PI-KAIKURS,c.a))||1:0;

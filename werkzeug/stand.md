@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-144
+- Angriff auf eine Stadt: Es ist jetzt genau die Stadt, die man auch sieht, wenn man friedlich einläuft (`stadtKueste` malt `cityScene` auf die Leinwand). Gleiche Häuser, eigene Bauten, Mauer, Jahreszeit und genau die Türme, die dort stehen, mit gleicher Stufe. Das Ufer läuft schräg wie in der Stadtansicht (`war.schr`, `ufer(x)`).
+- Die Geschütze der Wehranlage sind insgesamt so viele wie vorher und verteilen sich auf die echten Türme. Türme hinten in der Stadt schießen weiter und sind auch von See zu treffen (`u.tief`, `fern`).
+- Stadtansicht: zwei Zoomstufen weiter heraus, ringsum Wald (`ZNAH`, `CV.fern`, `cityFern`).
+- Übersicht links: Großvorhaben haben eine eigene Überschrift neben Aufgaben und Geschichten.
+- Würfeln in Geschichten: Fenster mit Würfel, Ergebnis, was es gebracht hat und nächstem Schritt. Der letzte Wurf steht auch an der Aufgabe.
+
 ## 23.12.2026 · kz-143
 - Angriff auf Städte, Piratenverstecke und Festungen: statt Wiese und grauen Kreisen eine richtige Küste (`js/kueste.js`). Städte zeigen Kai, Stege, Kran, Kirche, Rathaus und Häuser nach Einwohnern, die Stadtmauer nur, wenn es sie gibt, Türme nach Ausbau. Verstecke liegen in einer Felsbucht mit Hütten, Festungen haben graue Mauern und einen Bergfried. Türme haben Kanonenrohr, Lebensbalken nach dem ersten Treffer, Rauch, Feuer und am Ende eine Ruine. Winterbilder wie in der Stadt.
 - Die Küste ist 430 tief (vorher 160), alles andere rückt mit. Reihenfolge und Abstand der Türme fast gleich (`KTURM`).

@@ -216,10 +216,19 @@ function moveCity(){
 function camClamp(){
  if(cityOn<0)return;
  const P=cityPlan(cityOn),k=CV.base*CV.z;
- CV.x=clamp(CV.x,P.bx[0],P.bx[1]-vbW());CV.y=clamp(CV.y,P.by[0],P.by[1]-vbH());
- tsv.style.transform="translate3d("+((P.bx[0]-CV.x)*k)+"px,"+((P.by[0]-CV.y)*k)+"px,0) scale("+k+")"
+ const[x0,y0,bw,bh]=cBox();CV.x=clamp(CV.x,x0,x0+bw-vbW());CV.y=clamp(CV.y,y0,y0+bh-vbH());
+ tsv.style.transform="translate3d("+((x0-CV.x)*k)+"px,"+((y0-CV.y)*k)+"px,0) scale("+k+")"
 }
-const sichtBox=()=>{const P=cityPlan(cityOn);return[P.bx[0],P.by[0],P.bx[1]-P.bx[0],P.by[1]-P.by[0]].join(" ")};
+// Ausschnitt der Zeichnung: nah nur das Stadtgebiet, in den beiden fernsten Zoomstufen (Stufe unter ZNAH) auch der Wald ringsum (CV.fern)
+const ZNAH=2,cBox=()=>{const P=cityPlan(cityOn);return CV.level<ZNAH&&CV.fern||[P.bx[0],P.by[0],P.bx[1]-P.bx[0],P.by[1]-P.by[0]]};
+const sichtBox=()=>cBox().join(" ");
+// Größe der Zeichnung setzen. Wald für den fernen Ausschnitt entsteht erst, wenn man so weit herauszoomt
+function camBlatt(){const[,,bw,bh]=cBox();tsv.setAttribute("viewBox",sichtBox());tsv.style.width=bw+"px";tsv.style.height=bh+"px";tsv.classList.toggle("fern",CV.level<ZNAH);cityFern()}
+function cityFern(){const th=tsv.querySelector(".things");if(!th||CV.level>=ZNAH)return;const t=cityOn,P=cityPlan(t),[x0,y0,bw,bh]=CV.fern,key=[t,CV.fern,snowy(),season(),S.wide[t]||0].join("|");if(tsv.querySelector("#cfern0")?.dataset.k===key)return;
+ tsv.querySelectorAll("#cfern0,#cfern1").forEach(e=>e.remove());const r=seeded(P.seed+5),A=["",""],H=T[t][2]<950?["fichte","kiefer","tanne_k","birke"]:["eiche","buche","linde","fichte"],D=[];
+ for(let i=-44;i<P.n+44;i++)for(let j=-44;j<P.Q-1;j++){const x=isoX(P,i,j),y=isoY(P,i,j),q=r(),q2=r();if(q>.5||i===P.mi||j===P.mj||x<x0-70||x>x0+bw+70||y<y0-40||y>y0+bh+200||x>P.bx[0]-90&&x<P.bx[1]+90&&y>P.by[0]-60&&y<P.by[1]+200)continue;D.push([i+j,x,y,H[Math.floor(q2*4)]])}
+ D.sort((a,b)=>a[0]-b[0]);for(const[,x,y,b]of D)A[y<P.by[1]?0:1]+=spr("baum/"+b,x,y+TH/2,TW);
+ th.insertAdjacentHTML("beforebegin",`<g id="cfern0" pointer-events="none"></g>`);th.insertAdjacentHTML("afterend",`<g id="cfern1" pointer-events="none"></g>`);const g=tsv.querySelector("#cfern0");g.innerHTML=A[0].replaceAll('class="sway"','');tsv.querySelector("#cfern1").innerHTML=A[1].replaceAll('class="sway"','');g.dataset.k=key}
 function camSize(){
  const b=$("town").getBoundingClientRect();if(!b.width||cityOn<0)return;
  const P=cityPlan(cityOn),bw=P.bx[1]-P.bx[0],bh=P.by[1]-P.by[0];
@@ -227,9 +236,10 @@ function camSize(){
  const min=Math.max(b.width/bw,b.height/bh);
  CV.base=Math.max(min*1.35,b.width/(TW*(b.width<700?6.5:9)));
  const lo=Math.max(.56,min/CV.base);
- CV.levels=[lo,(lo+1)/2,1,1.22];CV.z=CV.levels[CV.level??2];
- tsv.setAttribute("viewBox",sichtBox());
- tsv.style.width=bw+"px";tsv.style.height=bh+"px";camClamp()
+ // Zwei Stufen weiter heraus als das Stadtgebiet: dafür wächst der Ausschnitt um die Stadtmitte, bis er das Fenster füllt
+ CV.levels=[lo/1.82,lo/1.35,lo,(lo+1)/2,1,1.22];CV.z=CV.levels[CV.level??4];
+ {const k=CV.base*CV.levels[0]*.92,w=CV.w/k/2,h=CV.h/k/2,x=isoX(P,P.mi,P.mj+.5),y=isoY(P,P.mi,P.mj+.5),x0=Math.floor(Math.min(P.bx[0],x-w)),y0=Math.floor(Math.min(P.by[0],y-h));CV.fern=[x0,y0,Math.ceil(Math.max(P.bx[1],x+w))-x0,Math.ceil(Math.max(P.by[1],y+h))-y0]}
+ camBlatt();camClamp()
 }
 function prosperity(t){
  return clamp(Math.floor((S.pop[t]/T[t][5]-1)*6+sum(S.homes[t])*.5+S.found[t].length*.5+(S.wide[t]||0)+satisfaction(t)/32),0,5)
@@ -244,7 +254,7 @@ function cityRefresh(force){if(cityOn<0)return;
  if(!first&&!force&&!wait.da){const t=cityOn;cityWart=k;HAFEN.sync();Promise.race([wait,new Promise(r=>setTimeout(r,1200))]).then(()=>{if(cityWart!==k)return;cityWart="";if(cityOn===t)cityRefresh(true)});return}
  cityWart="";citySig=k;cityLeut=lk;if(tsv.getAttribute("viewBox")!==sichtBox())camSize();
  if(first)$("town").classList.add("arriving");
- cityBild(scene);REGUNG.neu();HAFEN.sync();KZLEUTE.rebuilt();KZTIERE.cityRebuilt();
+ cityBild(scene);cityFern();REGUNG.neu();HAFEN.sync();KZLEUTE.rebuilt();KZTIERE.cityRebuilt();
  if($("town").classList.contains("arriving")){
   const ticket=++cityTicket;
   Promise.race([wait,new Promise(r=>setTimeout(r,1400))]).then(()=>requestAnimationFrame(()=>{
@@ -254,7 +264,7 @@ function cityRefresh(force){if(cityOn<0)return;
  tsv.classList.toggle("picking",!!cityMv)}
 // In der Stadt läuft die Zeit langsam weiter (0,1×), außer man hat selbst ein anderes Tempo gewählt
 function enterTown(t){if(cityOn!==t){bauEnde();editMode(false)}carUI("stadtrein");const fresh=cityOn!==t;if(fresh)sfx("gull",.5);if(fresh&&speed>.1)setSpeed(.1);cityOn=t;view=t;citySig="";document.body.classList.add("intown");$("town").hidden=false;
- put($("tname"),`${crest(t)}${T[t][0]}`);if(fresh){CV.level=2;cityPinch=0}camSize();cityRefresh(true);if(fresh){const P=cityPlan(t);CV.x=isoX(P,P.mi,P.mj+.5)-vbW()/2;CV.y=isoY(P,P.mi,P.mj+.5)-vbH()*.45;camClamp()}dirty=true;draw()}
+ put($("tname"),`${crest(t)}${T[t][0]}`);if(fresh){CV.level=4;cityPinch=0}camSize();cityRefresh(true);if(fresh){const P=cityPlan(t);CV.x=isoX(P,P.mi,P.mj+.5)-vbW()/2;CV.y=isoY(P,P.mi,P.mj+.5)-vbH()*.45;camClamp()}dirty=true;draw()}
 function leaveTown(){bauEnde();editMode(false);cityTicket++;KZTIERE.cityLeave();KZLEUTE.leave();bizShut();$("town").classList.remove("arriving");if(cityOn>=0)carUI("stadtraus");HAFEN.leer();cbTeile=null;cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
 // Die eigene Figur gibt es nicht mehr: Pfeiltasten verschieben die Ansicht
 function cityStep(dt){if(cityOn<0)return;const kx=(CV.keys.r?1:0)-(CV.keys.l?1:0),ky=(CV.keys.d?1:0)-(CV.keys.u?1:0);if(kx||ky){CV.x+=kx*700*dt;CV.y+=ky*700*dt;movingCity();camClamp()}}
@@ -304,10 +314,10 @@ function bauEnde(){if(!bauWahl)return;bauWahl=null;$("baubar").hidden=true;docum
 $("bauegal").onclick=()=>{const{w,i}=bauWahl;bauLos(cityOn,w,i)};$("bauweg").onclick=()=>bauEnde();
 $("tbauen").onclick=()=>{buildAt=-1;open(cityOn,"bauen")};
 function cityZoom(step,cx,cy){
- const level=clamp(CV.level+step,0,3);if(level===CV.level)return;
+ const level=clamp(CV.level+step,0,CV.levels.length-1),um=level<ZNAH!==CV.level<ZNAH;if(level===CV.level)return;
  const b=$("town").getBoundingClientRect(),px=cx-b.left,py=cy-b.top;
  const dk=(1/CV.z-1/CV.levels[level])/CV.base;
- CV.x+=px*dk;CV.y+=py*dk;CV.level=level;CV.z=CV.levels[level];
+ CV.x+=px*dk;CV.y+=py*dk;CV.level=level;CV.z=CV.levels[level];if(um)camBlatt();
  hoverPoint=null;CV.drag=performance.now();moveCity()
 }
 // Treffer nur auf sichtbaren Pixeln: Bilder haben durchsichtige Ränder, die sonst Nachbarn verdecken

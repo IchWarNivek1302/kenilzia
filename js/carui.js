@@ -201,7 +201,7 @@ const zielZeile=(k,ti,kurz,mehr,ort,wohin)=>{const auf=questOpen===k;return dv(`
 const istJz=k=>k.startsWith("bit:")&&S.bit.act.some(b=>b.jz&&"bit:"+b.id===k);
 function zielRows(){const A=new Map();for(const[t,L]of zielMap())for(const o of L){if(/^(car|lief|tale|gv):/.test(o.k)||istJz(o.k))continue;const a=A.get(o.k)||{...o,ts:[],ls:new Set()};if(!a.ts.includes(t))a.ts.push(t);a.ls.add(o.l);A.set(o.k,a)}
  return[...A.values()].map(o=>{const b=o.k.startsWith("bit:")&&S.bit.act.find(x=>"bit:"+x.id===o.k);return zielZeile(o.k,o.ti,`${o.art}: ${[...o.ls].join(", ")}`,()=>b?`<p>„${b.tx}“</p><small>Lohn: ${bitPayText(b)} · bis ${dstr(b.due)}</small>`:"",o.ts,"Im Kontorbuch öffnen")}).join("")}
-// Angenommene Großvorhaben: in der Übersicht unter „Aufgaben“ und im Reiter Karriere, jeweils mit dem nächsten offenen Ziel
+// Angenommene Großvorhaben: in der Übersicht unter der eigenen Überschrift „Großvorhaben“ und im Reiter Karriere, jeweils mit dem nächsten offenen Ziel
 const gvNext=a=>{const L=gvGoals(a),o=L.find(x=>x.h<x.x)||L[L.length-1];return[o.l,Math.min(o.h,o.x),o.x]};
 const gvLohn=a=>`${S.nests.filter(n=>n.gv===a.id).map(n=>`<p><small><b>${n.name}:</b> ${nestWo(n)}.</small></p>`).join("")}<small>Lohn: ${gvPayText(gvDef(a.id))} · bis ${dstr(a.end)}</small>`;
 function gvRows(){let weg=0;const o=[];for(const a of S.gv?.act||[]){const k="gv:"+a.id;if(zielWeg.includes(zielKey(k))){weg++;continue}const[l,h,x]=gvNext(a);
@@ -234,11 +234,11 @@ function questDraw(){
   const step=j.bulk&&local>0&&local<j.n?"Teillieferung im Rathaus abgeben":local>=j.n?"Rathaus öffnen und abliefern":have>=j.n?`Roten Punkt von ${T[t][0]} wählen`:`Kaufe noch ${j.n-have} ${G[j.g][0]} im Markt`;
   return `<div class="questRow"><button data-delivery="${j.id}"><b>${jobText(j)}</b>${step} · ${due(j.due)}</button><button data-quest-hide="delivery" data-hidejob="${j.id}" aria-label="Lieferung ausblenden">×</button></div>`
  }).join("");
- const ziele=gvRows()+zielRows(),story=storyRows(),leer=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
- box.hidden=leer&&!story;
+ const ziele=zielRows(),gross=gvRows(),story=storyRows(),leer=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
+ box.hidden=leer&&!story&&!gross;
  if(box.hidden)return;
- for(const[a,b,x]of[["questToggle","questRows",leer],["storyToggle","storyRows",!story]])$(a).style.display=$(b).style.display=x?"none":"";
- put($("storyRows"),story);
+ for(const[a,b,x]of[["questToggle","questRows",leer],["storyToggle","storyRows",!story],["bigToggle","bigRows",!gross]])$(a).style.display=$(b).style.display=x?"none":"";
+ put($("storyRows"),story);put($("bigRows"),gross);
  put($("questRows"),tasks+notes+deliveries+ids.slice(0,Math.max(0,CARSHOW-repairs.length-letters.length-jobs.length)).map(id=>{
   const [step,v,n]=carNext(id);
   const m=CARM[id],o=questOpen===id;
@@ -252,10 +252,10 @@ $("questToggle").onclick=()=>{
  rows.hidden=!rows.hidden;
  $("questToggle").setAttribute("aria-expanded",String(!rows.hidden))
 };
-// Geschichten einklappen, gemerkt in diesem Browser
-{const zu=x=>{$("storyRows").hidden=x;$("storyToggle").setAttribute("aria-expanded",String(!x))};let g=null;try{g=localStorage.getItem("kz-gesch")}catch{}zu(g!=null?g==="0":$("questRows").hidden);
- $("storyToggle").onclick=()=>{if(war)return;const x=!$("storyRows").hidden;zu(x);try{localStorage.setItem("kz-gesch",x?"0":"1")}catch{}}}
-$("storyRows").onclick=e=>$("questRows").onclick(e);
+// Geschichten und Großvorhaben einklappen, gemerkt in diesem Browser
+for(const[n,k]of[["story","kz-gesch"],["big","kz-gross"]]){const R=$(n+"Rows"),B=$(n+"Toggle"),zu=x=>{R.hidden=x;B.setAttribute("aria-expanded",String(!x))};let g=null;try{g=localStorage.getItem(k)}catch{}zu(g!=null?g==="0":$("questRows").hidden);
+ B.onclick=()=>{if(war)return;const x=!R.hidden;zu(x);try{localStorage.setItem(k,x?"0":"1")}catch{}}}
+$("storyRows").onclick=$("bigRows").onclick=e=>$("questRows").onclick(e);
 $("questRows").onclick=e=>{
  if(e.target.closest("[data-zielalle]")){const p=zielKey("");zielWeg=zielWeg.filter(x=>!x.startsWith(p));try{localStorage.setItem("kz-zielweg",JSON.stringify(zielWeg))}catch{}zielLast=-1e9;return questDraw()}
  const note=e.target.closest("[data-note],[data-hidenote]")?.dataset;
@@ -357,6 +357,18 @@ function warnHull(){
  save()
 }
 
+// Suchkreis einer Geschichte auf der Seekarte zeigen
+function taleKarte(id){const r=taleBook().runs[id];if(!r)return;const [x,y,z]=taleCircle(id,r);shut();if(cityOn>=0)leaveTown();V.z=Math.min(1.3,Math.max(.25,Math.min(V.w,V.h)/(2.5*z)));centre({x,y});dirty=true}
+// Schritt ausführen. Wurde gewürfelt, zeigt ein Fenster den Würfel und was es gebracht hat
+function taleTun(id,i,o){cmd("taleAct",[id,i,o],r=>{const w=/^Du würfelst (\d)/.exec(r||"");if(w)wurfBox(id,i,+w[1]);else toast(r);save();draw(true)})}
+const WAUGEN=["","4","08","048","0268","02468","035268"];
+function wurfBox(id,i,n){const g=$("ask"),auf=n=>Array.from({length:9},(_,k)=>`<i${WAUGEN[n].includes(k)?' class="an"':""}></i>`).join(""),ok=n>=4,r=taleBook().runs[id],spur=TALES[id].point&&r;
+ g.innerHTML=`<div class="wurf"><div class="wuerfel rollt" role="img" aria-label="Würfel">${auf(1+n%6)}</div><div id="wurftx" aria-live="polite"><b>Die Würfel rollen …</b><p>Du brauchst mindestens eine 4.</p></div></div><div class="row" id="wurfkn" style="visibility:hidden"><button data-w="zu">${ok?"Weiter":"Aufhören"}</button>${ok?spur?'<button class="go" data-w="karte">Auf der Karte zeigen</button>':"":'<button class="go" data-w="neu">Noch einmal würfeln</button>'}</div>`;
+ const D=g.querySelector(".wuerfel"),fertig=()=>{clearInterval(z);if(!D.isConnected)return;D.classList.remove("rollt");D.innerHTML=auf(n);D.setAttribute("aria-label","Gewürfelt: "+n);sfx(ok?"coin":"click",.6);
+  $("wurftx").innerHTML=ok?`<b>Eine ${n}! Gewonnen!</b><p>${spur?"Dein Gegenüber rückt mit der Sprache heraus: Der <b>Suchkreis auf der Karte</b> ist jetzt nur noch halb so groß.":"Dein Gegenüber hält Wort."}</p>${r?`<p><small>Als Nächstes: ${taleSatz(taleStep(id,r))}</small></p>`:""}`:`<b>Nur eine ${n}. Verloren.</b><p>Ab einer 4 verrät er dir etwas. Der Versuch kostet nichts.</p>`;$("wurfkn").style.visibility=""};
+ let k=0;const z=setInterval(()=>{D.innerHTML=auf(1+(n+ ++k*2+(k>>1))%6);if(k>=9)fertig()},100);
+ g.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{const w=b.dataset.w;g.close();if(w==="neu")taleTun(id,i,0);if(w==="karte")taleKarte(id)});
+ if(!g.open)g.showModal();if(calm.matches)fertig()}
 function taleCard(id,r,local=false){
  const m=TALES[id],[name,intro]=TALE_TEXT[id],q=r&&taleStep(id,r);
  const text=`${kzBild(id)}<b>${name}</b><p>${intro}</p>${m.limit?`<small>${r?due(r.start+m.limit):m.limit+" Tage ab Annahme"}</small>`:""}${m.reward||m.j?`<small>Lohn · ${[m.reward?f(taleLohn(m))+" Taler":"",m.j?m.j+" Meisterbrief"+(m.j>1?"e":""):""].filter(Boolean).join(", ")}</small>`:""}`;
@@ -369,7 +381,7 @@ function taleCard(id,r,local=false){
  return `<section class="card tale">${chart}${local?"<b>"+name+"</b>":text}
  ${taleWegHtml(id,r)}<small>Schritt ${r.i+1}/${m.steps.length} ${r.ship?" · "+(shipOfId(r.ship)?.name||""):""}</small><p><b>${place}</b> ${q.txt} ${progress}</p>${list}
  ${m.point&&(q.sea||id==="E1"||id==="S24")?`<button data-tmap="${id}">Suchkreis zeigen</button>`:""}
- ${q.options?q.options.map(([l,cash,g,rep,t],i)=>action(l+(id==="S21"&&!i?" · −"+f(Math.ceil(sum(S.ships.map(s=>s.crew))*WAGE*30)):"")+(t!=null?" · "+T[t][0]:"")+(cash?" · −"+f(cash):g?" · +"+f(g):"")+(rep?" · Ansehen "+(rep>0?"+":"")+rep:""),i)).join(""):q.key||q.sea||q.wait?"":q.t!=null&&!local?`<button data-tplace="${id}">Zum Gebäude</button>`:action(q.cargo?"Vorhandene Menge abgeben":q.fee?"Bezahlen · "+f(q.fee):q.dice?"Würfeln":"Weiter")}
+ ${q.options?q.options.map(([l,cash,g,rep,t],i)=>action(l+(id==="S21"&&!i?" · −"+f(Math.ceil(sum(S.ships.map(s=>s.crew))*WAGE*30)):"")+(t!=null?" · "+T[t][0]:"")+(cash?" · −"+f(cash):g?" · +"+f(g):"")+(rep?" · Ansehen "+(rep>0?"+":"")+rep:""),i)).join(""):q.key||q.sea||q.wait?"":q.t!=null&&!local?`<button data-tplace="${id}">Zum Gebäude</button>`:action(q.cargo?"Vorhandene Menge abgeben":q.fee?"Bezahlen · "+f(q.fee):q.dice?r.wurf?"Noch einmal würfeln":"Würfeln":"Weiter")}${q.dice&&r.wurf?`<small>Letzter Wurf: ${r.wurf}. Du brauchst mindestens eine 4.</small>`:""}
  </section>`
 }
 function taleJournal(){
@@ -389,13 +401,12 @@ $("body").addEventListener("click",e=>{
  }
  const d=e.target.closest("[data-tbegin],[data-tact],[data-tmap],[data-tplace]")?.dataset;
  if(!d||!S.car)return;
- if(d.tmap){const id=d.tmap,r=taleBook().runs[id];if(!r)return;
-  const [x,y,z]=taleCircle(id,r);shut();if(cityOn>=0)leaveTown();V.z=Math.min(1.3,Math.max(.25,Math.min(V.w,V.h)/(2.5*z)));centre({x,y});dirty=true;return}
+ if(d.tmap)return taleKarte(d.tmap);
  if(d.tplace){const id=d.tplace,r=taleBook().runs[id];if(!r)return;const q=taleStep(id,r);
   if(cityOn!==q.t)enterTown(q.t);open(q.t,q.place);return}
  openD.add("tales");
  if(d.tbegin)cmd("taleStart",[d.tbegin],()=>{save();draw(true)});
- else{const [id,i,o]=d.tact.split(":");cmd("taleAct",[id,+i,+o],r=>{toast(r);save();draw(true)})}
+ else{const [id,i,o]=d.tact.split(":");taleTun(id,+i,+o)}
 });
 function taleRings(){
  if(cityOn>=0)return;

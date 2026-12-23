@@ -705,7 +705,17 @@ run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 
 // Der Kollisionscode läuft mit Platzhaltern für die Browser-Ereignisse.
 {
- const battle=fs.readFileSync(path.join(__dirname,"../js/battle.js"),"utf8");
+ const battle=fs.readFileSync(path.join(__dirname,"../js/battle.js"),"utf8"),kueste=fs.readFileSync(path.join(__dirname,"../js/kueste.js"),"utf8");
+ // Beim Angriff stehen genau die Türme da, die die Stadt hat: gleiche Zahl, gleicher Platz, gleiche Stufe, zusammen die Geschütze der Wehranlage
+ new Function("assert",src+"\n"+battle+"\n"+kueste+`
+ function $(){return {addEventListener(){},getContext(){},getBoundingClientRect(){return{}}}}
+ function addEventListener(){}
+ const TW=128,TH=64,TOP=300,isoX=(P,i,j)=>(i-j)*TW/2+P.n*TW/2,isoY=(P,i,j)=>(i+j)*TH/2+TOP;
+ fresh();const t=17,P=cityPlan(t);
+ for(const at of[[1,0,0,0,0,0,0,0],[0,0,2,0,0,0,0,0],[3,2,2,2,1,1,1,1]]){S.tow[t].at=at;const L=stadtTuerme(t);
+  assert.deepEqual(L.map(q=>[q.k,q.st]),at.flatMap((n,k)=>n?[[k,n]]:[]));
+  for(const q of L){const p=P.tow[q.k],w=sWelt(P,p[0],p[1]);assert(q.x===w[0]&&q.y===w[1]&&q.tief>0);assert(q.y<ufer(q.x,SY,.5),"Turm steht an Land")}}
+ `)(assert);ok("Stadtgefecht zeigt die echten Türme der Stadt");
  new Function("assert",src+"\n"+battle+`
  function $(){return {addEventListener(){},getContext(){}}}
  function addEventListener(){}
@@ -1091,22 +1101,23 @@ ok("Werft verrät unbekannte Schiffstypen nicht und veröffentlicht nur fertige 
 {
  const js=fs.readFileSync(path.join(__dirname,"../js/city.js"),"utf8");
  new Function("assert",`
- const TW=128,clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),cityOn=1,cityPlan=()=>({bx:[-200,2300],by:[80,1600]}),CV={keys:{}};
+ const TW=128,clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),cityOn=1,cityPlan=()=>({bx:[-200,2300],by:[80,1600],mi:12,mj:13}),CV={keys:{}},isoX=(P,i,j)=>(i-j)*64+1100,isoY=(P,i,j)=>(i+j)*32+40;
  let writes=0,frame,hoverPoint=null;
- const tsv={style:{},setAttribute(){writes++},classList:{contains:()=>true,remove(){}}},requestAnimationFrame=f=>{frame=f;return 1},setTimeout=()=>0;
+ const tsv={style:{},setAttribute(){writes++},querySelector(){},classList:{contains:()=>true,remove(){},toggle(){}}},requestAnimationFrame=f=>{frame=f;return 1},setTimeout=()=>0;
  const $=()=>({getBoundingClientRect:()=>({width:CV.width,height:CV.height,left:0,top:0})});
  `+js.slice(js.indexOf("const vbW="),js.indexOf("function prosperity"))+js.slice(js.indexOf("function cityZoom("),js.indexOf("// Treffer"))+`
  for(const [w,h] of [[360,800],[1920,1080]]){
-  CV.width=w;CV.height=h;CV.level=2;camSize();assert.equal(new Set(CV.levels).size,4);
+  CV.width=w;CV.height=h;CV.level=4;camSize();assert.equal(new Set(CV.levels).size,6);
   const old=writes;CV.x=400;CV.y=100;const anchor=CV.x+100/CV.base;
   cityZoom(1,100,200);frame();assert(Math.abs(CV.x+100/(CV.z*CV.base)-anchor)<1e-6);
   for(let i=0;i<500;i++){CV.x+=1;camClamp()}
-  for(let i=0;i<5;i++){cityZoom(-1,100,100);frame()}
-  assert.equal(CV.level,0);assert.equal(writes,old);assert(!tsv.style.transform.includes("NaN"));assert(vbH()<=1520.001)
+  while(CV.level>ZNAH){cityZoom(-1,100,100);frame()}
+  assert.equal(writes,old,"nah bleibt der Ausschnitt fest");assert(vbH()<=1520.001);for(let i=0;i<5;i++){cityZoom(-1,100,100);frame()}
+  assert.equal(CV.level,0);assert.equal(writes,old+1,"nur beim Wechsel in die ferne Ansicht ein neuer Ausschnitt");assert(!tsv.style.transform.includes("NaN"));assert(vbW()<=CV.fern[2]&&vbH()<=CV.fern[3]&&CV.x>=CV.fern[0]&&CV.y>=CV.fern[1],"Wald füllt das Fenster")
  }
  `)(assert)
 }
-ok("Stadtkamera bei 360 und 1920 px mit vier Stufen, Zoomanker und festem SVG-Ausschnitt");
+ok("Stadtkamera bei 360 und 1920 px mit sechs Stufen, Zoomanker und festem SVG-Ausschnitt");
 new Function("assert",src+`
  fresh();S.gold=1e6;const t=HOME,initial=S.rep[t],highPrice=rumorCost(t),s=S.ships[0],c=capOf(s);
  assert(donate(t,patronCost(2000)));const a=S.rep[t];assert(a>initial);
