@@ -64,10 +64,11 @@ The ship is cut out completely: flat pure green background (#00FF00) everywhere,
 
 ```
 Create a photorealistic picture of a real, seaworthy historical ship, as if photographed from a drone in soft overcast daylight. Square image, 1:1, highest resolution.
-Ship: a weathered dark pirate ship of about 1450, about 30 m long, black tarred battered hull with repaired planks, three masts: mainmast with a big square sail and a small square topsail, foremast with one square sail, small mizzen mast at the stern with a triangular lateen sail. Wooden fighting castles fore and aft, one row of gun ports, bowsprit.
+Ship: a feared pirate ship of about 1470, about 30 m long: a captured old merchant ship, lean, long and low, made for speed. Tarred black hull, battered and scarred, with patches of newer bright planks nailed over old holes, green algae and rust stains near the waterline. The bulwark is low and splintered, with grappling hooks and coiled ropes hanging over it. Low open aftercastle with a broken railing, a small low forecastle, seven gun ports per side with black iron cannons. Three masts from bow to stern: foremast with one square sail, tall mainmast in the middle with a big square sail and a small square topsail, small mizzen mast at the stern with a triangular lateen sail. Long bowsprit without a sail.
+It must clearly differ from a war hulk: no shields at all, no palisade, no high box-shaped castles, no towers.
 It must look like a real full-size ship: real oak planks with grain, tar, salt stains, wear and iron nails, real hemp ropes, real heavy linen cloth with creases and seams, natural muted colours, correct proportions, believable rigging. A photograph, not an illustration. No painting, no drawing, no cartoon, no toy or model ship, no game art, no outlines, no bright saturated colours, no glossy 3D render look.
 View: the whole ship from the front right, bow pointing to the lower right, camera about 30 degrees above the horizon, long telephoto lens, almost no perspective.
-Sails set and gently filled: patched, worn, dirty grey linen with sewn-on repairs, no skull, no emblem, no stripes. One small plain red pennant at the top of the mainmast. No people.
+Sails set and gently filled: dirty dark grey linen, torn and frayed at the lower edges, with many big sewn-on patches in brown and grey, no skull, no emblem, no stripes. One small plain red pennant at the top of the mainmast. No people.
 The ship is cut out completely: flat pure green background (#00FF00) everywhere, also between ropes and sails. No water, no foam, no shadow, no reflection, no text, no frame. The hull is visible down to the waterline. Small margin on all sides, nothing cut off.
 ```
 
