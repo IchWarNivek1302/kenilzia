@@ -1176,7 +1176,10 @@ function mood(i,d){const h=S.houses[i];if(!h)return;h.mood=clamp((h.mood||0)+d,-
  if(h.ally&&h.mood<20){h.ally=false;say(`${h.n} kündigt das Bündnis. Man ist verstimmt.`)}
  if(!h.feud&&h.mood<=FEUDMOOD){h.feud=true;h.ally=false;ev("fehdebeginn");say(`${h.n} erklärt dir die Fehde! In ${T[h.t][0]} wird man dir das Leben schwer machen, und bald jagt ein Kaperfahrer deine Schiffe.`);feudPirate(i)}}
 // Preise in der Heimat eines Hauses: Bündnis 5 % besser, Fehde 8 % schlechter
-function houseP(t,sell){let f=1;(S.houses||[]).forEach((h,i)=>{if(h.t!==t)return;if(warOn(i))f*=sell?.8:1.25;else if(h.ally)f*=sell?1.05:.95;else if(h.feud)f*=sell?.92:1.08});if(S.warPriv&&S.warPriv.t===t&&S.warPriv.until>S.t)f*=sell?1.1:.9;return f}
+// Während der Rechenmeister rechnet, merkt HMERK sich den Wert je Stadt (die Zeit steht dabei)
+let HMERK=null;
+function houseP(t,sell){if(!HMERK)return houseP0(t,sell);return HMERK[t*2+(sell?1:0)]??=houseP0(t,sell)}
+function houseP0(t,sell){let f=1;(S.houses||[]).forEach((h,i)=>{if(h.t!==t)return;if(warOn(i))f*=sell?.8:1.25;else if(h.ally)f*=sell?1.05:.95;else if(h.feud)f*=sell?.92:1.08});if(S.warPriv&&S.warPriv.t===t&&S.warPriv.until>S.t)f*=sell?1.1:.9;return f}
 function houseTrade(t,g,k){(S.houses||[]).forEach((h,i)=>{if(h.t===t&&HOUSEX[i][1].includes(g)){mood(i,-.025*k);if(warOn(i)&&k>0)warAdd(Math.min(1,k*.01))}})}
 function giftWhy(i){const h=S.houses[i];if(!h)return"Unbekannt";if(S.t-h.gift<GIFTDAYS)return`Erst in ${Math.ceil(GIFTDAYS-(S.t-h.gift))} Tagen wieder.`;if(S.gold<GIFT)return"Zu wenig Geld";return""}
 function gift(i){const w=giftWhy(i);if(w)return w;const h=S.houses[i];postGold("Geschenke",-(GIFT));h.gift=S.t;mood(i,h.feud?6:10);ev("geschenk");return`${h.n} nimmt dein Geschenk an. Die Stimmung wird besser.`}

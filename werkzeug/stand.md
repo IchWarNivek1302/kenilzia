@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-112
+- Routenblatt friert nicht mehr ein (öffnen, ändern, „Fertig“): Der Rechenmeister hat sein Angebot am Stück gerechnet, bei langen Routen rund 3 Sekunden. Jetzt rechnet er in kleinen Häppchen nebenher und dazu etwa viermal so schnell, mit genau denselben Räten.
+
 ## 23.12.2026 · kz-111
 - „Meisterwerk der Werft“ sieht jetzt nach etwas aus: Goldrahmen, grünes Leder, goldenes Siegel, Lorbeerkranz ums Schiff, Güte als Balken mit Vorschau, Rezepte als Bildkarten, Wagnis groß in Prozent, und wenn es nicht geht, steht da, was fehlt.
 - Markt: Die Mengen-Knöpfe (1, 5, 10, Max) stehen fest rechts neben dem Lagerbild und springen beim Handeln nicht mehr, das Band „Dringend gesucht“ schiebt die Liste nicht mehr.

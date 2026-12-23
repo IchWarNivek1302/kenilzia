@@ -549,10 +549,16 @@ const rItemTxt=o=>o.a==="w"?`${G[o.g][0]}: ${rwTxt(o)||"nichts"}`:`${RAKT2[o.a]}
 function rStopTxt(x){if(x.items)return x.halt==="aus"?"wird übersprungen":x.halt==="werft"?`nur zum Reparieren (unter ${RWERFT} %)`:[...x.items.map(rItemTxt),x.rest?`übrige Ware ab ${x.gew||0} % Gewinn verkaufen`:"",x.ab?"Rest ins Kontor":"",x.fu?`zum Schluss mit ${G[x.fu.g][0]} auffüllen bis ${x.fu.k} T.`:"",x.fix>0?`repariert Schiffe unter ${x.fix} %`:""].filter(Boolean).join(x.items.some(o=>o.a==="w")?" · ":", ")||"nichts eingestellt";
  return`${x.mode==="kontor"?"Ins Kontor abladen":"Verkaufen"}${x.load.length?", lädt "+x.load.map(g=>G[g][0]+(x.limits?.[g]!=null?" bis "+x.limits[g]:"")).join(", "):""}`}
 // Der Rechenmeister neben der Routenübersicht (Regeln in rechner.js)
-let rmLauf=-1;
+let rmLauf=null;
+// Rechnet das Angebot in Häppchen von 6 ms, damit nichts stehen bleibt. Ändert sich die Route oder kommt ein anderes Schiff dran, bricht er ab
+function rmRechne(id){const L=rmLauf={id,sig:rmStand(byId(id))},fertig=()=>{if(rmLauf===L)rmLauf=null;rmFertig=null;if($("body").querySelector(".rm"))draw(true)};
+ if(NET&&!NET.host)return setTimeout(()=>cmd("rmPruef",[id],fertig),60);
+ const g=rmSucheG(byId(id)),weiter=()=>{if(rmLauf!==L)return;const s=byId(id);if(!s?.route||rmStand(s)!==L.sig){rmLauf=null;if($("body").querySelector(".rm"))draw(true);return}
+  const t=performance.now();let r;do r=g.next();while(!r.done&&performance.now()-t<6);if(!r.done)return setTimeout(weiter,4);
+  rmFertig={id,sig:L.sig,d:Math.floor(S.t),a:r.value};cmd("rmPruef",[id],fertig)};setTimeout(weiter,60)}
 function rmBox(s){const r=s.route,why=rmWhy(s),m=s.rm?.ok&&s.rm.sig===rmSig(r.stops)?s.rm:null,A=!why&&rmGilt(s)?s.rmA:null;
  // Neues Angebot holt er von selbst, sobald das Blatt offen ist
- if(!why&&!A&&rmLauf!==s.id){rmLauf=s.id;setTimeout(()=>cmd("rmPruef",[s.id],()=>{rmLauf=-1;draw(true)}),60)}
+ if(!why&&!A&&!(rmLauf?.id===s.id&&rmLauf.sig===rmStand(s)))rmRechne(s.id);
  const n=Math.max(0,m?.n||0),sn=n?Math.round(m.sum/n):0,off=m?m.tips.filter(t=>!t.done).length:0;
  const tx=why?`„${why}“`:m?(m.tips.length?`„So bringt die Route etwa ${f(m.win)} Taler mehr je Runde.“`:"„Sauber gerechnet, daran verbessere ich nichts.“"):!A?"„Einen Moment, ich überschlage das …“":A.win>0?`„Hier liegt Geld auf der Straße: rund ${f(A.win)} Taler je Runde.“`:"„Viel ist hier nicht mehr zu holen.“";
  return`<div class="card rm"><div class="rmk"><img src="img/karriere/f24.webp" alt="" width="84" height="84"><div><b>${RMNAME}</b><small>Rechenmeister</small><p>${tx}</p></div></div>
