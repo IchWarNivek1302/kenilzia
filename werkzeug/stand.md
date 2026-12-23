@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-141
+- Angenommene Großvorhaben stehen jetzt in der Übersicht auf der Karte unter „Aufgaben“ (`gvRows`, aufklappbar mit allen Zielen, Lohn und Frist, ausblendbar) und im Reiter Karriere zwischen Geschichten und Aufgaben (`gvMinis`). Annehmen weiter hinter dem roten Band.
+
 ## 23.12.2026 · kz-140
 - Seegefecht: Knopf „Abbrechen“ oben (`warAb`, `abbruchArt`). Umsonst, wenn kein kampflustiger Pirat näher als 450 ist oder der Gegner flieht (Ergebnis `abbruch`). Sonst nimmt der Pirat die halbe Ladung oder Lösegeld (`aufgabe`, wie `yieldTo`). Gekaperte Schiffe bleiben bei ihm. Solange die Frage offen ist, steht das Gefecht.
 - Eingeholte Gegner stehen im Gefecht wie auf der Seekarte (`treffKurs`, `frontal`): gleiche Peilung, gleicher Kurs, beide mit Fahrt. Frontal erwischt drehen sie bis zu 7 Sekunden nur mit 30 % (`WENDE`, `WENDEF`), von hinten fahren sie schon weg.
