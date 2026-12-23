@@ -22,13 +22,13 @@ function startBattle(kind,s,foe,kurs){speed=.1;mpWar(true,s);if(MP.on&&foe&&type
  if(kind==="vorstoss"){them=pirs(foe,1300);for(const [i,k,nm] of [[0,7,"Hulk Margarethe"],[1,1,"Kogge Anna"]])us.push(Object.assign(unitOf({k,name:nm,arms:NOARMS(),crew:KINDS[k][5],hp:100},0),{x:640+i*40,y:470+i*200,a:Math.PI,ally:true}))}
  if(kind==="handel")them=[Object.assign(unitOf(foe,1),{x:980,y:540,a:Math.PI,flee:true}),...(foe.esc||[]).map((e,i,a)=>Object.assign(unitOf({...e,name:e.cargo?"Frachter":"Begleitschiff",hp:100-(e.dmg||0)},1),{x:910,y:400+i*(a.length>2?220:280),a:Math.PI,flee:!!e.cargo}))];
  // Versteck: vier Schanzen mit je vier Geschützen, so zäh und wuchtig, wie das Versteck stark ist, dazu ein bis drei Wachschiffe, die auch entern
- if(kind==="nest"){land=160;const nb=4,q=(pstr(foe)/nb/80)**.75,G=foe.arms.flatMap((c,i)=>Array(c).fill(i));them=Array.from({length:nb},(_,i)=>{const a=NOARMS();for(let k=0;k<4&&G.length;k++)a[G[Math.floor((i*4+k+.5)/(nb*4)*G.length)]]++;return Object.assign(battery(420+i*250,150,a,"Schanze"),{tough:NESTT*q,df:NESTD*q})});
+ if(kind==="nest"){land=160;const nb=4,q=(pstr(foe)/nb/80)**.75,G=foe.arms.flatMap((c,i)=>Array(c).fill(i));them=Array.from({length:nb},(_,i)=>{const a=NOARMS();for(let k=0;k<4&&G.length;k++)a[G[Math.floor((i*4+k+.5)/(nb*4)*G.length)]]++;return Object.assign(battery(420+i*KBAY,146,a,"Schanze"),{tough:NESTT*q,df:NESTD*q})});
   const g=foe.crew>200?3:foe.crew>90?2:foe.crew>30?1:0,cr=Math.round(Math.min(60,foe.crew*.4/Math.max(1,g)));for(let i=0;i<g;i++)them.push(Object.assign(unitOf({k:cr>30?8:6,arms:kit(cr*.5,8),crew:cr,q:0},1),{x:900+i*160,y:430+(i%2)*110,a:Math.PI,name:g>1?"Wachschiff "+(i+1):"Wachschiff",pir:true,brave:R()<.6,knives:Math.round(cr*PKNIFE)}))}
- if(kind==="stadt"){land=160;const t=foe,lv=S.tow[t].lv;for(let i=0;i<lv;i++){const a=NOARMS();a[1]=2+i*2;a[2]=1+i;a[4]=i;them.push(battery(300+i*(1000/Math.max(1,lv-1||1)),150,a,TOWER[lv][0]))};for(let i=0;i<guardN(t);i++)them.push(Object.assign(unitOf(guard(t),1),{x:1150-i*130,y:480+i*130,a:Math.PI,...(i?{name:"Wachschiff "+(i+1)}:{})}))}
- {const dx=kind==="vorstoss"?800:(AW-1600)/2,dy=land?0:(AH-1100)/2;for(const u of[...us,...them]){u.x+=dx;u.y+=dy}}
+ if(kind==="stadt"){land=160;const t=foe,lv=S.tow[t].lv;for(let i=0;i<lv;i++){const a=NOARMS();a[1]=2+i*2;a[2]=1+i;a[4]=i;them.push(battery(kX(KTURM[lv][i])-(AW-1600)/2,146,a,TOWER[lv][0]))};for(let i=0;i<guardN(t);i++)them.push(Object.assign(unitOf(guard(t),1),{x:1150-i*130,y:480+i*130,a:Math.PI,...(i?{name:"Wachschiff "+(i+1)}:{})}))}
+ {const dx=kind==="vorstoss"?800:(AW-1600)/2,dy=land?KUESTE-land:(AH-1100)/2;for(const u of[...us,...them]){u.x+=dx;u.y+=dy}if(land)land=KUESTE}
  // Eingeholt: Lage und Kurs wie auf der Seekarte, beide mit Fahrt. Wer frontal erwischt wird, dreht anfangs nur schwer (u.traeg Sekunden)
  if(kurs&&(kind==="pirat"||kind==="handel")){const[b,f]=kurs,cx=AW/2-50,cy=AH/2,c=Math.cos(b),n=Math.sin(b),v=Math.max(0,frontal(kurs));for(const u of[...us,...them]){const x=u.x-cx,y=u.y-cy;u.x=cx+x*c-y*n;u.y=cy+x*n+y*c;u.a=u.side?f:b;u.v=70*u.spd*wf(u.a)*.7;if(u.side)u.traeg=WENDE*v}}
- war={kind,s,foe,units:[...us,...them],isles:isles(land,[...us,...them]),fog:fogs(land,[...us,...them]),balls:[],fx:[],t:0,land,msg:kind==="vorstoss"?"Bring die Händler nach links aus dem Bild. Schick ein schnelles Schiff vor!":kurs?kursTx(kurs):"Schiff ziehen oder Wasser wählen. Selbst feuern.",keys:{},auto:false,over:null,zm:1,sel:null,ord:"a",first:null};
+ war={kind,s,foe,units:[...us,...them],isles:isles(land,[...us,...them]),fog:fogs(land,[...us,...them]),balls:[],fx:[],t:0,land,kueste:land?kueste(kind,foe):null,msg:kind==="vorstoss"?"Bring die Händler nach links aus dem Bild. Schick ein schnelles Schiff vor!":kurs?kursTx(kurs):"Schiff ziehen oder Wasser wählen. Selbst feuern.",keys:{},auto:false,over:null,zm:1,sel:null,ord:"a",first:null};
  $("war").hidden=false;$("warname").textContent=kind==="stadt"?`Überfall auf ${T[foe][0]}`:kind==="nest"?`Angriff auf ${foe.name}`:kind==="handel"?"Kaperfahrt":kind==="vorstoss"?"Der Vorstoß":`Gefecht gegen ${foe.name}`;
  war.contacts=new Set();war.points=new Map();warQNeu();wsize();warT0=performance.now();requestAnimationFrame(wframe)}
 // Kleine Inseln: Deckung vor Kugeln, Hindernis zum Umfahren. Auflaufen bremst und kostet Rumpf.
@@ -333,7 +333,7 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
  const fit=Math.min(WV.z,(WV.w-100)/(right-left+1),Math.max(130,WV.h-410)/(bottom-top+1));
  const z=war.zoom||Math.max(.21,fit),P=AGR+Math.min(160,WV.w*.2/z);
  const [cx,cy]=war.pan||(war.zoom?[m.x,m.y]:[(left+right)/2,(top+bottom)/2]);
- const cxp=WV.w>(AW+2*P)*z?AW/2:clamp(cx,WV.w/2/z-P,AW+P-WV.w/2/z),cyp=WV.h>(AH+2*P)*z?AH/2:clamp(cy,WV.h/2/z-(war.land?0:P),AH+P-WV.h/2/z),box=[cxp-WV.w/2/z,cyp-WV.h/2/z,cxp+WV.w/2/z,cyp+WV.h/2/z];
+ const cxp=WV.w>(AW+2*P)*z?AW/2:clamp(cx,WV.w/2/z-P,AW+P-WV.w/2/z),cyp=WV.h>(AH+2*P)*z?AH/2:clamp(cy,WV.h/2/z-(war.land?WV.h>500?KOBEN/z:0:P),AH+P-WV.h/2/z),box=[cxp-WV.w/2/z,cyp-WV.h/2/z,cxp+WV.w/2/z,cyp+WV.h/2/z];
  if(war.pan)war.pan=[cxp,cyp];war.cam=[cxp,cyp,z];c.setTransform(1,0,0,1,0,0);c.fillStyle="#0b3a4a";c.fillRect(0,0,wcv.width,wcv.height);c.setTransform(r*z,0,0,r*z,(WV.w/2-cxp*z)*r,(WV.h/2-cyp*z)*r);
  paintSea(c,now,box,z);paintRand(c,box,z);
  for(const o of war.isles){const path=g=>{c.beginPath();for(let i=0;i<=48;i++){const a=i/48*6.283,r=isleR(o,a)+g;c[i?"lineTo":"moveTo"](o.x+Math.cos(a)*r,o.y+Math.sin(a)*r)}c.closePath()};
@@ -342,9 +342,7 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
   for(const[a,f,t]of o.tr)picDraw(c,"stadt/baum/"+t,o.x+Math.cos(a)*o.r*f,o.y+Math.sin(a)*o.r*f+16,44)}
  const wx=Math.cos(S.wind),wy=Math.sin(S.wind);
  for(const u of war.units)if(u.side===1&&alive(u)&&u.tele&&seen(u,m))paintAim(c,u,z);
- if(war.land){c.fillStyle=picOk("karte/boden/wiese")?(wpat.wiese||=c.createPattern(pic("karte/boden/wiese"),"repeat")):"#d9b34c";const lx=Math.floor(Math.min(0,box[0])/80)*80-80,rx=Math.ceil(Math.max(AW,box[2])/80)*80+80,ly=Math.min(0,box[1])-20;c.beginPath();c.moveTo(lx,ly);c.lineTo(rx,ly);c.lineTo(rx,war.land-20);for(let x=rx;x>=lx;x-=80)c.lineTo(x,war.land-10+Math.sin(x*.03)*14);c.closePath();c.fill();c.strokeStyle="#f3dc94";c.lineWidth=10;c.stroke();
-  const hs=war.kind==="nest"?["karte/orte/nest"]:["stadt/haus/haus_back","stadt/haus/haus_fach","stadt/haus/haus_creme","stadt/geb/kirche","stadt/haus/haus_ocker","stadt/haus/haus_rot"];if(picOk(hs[0])){for(let x=60,i=0;x<AW;x+=war.kind==="nest"?260:110,i++)picDraw(c,hs[i%hs.length],x+17,war.land-30,war.kind==="nest"?150:84)}else for(let x=60;x<AW;x+=110){c.fillStyle=war.kind==="nest"?"#4a3b2e":"#e0894f";c.fillRect(x,war.land-70,34,26);c.fillStyle=war.kind==="nest"?"#2b211a":"#8e2415";c.beginPath();c.moveTo(x-4,war.land-70);c.lineTo(x+17,war.land-88);c.lineTo(x+38,war.land-70);c.fill()}}
- for(const u of war.units)if(u.still&&!u.gone){c.save();c.globalAlpha=u.dead?Math.max(0,1-u.dead):1;c.fillStyle="#7d7466";c.beginPath();c.arc(u.x,u.y,u.len,0,7);c.fill();c.fillStyle="#5d564b";c.beginPath();c.arc(u.x,u.y,u.len*.6,0,7);c.fill();c.strokeStyle="#2a2622";c.lineWidth=5;c.beginPath();c.moveTo(u.x,u.y);c.lineTo(u.x+Math.cos(u.aim||1.57)*u.len*1.3,u.y+Math.sin(u.aim||1.57)*u.len*1.3);c.stroke();c.restore()}
+ if(war.land)paintKueste(c,box,now);
  const da=war.units.filter(u=>!u.still&&!u.gone&&(u.side===0||seen(u,m))&&u.x>box[0]-u.len*2&&u.x<box[2]+u.len*2&&u.y>box[1]-u.len*2&&u.y<box[3]+u.len*3.2);warBlatt(c,da,now);for(const u of da)topShip(u);
  for(const u of war.units){if(u.side||!alive(u))continue;if(war.grp?.includes(u)){c.globalAlpha=.9;c.strokeStyle="#ffe68b";c.lineWidth=2/z;c.beginPath();c.arc(u.x,u.y,u.len*1.05,0,7);c.stroke()}const on=u===m;c.globalAlpha=on?.95:.45;c.lineWidth=on?2.5:1.5;
   if(on&&!u.mel)for(const sd of [0,1]){
@@ -507,7 +505,7 @@ wcv.onpointerdown=e=>{
  const X=e.offsetX,Y=e.offsetY;
  war.edge=null;if(e.button===1)e.preventDefault();wcv.setPointerCapture(e.pointerId);war.points.set(e.pointerId,{x:X,y:Y});
  if(war.points.size>1){war.drag=null;boxMal();war.pair=warPair();return}
- const p=warWorld(X,Y),dist=u=>Math.hypot(p.x-u.x,p.y-u.y);
+ const p=warWorld(X,Y),dist=u=>u.still?Math.hypot(p.x-u.x,(p.y-u.y+45)*.6):Math.hypot(p.x-u.x,p.y-u.y);
  const hit=war.units.filter(u=>alive(u)&&!u.ally&&(!u.side||seen(u,sel()))&&dist(u)<Math.max(u.len*1.3,21/war.cam[2])).sort((a,b)=>dist(a)-dist(b))[0];
  war.drag={X,Y,p,hit,button:e.button,id:e.pointerId}
 };

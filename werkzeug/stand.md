@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-143
+- Angriff auf Städte, Piratenverstecke und Festungen: statt Wiese und grauen Kreisen eine richtige Küste (`js/kueste.js`). Städte zeigen Kai, Stege, Kran, Kirche, Rathaus und Häuser nach Einwohnern, die Stadtmauer nur, wenn es sie gibt, Türme nach Ausbau. Verstecke liegen in einer Felsbucht mit Hütten, Festungen haben graue Mauern und einen Bergfried. Türme haben Kanonenrohr, Lebensbalken nach dem ersten Treffer, Rauch, Feuer und am Ende eine Ruine. Winterbilder wie in der Stadt.
+- Die Küste ist 430 tief (vorher 160), alles andere rückt mit. Reihenfolge und Abstand der Türme fast gleich (`KTURM`).
+
 ## 23.12.2026 · kz-142
 - Piratenverstecke und Festungen sind nicht mehr von selbst markiert. Gerüchte in der Schenke (`buyTip` mit Kennung, `nestTip`) zeigen ein Suchgebiet: 700, 430, 270, 170, 100 (`NESTKREIS`), jeder Kreis liegt im vorigen und enthält das Versteck. Die Schenke hat je bekanntem Versteck einen Knopf. Gesehen wird es erst ab 75 (`NESTSEE`, vorher 170), das Bild auf der Karte ist halb so groß. Entdeckte bleiben markiert. Alte Spielstände: gekaufte Gerüchte zählen als drei, Festungen als eins.
 
