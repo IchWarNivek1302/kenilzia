@@ -242,6 +242,7 @@ table.cg td{padding:4px;border-top:1px solid var(--line);white-space:nowrap}tabl
 #mzoom #wmap{width:26px;height:26px;min-width:0;min-height:26px;padding:0;display:grid;place-items:center;background:var(--hud);border-radius:6px}#mzoom #wmap svg{width:18px;height:18px}
 /* Drehbare Schiffe: das Leuchten außen an der Gruppe, im Bild selbst würde es riesig und füllte den Ausschnitt gelb */
 #tsv .hit.hov:not([data-go=info]) .dreh image{filter:none}#tsv .hit.hov .dreh{filter:drop-shadow(0 0 3px #ffe08a) brightness(1.08)}#fleet svg.rmk2{position:absolute;left:3px;bottom:3px;width:13px;height:13px}
+.rfu{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 4px 4px;padding-top:8px;border-top:1px dashed #8a6a3c88}.rfu label{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#sheet #body .rfu select{width:auto;max-width:170px;min-height:36px}#sheet #body .rfu input{width:64px;min-height:36px;text-align:center}.rfu small{flex:1 0 100%;font-size:13px}
 #mbox{position:fixed;z-index:60;pointer-events:none;border:2px dashed #ffce65;background:#ffce6526;border-radius:3px}#mbox[hidden]{display:none}#wfleet button.grp{border-color:#ffe68b;background:#1f5a35ee}
 #tsv .cship{transform-box:view-box}#tsv .stag rect{fill:#3b2414;fill-opacity:.82;stroke:#c39a5a;stroke-opacity:.7;stroke-width:.8}#tsv .stag text{font:600 12.5px "Alegreya Sans",system-ui,sans-serif;fill:#f3e2bd}
 .rweg{margin:0 0 6px}#body .rweg button{min-height:36px}

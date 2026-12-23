@@ -831,7 +831,7 @@ new Function("assert",src+`
  assert.equal(S.kon[t].biz[g],3);assert(sellBiz(t,g));assert.equal(S.lots[t][0].lv,2);
  assert(improveBiz(t,0));assert(tearDown(t,0));assert.equal(S.kon[t].biz[g],0);
  assert.deepEqual([100,101,125,150,175].map(shipTier),[0,1,2,3,4]);
- assert.deepEqual([300,500,1500,3100,5100].map(cap=>storeStage({cap})),[0,1,2,3,4]);
+ assert.deepEqual([LAG0,...LAGST].map(cap=>storeStage({cap})),[0,1,2,3,4]);
 `)(assert);
 ok("Betriebsausbau, Laden, Rückbau und Ausbaustufen");
 new Function("assert",src+`
@@ -1562,6 +1562,13 @@ new Function("assert",src+`
  leer();k.hold[3]=4;k.paid[3]=8;z=lauf([w(3,{l:0,n:9})]);assert(z.h[3][0]===4&&hat(z,"h",3,"lager"),"Kontor hat zu wenig");
  leer();s.hold[3]=6;s.paid[3]=6;z=lauf([w(3,{l:-2})]);assert(z.a[3][0]===6&&z.l[0]===Math.round(load(s)),"umgeladen");
  for(let i=0;i<900;i++){S.pir=[];S.storms=[];s.hp=100;s.crew=9;if(!s.route)break;advance(.25)}assert(s.hz.length<=HZMAX&&s.hz.length>2,"Logbuch bleibt kurz");
+ // Auffüllen zum Schluss (kz-94): erst alles andere, dann der Rest vom Platz, daheim ins Kontor und nicht verkauft
+ {leer();k.hold[1]=0;s.route=null;s.at=t;s.work=null;s.hp=100;delete s.fuA;S.gold=6e4;S.stock[t].fill(9999);s.hz=[];startRoute(s,[{t,items:[w(3,{k:9999,n:5})],rest:true,fu:{g:1,k:9999}},{t:5,items:[w(3,{v:0})],rest:true},{t:0,items:[w(12,{k:1,n:1})],rest:true}]);
+  const n=s.fuA.n;z=s.hz[0];assert(z.k[3][0]===5&&n>0&&z.k[1][0]===n&&fits(s,1)<1&&!z.w,"erst der Auftrag, dann auffüllen");
+  S.stock[5][1]=0;const kv=k.hold[1];for(let i=0;i<4000&&k.hold[1]===kv;i++){S.pir=[];S.storms=[];s.hp=100;s.crew=9;if(!s.route)break;S.stock[t][1]=0;advance(.25)}assert(k.hold[1]===kv+n&&!s.fuA,"aufgefüllte Ware landet im Kontor, unterwegs nicht verkauft");
+  leer();s.route=null;s.at=t;s.work=null;S.stock[t][1]=50;s.hz=[];startRoute(s,[{t,items:[],rest:true,fu:{g:1,k:1}},{t:5,items:[w(12,{k:999})],rest:true}]);assert(!s.fuA&&hat(s.hz[0],"k",1,"preis")[4]===1,"zu teuer: bleibt leer");s.route=null}
+ // Größere Lager (kz-94): alte Stände wachsen genau einmal mit, gleicher Preis und Wert je Stufe
+ {const a=S.kon[t].cap;S.kon[t].cap=700;delete S.lag4;defaults();defaults();assert(S.kon[t].cap===2800&&storeCost(S.kon[t])===3000&&kontorMarket(newKontor(t))===KONTOR,"Lager vierfach");S.kon[t].cap=a}
  // Zwei Schiffe, gleiche Route: Ändern trifft nur eins
  const v=newShip(0,t);v.crew=9;S.ships.push(v);const c=newCap(t);c.sk.fill(4);delete c.until;c.ship=v.id;S.caps.push(c);s.route=null;s.at=v.at=t;s.work=null;s.hp=100;const st=[{t,items:[w(3,{k:50,n:5})],rest:true},{t:5,items:[w(3,{v:0})],rest:true}];startRoute(s,st);startRoute(v,s.route.stops);assert(s.route&&v.route);const alt=JSON.stringify(v.route.stops);
  st[0].items[0].k=77;assert.equal(routeSave(s,st),"neu");assert(s.route.stops[0].items[0].k===77&&JSON.stringify(v.route.stops)===alt,"das andere Schiff behält seine Route");

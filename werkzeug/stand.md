@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-94
+- Route: „Zum Schluss auffüllen mit …“ je Halt. Füllt freien Platz mit einer Ware bis zu einem Höchstpreis, erst nach allen anderen Aufträgen, und legt sie im nächsten Kontor der Route ab.
+- Kontorlager viermal so groß: Start 1.200, je Ausbau +800, höchstens 20.400, gleicher Preis. Bestehende Kontore wachsen mit (`S.lag4`).
+
 ## 23.12.2026 · kz-93
 - Mehrere Schiffe wählen: Strg oder Umschalt und Klick, Kästchen ziehen, am Handy „Mehrere“ in der Leiste. Alle fahren zum selben Ziel oder werden zusammen ein Konvoi.
 - Seegefecht: Kästchen auf dem Wasser wählt eine Gruppe. Befehl, Kurs und Ziel gelten dann nur für sie. Neuer Befehl „Flanke“.
