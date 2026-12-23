@@ -65,7 +65,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.act==="sail")return sailTo({t:+d.to});
  if(d.act==="jumpto"&&s.lead)return sailTo({t:+d.to},true);if(d.act==="jumpto"&&!s.route)return cmd("segeln",[s.id,{t:+d.to}],r=>r==="ok"||r==="route"?jump(s):toast(r));
  if(d.act==="town"){shut();return enterTown(+d.to)}
- if(d.lookout){cmd("askLookouts",[t],x=>{toast(x);save();draw(true)});(S.layers??={}).danger=true}
+ if(d.lookout){cmd("askLookouts",[t],x=>{(S.layers??={}).danger=true;lookTx={t,x};sfx("page",.6);save();draw(true)});return}
  if(d.layer){const a=S.layers??={};a[d.layer]=!a[d.layer];dirty=true}
  if(d.showmap||d.report){
   const report=S.pir.find(p=>p.id===+d.report);

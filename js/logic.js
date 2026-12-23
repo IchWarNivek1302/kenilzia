@@ -2312,11 +2312,11 @@ function sailorTale(c,what){
 }
 function askLookouts(t){
  if(!S.ships.some(s=>s.at===t&&!s.away))return "Frag mit einem Schiff im Hafen nach.";
- if((S.watchUntil?.[t]||0)>S.t)return "Die Seeleute haben noch nichts Neues gehört.";
+ if((S.watchUntil?.[t]||0)>S.t)return `Die Seeleute haben noch nichts Neues gehört. Frag ab dem ${dstr(S.watchUntil[t])} wieder.`;
  const [px,py]=T[t].slice(1,3),dist=p=>Math.hypot(p.x-px,p.y-py);
  const priority=p=>(recentReport(p)?4:0)+(S.jobs.some(j=>j.pid===p.id)?0:2)+dist(p)/800;
  const p=S.pir.filter(p=>dist(p)<800).sort((a,b)=>priority(a)-priority(b))[0];
- if(!p)return "Keine Sichtungen in der Gegend.";
+ if(!p)return "Hier in der Gegend hat gerade keiner Piraten gesehen. Frag in einer anderen Stadt.";
  (S.watchUntil??={})[t]=S.t+3;
  p.report=hintOf(p);return p.name+" wurde bei "+T[p.report.t][0]+" gesehen. Das Suchgebiet ist sieben Tage markiert."
 }

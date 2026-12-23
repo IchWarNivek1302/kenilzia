@@ -145,7 +145,7 @@ ok("Sechs Szenen im Vorspann");
  S.t=60;routeEntry(v,-7);assert.equal(v.route.books[0].net,-7);assert.equal(v.route.books.length,2);
  ok("Monatswechsel, Fahrtengewinn und Kassenbuch nach Laden");
  fresh();const h={name:"Test",x:T[HOME][1]+300,y:T[HOME][2],id:777};S.pir=[h];
- assert(!recentReport(h));askLookouts(HOME);assert(recentReport(h));const pos=h.report.x;h.x+=120;assert.equal(h.report.x,pos);S.t+=8;assert(!recentReport(h));
+ assert(!recentReport(h));askLookouts(HOME);assert(recentReport(h));assert(askLookouts(HOME).includes("wieder"),"sagt, ab wann man wieder fragen kann");const pos=h.report.x;h.x+=120;assert.equal(h.report.x,pos);S.t+=8;assert(!recentReport(h));
  const first=S.ships[0],second=newShip(0,HOME);S.ships.push(second);second.work={};
  fleetOrder([first.id,second.id],13);assert.equal(first.to,13);assert.equal(second.at,HOME);
  ok("Sichtungen veralten, Sammelbefehl lässt Werftschiffe in Ruhe");

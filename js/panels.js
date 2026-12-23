@@ -490,7 +490,7 @@ function tavTab(t){const u=SUB.schenke;return u==="tisch"&&t===HOME?gvInf(t):u==
 function tavEcke(t){const no=!atTown(t)||(S.tipT[t]||0)>S.t;
  return`<p class="talk">„${gossip(t)}“</p>${traitAsk(t)}${shadyBox(t)}
  <h3>Gerüchte kaufen ${iBtn("gerucht")}</h3>${iTx("gerucht","Für ein paar Taler erzählen die Leute, was sie gesehen haben. Ungenau, aber billig. Die Gegend steht danach auf deiner Karte. Gerüchte hörst du nur vor Ort, mit Schiff oder Kontor.")}<div class="row"><button data-tip="0" ${no||S.gold<TIPCOST[0]?"disabled":""}>Treibgut (${TIPCOST[0]} Taler)</button><button data-tip="1" ${no||S.gold<TIPCOST[1]?"disabled":""}>Piratenversteck (${TIPCOST[1]} Taler)</button></div>${(S.tipT[t]||0)>S.t?`<small>Neue Gerüchte gibt es hier ab dem ${dstr(S.tipT[t])}.</small>`:""}
- <h3>Piraten</h3><div class="row"><button data-lookout="1" ${docked(t).length?"":"disabled"}>Seeleute nach Piraten fragen</button></div>${reportsList()}
+ <h3>Piraten</h3><div class="row"><button data-lookout="1" ${docked(t).length?"":"disabled"}>Seeleute nach Piraten fragen</button></div>${docked(t).length?"":"<small>Dafür muss eins deiner Schiffe hier im Hafen liegen.</small>"}${lookTx?.t===t?`<p class="talk lookt" role="status">„${lookTx.x}“</p>`:""}${reportsList()}
  ${infBox(t)}`}
 // Schiff im Hafen, das noch einen Kapitän braucht: erst das gewählte, dann die anderen ohne Führung
 const ohneCap=t=>[...(ship().at===t?[ship()]:[]),...docked(t).filter(x=>!x.lead)].find(x=>!capOf(x));
@@ -976,6 +976,8 @@ function captainDiary(c){
  const line=c.pir?"Ich kenne die Tricks der Freibeuter. Lasst uns den Wind nutzen.":v&&v.hp<40?"Der Rumpf braucht die Werft.":v&&load(v)>=room(v)?"Bis zur Luke voll. Jetzt brauchen wir einen guten Markt.":voice;
  return foldDesk("caplog"+c.id,CTR[c.tr][0]+" · "+(c.voyages||0)+" Fahrten",`<p>„${line}“</p><p>${CTR[c.tr][1]}</p><b>Stärke · ${CSK[best]}</b>${CSK.map((n,i)=>`<div class="kv">${n}<span>${stars(c,i)} ★ · ${stars(c,i)>=5?"Meister":Math.floor((c.sk[i]%1)*100)+" % zum nächsten"}</span></div>`).join("")}${(c.journal||[]).map(e=>`<p>${date(e.day)} · ${e.what}</p>`).join("")}`)
 }
+// Antwort der Seeleute, bleibt auf dem Blatt stehen (nur Anzeige, nicht gespeichert)
+let lookTx=null;
 function reportsList(){
  return S.pir.filter(recentReport).map(p=>`<p>${p.name} · ${where(p)} <button data-report="${p.id}">Zur Karte</button></p>`).join("")
 }

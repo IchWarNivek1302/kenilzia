@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-124
+- Schenke, Dunkle Ecke: Die Antwort der Seeleute auf die Piratenfrage bleibt unter dem Knopf stehen (vorher nur kurzer Hinweis), mit Datum für die nächste Frage. Ohne Schiff im Hafen steht der Grund dabei.
+
 ## 23.12.2026 · kz-123
 - Visitenkarte: neben jedem Wert steht in Klammern, wie viel Güte, Meisterwerk und Ausbau dazugeben, z. B. 195 Fass (+25). Umbau zeigt die echten Werte dieses Schiffs vorher und nachher samt allem, was mitgeht, statt der Grundwerte.
 
