@@ -214,7 +214,7 @@ function questDraw(){
  const jobs=S.jobs.filter(j=>j.type==="lief"&&!j.hiddenQuest),box=$("quests");
  const ids=carTracked().filter(id=>id!=="L22"||!S.jobs.some(j=>j.type==="lief"));
  const repairs=S.ships.filter(s=>s.trackHull&&s.hp<=40&&s.work?.w!=="repair").slice(0,CARSHOW);
- const tasks=repairs.map(s=>`<div class="questRow"><button data-yardship="${s.id}"><b>Reparatur · ${s.name} · ${Math.round(s.hp)} %</b>${s.at<0?"Hafen anlaufen":s.route?"Route prüfen":"Werft öffnen und reparieren"}</button><button data-quest-hide="repair" data-hideyard="${s.id}" aria-label="Reparatur ausblenden">×</button></div>`).join("");
+ const tasks=repairs.map(s=>`<div class="questRow"><button data-yardship="${s.id}"><b>Reparatur · ${s.name} · ${Math.round(s.hp)} %</b>${s.prise?.f&&s.to>=0?`Prise, unterwegs nach ${T[s.to][0]}`:s.at<0?"Hafen anlaufen":s.route?"Route prüfen":"Werft öffnen und reparieren"}</button><button data-quest-hide="repair" data-hideyard="${s.id}" aria-label="Reparatur ausblenden">×</button></div>`).join("");
  const letters=openLetters().filter(i=>!S.letters[i].hidden).slice(0,CARSHOW-repairs.length);
  const notes=letters.map(i=>{
   const {l,t,g,left,take,count,fleet}=letterStep(i);
@@ -337,12 +337,14 @@ function warnHull(){
  if(!carDlgFree()||S.car?.intro)return;
  const ships=hullAlerts();
  if(!ships.length||document.querySelector("dialog[open]"))return;
+ const los=ships.filter(s=>{const L=convLead(s);return!L.route&&!L.work&&!(L.at>=0&&built(L.at,"werft"))&&nahWerft(L)>=0&&!stuck(L)});
  const list=[...ships].sort((a,b)=>a.hp-b.hp).slice(0,6).map(s=>`<b>${s.name} · ${Math.round(s.hp)} %</b>`).join("<br>")+(ships.length>6?`<br>und ${ships.length-6} weitere`:"");
- askBox(`<span class="hullAlert">Zeit für die Werft</span>${list}<br><br>Im Hafen die Werft öffnen und den Rumpf reparieren. Unter ${NOSAIL} % kann das Schiff nicht mehr auslaufen.${ships.some(s=>s.route)?" Für eine manuelle Reparatur zuerst die Route beenden.":""}`,()=>{
+ askBox(`<span class="hullAlert">Zeit für die Werft</span>${list}<br><br>${los.length?`Soll ${los.length>1?"jedes dieser Schiffe":"sie"} die nächste Werft anlaufen?`:"Im Hafen die Werft öffnen und den Rumpf reparieren."} Unter ${NOSAIL} % kann ein Schiff nicht mehr auslaufen.${ships.some(s=>convLead(s).route)?" Schiffe auf einer Route fahren weiter. Zum Reparieren von Hand zuerst die Route beenden.":""}`,()=>{
+  if(los.length)cmd("zurWerft",[los.map(s=>s.id)],n=>{if(n?.length)toast(n.map(([a,t])=>`Die ${a} fährt zur Werft nach ${T[t][0]}.`).join(" "));save();draw(true)});
   for(const s of ships)s.trackHull=true;
   $("questRows").hidden=false;$("questToggle").setAttribute("aria-expanded","true");
   save();questDraw()
- },"Später","Reparatur verfolgen");
+ },"Später",los.length?"Zur Werft schicken":"Vormerken");
  for(const s of ships)s.hullWarned=true;
  save()
 }

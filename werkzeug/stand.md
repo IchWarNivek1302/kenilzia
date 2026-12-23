@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-114
+- Geentertes Schiff (Prise): fährt nicht mehr still im Konvoi mit, sondern allein mit einer Notbesatzung in den nächsten Hafen. Die Beute bleibt an Bord, nach dem Gefecht sieht man sie und kann über „Prise ansehen“ zum Schiff springen. Unterwegs lassen Piraten sie in Ruhe, bei der Ankunft kommt eine Meldung. Dem Sieger bleiben genug Leute.
+- „Reparatur verfolgen“ heißt jetzt „Zur Werft schicken“ und tut das auch: Das Schiff läuft die nächste Stadt mit Werft an. Schiffe auf Routen fahren weiter.
+- Meisterwerk: Was an Waren fehlt, kauft die Werft auf dem Markt dazu, mit 15 % Aufschlag.
+- Werft, Waffen: Dort steht jetzt, bis zu wie vielen Plätzen ein Schiff ausbaubar ist und wie viele Punkte bis zum nächsten fehlen.
+
 ## 23.12.2026 · kz-113
 - Seegefecht viel flüssiger: Die verdeckte Weltkarte wird nicht mehr mitgemalt, alle 3D-Schiffe entstehen zusammen auf einem Blatt, das Meer besteht aus fertigen Stempeln, Schiffe außerhalb des Bildes werden übersprungen. Reicht es trotzdem nicht, senkt das Gefecht von allein die Auflösung und nimmt zuletzt die gemalten Schiffe.
 - Meisterwerk der Werft: Der große Knopf ist immer aus Holz (dunkler, solange etwas fehlt), und das Fenster bleibt bei jedem Umbau gleich groß.

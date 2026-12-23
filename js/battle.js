@@ -205,7 +205,7 @@ function end(res){if(war.over)return;war.over=res;const{kind,s,foe}=war;
   vor={lostA:war.units.filter(u=>u.ally&&(u.dead||u.lost)).length,fast:!!(war.first&&!war.first.ally&&war.first.side===0&&war.first.spd>=Math.max(...mine.map(u=>u.spd))-1e-9),share:pz.filter(u=>u.dead||u.taken).length/Math.max(1,pz.length),foe:{...foe}}}
  const fid=kind==="stadt"?foe:kind==="vorstoss"?null:foe.id;
  if(mpGuest())mpWar(false,s);cmd("gefechtEnde",[kind,s.id,fid,res,own,pir,lead,vor],r=>warShow(kind,s,foe,res,r))}
-function warShow(kind,s,foe,res,r){r=r||"";const sl=s;save();$("warend").innerHTML=`<h2>${/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)&&res!=="lost"?"Gefecht vorbei":"Bitter"}</h2>${kind==="handel"&&/entert/.test(r)?kaperAnim(s,foe.k??1,/gehört jetzt dir/.test(r)):""}<p>${r}</p>${capHtml(sl,res==="lost"?"lose":/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)?"win":"lose")}<div class="row"><button class="go" id="warok">Weiter</button></div>`;$("warend").hidden=false;const ok=$("warok");ok.disabled=true;setTimeout(()=>{ok.disabled=false;ok.focus()},600)}
+function warShow(kind,s,foe,res,r){r=r||"";const sl=s,pz=res==="taken"?S.ships.filter(x=>x.prise?.von===s.id&&x.prise.d>=Math.floor(S.t)-1).pop():null;save();$("warend").innerHTML=`<h2>${/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)&&res!=="lost"?"Gefecht vorbei":"Bitter"}</h2>${kind==="handel"&&/entert/.test(r)?kaperAnim(s,foe.k??1,/gehört jetzt dir/.test(r)):""}<p>${pz?r.replace(/ An Bord: [^.]*\./,""):r}</p>${pz?`<div class="prise"><b>An Bord der ${pz.name}</b>${prizeWare(pz)}</div>`:""}${capHtml(sl,res==="lost"?"lose":/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)?"win":"lose")}<div class="row">${pz?`<button id="warpz" data-pz="${pz.id}">Prise ansehen</button>`:""}<button class="go" id="warok">Weiter</button></div>`;$("warend").hidden=false;const ok=$("warok");ok.disabled=true;setTimeout(()=>{ok.disabled=false;ok.focus()},600)}
 function closeWar(){war=null;$("war").hidden=true;$("warend").hidden=true;draw(true);dirty=true}
 
 /* Zeichnen */
@@ -447,7 +447,7 @@ $("wauto").onclick=()=>warMode(!war.auto);
 $("wfl").onclick=()=>!war.auto&&fire(sel(),0);
 $("wfr").onclick=()=>!war.auto&&fire(sel(),1);
 $("wsail").oninput=e=>{warMode(false);sel().ord=null;sel().sail=+e.target.value/100};
-$("war").addEventListener("click",e=>{if(e.target.id==="warok"){closeWar();if(enc.length)showEnc()}});
+$("war").addEventListener("click",e=>{const pz=byId(e.target.dataset?.pz);if(pz){closeWar();cur=S.ships.indexOf(pz);if(cityOn>=0)leaveTown();centre(pos(pz));open(-1,"ladung");$("body").scrollTop=0;if(enc.length)showEnc();return}if(e.target.id==="warok"){closeWar();if(enc.length)showEnc()}});
 addEventListener("keydown",e=>{
  if(!war||war.over||e.ctrlKey||e.altKey||e.metaKey)return;
  const m=sel(),k=e.code;

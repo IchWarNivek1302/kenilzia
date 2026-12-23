@@ -67,6 +67,8 @@ const CMD={
  heuern(id,n){const x=byId(id);return x?hire(x,n):false},
  messer(id,n){const x=byId(id);return!!(x&&knives(x,n))},
  waffen(id,n,w){const x=byId(id);return x?arm(x,n,w):false},
+ // Beschädigte Schiffe in die nächste Stadt mit Werft schicken. Routen und Konvoiführer mit Route bleiben, wie sie sind
+ zurWerft(ids){const n=[];for(const id of ids){const x=byId(id),L=x&&convLead(x);if(!L||L.route||L.work||n.includes(L))continue;const t=nahWerft(L);if(t<0||L.at===t||L.at>=0&&built(L.at,"werft"))continue;order(L,{t});if(L.at<0&&!L.anchor)n.push(L)}return n.map(L=>[L.name,L.to])},
  werftZug(id){const x=byId(id);return!!(x&&repairConvoy(x))},
  umbauen(id,k){const x=byId(id);return!!(x&&umbau(x,k))},
  meisterwerk(id,i,r,j){const x=byId(id),r2=x&&upgradeShip(x,i,r,j);return r2?.text||""},
