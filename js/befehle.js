@@ -106,7 +106,7 @@ const CMD={
   if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),delete sl.vor,`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
   if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):rivalLost(sl,foe);
   // Mehrere Schiffe geentert: Jedes zählt, nicht nur das erste
-  if(take&&mehr?.length&&r&&S.ships.includes(sl))r+=mehrPrisen(sl,mehr,kind==="handel"?`einem Händler von ${S.houses[foe.house||0]?.n}`:kind==="stadt"?`der Stadtwache von ${T[foe][0]}`:foe.name);
+  if(take&&mehr?.length&&r&&S.ships.includes(sl))r+=mehrPrisen(sl,mehr,kind==="handel"?`einem Händler von ${S.houses[foe.house||0]?.n}`:kind==="stadt"?`der Stadtwache von ${T[foe][0]}`:foe.name,kind==="handel"?{g:foe.g,n:foe.rest}:null);
   // Überwältigte Schiffe (2): geplündert, wenn die Piraten davonkommen
   if(res==="fled"||res==="escaped"){const p=(own||[]).filter(u=>u[3]===2).map(u=>byId(u[0])).filter(Boolean),n=sum(p.map(x=>loot(x,.7)));if(n)r+=` Geplündert: ${n} Fässer von ${p.map(x=>"der "+x.name).join(" und ")}.`}
   if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>lose(x));if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}

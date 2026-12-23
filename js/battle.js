@@ -184,7 +184,7 @@ function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){
  const foes=war.units.filter(u=>u.side===1),left=foes.filter(alive);
  if(m&&(m.dead||m.lost)){const n=war.units.find(u=>u.side===0&&!u.ally&&alive(u));if(n){m.me=false;n.me=true;war.sel=null;war.msg=`Die ${m.name} ${m.lost?"ist überwältigt":"sinkt"}! Die ${n.name} führt jetzt.`;return}}
  if(war.kind==="vorstoss"&&!war.units.some(u=>u.ally&&alive(u)))return end(war.units.some(u=>u.ally&&u.safe)?"won":"lost");
- if(!m||m.lost||m.dead>1.2)return end("lost");if(m.gone)return end("fled");if(!left.length)return end(foes.some(u=>u.taken)?"taken":foes.every(u=>u.fled)||war.kind==="handel"&&foes[0]?.fled?"escaped":"won")}
+ if(!m||m.lost||m.dead>1.2)return end("lost");if(m.gone)return end(war.kind==="handel"&&foes.some(u=>u.taken)?"taken":"fled");if(!left.length)return end(foes.some(u=>u.taken)?"taken":foes.every(u=>u.fled)||war.kind==="handel"&&foes[0]?.fled?"escaped":"won")}
 
 // Jedes Schiff als drei Kreise längs der Achse. Überlappen zwei, werden sie auseinander geschoben und bremsen.
 const hullPts=u=>[-.55,0,.55].map(f=>[u.x+Math.cos(u.a)*u.len*f,u.y+Math.sin(u.a)*u.len*f]);
