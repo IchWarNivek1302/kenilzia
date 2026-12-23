@@ -133,7 +133,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.tear!=null){const lot=+d.tear,old=S.lots[t][lot];return askBox("Gebäude wirklich abreißen? Nur der Bauplatz wird frei, du bekommst kein Geld zurück.",()=>{if(S.lots[t][lot]===old)cmd("tearDown",[t,lot]);save();draw(true)},"Abbrechen","Abreißen")}
  if(d.fd!=null)cmd("found",[t,+d.fd],r=>r&&sfx("ach"));
  if(d.tw!=null)cmd("buildTower",[t,+d.tw],r=>r&&sfx("build"));if(d.wd)cmd("requestWall",[t],r=>r&&sfx("ach"));if(d.fs)cmd("feast",[t],r=>r&&sfx("ach"));
- if(d.rk!=null)fit.r=+d.rk;
+ if(d.rk!=null)fit.r=+d.rk;if(d.fir!=null){fit.i=+d.fir;sfx("page",.4)}
  if(d.ys){const ds=docked(t);if(ds.length){const i=ds.indexOf(ship()),n=ds[((i<0?0:i)+ +d.ys+ds.length)%ds.length];cur=S.ships.indexOf(n);part="s"+n.id}}
  if(d.fn)forgeN=+d.fn;if(d.fg!=null)cmd("forge",[t,+d.fg,forgeN],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(forgeWhy(t,+d.fg,forgeN)||"Das geht gerade nicht.")});
  if(d.sp)cmd("paySuit",[+d.sp],ok=>{if(ok)sfx("coin");else toast("Dafür fehlt das Geld.")});if(d.sb)cmd("bribeJudge",[+d.sb],r=>{if(r==="ok"){sfx("coin");toast("Der Richter zwinkert. Die Klage ist vom Tisch.")}else if(r==="bad"){sfx("boom",.5);toast("Der Richter ist empört! Die Strafe steigt.")}});

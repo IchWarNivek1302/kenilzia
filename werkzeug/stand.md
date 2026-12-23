@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-111
+- „Meisterwerk der Werft“ sieht jetzt nach etwas aus: Goldrahmen, grünes Leder, goldenes Siegel, Lorbeerkranz ums Schiff, Güte als Balken mit Vorschau, Rezepte als Bildkarten, Wagnis groß in Prozent, und wenn es nicht geht, steht da, was fehlt.
+- Markt: Die Mengen-Knöpfe (1, 5, 10, Max) stehen fest rechts neben dem Lagerbild und springen beim Handeln nicht mehr, das Band „Dringend gesucht“ schiebt die Liste nicht mehr.
+- Kogge und Windläufer ohne Grünstich in Segel und Rumpf (`werkzeug/schiffe3d/entgruenen.py`), lange Schatten laufen im Gefecht weich aus statt abgeschnitten zu sein.
+- Kontor: Bei selbst hergestellten Waren heißt der Durchschnitt „Selbstkosten Ø“ (Löhne, Unterhalt und verbrauchte Rohstoffe waren schon immer drin).
+- Alle noch fehlenden Bild-Prompts stehen in `werkzeug/prompt_offen.md`: Fischerei am Ufer, sechs Schiffe fremder Bauweise, Handwerker bei der Arbeit, neue Leute.
+- Idee vom Spieler, wartet auf die Bilder: Fischerei gehört ans Ufer, kleine Boote fahren raus, man sieht die Fischer arbeiten.
+
 ## 23.12.2026 · kz-110
 - Beim allerersten Start kommt zuerst die Frage nach dem Konto: anlegen, anmelden oder „Zunächst ohne Konto spielen“, danach die Wahl des Spiels (`pickTeil`). Wer schon angemeldet ist oder ein weiteres Spiel beginnt, sieht die Frage nicht.
 - Wolke an der Kasse, solange man angemeldet ist: grün mit Haken = gesichert, orange mit Ausrufezeichen = Server gerade nicht erreichbar oder Konto voll. Antippen öffnet die Einstellungen.

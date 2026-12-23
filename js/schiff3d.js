@@ -366,8 +366,8 @@ const LMAT=(()=>{const L=LICHT,r=[-L[1],L[0],0],n=Math.hypot(...r),x=r.map(v=>v/
 const WELLE=`float welle(vec2 p){return .006*sin(p.x*17.+u_t*2.1)+.005*sin(p.y*23.-u_t*1.7+p.x*6.);}`;
 const Q={
  tiefe:[KOPF+FORM+LMAT+`void main(){vec3 p,n;form(p,n);gl_Position=vec4(sonne(p),1.);}`,KOPF+`void main(){}`],
- // Schatten auf dem Wasser
- wasser:[KOPF+FORM+LV+`out float v_z;void main(){vec3 p,n;form(p,n);v_z=p.z;p-=L*(p.z/L.z);gl_Position=bild(p);gl_Position.z=0.;}`,KOPF+`uniform float u_da;in float v_z;out vec4 o;void main(){if(v_z<0.)discard;o=vec4(0.,.02,.035,1.)*.34*u_da;}`],
+ // Schatten auf dem Wasser, läuft zum Bildrand hin aus (lange Schatten großer Schiffe wären sonst abgeschnitten)
+ wasser:[KOPF+FORM+LV+`out float v_z;out vec2 v_r;void main(){vec3 p,n;form(p,n);v_z=p.z;p-=L*(p.z/L.z);gl_Position=bild(p);gl_Position.z=0.;v_r=gl_Position.xy;}`,KOPF+`uniform float u_da;in float v_z;in vec2 v_r;out vec4 o;void main(){if(v_z<0.)discard;float rand=1.-smoothstep(.8,.99,max(abs(v_r.x),abs(v_r.y)));o=vec4(0.,.02,.035,1.)*.34*u_da*rand;}`],
  schaum:[KOPF+`uniform float u_kurs;layout(location=0)in vec4 a_s;out vec2 v_q;out vec2 v_p;void main(){v_q=a_s.zw;v_p=a_s.xy;float c=cos(u_kurs),s=sin(u_kurs);vec2 p=vec2(a_s.x*c-a_s.y*s,a_s.x*s+a_s.y*c);gl_Position=vec4(p.x/${BILD/2},(-p.y*.5-${MITTE})/${BILD/2},0.,1.);}`,
   KOPF+`uniform float u_t,u_fahrt,u_da;in vec2 v_q;in vec2 v_p;out vec4 o;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}

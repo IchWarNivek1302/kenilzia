@@ -1276,3 +1276,37 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 #ask .notcode{font:700 20px/1.5 ui-monospace,monospace;text-align:center;letter-spacing:.04em;user-select:all;overflow-wrap:anywhere}
 #ask .biz small{display:block}
 #hud #purse.mitkonto{position:relative;padding-right:46px}#kozei{position:absolute;right:9px;top:7px;width:30px;line-height:0}#kozei svg{width:100%;display:block;overflow:visible}#kozei path{fill:#9be3a8}#kozei .ze{fill:none;stroke:#123a1c;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#kozei.schlecht path{fill:#ffb648}#kozei.schlecht .ze{fill:none;stroke:#4a2500}
+/* Meisterwerk der Werft: Goldrahmen, grünes Leder, goldenes Siegel */
+#body .card details.mstr{margin:14px 0;padding:0;border:22px solid #b98a2c;border-image:url(img/ui/royal.webp) 72 / 24px / 0 stretch;border-radius:0;background:#12291b url(img/ui/green.webp) center/300px;background-clip:padding-box;color:#f6e7c1;box-shadow:0 0 0 1px #5c3c0a,0 6px 16px #0007,0 0 22px #f3c44a66;overflow:hidden}
+#body .mstr>summary{display:grid;grid-template-columns:54px minmax(0,1fr) 20px;gap:12px;align-items:center;padding:6px 8px;min-height:66px;cursor:pointer;list-style:none;position:relative;overflow:hidden}
+#body .mstr>summary::-webkit-details-marker{display:none}#body .mstr>summary::before{content:none}
+#body .mstr>summary::after{content:"";width:10px;height:10px;border:solid #ffdc84;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}#body .mstr[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+#body .mstr>summary img{width:54px;height:54px;filter:drop-shadow(0 2px 4px #000a)}
+#body .mstr>summary b{display:block;font:600 25px/1.05 "Grenze Gotisch",Georgia,serif;background:linear-gradient(180deg,#fff3c2,#f2c14e 55%,#c98a22);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px #000c)}
+#body .mstr small{color:#e9d6a6}#body .mstr>summary small{display:block;margin-top:3px;font-size:14px}
+@media (prefers-reduced-motion:no-preference){#body .mstr:not([open])>summary::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,#fff2b34d 50%,transparent 58%);transform:translateX(-100%);animation:mglanz 5.5s ease-in-out infinite;pointer-events:none}@keyframes mglanz{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}}
+.mstr .minnen{padding:4px 6px 8px;border-top:1px solid #d9a94166}
+.mstr h4{margin:14px 0 6px;font:600 21px/1.1 "Grenze Gotisch",Georgia,serif;color:#ffdc84;text-align:center}
+.mstr .mkopf{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;padding-top:8px}
+.mstr .mschiff{width:104px;height:104px;display:grid;place-items:center;background:url(img/dinge/kranz.webp) center/104px no-repeat}.mstr .mschiff svg,.mstr .mschiff img{width:66px;height:66px;margin:0}
+.mstr .mguete>b{font:600 34px/1 "Grenze Gotisch",Georgia,serif;color:#ffdc84}.mstr .mguete span b{color:#a9ecae}
+.mstr .mbar{position:relative;height:12px;margin:6px 0;border-radius:7px;background:#06120b;box-shadow:inset 0 1px 3px #000,0 0 0 1px #d9a941;overflow:hidden}.mstr .mbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ffe9a3,#dba032);border-radius:7px}.mstr .mbar i.neu{background:#7fd08a99}
+.mstr .mrez{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.mstr .mrez button{flex:0 1 calc(33.33% - 5px);min-width:0}
+.mstr .mrisk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#body .card .mstr :is(.mrez,.mrisk) button{display:grid;justify-items:center;align-content:center;gap:1px;min-height:62px;padding:6px 4px;border:1px solid #a97d2f;border-image:none;border-radius:9px;background:#0b1c12b3;color:#f6e7c1;box-shadow:none;text-align:center;line-height:1.1;font-size:15px}
+#body .card .mstr :is(.mrez,.mrisk) button[aria-pressed=true]{border-color:#ffe08a;background:linear-gradient(#f7d57c,#cf952f);color:#2c1700;box-shadow:0 0 0 2px #ffe08a88,0 0 14px #ffcf5a77}
+#body .card .mstr :is(.mrez,.mrisk) button[aria-pressed=true] :is(small,b,span){color:#2c1700}
+.mstr .mrez img{width:44px;height:40px;object-fit:contain}.mstr .mrez b{font-size:13.5px;overflow-wrap:anywhere;hyphens:auto}.mstr .mrisk span{font:600 23px/1 "Grenze Gotisch",Georgia,serif;color:#ffdc84}.mstr :is(.mrez,.mrisk) small{font-size:12.5px;margin:0}
+.mstr .mtext{margin:8px 0;text-align:center;font-style:italic}
+.mstr .mmat{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.mstr .mmat span{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:2px 10px;border-radius:17px;background:#0b1c12b3;border:1px solid #79b482}.mstr .mmat .fehlt{border-color:#e08a72}.mstr .mmat b{color:#a9ecae}.mstr .mmat .fehlt b{color:#ffb39e}.mstr .mmat img{width:24px;height:24px}
+.mstr .mstufe{display:grid;justify-items:center;gap:4px;margin-top:10px;text-align:center}.mstr .mstufe i{display:inline-block;width:13px;height:13px;margin:0 3px;border-radius:50%;border:1px solid #d9a941;background:#06120b}.mstr .mstufe i.an{background:radial-gradient(circle at 35% 30%,#fff3b0,#e0a21c 60%,#9a6a0a)}.mstr .mstufe small b{color:#ffdc84}
+#body .mstr .mbrief{display:grid;grid-template-columns:24px 46px minmax(0,1fr);gap:9px;align-items:center;margin:12px 0 0;padding:6px 10px;min-height:56px;border:1px dashed #d9a941;border-radius:9px;background:#0b1c12b3;cursor:pointer}.mstr .mbrief input{width:22px;height:22px;margin:0;accent-color:#e0a21c}.mstr .mbrief img{width:46px;height:46px}.mstr .mbrief small{display:block}.mstr .mbrief.leer{opacity:.65}.mstr .mbrief:has(:checked){border-style:solid;box-shadow:0 0 12px #ffcf5a66}
+.mstr .mno{margin:10px 0 0;text-align:center;color:#ffc4b2;font-weight:700}
+#body .mstr .mgo{margin-top:10px;min-height:56px;font:600 23px/1.05 "Grenze Gotisch",Georgia,serif}#body .mstr .mgo small{display:block;font:500 14px/1.2 inherit;font-family:"Alegreya Sans",system-ui,sans-serif;color:inherit}
+@media(max-width:420px){#body .card details.mstr{margin-inline:-12px}.mstr .mkopf{grid-template-columns:88px minmax(0,1fr)}.mstr .mschiff{width:88px;height:88px;background-size:88px}#body .mstr>summary b{font-size:22px}}
+/* Marktkopf: festes Raster statt Umbruch, damit die Mengen-Knöpfe beim Handeln nie springen */
+.mhead .q{flex-wrap:nowrap}.mhead .partners button small{font-variant-numeric:tabular-nums}
+@media(min-width:800px){.mhead{display:grid;grid-template-columns:minmax(0,auto) minmax(150px,1fr);gap:8px 10px}.mhead>.plist,.mhead>:not(.chips,.top){grid-column:1/-1}#body .mhead .top{flex-wrap:nowrap;min-width:0;justify-content:flex-start}.mhead .top .fass{flex:0 1 270px;min-width:0;margin-left:0}.mhead .top .rumpf{width:100%}.mhead .top .q{flex:none;margin-left:auto}}
+@media(min-width:800px){#body .mhead .top{min-height:62px}}
+#body .urg{box-sizing:border-box;min-height:36px;display:flex;align-items:center}
+@media(min-width:800px) and (max-width:1199px){.dkon .mhead .top .fass{display:none}}
