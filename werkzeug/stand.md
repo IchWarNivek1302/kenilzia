@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-106
+- Holk und Kraweel in 3D, im Hafen und im Gefecht. Der Holk mit zwei Masten, Kastellen vorn und achtern, Mastkorb und Geschützpforten, die Kraweel mit drei Masten, vier Rahsegeln und Lateinsegel am Besan. Jedes Segel dreht um seinen eigenen Mast.
+- Übrig für 3D: Karacke, Ewer, Kaperjolle, Hulk, Orlog, Windläufer, Kriegsholk, Pirat.
+
 ## 23.12.2026 · kz-105
 - Baumenü neu: Rubriken Wohnen, Rohstoffe, Handwerk, Stadt, Bestand mit Bildkarten. Darunter Ertrag, Zutaten, Arbeiter, Gewinn und Baustoffe (rot, was im Kontor fehlt). Bei der Platzwahl zeigt der PC das Haus als Vorschau, bei Betrieben steht der Nachbarbonus am Platz.
 - Blinde Passagiere: Bezahlen, Mitnehmen und Absetzen bringt sofort nichts mehr. Erst nach Monaten kommt ein Fenster „Weißt du noch?“: Lehre für einen Kapitän nach Wahl, Geld, Ansehen oder ein Meisterbrief. Gut ein Drittel scheitert, mit Ausrede.

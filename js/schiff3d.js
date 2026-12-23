@@ -1,16 +1,23 @@
-// Echte 3D-Schiffe (WebGL2, ohne Bibliothek): Kogge und Schnigge, im Seegefecht (warDrei) und im Hafen (hafen.js). Texturen aus werkzeug/schiffe3d/<name>_textur.py.
+// Echte 3D-Schiffe (WebGL2, ohne Bibliothek): Kogge, Schnigge, Holk und Kraweel, im Seegefecht (warDrei) und im Hafen (hafen.js). Texturen aus werkzeug/schiffe3d/<name>_textur.py.
 // Neue Bauart: Maße in ART, Rumpfform und Aufbauten in baue(), Textur, dann in DREIS eintragen.
-// Modell: x zum Bug, y nach Steuerbord, z nach oben, Wasserlinie z = 0, Schiffslänge 1, Mast bei x = 0. Blick wie überall: 30 Grad von oben, ohne Perspektive.
+// Modell: x zum Bug, y nach Steuerbord, z nach oben, Wasserlinie z = 0, Schiffslänge 1. Blick wie überall: 30 Grad von oben, ohne Perspektive.
 // Geht etwas nicht (kein WebGL2, Bild fehlt), liefert zeichne false und das Spiel nimmt die 5-Grad-Bilder.
 const SCHIFF3D=(()=>{
 const BILD=1.56,MITTE=.31; // Bildausschnitt, Bildmitte über dem Wasser (für alle gleich)
-// Je Bauart: Rahhöhe, halbe Rah, Segeltiefe, Flaggenhöhe, wie lebhaft sie schaukelt
-const ART={kogge:{RAH:.7,HALB:.3,TIEF:.43,TOP:.88,leicht:1},schnigge:{RAH:.72,HALB:.315,TIEF:.47,TOP:.9,leicht:1.35}};
+// Je Bauart: R Rahsegel [Höhe der Rah, halbe Rah, Segeltiefe, Mast x, Breite unten zu oben], L Lateinsegel [vorn x z, hinten oben x z, hinten unten x z, Mast x], TOP Flagge z, FX Flagge x, wie lebhaft sie schaukelt
+const ART={kogge:{R:[[.7,.3,.43,0,.93]],TOP:.88,FX:0,leicht:1},schnigge:{R:[[.72,.315,.47,0,.93]],TOP:.9,FX:0,leicht:1.35},
+ holk:{R:[[.71,.315,.4,.07,.92],[.58,.185,.25,-.33,.92]],TOP:.98,FX:.07,leicht:.85},
+ kraweel:{R:[[.64,.29,.4,0,.93],[.93,.185,.25,0,1.4],[.54,.2,.32,.285,.95],[.755,.125,.185,.285,1.4]],L:[-.2,.36,-.5,.77,-.53,.4,-.335],TOP:1.12,FX:0,leicht:.8}};
+// Rumpf der neueren Bauarten: Reling, Kiel, halbe Breite, Decks [von u, bis u, Höhe], Stelle im Rumpfbild
+const st=(x,w=.03)=>{const t=Math.max(0,Math.min(1,x/w+.5));return t*t*(3-2*t)},ee=u=>Math.abs(2*u-1);
+const RUMPF={holk:{xR:u=>-.445+.91*u,xK:u=>-.36+.69*u,zR:u=>.132+.095*ee(u)**2.3+(u>.5?.02*(2*u-1)**3:0),zK:u=>-.09+.012*ee(u)**3,b:u=>{const q=u>.47?(u-.47)/.53:(.47-u)/.47;return Math.max(.011,.172*(1-q**(u>.47?2.7:3.2))**.6)},decks:[[0,1,u=>.07+.075*ee(u)**2.4]],bild:u=>u},
+ kraweel:{xR:u=>-.465+.91*u,xK:u=>-.37+.7*u,zR:u=>.118+.075*Math.max(0,(u-.7)/.3)**1.7+.078*st(.365-u)+.05*st(.165-u)+.02*Math.max(0,.36-u),zK:u=>-.088+.01*ee(u)**3,b:u=>{const q=u>.5?(u-.5)/.5:(.5-u)/.5;return Math.max(.01,u>.5?.152*(1-q**2.4)**.66:.152*(1-.45*q**2.3))},
+  decks:[[.355,1,u=>.062+.06*Math.max(0,(u-.7)/.3)**2],[.155,.355,()=>.148],[0,.155,()=>.226]],bild:u=>u<.165?u/.165*.105:u<.365?.105+(u-.165)/.2*.241:.346+(u-.365)/.635*.654,heck:1}};
 const FELD={rumpf:[0,0,1024,384],planke:[0,392,1024,128],deck:[0,528,480,480],segel:[488,528,480,480],weiss:[984,540,32,440]};
 const mix=(a,b,t)=>a+(b-a)*t,klemm=(v,a,b)=>Math.max(a,Math.min(b,v)),abs=Math.abs,pi=Math.PI;
 
 /* Modelle: gemeinsame Werkzeuge, dann Rumpf und Aufbauten je Bauart */
-function baue(art){const{RAH,HALB,TIEF,TOP}=ART[art],klein=art==="schnigge";
+function baue(art){const{TOP,FX}=ART[art],[RAH,HALB,TIEF]=ART[art].R[0],klein=art==="schnigge",F=RUMPF[art];
  const P=[],N=[],T=[],C=[],M=[],I=[];let same=7;const zuf=()=>(same=(same*16807)%2147483647)/2147483647;
  const uvIn=(f,u,v)=>{const q=FELD[f];return[(q[0]+3+u*(q[2]-6))/1024,(q[1]+3+v*(q[3]-6))/1024]};
  const kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],minus=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],plus3=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
@@ -32,29 +39,100 @@ function baue(art){const{RAH,HALB,TIEF,TOP}=ART[art],klein=art==="schnigge";
  const HANF=[.5,.4,.27],TEER=[.17,.13,.1],tau=(a,b,{ta=[0,0,0,3],tb=[0,0,0,3],r=.0021,c=HANF}={})=>rohr(a,b,r,r,3,c,{feld:"weiss",teilA:ta,teilB:tb});
 
  // Rumpfform: u 0 Heck bis 1 Bug
- const e=u=>abs(2*u-1),xReling=klein?u=>-.47+.94*u:u=>-.43+.89*u,xKiel=klein?u=>-.4+.76*u:u=>-.36+.67*u;
- const zReling=klein?u=>.104+.09*e(u)**2.2:u=>.1+.085*e(u)**2.3+(u>.5?.04*(2*u-1)**3:0),zKiel=klein?u=>-.055+.02*e(u)**3:u=>-.085+.012*e(u)**3,zDeck=klein?u=>.049+.066*e(u)**2.6:u=>.05+.075*e(u)**2.4;
- const breit=u=>{const q=u>.49?(u-.49)/.51:(.49-u)/.49;return klein?Math.max(.009,.138*(1-q**2.35)**.74):Math.max(.011,.166*(1-q**(u>.49?2.5:3))**.62)};
+ const e=ee,xReling=F?F.xR:klein?u=>-.47+.94*u:u=>-.43+.89*u,xKiel=F?F.xK:klein?u=>-.4+.76*u:u=>-.36+.67*u;
+ const zReling=F?F.zR:klein?u=>.104+.09*e(u)**2.2:u=>.1+.085*e(u)**2.3+(u>.5?.04*(2*u-1)**3:0),zKiel=F?F.zK:klein?u=>-.055+.02*e(u)**3:u=>-.085+.012*e(u)**3,zDeck=F?u=>F.decks.find(d=>u>=d[0])[2](u):klein?u=>.049+.066*e(u)**2.6:u=>.05+.075*e(u)**2.4;
+ const breit=F?F.b:u=>{const q=u>.49?(u-.49)/.51:(.49-u)/.49;return klein?Math.max(.009,.138*(1-q**2.35)**.74):Math.max(.011,.166*(1-q**(u>.49?2.5:3))**.62)};
  const rumpf=(u,h,k,innen=0)=>{const w=h*pi/2,s=Math.sin(w),voll=mix(.5,1.05,e(u)**2.2),y=(breit(u)*Math.cos(w)**voll*(1-.07*s)+.006*(1-e(u)))-innen;return[mix(xReling(u),xKiel(u),s),k*Math.max(.007,y),mix(zReling(u),zKiel(u),s)]};
  const hBei=(u,z)=>Math.asin(klemm((zReling(u)-z)/(zReling(u)-zKiel(u)),0,1))/(pi/2);
  for(const k of[-1,1]){
-  netz((u,h)=>rumpf(u,h,k),44,11,(u,h)=>uvIn("rumpf",u,Math.sin(h*pi/2)),(u,h)=>{const d=1.16-.3*h;return[d,d,d]});
+  netz((u,h)=>rumpf(u,h,k),F?72:44,11,(u,h)=>uvIn("rumpf",F?F.bild(u):u,Math.sin(h*pi/2)),(u,h)=>{const d=1.16-.3*h;return[d,d,d]});
   // Schanzkleid innen, Reling, Scheuerleiste
-  netz((u,h)=>{const p=rumpf(u,h*hBei(u,zDeck(u)-.004),k,.009);return p},36,2,(u,h)=>uvIn("planke",u,.05+h*.38),(u,h)=>{const d=.86-.34*h;return[d,d,d]});
-  const rel=(u,dy,dz)=>{const p=rumpf(u,0,k);return[p[0],k*Math.max(.003,abs(p[1])+dy),p[2]+dz]},hell=()=>[1.36,1.3,1.22];
-  netz((u,q)=>rel(u,mix(-.0135,.0065,q),.006),40,1,(u,q)=>uvIn("planke",u,.56+q*.3),hell);
-  netz((u,q)=>rel(u,.0065,mix(.006,-.007,q)),40,1,(u,q)=>uvIn("planke",u,.56+q*.3),()=>[1.15,1.06,.95]);
-  netz((u,q)=>rel(u,-.0135,mix(.006,-.007,q)),40,1,(u,q)=>uvIn("planke",u,.56+q*.3),()=>[.9,.84,.76]);
+  netz((u,h)=>{const p=rumpf(u,h*hBei(u,zDeck(u)-.004),k,.009);return p},F?72:36,2,(u,h)=>uvIn("planke",u,.05+h*.38),(u,h)=>{const d=.86-.34*h;return[d,d,d]});
+  const nr=F?72:40,rel=(u,dy,dz)=>{const p=rumpf(u,0,k);return[p[0],k*Math.max(.003,abs(p[1])+dy),p[2]+dz]},hell=()=>[1.36,1.3,1.22];
+  netz((u,q)=>rel(u,mix(-.0135,.0065,q),.006),nr,1,(u,q)=>uvIn("planke",u,.56+q*.3),hell);
+  netz((u,q)=>rel(u,.0065,mix(.006,-.007,q)),nr,1,(u,q)=>uvIn("planke",u,.56+q*.3),()=>[1.15,1.06,.95]);
+  netz((u,q)=>rel(u,-.0135,mix(.006,-.007,q)),nr,1,(u,q)=>uvIn("planke",u,.56+q*.3),()=>[.9,.84,.76]);
   for(let i=0;i<30;i++){const a=.03+i*.0315,b=a+.0315,p=q=>{const r=rumpf(q,.2,k);r[1]+=k*.002;return r};rohr(p(a),p(b),.0042,.0042,4,[.8,.72,.64])}
   // Spanten innen
   for(let i=0;i<15;i++){const u=.17+i*.048,a=rumpf(u,0,k,.014),b=rumpf(u,hBei(u,zDeck(u)),k,.014);balken(b,a,.013,.01,[1,0,0],[.8,.76,.7])}
  }
  // Deck
- netz((u,q)=>{const z=zDeck(u),h=hBei(u,z),b=abs(rumpf(u,h,1,.006)[1]);return[rumpf(u,h,1)[0],mix(-b,b,q),z]},40,6,(u,q)=>uvIn("deck",u,mix(.5-breit(u)*3,.5+breit(u)*3,q)),(u,q)=>{const d=1.12-.4*abs(2*q-1)**4;return[d,d,d*.98]});
- const VORN=[.98,.9,.82],MAST=[1.2,1.06,.9],mit=[1,0,0,3],R=(y,z=RAH)=>[.021,y,z];
- const wanten=(h,n)=>{for(const k of[-1,1])for(let i=0;i<n;i++){const u=.32+i*.045,p=rumpf(u,0,k);p[1]+=k*.003;const o=[0,k*.008,h],m=[0,1,2].map(j=>mix(p[j],o[j],.09));tau(m,o,{c:TEER,r:.0023});tau([p[0],p[1],p[2]-.03],m,{c:HANF,r:.003});rohr([0,1,2].map(j=>mix(p[j],o[j],.075)),[0,1,2].map(j=>mix(p[j],o[j],.1)),.0062,.0062,6,[.3,.24,.19],{feld:"weiss",deckel:true})}};
+ for(const[ua,ub,zf]of F?F.decks:[[0,1,zDeck]])netz((a,q)=>{const u=mix(ua,ub,a),z=zf(u),h=hBei(u,z),b=abs(rumpf(u,h,1,.006)[1]);return[rumpf(u,h,1)[0],mix(-b,b,q),z]},ub-ua<1?22:40,6,(a,q)=>{const u=mix(ua,ub,a);return uvIn("deck",u,mix(.5-breit(u)*3,.5+breit(u)*3,q))},(u,q)=>{const d=1.12-.4*abs(2*q-1)**4;return[d,d,d*.98]});
+ const rel2=(u,k)=>{const p=rumpf(u,0,k);return[p[0],p[1]-k*.004,p[2]+.004]},VORN=[.98,.9,.82],MAST=[1.2,1.06,.9],mit=[1,0,0,3],R=(y,z=RAH)=>[.021,y,z];
+ const wanten=(h,n,mx=0,u0=.32,du=.045)=>{for(const k of[-1,1])for(let i=0;i<n;i++){const u=u0+i*du,p=rumpf(u,0,k);p[1]+=k*.003;const o=[mx,k*.008,h],m=[0,1,2].map(j=>mix(p[j],o[j],.09));tau(m,o,{c:TEER,r:.0023});tau([p[0],p[1],p[2]-.03],m,{c:HANF,r:.003});rohr([0,1,2].map(j=>mix(p[j],o[j],.075)),[0,1,2].map(j=>mix(p[j],o[j],.1)),.0062,.0062,6,[.3,.24,.19],{feld:"weiss",deckel:true})}};
  const kx0=-.462,kx1=-.212,kb=.112,kz=.214;
- if(!klein){
+ if(F){
+ const uBei=x=>klemm((x-xReling(0))/(xReling(1)-xReling(0)),.012,.988),DUNKEL=[.13,.11,.1],holz=()=>{const d=1+zuf()*.2;return[d,d*.91,d*.81]};
+ const brett=(p,c=[1,.93,.84],u0=zuf()*.4,v0=.06)=>flaeche(p,[uvIn("deck",u0,v0),uvIn("deck",u0+.5,v0),uvIn("deck",u0+.5,v0+.4),uvIn("deck",u0,v0+.4)],c);
+ const tuer=(x,y,z,b,h)=>{balken([x,y,z],[x,y,z+h],b,.006,[0,1,0],DUNKEL,"weiss");for(const k of[-1,1])balken([x+.003,y+k*b/2,z],[x+.003,y+k*b/2,z+h+.004],.006,.008,[0,1,0],VORN);balken([x+.003,y-b/2,z+h+.003],[x+.003,y+b/2,z+h+.003],.006,.008,[1,0,0],VORN)};
+ const fass=(x,y,z)=>{const c=[1.2,.98,.74];rohr([x,y,z],[x,y,z+.017],.0125,.0155,9,c);rohr([x,y,z+.017],[x,y,z+.035],.0155,.0125,9,c,{deckel:true});for(const h of[.006,.027])rohr([x,y,z+h],[x,y,z+h+.004],.0152,.0156,9,[.2,.19,.19],{feld:"weiss"})};
+ const luke=(x,z,l,b)=>{for(const k of[-1,1]){balken([x-l,k*b,z],[x+l,k*b,z],.011,.024,[0,1,0],[1.15,1.05,.92]);balken([x+k*l,-b,z],[x+k*l,b,z],.011,.024,[1,0,0],[1.15,1.05,.92])}balken([x-l,0,z+.002],[x+l,0,z+.002],b*1.8,.01,[0,1,0],[.5,.46,.42]);for(let i=0;i<6;i++)balken([x-l,mix(-b,b,(i+.5)/6),z+.008],[x+l,mix(-b,b,(i+.5)/6),z+.008],b*.2,.006,[0,1,0],[1,.94,.86])};
+ const mast=(x,z0,top,r0,r1,ringe)=>{rohr([x,0,z0],[x,0,top],r0,r1,10,MAST,{deckel:true});for(const z of ringe)rohr([x,0,z],[x,0,z+.012],mix(r0,r1,(z-z0)/(top-z0))+.0022,mix(r0,r1,(z-z0)/(top-z0))+.0022,9,HANF,{feld:"weiss"})};
+ // Rah i mit Bändseln, Toppnanten (von Höhe zt am Mast) und Brassen (zu ziel, je Seite gespiegelt)
+ const rahe=(i,zt,ziel,n=11)=>{const[z,h,,x]=ART[art].R[i],m=[i+1,0,0,3],Q=y=>[x+.021,y,z];for(const k of[-1,1]){rohr(Q(0),Q(k*(h+.02)),.0062+h*.012,.0045+h*.004,8,MAST,{teilA:m,deckel:true});tau([x,0,zt],Q(k*h*.9),{tb:m,r:.0018});tau([ziel[0],k*ziel[1],ziel[2]],Q(k*h),{tb:m,r:.0018})}
+  for(let j=0;j<n;j++){const y=-h+.012+j*(h*2-.024)/(n-1);rohr(Q(y-.0025),Q(y+.0025),.0085+h*.01,.0085+h*.01,6,HANF,{feld:"weiss",teilA:m})}};
+ const schot=(i,k,p)=>tau(p,[0,0,0],{tb:[i+1,k,1,4],r:.0019}),topschot=(i,k)=>{const[z,h,,x]=ART[art].R[i-1];tau([x+.021,k*h,z],[0,0,0],{ta:[i,0,0,3],tb:[i+1,k,1,4],r:.0018})};
+ if(art==="holk"){
+ // Steven, Ruder, Barghölzer, kurzer Bugspriet
+ balken([.325,0,-.092],[.48,0,.225],.028,.036,[0,1,0],VORN);balken([-.358,0,-.092],[-.452,0,.21],.026,.028,[0,1,0],VORN);balken([-.39,0,-.1],[-.475,0,.17],.015,.052,[0,1,0],[.82,.76,.7]);
+ for(const q of[.25,.62])balken([mix(-.37,-.452,q)-.03,0,mix(-.09,.21,q)],[mix(-.37,-.452,q)+.03,0,mix(-.09,.21,q)+.012],.034,.011,[0,1,0],[.45,.44,.44]);
+ rohr([.36,.02,.215],[.605,.02,.345],.0125,.0095,9,MAST,{deckel:true});for(let i=0;i<3;i++)rohr([.5+i*.006,.02,.289+i*.0032],[.505+i*.006,.02,.2917+i*.0032],.0125,.0125,8,HANF,{feld:"weiss"});
+ // Kastell: Plattform mit Zinnen, die Seiten bis zur Reling verplankt
+ const kastell=(x0,x1,b0,b1,z,lo,hi,nl,nq)=>{
+  for(const k of[-1,1]){netz((w,q)=>{const x=mix(x0+.012,x1-.012,w),a=rumpf(uBei(x),0,k);return[mix(a[0],x,q),mix(a[1],k*(mix(b0,b1,w)-.012),q),mix(a[2]-.004,z-.012,q)]},14,3,(w,q)=>uvIn("deck",.05+w*.55,.1+q*.24),()=>[.98,.88,.78]);
+   balken([x0-.01,k*b0,z-.01],[x1+.01,k*b1,z-.01],.018,.02,[0,1,0],[.95,.87,.77]);
+   for(let i=0;i<4;i++){const w=.12+i*.25,x=mix(x0,x1,w),a=rumpf(uBei(x),0,k);balken([x,a[1]+k*.004,a[2]-.02],[x,k*(mix(b0,b1,w)+.002),z-.016],.012,.012,[1,0,0],[.85,.77,.68])}}
+  for(const[x,b]of[[x0,b0],[x1,b1]])balken([x,-b-.01,z-.01],[x,b+.01,z-.01],.018,.02,[1,0,0],[.95,.87,.77]);
+  for(const[d,c]of[[.003,[1.12,1.08,1]],[-.014,[.4,.36,.32]]])flaeche([[x0,-b0,z+d],[x1,-b1,z+d],[x1,b1,z+d],[x0,b0,z+d]],[uvIn("deck",.05,.1),uvIn("deck",.6,.1),uvIn("deck",.6,.62),uvIn("deck",.05,.62)],c);
+  const wand=(a,b,n,q,aus)=>{for(let i=0;i<n;i++){const t=(i+.5)/n,x=mix(a[0],b[0],t),y=mix(a[1],b[1],t),h=(i%4<2?hi:lo)+zuf()*.003,br=Math.hypot(b[0]-a[0],b[1]-a[1])/n*.95;balken([x,y,z-.014],[x+aus[0]*h,y+aus[1]*h,z+h],br,.009,q,holz())}};
+  for(const k of[-1,1]){wand([x0,k*b0],[x1,k*b1],nl,[1,0,0],[0,k*.07]);balken([x0,k*(b0+.002),z+lo*.75],[x1,k*(b1+.002),z+lo*.75],.009,.01,[0,1,0],[1.2,1.08,.94])}return wand};
+ const h=kastell(-.485,-.235,.112,.128,.262,.05,.078,18);h([-.485,-.112],[-.485,.112],14,[0,1,0],[-.07,0]);h([-.235,-.128],[-.235,-.04],6,[0,1,0],[.04,0]);h([-.235,.04],[-.235,.128],6,[0,1,0],[.04,0]);
+ brett([[-.468,-.03,.19],[-.468,.03,.19],[-.482,.1,.25],[-.482,-.1,.25]]);brett([[-.24,-.14,.066],[-.24,.14,.066],[-.24,.12,.252],[-.24,-.12,.252]]);tuer(-.236,-.05,.085,.04,.085);tuer(-.236,.06,.15,.026,.03);
+ const v=kastell(.285,.485,.128,.062,.252,.036,.056,14);v([.485,-.062],[.485,.062],8,[0,1,0],[.06,0]);for(const k of[-1,1])v([.285,k*.05],[.285,k*.128],5,[0,1,0],[-.03,0]);
+ brett([[.29,-.15,.08],[.29,.15,.08],[.29,.12,.242],[.29,-.12,.242]]);tuer(.287,.045,.09,.04,.085);
+ // Geschützpforten
+ for(const k of[-1,1])for(const u of[.27,.4,.54]){const p=rumpf(u,.21,k),y=p[1];balken([p[0]-.017,y,p[2]],[p[0]+.017,y,p[2]],.008,.032,[0,1,0],DUNKEL,"weiss");balken([p[0]-.024,y+k*.006,p[2]+.021],[p[0]+.024,y+k*.006,p[2]+.021],.016,.008,[0,1,0],[1.05,.93,.8]);for(const d of[-1,1])balken([p[0]+d*.02,y+k*.002,p[2]-.018],[p[0]+d*.02,y+k*.002,p[2]+.018],.007,.01,[1,0,0],[.7,.62,.54]);rohr([p[0],y-k*.01,p[2]-.004],[p[0],y+k*.026,p[2]-.003],.0085,.0075,8,[.24,.25,.27],{feld:"weiss",deckel:true})}
+ luke(.165,.076,.05,.045);fass(-.12,.09,.07);fass(-.155,.098,.071);fass(-.138,.06,.07);balken([-.09,-.1,.086],[-.045,-.1,.086],.04,.034,[0,1,0],[1.25,1.12,.92]);balken([-.16,-.095,.084],[-.115,-.095,.084],.034,.028,[0,1,0],[.5,.42,.31],"weiss");
+ for(const k of[-1,1])balken([-.17,k*.018+.012,.07],[-.225,k*.018+.012,.3],.006,.011,[0,1,0],[1.3,1.12,.92]);for(let i=1;i<9;i++){const t=i/9.4;balken([mix(-.17,-.225,t),-.006,mix(.07,.3,t)],[mix(-.17,-.225,t),.03,mix(.07,.3,t)],.008,.005,[1,0,0],[1.3,1.12,.92])}
+ // Masten, Mastkorb mit Zinnen
+ mast(.07,.05,.985,.0185,.0065,[.09,.115,.62,.745,.9]);mast(-.33,.255,.775,.0115,.0065,[.3,.5,.6,.72]);
+ rohr([.07,0,.795],[.07,0,.812],.026,.037,12,[.95,.84,.72],{deckel:true});for(let i=0;i<14;i++){const w=i/14*2*pi,c=Math.cos(w),q=Math.sin(w),hh=i%2?.032:.046;balken([.07+c*.036,q*.036,.806],[.07+c*.041,q*.041,.812+hh],.0158,.006,[-q,c,0],holz())}
+ rahe(0,.8,[-.32,.118,.3]);rahe(1,.72,[-.485,.09,.32],8);
+ wanten(.79,5,.07,.4,.04);for(const k of[-1,1])for(let i=0;i<3;i++){const x=-.4+i*.035;tau([x,k*.127,.28],[-.33,k*.006,.7],{c:TEER,r:.002})}
+ for(const k of[-1,1])for(let i=1;i<9;i++){const t=i/11,a=rumpf(.4,0,k),b=rumpf(.56,0,k),o=[.07,k*.008,.79],q=(p,t)=>[0,1,2].map(j=>mix(p[j],o[j],.1+t*.85));tau(q(a,t),q(b,t),{c:TEER,r:.0014})}
+ tau([.6,.02,.342],[.07,0,.79],{c:TEER,r:.0024});tau([.6,.02,.342],[.07,0,.92],{r:.0018});tau([.02,0,.1],[-.33,0,.7],{c:TEER,r:.0022});for(const k of[-1,1])tau([-.47,k*.1,.3],[.07,0,.92],{r:.0016});
+ for(const k of[-1,1]){schot(0,k,rumpf(.3,0,k));schot(0,k,[.42,k*.09,.27]);schot(1,k,[-.46,k*.115,.3]);schot(1,k,rumpf(.32,0,k))}
+ }else{
+ // Kraweel: Heckspiegel, Steven mit Galion, langer Bugspriet
+ netz((q,h)=>{const p=rumpf(0,h,1);return[p[0]-.001,mix(-p[1],p[1],q),p[2]]},8,10,(q,h)=>uvIn("deck",.1+h*.55,.08+q*.3),(q,h)=>{const d=1.02-.35*h;return[d,d*.9,d*.8]});
+ for(const h of[.02,.3,.52]){const p=rumpf(0,h,1);balken([p[0]-.006,-p[1]-.004,p[2]],[p[0]-.006,p[1]+.004,p[2]],.012,.012,[1,0,0],[.8,.72,.64])}for(const y of[-.036,.036])tuer(rumpf(0,.13,1)[0]-.006,y,rumpf(0,.13,1)[2]-.02,.026,.028);
+ balken([-.385,0,-.095],[-.475,0,.13],.014,.05,[0,1,0],[.82,.76,.7]);for(const q of[.3,.75])balken([mix(-.375,-.465,q)-.02,0,mix(-.09,.13,q)],[mix(-.375,-.465,q)+.03,0,mix(-.09,.13,q)+.01],.03,.01,[0,1,0],[.45,.44,.44]);
+ balken([.325,0,-.09],[.452,0,.185],.026,.034,[0,1,0],VORN);balken([.44,0,.165],[.535,0,.232],.02,.026,[0,1,0],VORN);for(const k of[-1,1])balken([.4,k*.045,.15],[.525,k*.004,.222],.01,.013,[0,1,0],[.9,.82,.72]);
+ rohr([.27,.018,.13],[.7,.006,.292],.0135,.0075,9,MAST,{deckel:true});for(const q of[.55,.7,.9])rohr([mix(.27,.7,q),mix(.018,.006,q),mix(.13,.292,q)],[mix(.27,.7,q+.02),mix(.018,.006,q+.02),mix(.13,.292,q+.02)],.0135-.004*q,.0135-.004*q,8,HANF,{feld:"weiss"});
+ // Schotten zwischen den Decks mit Türen und Leitern, vorn ein Balken am Absatz
+ for(const[u,z0,z1]of[[.355,.058,.148],[.155,.145,.226]]){const x=rumpf(u,hBei(u+.002,z0),1)[0],b=breit(u)-.012;brett([[x+.002,-b,z0],[x+.002,b,z0],[x+.002,b,z1],[x+.002,-b,z1]],[.95,.84,.73]);balken([x+.006,-b,z1+.002],[x+.006,b,z1+.002],.014,.014,[1,0,0],VORN);tuer(x+.006,u>.3?-.055:.02,z0+.004,.034,.066);
+  const y=u>.3?.06:-.05;for(const k of[-1,1])balken([x+.05,y+k*.017,z0],[x+.004,y+k*.017,z1+.01],.006,.01,[0,1,0],[1.3,1.12,.92]);for(let i=1;i<5;i++){const t=i/5;balken([mix(x+.05,x+.004,t),y-.017,mix(z0,z1+.01,t)],[mix(x+.05,x+.004,t),y+.017,mix(z0,z1+.01,t)],.011,.005,[1,0,0],[1.3,1.12,.92])}}
+ // Geländer auf dem Achterdeck
+ const gel=(a,b,n)=>{for(let i=0;i<=n;i++){const t=i/n,x=mix(a[0],b[0],t),y=mix(a[1],b[1],t),z=mix(a[2],b[2],t);balken([x,y,z],[x,y,z+.042],.0065,.0065,[1,0,0],holz())}for(const h of[.022,.044])balken([a[0],a[1],a[2]+h],[b[0],b[1],b[2]+h],.0085,.0075,[0,0,1],[1.15,1.03,.9])};
+ for(const k of[-1,1])gel(rel2(0,k),rel2(.14,k),9);gel(rel2(0,-1),rel2(0,1),8);{const x=rumpf(.155,.3,1)[0];gel([x,-.115,.228],[x,.115,.228],9)}
+ luke(.13,.066,.055,.04);for(const k of[-1,1])balken([.225,k*.045,.06],[.225,k*.045,.115],.014,.013,[1,0,0],VORN);rohr([.225,-.06,.098],[.225,.06,.098],.0105,.0105,8,[1.1,1,.88],{deckel:true});
+ fass(-.1,.095,.062);fass(-.068,.1,.062);balken([-.09,-.095,.08],[-.045,-.095,.08],.038,.034,[0,1,0],[.5,.42,.31],"weiss");balken([-.24,.03,.16],[-.2,.03,.16],.04,.02,[0,1,0],[1.2,1.08,.9]);
+ // Masten mit Marsen
+ mast(0,.05,.665,.018,.0145,[.08,.1,.55]);mast(.004,.66,1.03,.0115,.0075,[.72,.86,.99]);rohr([0,0,1.03],[0,0,1.13],.0045,.0035,6,MAST,{deckel:true});mast(.285,.06,.56,.0145,.0115,[.1,.12,.46]);mast(.288,.55,.87,.0092,.0055,[.6,.7,.83]);mast(-.335,.22,.72,.0105,.0055,[.25,.5,.58,.68]);
+ for(const[x,z]of[[0,.675],[.285,.572]]){rohr([x,0,z],[x,0,z+.014],.02,.03,10,[.8,.7,.6],{deckel:true});for(const k of[-1,1])balken([x-.03,k*.012,z],[x+.03,k*.012,z],.007,.01,[0,1,0],VORN)}
+ rahe(0,.7,[-.38,.1,.27]);rahe(1,1.02,[-.335,.006,.66],9);rahe(2,.59,[-.03,.012,.5],9);rahe(3,.86,[0,.012,.66],7);
+ // Lateinrah: Segel und Rah drehen um den Besanmast
+ const L=ART[art].L,lt=[1,0,0,6],a=[L[0],0,L[1]],b=[L[2],0,L[3]],ly=t=>[mix(a[0],b[0],t),.012,mix(a[2],b[2],t)];rohr(ly(-.05),ly(.5),.0055,.0085,8,MAST,{teilA:lt,deckel:true});rohr(ly(.5),ly(1.06),.0085,.0042,8,MAST,{teilA:lt,deckel:true});for(let i=0;i<14;i++)rohr(ly(i/13.4+.01),ly(i/13.4+.018),.0098,.0098,6,HANF,{feld:"weiss",teilA:lt});
+ netz((u,v)=>[mix(a[0],b[0],u),0,mix(a[2],b[2],u)-v*.3],18,14,(u,v)=>uvIn("segel",u,v),()=>[1,1,1],(u,v)=>[1,u,v,5]);
+ tau([-.47,0,.262],[0,0,0],{tb:[1,1,1,7]});tau([-.335,0,.7],ly(.62),{tb:lt});tau(rel2(.2,1),ly(0),{tb:lt});
+ // Wanten, Stage, Schoten
+ wanten(.66,5,0,.41,.032);wanten(.555,4,.285,.735,.03);wanten(.6,3,-.335,.055,.035);
+ for(const k of[-1,1]){for(const[x,o,w,y]of[[0,1,.03,.69],[.285,.85,.028,.586]])for(const d of[-.012,.012])tau([x+d,k*w,y],[x,0,o],{c:TEER,r:.0018});
+  for(const[ua,ub,x,z]of[[.41,.538,0,.66],[.735,.825,.285,.555]])for(let i=1;i<8;i++){const t=.12+i*.1,A=rumpf(ua,0,k),B=rumpf(ub,0,k),o=[x,k*.008,z],q=p=>[0,1,2].map(j=>mix(p[j],o[j],t));tau(q(A),q(B),{c:TEER,r:.0013})}
+  schot(0,k,rumpf(.26,0,k));schot(0,k,rumpf(.64,0,k));schot(2,k,rumpf(.6,0,k));schot(2,k,[.47,k*.03,.2]);topschot(1,k);topschot(3,k)}
+ tau([.69,.006,.29],[.285,0,.56],{c:TEER,r:.0022});tau([.69,.006,.29],[.285,0,.85],{r:.0018});tau([.4,0,.16],[0,0,.665],{c:TEER,r:.0023});tau([.285,0,.58],[0,0,1],{r:.0017});tau([.004,0,.1],[-.335,0,.68],{c:TEER,r:.002});tau([.535,0,.23],[.69,.006,.29],{r:.002});
+ }
+ }else if(!klein){
  // Steven und Ruder
  balken([.303,0,-.088],[.468,0,.232],.026,.034,[0,1,0],VORN);balken([.455,0,.206],[.497,0,.29],.024,.032,[0,1,0],VORN);
  balken([-.357,0,-.088],[-.437,0,.2],.024,.026,[0,1,0],VORN);balken([-.386,0,-.1],[-.456,0,.158],.014,.05,[0,1,0],[.82,.76,.7]);
@@ -109,14 +187,14 @@ function baue(art){const{RAH,HALB,TIEF,TOP}=ART[art],klein=art==="schnigge";
  for(const z of[.05,.62,RAH+.035,.8,.812,TOP-.05])rohr([0,0,z],[0,0,z+.011],.0172-.007*z,.0172-.007*z,9,HANF,{feld:"weiss"});
  }
  // Rah mit Segelbändseln
- for(const k of[-1,1])rohr(R(0),R(k*(HALB+.02)),.0098,.0058,8,MAST,{teilA:mit,deckel:true});
- for(let i=0;i<13;i++){const y=-HALB+.012+i*(HALB*2-.024)/12;rohr(R(y-.0025),R(y+.0025),.0118,.0118,6,HANF,{feld:"weiss",teilA:mit})}
+ if(!F){for(const k of[-1,1])rohr(R(0),R(k*(HALB+.02)),.0098,.0058,8,MAST,{teilA:mit,deckel:true});
+ for(let i=0;i<13;i++){const y=-HALB+.012+i*(HALB*2-.024)/12;rohr(R(y-.0025),R(y+.0025),.0118,.0118,6,HANF,{feld:"weiss",teilA:mit})}}
  // Segel, Verformung im Shader
- netz((u,v)=>[.03,(u*2-1)*HALB,RAH-v*TIEF],22,18,(u,v)=>uvIn("segel",u,v),()=>[1,1,1],(u,v)=>[1,u*2-1,v,1]);
+ ART[art].R.forEach(([z,h,t,x],i)=>netz((u,v)=>[x+.03,(u*2-1)*h,z-v*t],22,18,(u,v)=>uvIn("segel",u,v),()=>[1,1,1],(u,v)=>[i+1,u*2-1,v,1]));
  // Flagge
- netz((u,v)=>[u*.16,0,TOP-v*.03],14,2,()=>uvIn("weiss",.5,.5),()=>[.62,.05,.06],(u,v)=>[0,u,v,2]);
+ netz((u,v)=>[FX+u*.16,0,TOP-v*.03],14,2,()=>uvIn("weiss",.5,.5),()=>[.62,.05,.06],(u,v)=>[0,u,v,2]);
  // Stehendes Gut: Wanten mit Jungfern, Stage
- if(!klein){
+ if(F);else if(!klein){
  wanten(.785,4);
  tau([.476,0,.262],[0,0,.79],{c:TEER,r:.0025});for(const k of[-1,1])tau([kx0+.02,k*(kb+.006),kz+.05],[0,0,.79],{c:TEER});
  // Laufendes Gut: Toppnanten, Brassen, Schoten
@@ -139,20 +217,25 @@ function baue(art){const{RAH,HALB,TIEF,TOP}=ART[art],klein=art==="schnigge";
 const KOPF=`#version 300 es
 precision highp float;`;
 const FORM=`
-uniform vec4 u_mass; // Rahhöhe, halbe Rah, Segeltiefe, Flaggenhöhe
+uniform vec4 u_seg[5]; // je Rahsegel: Rahhöhe, halbe Rah, Segeltiefe, Mast x
+uniform float u_fuss[5];uniform vec2 u_top;uniform vec4 u_lat,u_latb; // Lateinsegel: vorn, hinten oben | hinten unten, Mast x
 uniform float u_kurs,u_rah,u_bauch,u_tuch,u_flat,u_t,u_rolle,u_stampf,u_hub,u_wind,u_dick;
 layout(location=0)in vec3 a_p;layout(location=1)in vec3 a_n;layout(location=2)in vec2 a_uv;layout(location=3)in vec3 a_c;layout(location=4)in vec4 a_m;
 vec2 dreh(vec2 p,float w){float c=cos(w),s=sin(w);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
-vec3 segel(float s,float t){float hoch=u_mass.z*mix(.1,1.,u_tuch),b=sin(3.1416*(.06+.86*t))*(1.-.72*s*s)*u_bauch;
+vec3 segel(int i,float s,float t){vec4 g=u_seg[i];float hoch=g.z*mix(.1,1.,u_tuch),b=sin(3.1416*(.06+.86*t))*(1.-.72*s*s)*u_bauch*min(1.,g.z/.43);
  float f=u_flat*t*(sin(s*4.+t*6.-u_t*7.)*.011+sin(s*9.-t*5.-u_t*11.)*.005);
  b+=(1.-u_tuch)*(.018*sin(t*3.1416)+.006*sin(s*38.)*sin(t*3.1416));
- return vec3(.03+b+f,s*u_mass.y*mix(1.,.93,t)*(1.-abs(u_bauch)*.45*t),u_mass.x-t*hoch+.035*(1.-s*s)*t*u_tuch+abs(b)*.18*t);}
+ return vec3(.03+b+f,s*g.y*mix(1.,u_fuss[i],t)*(1.-abs(u_bauch)*.45*t),g.x-t*hoch+.035*(1.-s*s)*t*u_tuch+abs(b)*.18*t);}
+vec3 latein(float s,float t){vec2 y=mix(u_lat.xy,u_lat.zw,s),f=mix(u_lat.xy,u_latb.xy,s);t*=mix(.1,1.,u_tuch);vec2 q=mix(y,f,t);float seite=clamp(sin(u_wind)*3.,-1.,1.);
+ return vec3(q.x,(sin(3.1416*(.04+.8*t))*sin(3.1416*min(1.,s*.85+.1))*abs(u_bauch)*.75+u_flat*t*s*sin(s*5.+t*4.-u_t*7.)*.007)*seite+.004*seite,q.y);}
 vec3 lage(vec3 p){p.xz=dreh(p.xz,u_stampf);p.yz=dreh(p.yz,u_rolle);p.z+=u_hub;p.xy=dreh(p.xy,u_kurs);return p;}
 vec3 richt(vec3 n){n.xz=dreh(n.xz,u_stampf);n.yz=dreh(n.yz,u_rolle);n.xy=dreh(n.xy,u_kurs);return n;}
 void form(out vec3 p,out vec3 n){p=a_p;n=a_n;float art=a_m.w;
- if(art==1.){float s=a_m.y,t=a_m.z,e=.02;p=segel(s,t);n=normalize(cross(segel(s+e,t)-segel(s-e,t),segel(s,t+e)-segel(s,t-e)));p.xy=dreh(p.xy,u_rah);n.xy=dreh(n.xy,u_rah);}
- else if(art==2.){float q=a_m.y,w=sin(q*8.-u_t*9.)*.016*q;vec2 d=vec2(cos(u_wind),sin(u_wind));p=vec3(d*q*.16+vec2(-d.y,d.x)*w,u_mass.w-.004-mix(a_m.z,.5,q*.85)*.034-q*q*.025);n=normalize(vec3(-d.y,d.x,.2)+vec3(d*cos(q*8.-u_t*9.)*.7,0.));}
- else if(art>=3.){n=a_n;p+=n*u_dick;if(a_m.x>0.){vec3 z=p;if(art==4.){z=segel(a_m.y,1.)+n*(.002+u_dick);}z.xy=dreh(z.xy,u_rah);p=z;n.xy=dreh(n.xy,u_rah);}}
+ if(art==1.){float s=a_m.y,t=a_m.z,e=.02;int i=int(a_m.x+.5)-1;p=segel(i,s,t);n=normalize(cross(segel(i,s+e,t)-segel(i,s-e,t),segel(i,s,t+e)-segel(i,s,t-e)));p.xy=dreh(p.xy,u_rah);p.x+=u_seg[i].w;n.xy=dreh(n.xy,u_rah);}
+ else if(art==2.){float q=a_m.y,w=sin(q*8.-u_t*9.)*.016*q;vec2 d=vec2(cos(u_wind),sin(u_wind));p=vec3(d*q*.16+vec2(-d.y,d.x)*w,u_top.x-.004-mix(a_m.z,.5,q*.85)*.034-q*q*.025);n=normalize(vec3(-d.y,d.x,.2)+vec3(d*cos(q*8.-u_t*9.)*.7,0.));p.x+=u_top.y;}
+ else if(art==5.){float s=a_m.y,t=a_m.z,e=.02;s=max(s,.03);p=latein(s,t);n=normalize(cross(latein(s+e,t)-latein(s-e,t),latein(s,t+e)-latein(s,t-e)));float w=u_rah*.35;p.x-=u_latb.z;p.xy=dreh(p.xy,w);p.x+=u_latb.z;n.xy=dreh(n.xy,w);}
+ else if(art>=6.){n=a_n;p+=n*u_dick;if(a_m.x>0.){vec3 z=p;if(art==7.)z=latein(1.,1.)+n*(.002+u_dick);float w=u_rah*.35;z.x-=u_latb.z;z.xy=dreh(z.xy,w);z.x+=u_latb.z;p=z;n.xy=dreh(n.xy,w);}}
+ else if(art>=3.){n=a_n;p+=n*u_dick;if(a_m.x>0.){int i=int(a_m.x+.5)-1;float X=u_seg[i].w;vec3 z=p;z.x-=X;if(art==4.){z=segel(i,a_m.y,1.)+n*(.002+u_dick);}z.xy=dreh(z.xy,u_rah);z.x+=X;p=z;n.xy=dreh(n.xy,u_rah);}}
  p=lage(p);n=richt(n);}
 vec4 bild(vec3 p){return vec4(p.x/${BILD/2},(p.z*.8660-p.y*.5-${MITTE})/${BILD/2},-(p.y*.8660+p.z*.5)*.7,1.);}`;
 const LICHT=(()=>{const l=[-.5,.42,.86],n=Math.hypot(...l);return l.map(v=>v/n)})(),LV=`const vec3 L=vec3(${LICHT.map(v=>v.toFixed(5))});`;
@@ -175,7 +258,7 @@ void main(){vec3 n;form(v_p,n);v_n=n;v_uv=a_uv;v_c=a_c;v_art=a_m.w;v_s=sonne(v_p
  KOPF+`uniform float u_t,u_da,u_flat;uniform vec4 u_farbe;uniform sampler2D u_tex;uniform highp sampler2DShadow u_sch;in vec3 v_n;in vec3 v_p;in vec2 v_uv;in vec3 v_c;in vec3 v_s;flat in float v_art;out vec4 o;`+LV+WELLE+`
 void main(){float w=v_p.z-welle(v_p.xy);if(w<0.)discard;
  const vec3 V=vec3(0.,.866,.5);vec3 n=normalize(v_n);if(dot(n,V)<0.)n=-n;
- vec3 f=pow(texture(u_tex,v_uv).rgb,vec3(2.2));bool tuch=v_art==1.;
+ vec3 f=pow(texture(u_tex,v_uv).rgb,vec3(2.2));bool tuch=v_art==1.||v_art==5.;
  if(tuch){f=f*1.55;if(u_farbe.a>0.)f=mix(f,dot(f,vec3(.33))*1.02*u_farbe.rgb,.92);}else{f*=pow(v_c,vec3(1.5))*1.42;f=mix(vec3(dot(f,vec3(.3,.5,.2))),f,.8);}
  float s=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture(u_sch,vec3(v_s.xy+vec2(i,j)*.0011,v_s.z-.0035));s/=9.;
  float d=dot(n,L),sonne=max(d,0.);if(tuch||v_art==2.)sonne=max(d,0.)*.75+abs(d)*.12+.13;
@@ -201,11 +284,11 @@ function modell(art){if(mods[art])return mods[art];
  const vs=gl.createVertexArray();gl.bindVertexArray(vs);puf(m.S,0,4);idx(m.SI);gl.bindVertexArray(null);return mods[art]={va,n:m.I.length,vs,sn:m.SI.length}}
 function textur(art,img){const tex=texe[art]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,4);const e=gl.getExtension("EXT_texture_filter_anisotropic");if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,4)}
 // Rendert ein Schiff in die eigene Fläche. z: kurs (Boden), rah, bauch, tuch, flat, t, rolle, stampf, hub, wind (zum Schiff), fahrt 0 bis 1, da (Deckkraft), farbe
-function rendere(art,z,n){const mod=modell(art),tex=texe[art],A=ART[art];
+function rendere(art,z,n){const mod=modell(art),tex=texe[art],A=ART[art],L=A.L||[0,0,0,0,0,0,0];A.seg??=new Float32Array(20).map((_,i)=>A.R[i>>2]?.[i%4]||0);A.fuss??=new Float32Array(5).map((_,i)=>A.R[i]?.[4]||1);
  if(cv.width!==n)cv.width=cv.height=n;
  const f=z.farbe?[1,3,5].map(k=>(parseInt(z.farbe.slice(k,k+2),16)/255)**2.2):null;
  const w={kurs:z.kurs,rah:z.rah,bauch:z.bauch,tuch:z.tuch,flat:z.flat,t:z.t%1000,rolle:z.rolle,stampf:z.stampf,hub:z.hub,wind:z.wind,dick:Math.max(0,.55*BILD/n-.0022),fahrt:z.fahrt,da:z.da};
- const an=k=>{const{p,u}=pr[k];gl.useProgram(p);for(const i in w)if(u["u_"+i])gl.uniform1f(u["u_"+i],w[i]);if(u.u_mass)gl.uniform4f(u.u_mass,A.RAH,A.HALB,A.TIEF,A.TOP);return u},mal=()=>gl.drawElements(gl.TRIANGLES,mod.n,gl.UNSIGNED_SHORT,0);
+ const an=k=>{const{p,u}=pr[k];gl.useProgram(p);for(const i in w)if(u["u_"+i])gl.uniform1f(u["u_"+i],w[i]);if(u["u_seg[0]"])gl.uniform4fv(u["u_seg[0]"],A.seg);if(u["u_fuss[0]"])gl.uniform1fv(u["u_fuss[0]"],A.fuss);if(u.u_top)gl.uniform2f(u.u_top,A.TOP,A.FX);if(u.u_lat){gl.uniform4f(u.u_lat,...L.slice(0,4));gl.uniform4f(u.u_latb,L[4],L[5],L[6],0)}return u},mal=()=>gl.drawElements(gl.TRIANGLES,mod.n,gl.UNSIGNED_SHORT,0);
  gl.bindVertexArray(mod.va);gl.disable(gl.BLEND);gl.disable(gl.STENCIL_TEST);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
  gl.bindFramebuffer(gl.FRAMEBUFFER,schF);gl.viewport(0,0,1024,1024);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);an("tiefe");mal();gl.disable(gl.POLYGON_OFFSET_FILL);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,n,n);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
@@ -229,4 +312,4 @@ function haltung(m,o,leicht=1){
 function zeichne(c,art,m,o,x,y,lang){if(o.tot>3.4)return true;if(!bereit(art))return false;const M=c.getTransform(),q=lang*BILD,n=klemm(Math.ceil(q*Math.hypot(M.a,M.b)/64)*64,64,1536),k=rendere(art,haltung(m,o,ART[art].leicht),n);if(kaputt)return false;c.drawImage(k,x-q/2,y-q*(.5+MITTE/BILD),q,q);return true}
 return{zeichne,bereit,BILD,MITTE,info:()=>({dreiecke:Object.fromEntries(Object.entries(mods).map(([k,m])=>[k,m.n/3])),kaputt})}})();
 // Diese Bauart als 3D zeigen? Abschaltbar unter Seekarte
-const DREIS=["kogge","schnigge"],dreiAn=n=>DREIS.includes(n)&&!S.layers?.flachShips;
+const DREIS=["kogge","schnigge","holk","kraweel"],dreiAn=n=>DREIS.includes(n)&&!S.layers?.flachShips;
