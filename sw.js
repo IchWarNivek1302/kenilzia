@@ -16,11 +16,12 @@ const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal cr
  "stadt/w/geb":"bad brunnen kirche kontor kran lager leuchtturm markt pfand rathaus schenke schule tor werft zunft",
  "karte/orte":"dorf hafen mauerstadt grossstadt flussstadt schneestadt heimat nest walfang fischerdorf festung zollturm kapelle markt",
  "karte/schiffe/r":"ewer_0 ewer_1 ewer_2 ewer_3 ewer_4 holk_0 holk_1 holk_2 holk_3 holk_4 kaperjolle_0 kaperjolle_1 kaperjolle_2 kaperjolle_3 kaperjolle_4 karacke_0 karacke_1 karacke_2 karacke_3 karacke_4 kogge_0 kogge_1 kogge_2 kogge_3 kogge_4 kraweel_0 kraweel_1 kraweel_2 kraweel_3 kraweel_4 kriegsholk_0 kriegsholk_1 kriegsholk_2 kriegsholk_3 kriegsholk_4 orlog_0 orlog_1 orlog_2 orlog_3 orlog_4 pirat_0 pirat_1 pirat_2 pirat_3 pirat_4 schnigge_0 schnigge_1 schnigge_2 schnigge_3 schnigge_4 windlaeufer_0 windlaeufer_1 windlaeufer_2 windlaeufer_3 windlaeufer_4",
- "karte/schiffe":"schnigge kogge holk kraweel karacke ewer kaperjolle orlog windlaeufer kriegsholk pirat",
+ "karte/schiffe":"schnigge kogge holk kraweel karacke ewer kaperjolle hulk orlog windlaeufer kriegsholk pirat",
  "karte/meer":"fass kiste truhe pelz bernstein eisberg1 eisberg2 eisberg3 schollen wal wrack leuchtfeuer tonne vogelfels robben walflosse ruderboot",
  "schiffe/deck":"k0 k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 w0 w1 w2 w3 w4 w5 w6 w7 leer",
  "karte/boden":"see wiese",
- "schiffe/seite":"schnigge kogge holk kraweel karacke ewer kaperjolle hulk orlog windlaeufer kriegsholk pirat meister",
+ "schiffe/seite":"schnigge kogge holk kraweel karacke ewer kaperjolle hulk orlog windlaeufer kriegsholk pirat",
+ "schiffe/dreh":"kogge kogge_s schnigge schnigge_s holk holk_s kraweel kraweel_s karacke karacke_s ewer ewer_s",
  "schiffe/kampf":"k0 k1 k2 k3 pirat kriegsholk sinkt feuer spritzer explosion kugel kette brandtopf",
  "stadt/bau":"bau1 bau2 bau3 bauplatz faesser karren",
  "stadt/gasse":"anker netze poller ruderboot saecke st_fisch st_gemuese st_tuch",
@@ -43,7 +44,7 @@ const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal cr
  "stadt/boden":"eis gras pflaster pflaster_w planken schnee wasser",
  "karte/meerestiere":"buckelwal seehund kegelrobbe riesenhai",
  "stadt/gaeste":"katze_schwarz katze_gefleckt hund gans eichhoernchen igel hausratte dohle"};
-const VERSION="kz-84",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="kz-85",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
  ...["wasser","world","welt","logic","glocke","linien","eigen","fahrt","career","befehle","stadtplan","state","icons","art","mapview","texts","controls","city","hafen","regung","tiere","leute","deckprof","panels","battle","carui","glockui","net","main","layout"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});

@@ -4,13 +4,31 @@ Die Schiffe sollen überall wie echte Schiffe aussehen, nicht wie gezeichnet. Je
 
 - Ablage: `werkzeug/bildbogen/neu/schiff-<name>-0.png` (Foto), `-1.png` und `-2.png` (Bug zum Betrachter, 0 bis 85 Grad), `-h1.png` und `-h2.png` (von hinten, -5 bis -90 Grad). Gespiegelt ergibt das die ganze Drehung
 - Winkelhilfen: `werkzeug/bildbogen/winkel/<name>-1`, `-2`, `-h1`, `-h2.webp` (graue Umrisse, neu erzeugen mit `node werkzeug/vorlage_schiffe.js`). Hat der Bildmacher keinen Zugriff auf das Repo, die vier Dateien und Bild 0 anhängen
-- Die Kogge ist geprüft und passt (Größe, Mast und Höhe laufen von Bild zu Bild gleichmäßig), ihr fehlen nur h1 und h2
-- Einbau danach: `ausschneiden_raster.py` (3 × 3, gleiche Zelle für alle Bilder, nicht auf den Inhalt zuschneiden, sonst wackelt das Schiff), `shipView`/`SVIEW` in `js/art.js` und Richtungswahl in `mal(c)` (`js/hafen.js`) auf 72 Richtungen, dazu Werft, Flotte, Karte und Seegefecht aus denselben Bildern
+- Einbau danach: `python3 werkzeug/schiffe_drehen.py <name>` ausführen, die ausgegebene Zeile in `DREH` (`js/art.js`) eintragen, `<name> <name>_s` bei `schiffe/dreh` in `sw.js` ergänzen. Hafen, Karte und Seegefecht nehmen das Schiff dann von selbst
 
-## Alles in einem Auftrag (wenn der Bildmacher ins Repo schreiben kann)
+## Auftrag für die restlichen sechs Schiffe (ein Schiff nach dem anderen)
+
+Stand 23.12.2026: Kogge, Schnigge, Holk, Kraweel, Karacke und Ewer sind fertig und im Spiel. Für Hulk, Kaperjolle, Windläufer, Orlog, Kriegsholk und Pirat liegen die Fotos (`-0.png`) bereit, es fehlen nur die vier Drehbögen.
 
 ```
-Read werkzeug/prompt_schiffe.md in the repository. First make the two missing sheets for the ship kogge (section "kogge", prompt 2). Then work through the other ships one after another, in this order: schnigge, holk, kraweel, karacke, ewer, kaperjolle, hulk, orlog, windlaeufer, kriegsholk, pirat. For each ship follow prompt 1 and then prompt 2 of its section exactly, with the same method and quality as the finished cog. Save every image under the path given in the prompt and commit after each ship. Do not change any other files.
+My usage limit is almost reached. Use as little as possible: do not explore the repository, do not read any documentation or code, no previews, no variants, no explanations. This message contains everything you need.
+
+Repository IchWarNivek1302/kenilzia, branch main, folder werkzeug/bildbogen/neu/.
+
+Task: turning sheets for one ship, exactly like the ones you made for kogge, schnigge, holk, kraweel, karacke and ewer. Reuse your existing 3D setup and script, same camera, light, scale and mast position.
+
+Do only ONE ship per message. Order: hulk, kaperjolle, windlaeufer, orlog, kriegsholk, pirat. Only look at the file names in the folder: the next ship is the first one without schiff-<name>-h2.png. Open only its photo schiff-<name>-0.png, no other image. Do not change the photo.
+
+Build the ship like in the photo: hull shape, colours, planks, castles, shields, oars, masts, sails. Smooth sail cloth without noise, clearly brighter and greyer than the wood.
+
+Four images, each 2304 x 2304, 3 x 3 cells, left to right, top to bottom, background pure green #00FF00, nothing cut off, no water, no shadow, no text:
+-1.png: 0, 5, 10, 15, 20, 25, 30, 35, 40 degrees
+-2.png: 45, 50, 55, 60, 65, 70, 75, 80, 85 degrees
+-h1.png: -5, -10, -15, -20, -25, -30, -35, -40, -45 degrees
+-h2.png: -50, -55, -60, -65, -70, -75, -80, -85, -90 degrees
+0 = bow points right, positive = bow turns towards the camera, -90 = seen from behind. Camera 30 degrees above the horizon, no perspective.
+
+Render all four in one run, check them once with a single small overview, save them as schiff-<name>-1.png, -2.png, -h1.png, -h2.png, make one commit and push to main. Then answer with one line, "<name> done, next: <name>", and stop. Do not start the next ship until I write "weiter".
 ```
 
 ## schnigge

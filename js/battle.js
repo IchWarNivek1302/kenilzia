@@ -212,7 +212,8 @@ function isoShip(u){const n=warShip(u),[v,fl,rest]=shipView(u.a),p="karte/schiff
  if(u.dead&&picOk("g147/wrecks")){const j=u.pir?19:u.k??1;c.globalAlpha=Math.max(0,1-u.dead/1.4);c.rotate(u.a);c.drawImage(pic("g147/wrecks"),j%5*184,Math.floor(j/5)*184,184,184,-w*.42,-w*.42,w*.84,w*.84);c.restore();return true}
  if(u.dead){c.globalAlpha=Math.max(0,1-u.dead/1.4);c.translate(0,u.dead*6);c.rotate(u.dead*.25)}else if(u.hp<40){const k=(40-u.hp)/40;c.translate(0,k*u.wid*.7);c.rotate(k*.18*(u.side?1:-1))}
  if(u.glow>0){c.shadowColor=`rgba(255,205,70,${Math.min(1,.35+u.glow/110)})`;c.shadowBlur=8+u.glow*.35}
- if(S.layers?.classicShips&&!foreign(u.k)){
+ if(DREH[n]&&picOk("schiffe/dreh/"+n)){if(!calm.matches)c.rotate(Math.sin(war.t*1.3+u.x)*.018);if(!drehDraw(c,n,u.a,0,u.wid*.25,u.len*2.2,mySail(u)))drehDraw(c,n,u.a,0,u.wid*.25,u.len*2.2)}
+ else if(S.layers?.classicShips&&!foreign(u.k)){
   c.rotate(rest*.5+Math.sin(war.t*1.3+u.x)*.025);if(fl)c.scale(-1,1);picDraw(c,p,0,u.wid*.9,w,.5,1,mySail(u))
  }else{
   if(!calm.matches)c.rotate(Math.sin(war.t*1.3+u.x)*.018);

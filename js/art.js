@@ -47,6 +47,27 @@ function sailPic(p,hex){const i=pic(p);if(!i.complete||!i.naturalWidth)return nu
   x.putImageData(d,0,0)}catch{}
  if(tintCache.size>200)tintCache.delete(tintCache.keys().next().value);tintCache.set(key,c);return c}
 function picDraw(c,p,x,y,w,ax=.5,ay=1,sail=null){const t=sail&&sailPic(p,sail);if(t){const h=w*t.height/t.width;c.drawImage(t,x-w*ax,y-h*ay,w,h);return true}const i=pic(p);if(!i.complete||!i.naturalWidth)return false;const h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w*ax,y-h*ay,w,h);return true}
+// Echte Schiffe zum Drehen: je Bauart ein Sammelbild mit 36 Ansichten in 5°-Schritten (img/schiffe/dreh, erzeugt mit werkzeug/schiffe_drehen.py),
+// die andere Hälfte wird gespiegelt. Werte: Drehpunkt x, y und Schiffslänge als Anteil einer Ansicht. Bauarten ohne Eintrag werden wie bisher gezeichnet
+const DREH={kogge:[.495,.773,.911],schnigge:[.513,.761,.891],holk:[.511,.78,.887],kraweel:[.494,.781,.899],karacke:[.49,.797,.884],ewer:[.513,.766,.874]};
+// Kurs am Bildschirm in Kurs auf dem Boden umrechnen (Boden 2:1)
+const hBoden=a=>Math.atan2(Math.sin(a)*2,Math.cos(a));
+// Schritt 0 bis 71 (je 5°, 0 = Bug rechts, 18 = Bug zum Betrachter) → Spalte, Zeile, gespiegelt
+function drehBild(n){let k=((n%72)+72)%72;if(k>36)k-=72;const f=Math.abs(k)>18;if(f)k=(k>0?36:-36)-k;k=Math.min(k,17)+18;return[k%6,k/6|0,f]}
+// Sammelbild mit gefärbten Segeln, klein (Karte) oder groß (Hafen). null, solange es noch lädt
+const drehCache=new Map();
+function drehTuch(m,hex,gross){const key=m+(hex||"")+(gross?"+":""),da=drehCache.get(key);if(da){drehCache.delete(key);drehCache.set(key,da);return da}
+ const p="schiffe/dreh/"+m;if(!picOk(p)|(hex?!picOk(p+"_s"):0))return null;
+ const w=gross?1536:768,neu=()=>{const c=document.createElement("canvas");c.width=c.height=w;const x=c.getContext("2d");x.imageSmoothingQuality="high";return[c,x]},[c,x]=neu();x.drawImage(pic(p),0,0,w,w);
+ if(hex){const[t,y]=neu(),s=()=>y.drawImage(pic(p+"_s"),0,0,w,w);s();y.globalCompositeOperation="multiply";y.fillStyle=hex;y.fillRect(0,0,w,w);y.globalCompositeOperation="destination-in";s();x.drawImage(t,0,0)}
+ if(drehCache.size>=24)drehCache.delete(drehCache.keys().next().value);drehCache.set(key,c);return c}
+// Schiff auf eine Zeichenfläche: Drehpunkt bei x, y, lang = Länge von der Seite gesehen. false, solange das Bild fehlt
+function drehDraw(c,m,a,x,y,lang,hex=null){const D=DREH[m];if(!D)return false;const q=lang/D[2],M=c.getTransform(),i=drehTuch(m,hex,q*Math.hypot(M.a,M.b)>190);if(!i)return false;
+ const[sp,ze,f]=drehBild(Math.round(hBoden(a)*36/Math.PI)),w=i.width/6;c.save();c.translate(x,y);if(f)c.scale(-1,1);c.drawImage(i,sp*w,ze*w,w,w,-D[0]*q,-D[1]*q,q,q);c.restore();return true}
+// Bildadresse für den Hafen. Gefärbte Segel kommen nach, sobald sie gerechnet sind
+const drehUrls=new Map();
+function drehUrl(m,hex,fertig){const roh=`img/schiffe/dreh/${m}.webp`,key=m+hex;if(!hex)return roh;const u=drehUrls.get(key);if(u)return u;
+ let n=0;const los=()=>{if(drehUrls.has(key))return fertig(drehUrls.get(key));const c=drehTuch(m,hex,true);if(!c)return++n<80?setTimeout(los,150):0;try{c.toBlob(b=>{drehCache.delete(key+"+");if(!b)return;if(!drehUrls.has(key))drehUrls.set(key,URL.createObjectURL(b));fertig(drehUrls.get(key))},"image/webp",.85)}catch{}};los();return roh}
 // Schiffsbilder je Typ (Reihenfolge wie KINDS)
 const SHIPIMG=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","hulk","orlog","windlaeufer","kriegsholk","sturmschwalbe","eisenkrone","sonnenfalke","walruecken","seegurke","nachtrochen"];
 const MAPSHIP=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","hulk","orlog","windlaeufer","kriegsholk","sturmschwalbe","eisenkrone","sonnenfalke","walruecken","seegurke","nachtrochen"];

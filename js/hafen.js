@@ -1,4 +1,4 @@
-/* Schiffe im Hafen der Stadtansicht: eigene Ebene (#cwasser) über dem Kai. Sie fahren ein und aus, wenden in 8 Richtungen und
+/* Schiffe im Hafen der Stadtansicht: eigene Ebene (#cwasser) über dem Kai. Sie fahren ein und aus, wenden in 5°-Schritten (Bauarten in DREH) oder 8 Richtungen und
    behalten ihren Liegeplatz. Die Stadt selbst wird dafür nie neu gezeichnet. Nur fürs Auge, der Spielstand weiß davon nichts */
 const KAIKURS=Math.atan(.5),HDREH=.95;
 const wDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
@@ -6,8 +6,10 @@ const wDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const kaiKurs=(a,v)=>hEins(v)||Math.abs(wDiff(KAIKURS,a))<=Math.PI/2?KAIKURS:KAIKURS+Math.PI;
 // Gemalte Schiffe wie in Werft und Flotte. 8 Richtungen (img/karte/schiffe/r), fremde Bauarten und der Hulk haben nur eine Ansicht, die wird gespiegelt
 const hModell=v=>v.jolly&&!foreign(v.k)?"pirat":MAPSHIP[v.k??1],hEins=v=>foreign(v.k)||v.k===7&&!v.jolly;
-// Kurs am Bildschirm in Kurs auf dem Boden umrechnen (Boden 2:1)
-const hBoden=a=>Math.atan2(Math.sin(a)*2,Math.cos(a));
+// Echte Schiffe: ein Sammelbild, beim Drehen wandert nur der Ausschnitt. So lädt nichts nach und nichts blinkt
+const hDreh=v=>!foreign(v.k)&&DREH[hModell(v)]?hModell(v):null;
+function drehSvg(m,w,hex,fertig){const[px,py,l]=DREH[m],q=w*1.04/l;return`<g transform="translate(0 ${-w*.17})"><ellipse fill="#08262f" opacity=".3"/><g class="dreh"><svg x="${-px*q}" y="${-py*q}" width="${q}" height="${q}" viewBox="0 0 1 1"><image href="${drehUrl(m,hex,fertig)}" width="6" height="6"/></svg></g></g>`}
+function drehStell(b,n,w){const[sp,ze,f]=drehBild(n),d=b.querySelector(".dreh"),e=b.querySelector("ellipse"),a=n*Math.PI/36,x=Math.cos(a),y=Math.sin(a)/2;d.firstElementChild.setAttribute("viewBox",`${sp} ${ze} 1 1`);d.setAttribute("transform",f?"scale(-1 1)":"scale(1 1)");e.setAttribute("rx",w*.5*Math.hypot(x,y));e.setAttribute("ry",w*(.1+.05*Math.abs(y)));e.setAttribute("transform",`translate(${-w*.03} ${w*.03}) rotate(${Math.atan2(y,x)*180/Math.PI})`)}
 function shipSvg(v,own,w,ri){const m=hModell(v),a=ri*Math.PI/4,[n,f]=shipView(a),eins=hEins(v),co=Math.cos(a),p=foreign(v.k)?"schiffe/fremd/"+m:eins?"schiffe/seite/"+m:"karte/schiffe/r/"+m+"_"+n,sail=own&&!v.jolly&&!foreign(v.k)?shipCol(v):null;if(!picOk(p))return"";
  const box=`x="${-w/2}" y="${-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"`;
  return`<g><ellipse cy="${-w*.05}" rx="${w*(eins?.4:.2+.2*Math.abs(co))}" ry="${w*.09}" fill="#08262f" opacity=".26"/><g${(eins?co<-.1:f)?' transform="scale(-1 1)"':""}><image href="${sailHref(p,sail)}" ${box}/></g></g>`}
@@ -38,7 +40,9 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map;let ort=-1,lau
  function mal(c){const o=c.el;o.style.transform=`translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`;o.style.opacity=c.o<1?c.o.toFixed(2):"";o.dataset.y=c.y;
   for(let n;(n=o.nextElementSibling)&&+n.dataset.y<c.y;)n.after(o);for(let n;(n=o.previousElementSibling)&&+n.dataset.y>c.y;)n.before(o);
   // Richtung erst wechseln, wenn der Kurs klar weiter ist, sonst zappelt das Bild an der Grenze
-  const g=hBoden(c.a),eins=hEins(c.v);if(eins)c.soll=Math.cos(g)>.12?1:Math.cos(g)<-.12?3:c.soll??1;else if(c.soll==null||Math.abs(wDiff(g,c.soll*Math.PI/4))>.44)c.soll=(Math.round(g*4/Math.PI)%8+8)%8;
+  const g=hBoden(c.a),eins=hEins(c.v);
+  if(c.dreh){if(c.soll==null||Math.abs(wDiff(g,c.soll*Math.PI/36))>.056)c.soll=((Math.round(g*36/Math.PI)%72)+72)%72;if(c.soll!==c.bild){c.bild=c.soll;drehStell(o.querySelector(".srumpf"),c.soll,c.w)}return}
+  if(eins)c.soll=Math.cos(g)>.12?1:Math.cos(g)<-.12?3:c.soll??1;else if(c.soll==null||Math.abs(wDiff(g,c.soll*Math.PI/4))>.44)c.soll=(Math.round(g*4/Math.PI)%8+8)%8;
   if(c.soll===c.bild)return;const svg=shipSvg(c.v,c.own,c.w,c.soll);if(!svg)return los();c.bild=c.soll;
   // Das alte Bild bleibt stehen, bis das neue geladen ist, sonst blinkt es
   const b=o.querySelector(".srumpf"),alt=[...b.children];b.insertAdjacentHTML("beforeend",svg);const g2=b.lastElementChild,neu=g2.querySelector("image");if(!alt.length)return;const weg=()=>alt.forEach(e=>e.remove());g2.style.opacity=0;neu.onerror=()=>{g2.style.opacity="";weg()};neu.onload=()=>{g2.style.opacity="";weg()}}
@@ -46,8 +50,8 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map;let ort=-1,lau
  const warte=[];let vor=0;
  function vorab(p,hex){pic(p);if(!hex||warte.some(x=>x[0]===p&&x[1]===hex))return;warte.push([p,hex,0]);if(!vor)vor=setInterval(()=>{const x=warte.shift();if(!x){clearInterval(vor);vor=0;return}if(picOk(x[0]))sailHref(x[0],x[1]);else if(++x[2]<40)warte.push(x)},120)}
  // Inhalt nur neu schreiben, wenn sich am Schiff etwas geändert hat
- function inhalt(c){const v=c.v,own=c.own,g=grade(v),w=TW*(.95+KINDS[v.k??1][1]/700),cap=own&&capOf(v),sig=[v.name,v.k,g,v.jolly,own&&shipCol(v),cap?.name].join("|");if(sig===c.sig)return;c.sig=sig;c.w=w;c.bild=null;if(!foreign(v.k)&&!hEins(v))for(let n=0;n<5;n++)vorab("karte/schiffe/r/"+hModell(v)+"_"+n,own&&!v.jolly?shipCol(v):null);
-  const art=`<g class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}"><g class="bob"><g class="srumpf"></g>${own?shipBanner(g,w*.24,-w*.9,w*.22):""}</g></g>${own?shipTag(v.name):""}`;
+ function inhalt(c){const v=c.v,own=c.own,g=grade(v),w=TW*(.95+KINDS[v.k??1][1]/700),cap=own&&capOf(v),sig=[v.name,v.k,g,v.jolly,own&&shipCol(v),cap?.name].join("|");if(sig===c.sig)return;c.sig=sig;c.w=w;c.bild=null;c.soll=null;c.dreh=hDreh(v);const hex=own&&!v.jolly?shipCol(v):null;if(!foreign(v.k)&&!hEins(v)&&!c.dreh)for(let n=0;n<5;n++)vorab("karte/schiffe/r/"+hModell(v)+"_"+n,hex);
+  const art=`<g class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}"><g class="bob"><g class="srumpf">${c.dreh?drehSvg(c.dreh,w,hex,u=>{if(c.sig===sig)c.el.querySelector(".dreh image")?.setAttribute("href",u)}):""}</g>${own?shipBanner(g,w*.24,-w*.9,w*.22):""}</g></g>${own?shipTag(v.name):""}`;
   c.el.innerHTML=own?hitBox("ship",v.name,-w/2,-w,w,w,art,`data-id="${v.id}"`)+pin(0,-w*1.15,(cap?"🎖 ":"")+v.name+" "+g+(cap?" · Kapitän "+cap.name:""),"own"):art;REGUNG.neu()}
  // Abgleich mit dem Spielstand: Wer neu im Hafen ist, fährt ein, wer abgelegt hat, fährt hinaus
  function sync(){const t=cityOn;if(t<0)return;const kiste=tsv.querySelector("#cwasser");if(!kiste)return;const P=cityPlan(t),neu=ort!==t;if(neu){leer();ort=t}

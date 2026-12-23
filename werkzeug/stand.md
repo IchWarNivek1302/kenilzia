@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-85
+- Echte Schiffe: Kogge, Schnigge, Holk, Kraweel, Karacke und Ewer drehen sich in Hafen, Karte und Seegefecht in 5°-Schritten (`DREH`, `drehDraw`, `drehUrl` in `art.js`, Sammelbilder `img/schiffe/dreh`, erzeugt mit `schiffe_drehen.py`, Segel über eigene Tuchebene gefärbt).
+- Werft und Flotte zeigen für alle 12 Bauarten Fotos, auch ab Güte 125 (vorher gemalte Prunkbilder), die Stufe zeigen Schein und Wimpel. Bilder in der Werft größer.
+- Offen: Drehbögen für Hulk, Kaperjolle, Windläufer, Orlog, Kriegsholk, Pirat (Auftrag für ChatGPT in `prompt_schiffe.md`), bis dahin alte Ansichten.
+
 ## 22.12.2026 · kz-84
 - Füllstand des Kontors zeigt einen gemauerten Speicher (`img/dinge/speicher.webp`, Klasse `speicher`) statt des Schiffsrumpfs, auch oben im Kontor-Blatt.
 - Neue Prompts für fotorealistische Schiffe mit Ablageorten (`prompt_schiffe.md`), graue Winkelhilfen in 5-Grad-Schritten für 12 Schiffstypen (`bildbogen/winkel/`).

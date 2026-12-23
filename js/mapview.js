@@ -118,7 +118,10 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  if(img==="pirat"){const j=["Die Rabenkrone","Der Eiserne Hai","Schwarzes Segel","Die Witwenmacherin"].indexOf(owner.name);img=KZ147.models[j<0?22+Math.abs(owner.id||i)%8:18+j]}
  const special=KZ147.models.indexOf(img)>=17;
  const fine=!mine&&grade(owner)>=PRACHT;
- if(!S.layers?.classicShips||special||fine||mine&&(foreign(owner.k)||grade(owner)>=150)){
+ if(!special&&DREH[img]&&picOk("schiffe/dreh/"+img)){const angle=easedCourse(owner,p.ang||0,now,still),tier=mine||fine?shipTier(grade(owner)):0;
+   cx.scale(k,k);cx.rotate(bob(i)*.026);if(tier>=2){const v=KZ147.models.indexOf(img);KZ147.select(v);KZ147.power(cx,v,tier,63/110,false)}
+   if(!drehDraw(cx,img,angle,0,4,60,sail))drehDraw(cx,img,angle,0,4,60)
+  }else if(!S.layers?.classicShips||special||fine||mine&&(foreign(owner.k)||grade(owner)>=150)){
    const angle=easedCourse(owner,p.ang||0,now,still);
    cx.scale(k,k);cx.rotate(bob(i)*.026);drawHullView(cx,img,angle,63,mine||fine?shipTier(grade(owner)):0,img==="silberflotte"||special?null:sail)
   }else{
