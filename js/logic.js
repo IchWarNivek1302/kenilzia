@@ -575,9 +575,19 @@ const staff=()=>sum(S.ships.map(s=>s.crew))+sum(kontors().map(konStaff));
 // Tagesarbeit eines Kontors: Betriebe herstellen, Verwalter handelt
 // Volle Tagesmenge eines Betriebs: Stufen, Arbeitskräfte, Jahreszeit, Bonus für viele gleiche Betriebe
 const bizFull=(k,g,staffed=townLabor(k.at).rate)=>{const n=k.biz[g]||0;return staffed*lastVon(k,g)[0]*n*bizOut(g)*bizSeason(g)*bizBonus(n)*nbBonus(k.at,g)*(g===7&&S.car?.tales?.done.S16?.choice===1?2:1)};
+/* Fehlende Zutaten kauft ein Betrieb selbst am Markt, solange es sich lohnt und die Kasse über 300 Talern bleibt. Abschalten je Betrieb: k.zaus[g]=1.
+   zutatWert: so viel darf eine Zutat teurer werden als jetzt, bis nichts mehr übrig bleibt (unter 1 lohnt es nicht). Der Lohn zählt nicht mit, der läuft ohnehin */
+const zutatAn=(k,g)=>!k.zaus?.[g],zutatKost=(t,g)=>sum((NEED[g]||[]).map(([i,q])=>q*buyP(t,i))),zutatWert=(t,g)=>Math.max(sellP(t,g),G[g][1])*.95/Math.max(.01,zutatKost(t,g));
+function zutatWhy(k,g,i){const t=k.at;if(!zutatAn(k,g))return"Einkauf am Markt ist aus.";if(banned(t))return"Du bist hier geächtet, niemand verkauft dir etwas.";if(S.stock[t][i]<1)return`Auf dem Markt in ${T[t][0]} gibt es gerade auch keins. Bring es mit einem Schiff her.`;
+ if(zutatWert(t,g)<1)return`Am Markt zu teuer: Die Zutaten kosten ${dezi(zutatKost(t,g))} Taler je Stück, das lohnt sich nicht.`;if(S.gold<300+buyP(t,i))return"Dir fehlt das Geld für den Einkauf.";if(fits(k,i)<1)return"Im Lager ist kein Platz dafür.";return""}
+const dezi=n=>String(Math.round(n*10)/10).replace(".",","),zutatMarkt=(k,g,i)=>zutatWhy(k,g,i)?0:Math.floor(S.stock[k.at][i]);
+function zutatHol(k,g,full){const t=k.at;for(const[i,q]of NEED[g]||[]){let n=Math.ceil(full*q-k.hold[i]);if(n<1||zutatWhy(k,g,i))continue;const max=buyP(t,i)*zutatWert(t,g);
+ while(n-->0&&S.stock[t][i]>=1&&fits(k,i)>0){const p=buyP(t,i);if(p>max||S.gold-p<300)break;postGold("Zutaten · "+T[t][0],-p);k.paid[i]+=p;k.hold[i]++;S.stock[t][i]--}}}
 function work(k){const t=k.at,staffed=townLabor(t).rate;
  k.biz.forEach((n,g)=>{if(!n)return;const full=bizFull(k,g,staffed),need=NEED[g]||[];
-  const out=Math.max(0,Math.min(Math.floor(full+R()),fits(k,g),...need.map(([i,q])=>Math.floor(k.hold[i]/q))));
+  const ziel=Math.floor(full+R());if(need.length&&ziel&&fits(k,g))zutatHol(k,g,ziel);
+  const out=Math.max(0,Math.min(ziel,fits(k,g),...need.map(([i,q])=>Math.floor(k.hold[i]/q))));
+  {const a=(k.h7??={})[g]??=[];a.push(out);if(a.length>7)a.shift()}
   if(out<full*.5){if(k.idle!==g){k.idle=g;const miss=need.find(([i,q])=>k.hold[i]<full*q);say(`Betriebe in ${T[t][0]} stocken: ${miss?"es fehlt "+G[miss[0]][0]:"das Lager ist voll"}.`)}}else if(k.idle===g)k.idle=-1;
   if(!out)return;for(const[i,q]of need){const u=Math.min(k.hold[i],Math.floor(out*q+R())),c=k.hold[i]?k.paid[i]/k.hold[i]*u:0;k.hold[i]-=u;k.paid[i]-=c;k.paid[g]+=c}
   k.paid[g]+=bizWoche(k,g)/7;k.hold[g]+=out;
@@ -2310,20 +2320,30 @@ function routeArrival(s){
 function bizStats(k,g){
  const t=k.at,n=k.biz[g]||0,b=bizInfo(g),need=NEED[g]||[],full=bizFull(k,g),max=bizFull(k,g,1)*7;
  const days=need.length?Math.min(...need.map(([i,q])=>full?k.hold[i]/(q*full):0)):Infinity;
- const now=n?Math.max(0,Math.min(full*7,fits(k,g)+full,...need.map(([i,q])=>k.hold[i]/q))):0;
+ const now=n?bizLage(k,g).ist:0;
  const inUnit=need.reduce((a,[i,q])=>a+q*(k.hold[i]>0?k.paid[i]/k.hold[i]:buyP(t,i)),0);
  const week=n?bizWoche(k,g):0,unit=now>0?inUnit+week/now:null,mp=sellP(t,g),prof=now>0?now*(mp-unit):-week;
  return{n,b,max,now,use:max?now/max:0,days,unit,mp,prof,week,amort:prof>0?n*bizCost(g)/prof*7/30:null,bonus:bizBonus(n),nb:nbBonus(t,g),season:bizSeason(g),staff:n?bizLeute(k,g):0}
 }
+/* Was ein Betrieb gerade pro Woche herstellt und was ihm fehlt: soll (alles da), ist, weg = [[Grund, Stück pro Woche, Art]], mis = fehlende Zutaten, kauf = Zutaten vom Markt.
+   Rechnet wie work(): die Betriebe nehmen ihre Zutaten der Reihe nach aus demselben Lager. k.h7[g] = echte Menge der letzten 7 Tage */
+function bizLage(k,g){
+ const t=k.at,lab=townLabor(t),h=[...k.hold];let platz=space(k);
+ for(let i=0;i<=g;i++){if(!k.biz[i])continue;
+  const need=NEED[i]||[],l=lastVon(k,i)[0],js=bizSeason(i),basis=l&&js?bizFull(k,i,1)/(l*js):bizOut(i)*k.biz[i]*bizBonus(k.biz[i])*nbBonus(t,i),full=basis*l*js*lab.rate;
+  const da=([a,q])=>(h[a]+(h[a]<full*q?zutatMarkt(k,i,a):0))/q,lag=Math.max(0,Math.min(full,platz/BULK[i])),out=Math.min(lag,...need.map(da));
+  if(i===g){const soll=basis*Math.max(1,js)*Math.max(1,l),weg=[],zu=(w,n,a)=>{if(n*7>=.5)weg.push([w,n*7,a])};let mis=[];
+   if(!l)zu("Du hast ihn geschlossen",soll,"zu");else{
+    const j=soll*Math.min(1,js),u=j*Math.min(1,l);zu(`Im ${SEASON[season()]} geht weniger`,soll-j,"zeit");zu(`Auslastung steht auf ${Math.round(l*100)} %`,j-u,"last");
+    zu(lab.missing===1?"In der Stadt fehlt 1 Arbeitskraft":`In der Stadt fehlen ${lab.missing} Arbeitskräfte`,u-full,"leute");
+    zu("Das Lager ist voll",full-lag,"lager");if(out<lag){mis=need.filter(x=>da(x)<lag).map(x=>x[0]);zu(`Es fehlt ${mis.map(a=>G[a][0]).join(" und ")}`,lag-out,"zutat")}}
+   const h7=k.h7?.[g];return{soll:soll*7,ist:out*7,weg,mis,kauf:need.filter(([a,q])=>out>0&&h[a]<out*q).map(x=>x[0]),h7:h7?.length?sum(h7):null}}
+  need.forEach(([a,q])=>h[a]=Math.max(0,h[a]-q*out));h[i]+=out;platz-=out*BULK[i]
+ }
+ return{soll:0,ist:0,weg:[],mis:[],kauf:[],h7:null}}
 function plantStatus(k,g){
- const n=k.biz[g];if(!n)return "";if(!lastVon(k,g)[0])return"Geschlossen";
- const out=bizFull(k,g,1);
- const missing=(NEED[g]||[]).filter(([i,q])=>k.hold[i]<q).map(([i])=>G[i][0]);
- if(!fits(k,g))return "Stillstand · Lager voll";
- if(missing.length)return "Stillstand · es fehlt "+missing.join(", ");
- const staff=townLabor(k.at);if(staff.rate<1)return `${staff.rate?"Gedrosselt":"Stillstand"} · ${staff.missing===1?"1 Arbeitskraft fehlt":staff.missing+" Arbeitskräfte fehlen"}`;
- const low=(NEED[g]||[]).filter(([i,q])=>k.hold[i]<out*q).map(([i])=>G[i][0]);
- return low.length?"Knapp · "+low.join(", "):fits(k,g)<out?"Wenig Lagerplatz":"Produktionsbereit"
+ if(!k.biz[g])return "";if(!lastVon(k,g)[0])return"Geschlossen";const L=bizLage(k,g),w=[...L.weg].filter(x=>x[2]!=="zeit"&&x[2]!=="last").sort((a,b)=>b[1]-a[1])[0];
+ return w?`${L.ist<.5?"Stillstand":"Gedrosselt"} · ${w[0]}`:L.kauf.length?`Läuft · kauft ${L.kauf.map(i=>G[i][0]).join(" und ")} am Markt`:"Produktionsbereit"
 }
 function fleetOrder(ids,t){
  if(!T[t])return [];

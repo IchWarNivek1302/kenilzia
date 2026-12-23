@@ -145,6 +145,7 @@ const CMD={
  behalten(t,g,n){const k=S.kon[t];if(!k||!(g>=0&&g<NG))return false;k.keep??={};n=Math.floor(+n||0);if(n>0)k.keep[g]=Math.min(n,9999);else delete k.keep[g];return true},
  // Verwalter: Kaufen und Verkaufen je Ware einzeln an oder aus. Zeile: [Art, Preis, Menge, Verkaufspreis, Rest], bei Art 1 stehen Verkaufspreis und Rest vorn.
  // Ausgeschaltetes merkt sich die Zeile (Verkauf in 3 und 4, Kauf in 5 und 6)
+ zutatAuto(t,g){const k=S.kon[t];if(!k||!NEED[g])return false;k.zaus??={};if(k.zaus[g])delete k.zaus[g];else k.zaus[g]=1;return true},
  verwalterArt(t,g,b,s){const m=S.kon[t]?.mgr?.[g];if(!m)return false;const base=G[g][1],a=m[0],
   buy=a===2||a===3?[m[1],m[2]]:[m[5]||Math.max(1,Math.round(base*.85)),m[6]||40],sell=a===1?[m[1],m[2]]:[m[3]||Math.round(base*1.15),m[4]||0];
   const n=b&&s?[3,...buy,...sell]:b?[2,...buy,...sell]:s?[1,...sell,...sell,...buy]:[0,0,0,...sell,...buy];m.length=0;m.push(...n);return true},

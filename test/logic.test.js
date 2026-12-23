@@ -131,7 +131,7 @@ ok("Sechs Szenen im Vorspann");
  assert.equal(CARM.L58k.go.length,3);
  ok("Alte Lager, Preise und Schiffe um sieben Waren erweitern");
  for(const [t,g,inputs] of [[12,31,[30]],[14,32,[31]],[11,34,[33]],[1,36,[35,1]]]){
-  const store=newKontor(t);store.biz[g]=1;assert(canBiz(t,g));assert(plantStatus(store,g).includes("fehlt"));
+  const store=newKontor(t);store.biz[g]=1;store.zaus={[g]:1};assert(canBiz(t,g));assert(plantStatus(store,g).includes("fehlt"));
   for(const i of inputs)store.hold[i]=10;
   for(let d=0;d<12;d++)work(store);assert(store.hold[g]>0);for(const i of inputs)assert(store.hold[i]<10)
  }
@@ -474,6 +474,12 @@ fresh();{const s=S.ships[0],to=s.at===9?8:9;order(s,{t:to});s.jolly=true;const h
  const g0=S.gold;S.kas[to]=5000;townWon(s,to);assert(S.gold-g0>=2e4&&S.gold-g0<=20*RAUBMANN,"reiche Beute, begrenzt durch die Leute: "+(S.gold-g0));assert(s.vor==null&&banned(to));s.vor=to;assert(raidWhy(s,to),"gleich danach nichts zu holen");
  S.ban[to]=0;s.jolly=false;order(s,{t:to});n=0;while(moving(s)&&n++<5000)move(s,.05);assert(s.at===to,"ohne Flagge läuft es ein");
  ok("Piratenflagge: bleibt oben, Stadt angreifen, reiche Beute")}
+// Betriebe: kaufen Zutaten selbst, zeigen was fehlt und warum
+fresh();{const t=T.findIndex(x=>x[3].includes(27)),k=S.kon[t]=newKontor(t);S.gold=1e5;k.biz[27]=1;S.stock[t][1]=S.stock[t][5]=200;let L=bizLage(k,27);assert(L.soll>20&&!L.weg.length&&L.kauf.length===2,"Markt liefert Zutaten");const g0=S.gold;for(let i=0;i<14;i++)work(k);
+ assert(k.hold[27]>=40&&S.gold<g0&&k.paid[27]>0,"Fässer mit gekauften Zutaten: "+k.hold[27]);assert.equal(k.h7[27].length,7);assert(bizLage(k,27).h7>0);
+ k.zaus={27:1};k.hold[1]=20;k.hold[5]=0;L=bizLage(k,27);assert(L.ist===0&&L.mis.join()==="5"&&L.weg[0][2]==="zutat"&&zutatWhy(k,27,5).includes("aus"),"nennt Eisen");assert(plantStatus(k,27).includes("Eisen"));const n0=k.hold[27];work(k);assert.equal(k.hold[27],n0,"abgeschaltet kauft er nichts");
+ k.zaus={};S.stock[t][5]=0;assert(zutatWhy(k,27,5).includes("Markt"));S.stock[t][5]=200;S.gold=100;assert(zutatWhy(k,27,5).includes("Geld"));S.gold=1e5;k.last={27:1};L=bizLage(k,27);assert(L.weg.some(x=>x[2]==="last")&&Math.abs(L.ist+sum(L.weg.map(x=>x[1]))-L.soll)<1,"Ist und Fehlendes ergeben das Mögliche");
+ k.last={27:0};assert.equal(bizLage(k,27).weg[0][2],"zu");k.last={};k.hold[0]=k.cap;assert(bizLage(k,27).weg.some(x=>x[2]==="lager"),"Lager voll");ok("Betriebe kaufen Zutaten und sagen, woran es liegt")}
 // Waffen am Markt ins Kontor kaufen und umladen
 fresh();{const s=S.ships[0],t=s.at;s.k=1;s.cap=90;s.hold.fill(0);s.up={arm:20};s.arms=NOARMS();s.guns=0;S.gold=1e5;S.kon[t]=null;assert.equal(konWaffe(t,0,1),0,"ohne Kontor kein Kauf");S.kon[t]=newKontor(t);
  S.wst=[];S.wst[t]=WPN.map(()=>3);const g0=S.gold;assert.equal(konWaffe(t,0,1e3),3,"so viele wie da sind");assert.equal(g0-S.gold,3*WPN[0][1]);assert.equal(konArms(S.kon[t],0),3);assert(slotMax(s)>=2);
