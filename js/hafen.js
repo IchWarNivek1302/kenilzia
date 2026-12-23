@@ -4,13 +4,19 @@ const KAIKURS=Math.atan(.5),HDREH=.95;
 const wDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 // Am Kai liegt das Schiff längsseits, in die Richtung, die näher liegt
 const kaiKurs=(a,v)=>hEins(v)||Math.abs(wDiff(KAIKURS,a))<=Math.PI/2?KAIKURS:KAIKURS+Math.PI;
-// Gemalte Schiffe wie in Werft und Flotte. 8 Richtungen (img/karte/schiffe/r), fremde Bauarten und der Hulk haben nur eine Ansicht, die wird gespiegelt
-const hModell=v=>v.jolly&&!foreign(v.k)?"pirat":MAPSHIP[v.k??1],hEins=v=>foreign(v.k)||v.k===7&&!v.jolly;
+// Gemalte Schiffe wie in Werft und Flotte. 8 Richtungen (img/karte/schiffe/r), fremde Bauarten, Hulk und Orlog haben nur eine Ansicht, die wird gespiegelt
+// Größe im Hafen je Bauart (Reihenfolge wie KINDS), fremde Bauarten nach Laderaum
+const HGROSS=[.82,1,1.25,1.4,1.55,.88,.78,1.55,1,1.15,1.38];
+// Bauarten, die bis zu ihren Drehbildern als Foto im Hafen liegen (mit Tuchmaske seite/<name>_s)
+const FOTO={7:1,8:1};
+// Der wievielte Platz am Kai: erst jeder zweite, damit große Schiffe Luft haben, dann die Lücken
+const liegeplatz=(P,n)=>{const m=Math.ceil((P.h+1)/2);return n<m?n*2:(n-m)*2+1};
+const hModell=v=>v.jolly&&!foreign(v.k)?"pirat":MAPSHIP[v.k??1],hEins=v=>foreign(v.k)||!!FOTO[v.k]&&!v.jolly&&!DREH[MAPSHIP[v.k]];
 // Echte Schiffe: ein Sammelbild, beim Drehen wandert nur der Ausschnitt. So lädt nichts nach und nichts blinkt
 const hDreh=v=>!foreign(v.k)&&DREH[hModell(v)]?hModell(v):null;
 function drehSvg(m,w,hex,fertig){const[px,py,l]=DREH[m],q=w*1.04/l;return`<g transform="translate(0 ${-w*.17})"><ellipse fill="#08262f" opacity=".3"/><g class="dreh"><svg x="${-px*q}" y="${-py*q}" width="${q}" height="${q}" viewBox="0 0 1 1"><image href="${drehUrl(m,hex,fertig)}" width="6" height="6"/></svg></g></g>`}
 function drehStell(b,n,w){const[sp,ze,f]=drehBild(n),d=b.querySelector(".dreh"),e=b.querySelector("ellipse"),a=n*Math.PI/36,x=Math.cos(a),y=Math.sin(a)/2;d.firstElementChild.setAttribute("viewBox",`${sp} ${ze} 1 1`);d.setAttribute("transform",f?"scale(-1 1)":"scale(1 1)");e.setAttribute("rx",w*.5*Math.hypot(x,y));e.setAttribute("ry",w*(.1+.05*Math.abs(y)));e.setAttribute("transform",`translate(${-w*.03} ${w*.03}) rotate(${Math.atan2(y,x)*180/Math.PI})`)}
-function shipSvg(v,own,w,ri){const m=hModell(v),a=ri*Math.PI/4,[n,f]=shipView(a),eins=hEins(v),co=Math.cos(a),p=foreign(v.k)?"schiffe/fremd/"+m:eins?"schiffe/seite/"+m:"karte/schiffe/r/"+m+"_"+n,sail=own&&!v.jolly&&!foreign(v.k)?shipCol(v):null;if(!picOk(p))return"";
+function shipSvg(v,own,w,ri){const m=hModell(v),a=ri*Math.PI/4,[n,f]=shipView(a),eins=hEins(v),co=Math.cos(a),p=foreign(v.k)?"schiffe/fremd/"+m:eins?"schiffe/seite/"+m:"karte/schiffe/r/"+m+"_"+n,sail=own&&!v.jolly&&!foreign(v.k)?shipCol(v):null;if(!picOk(p)|(eins&&sail?!picOk(p+"_s"):0))return"";
  const box=`x="${-w/2}" y="${-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"`;
  return`<g><ellipse cy="${-w*.05}" rx="${w*(eins?.4:.2+.2*Math.abs(co))}" ry="${w*.09}" fill="#08262f" opacity=".26"/><g${(eins?co<-.1:f)?' transform="scale(-1 1)"':""}><image href="${sailHref(p,sail)}" ${box}/></g></g>`}
 // Kleines Namensschild am Rumpf eigener Schiffe
@@ -18,7 +24,7 @@ const shipTag=n=>{const k=n.length>16?n.slice(0,15)+"…":n,w=k.length*6.4+12;re
 
 const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map;let ort=-1,lauf=0;
  // L: Kürzel → {v Schiff, own, k Liegeplatz, x, y, a Kurs, s Tempo, tx, ty Ziel, fa Kurs am Ziel, weg fährt fort, o Deckkraft, el, sig, bild}
- const platz=(P,k)=>[isoX(P,P.mi-P.h+k*2,P.WT),isoY(P,P.mi-P.h+k*2,P.WT)+TH*.7];
+ const platz=(P,n,v)=>{const k=liegeplatz(P,n),i=P.mi-P.h+k*2,j=P.WT+(k%2&&HGROSS[v.k??1]>=1.3?1.5:0);return[isoX(P,i,j),isoY(P,i,j)+TH*.7]};
  // Punkt draußen auf dem Wasser, möglichst außerhalb des Bildes
  const draussen=(x,y)=>{let m=6;while(m<18&&x-m*TW/2>CV.x-120&&y+m*TH/2<CV.y+vbH()+170)m++;return[x-m*TW/2,y+m*TH/2]};
  const ziel=(c,x,y,nah)=>{c.tx=x;c.ty=y;c.nah=nah;c.fa=null;c.z=0;const d=wDiff(Math.atan2(y-c.y,x-c.x),c.a);
@@ -50,7 +56,7 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map;let ort=-1,lau
  const warte=[];let vor=0;
  function vorab(p,hex){pic(p);if(!hex||warte.some(x=>x[0]===p&&x[1]===hex))return;warte.push([p,hex,0]);if(!vor)vor=setInterval(()=>{const x=warte.shift();if(!x){clearInterval(vor);vor=0;return}if(picOk(x[0]))sailHref(x[0],x[1]);else if(++x[2]<40)warte.push(x)},120)}
  // Inhalt nur neu schreiben, wenn sich am Schiff etwas geändert hat
- function inhalt(c){const v=c.v,own=c.own,g=grade(v),w=TW*(.95+KINDS[v.k??1][1]/700),cap=own&&capOf(v),sig=[v.name,v.k,g,v.jolly,own&&shipCol(v),cap?.name].join("|");if(sig===c.sig)return;c.sig=sig;c.w=w;c.bild=null;c.soll=null;c.dreh=hDreh(v);const hex=own&&!v.jolly?shipCol(v):null;if(!foreign(v.k)&&!hEins(v)&&!c.dreh)for(let n=0;n<5;n++)vorab("karte/schiffe/r/"+hModell(v)+"_"+n,hex);
+ function inhalt(c){const v=c.v,own=c.own,g=grade(v),w=TW*(HGROSS[v.k??1]||.95+KINDS[v.k][1]/700),cap=own&&capOf(v),sig=[v.name,v.k,g,v.jolly,own&&shipCol(v),cap?.name].join("|");if(sig===c.sig)return;c.sig=sig;c.w=w;c.bild=null;c.soll=null;c.dreh=hDreh(v);const hex=own&&!v.jolly?shipCol(v):null;if(!foreign(v.k)&&!hEins(v)&&!c.dreh)for(let n=0;n<5;n++)vorab("karte/schiffe/r/"+hModell(v)+"_"+n,hex);
   const art=`<g class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}"><g class="bob"><g class="srumpf">${c.dreh?drehSvg(c.dreh,w,hex,u=>{if(c.sig===sig)c.el.querySelector(".dreh image")?.setAttribute("href",u)}):""}</g>${own?shipBanner(g,w*.24,-w*.9,w*.22):""}</g></g>${own?shipTag(v.name):""}`;
   c.el.innerHTML=own?hitBox("ship",v.name,-w/2,-w,w,w,art,`data-id="${v.id}"`)+pin(0,-w*1.15,(cap?"🎖 ":"")+v.name+" "+g+(cap?" · Kapitän "+cap.name:""),"own"):art;REGUNG.neu()}
  // Abgleich mit dem Spielstand: Wer neu im Hafen ist, fährt ein, wer abgelegt hat, fährt hinaus
@@ -58,10 +64,10 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map;let ort=-1,lau
   const da=new Map([...docked(t).map(v=>["s"+v.id,v,1]),...S.riv.filter(v=>v.at===t).map(v=>["r"+(v.id??S.riv.indexOf(v)),v,0])].slice(0,P.h+1).map(x=>[x[0],x]));
   for(const[k,c]of L)if(!da.has(k)&&!c.weg){c.weg=1;c.k=-1;c.eil=1;c.el.style.pointerEvents="none";if(calm.matches||document.hidden){c.el.remove();L.delete(k)}else ziel(c,...draussen(c.x,c.y),0)}
   for(const[k,[,v,own]]of da){let c=L.get(k);const frei=()=>{const b=new Set([...L.values()].map(q=>q.k));let n=0;while(b.has(n))n++;return n};
-   if(!c){const n=frei(),[x,y]=platz(P,n);c={v,own,k:n,x,y,a:KAIKURS,s:0,o:1,tx:null,fa:null,bild:null,el:document.createElementNS(NS,"g")};c.el.setAttribute("class","cship");c.el.dataset.cs=k;L.set(k,c);
+   if(!c){const n=frei(),[x,y]=platz(P,n,v);c={v,own,k:n,x,y,a:KAIKURS,s:0,o:1,tx:null,fa:null,bild:null,el:document.createElementNS(NS,"g")};c.el.setAttribute("class","cship");c.el.dataset.cs=k;L.set(k,c);
     if(!neu&&!calm.matches&&!document.hidden){[c.x,c.y]=draussen(x,y);c.a=Math.atan2(y-c.y,x-c.x);c.o=0;c.s=120;c.eil=1;c.neu=1}}
-   else if(c.weg){c.weg=0;c.k=frei();c.el.style.pointerEvents="";ziel(c,...platz(P,c.k),1)}
-   c.v=v;if(c.el.parentNode!==kiste)kiste.append(c.el);inhalt(c);mal(c);if(c.neu){c.neu=0;ziel(c,...platz(P,c.k),1)}}}
+   else if(c.weg){c.weg=0;c.k=frei();c.el.style.pointerEvents="";ziel(c,...platz(P,c.k,v),1)}
+   c.v=v;if(c.el.parentNode!==kiste)kiste.append(c.el);inhalt(c);mal(c);if(c.neu){c.neu=0;ziel(c,...platz(P,c.k,v),1)}}}
  // Eigenes Schiff im Hafenbecken verholen
  function hin(id,x,y,nah){const c=L.get("s"+id);if(!c||c.weg)return false;c.eil=0;ziel(c,x,y,nah);return true}
  const leer=()=>{for(const c of L.values())c.el.remove();L.clear();ort=-1};

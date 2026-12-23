@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-86
+- Schiffsgrößen im Hafen je Bauart (`HGROSS`): Kaperjolle, Schnigge und Ewer deutlich kleiner, Kriegsholk, Hulk und Karacke deutlich größer. Kriegsholk auch auf der Karte größer (hing vorher am kleinen Laderaum).
+- Neue Fotos für Hulk (zweimastiger Riesenfrachter) und Orlog (einmastige Kriegskogge), beide liegen bis zu ihren Drehbildern als Foto im Hafen (`FOTO`), Segelfarbe über `seite/<name>_s.webp`. Orlog auf Karte und im Gefecht noch mit altem Dreimaster.
+- Am Kai wird erst jeder zweite Platz belegt (`liegeplatz`), in den Lücken liegen große Schiffe weiter draußen, damit sie nicht ineinander ragen.
+
 ## 23.12.2026 · kz-85
 - Echte Schiffe: Kogge, Schnigge, Holk, Kraweel, Karacke und Ewer drehen sich in Hafen, Karte und Seegefecht in 5°-Schritten (`DREH`, `drehDraw`, `drehUrl` in `art.js`, Sammelbilder `img/schiffe/dreh`, erzeugt mit `schiffe_drehen.py`, Segel über eigene Tuchebene gefärbt).
 - Werft und Flotte zeigen für alle 12 Bauarten Fotos, auch ab Güte 125 (vorher gemalte Prunkbilder), die Stufe zeigen Schein und Wimpel. Bilder in der Werft größer.

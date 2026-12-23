@@ -139,7 +139,7 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  let wl="";const wasser=(y,h)=>wl+=`<g data-y="${y}">${h}</g>`;
  if(!hideLots&&has(t,2)){const[i,j]=P.light,x=X(i,j),y=Y(i,j)+TH/2;wasser(y,hitBox("info","Leuchtturm",x-TW*.3,y-TW*1.6,TW*.6,TW*1.6,spr("geb/leuchtturm",x,y,TW*.9),`data-say="Leuchtturm von ${T[t][0]}: ${FOUND[2][3]}"`)+pin(x,y-TW*1.7,"Leuchtturm"))}
  else if(!hideLots&&(S.fwork[t]||[]).some(f=>f.i===2)){const[i,j]=P.light;wasser(Y(i,j)+TH/2,spr("bau/bau1",X(i,j),Y(i,j)+TH/2,TW*.9)+pin(X(i,j),Y(i,j)-TW,"Leuchtturm im Bau","site"))}
- const boote=Math.min(P.h+1,docked(t).length+S.riv.filter(v=>v.at===t).length);for(let k=0;k<boote;k++){const i=P.mi-P.h+k*2,x=X(i,P.WT),y=Y(i,P.WT)+TH*.7;KZTIERE.mark(x-TW*.6,y-TW*1.3,x+TW*.6,y)}
+ const boote=Math.min(P.h+1,docked(t).length+S.riv.filter(v=>v.at===t).length);for(let k=0;k<boote;k++){const i=P.mi-P.h+liegeplatz(P,k)*2,x=X(i,P.WT),y=Y(i,P.WT)+TH*.7;KZTIERE.mark(x-TW*.6,y-TW*1.3,x+TW*.6,y)}
  L.push([900,`<g id="cwasser">${wl}</g>`]);
  // Laufende Leute und Tiere setzt leute.js zwischen die Tiefenmarken. Hier stehen nur die, die etwas zu tun haben
  const idle=h=>`<g class="idle" style="animation-delay:-${(r()*3).toFixed(1)}s">${h}</g>`;

@@ -12,7 +12,7 @@ const centre=p=>{const[a,b]=pad();V.x=p.x-(V.w-a)/V.z/2;V.y=p.y-(V.h-b)/V.z/2;li
 const near=p=>{const[a,b]=pad(),x=(p.x-V.x)*V.z,y=(p.y-V.y)*V.z;if(x<60||y<130||x>V.w-a-60||y>V.h-b-(sheet?45:130))centre(p)};
 function line(w,d,col){const a=along(w,d);cx.beginPath();cx.moveTo(a.x,a.y);for(let i=a.i;i<w.p.length;i++)cx.lineTo(...w.p[i]);cx.strokeStyle=col;cx.lineWidth=2.6/V.z;cx.setLineDash([1,8/V.z]);cx.lineCap="round";cx.stroke();cx.setLineDash([])}
 // Gemalte Landschaft (img/map.webp, aus Höhendaten vorberechnet): deckt x 0..W und y -480..H+480
-const TERR=new Image();TERR.onload=()=>{dirty=true;mini()};TERR.src="img/map.webp";
+const TERR=new Image();TERR.onload=()=>{dirty=true;if(S)mini()};TERR.src="img/map.webp";
 // Scharfe Kacheln (img/karte/k/X_Y.webp, je 256 Weltpixel, 2 px je Weltpixel), geladen erst wenn sichtbar und nah genug
 const KT=new Map,KTW=256,KNX=10,KNY=12;
 const ktile=(x,y)=>{const k=x+"_"+y;let i=KT.get(k);if(!i){i=new Image();i.onload=()=>dirty=true;i.src=`img/karte/k/${k}.webp`;KT.set(k,i)}return i};

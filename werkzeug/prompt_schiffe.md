@@ -8,10 +8,12 @@ Die Schiffe sollen überall wie echte Schiffe aussehen, nicht wie gezeichnet. Je
 
 ## Auftrag für die restlichen sechs Schiffe (ein Schiff nach dem anderen)
 
-Stand 23.12.2026: Kogge, Schnigge, Holk, Kraweel, Karacke und Ewer sind fertig und im Spiel. Die ersten Drehbögen der Hulk sind abgelehnt (glattes Spielzeugmodell, Winkel stimmen), deshalb jetzt erst ein Probebild je Schiff, dann die vier Bögen. Vorher neue Fotos (`-0.png`) für Hulk (zu klein geraten, ist im Spiel der riesige Frachter) und Orlog (ist eine Orlogkogge mit einem Mast, das Foto zeigt einen Dreimaster), Prompts in `prompt_gemini.md`.
+Stand 23.12.2026: Kogge, Schnigge, Holk, Kraweel, Karacke und Ewer sind fertig und im Spiel. Die ersten Drehbögen der Hulk sind abgelehnt (glattes Spielzeugmodell, Winkel stimmen), deshalb jetzt erst ein Probebild je Schiff, dann die vier Bögen. Die Fotos (`-0.png`) von Hulk und Orlog sind neu und richtig.
 
 ```
 The hulk sheets you pushed are rejected. They look like a smooth toy model: plain brown surfaces, a tiled deck, thin simple parts, no weathering. The headings and the grid were right, only the look is wrong. The goal is a real ship, like in the photo.
+
+Also, the photo schiff-hulk-0.png has been replaced: the hulk is now a much bigger ship with two masts. Pull the newest version and forget the old photo and the old model.
 
 Repository IchWarNivek1302/kenilzia, branch main, folder werkzeug/bildbogen/neu/. Open only these two images:
 - schiff-hulk-0.png: this is exactly how the ship must look.

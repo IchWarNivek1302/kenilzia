@@ -54,10 +54,23 @@ def eins(n):
   os.makedirs("img/schiffe/dreh",exist_ok=True)
   Image.fromarray(G,"RGBA").save(f"img/schiffe/dreh/{n}.webp",quality=80,method=6);Image.fromarray(T,"RGBA").save(f"img/schiffe/dreh/{n}_s.webp",quality=50,alpha_quality=60,method=6)
   sx=xs.max()-xs.min();return f' {n}:[{(px-ox)/C:.3f},{(py-oy)/C:.3f},{sx/C:.3f}],'
+# Bauarten, die im Hafen noch als Foto liegen, brauchen eine Tuchmaske (seite/<name>_s.webp)
+FOTOTUCH={"hulk","orlog"}
+def freifoto(im):
+  """wie frei, aber mit weichem Rand: dünne Taue bleiben stehen, lose Krümel fliegen raus"""
+  f=im.astype(np.float32);d=f[...,1]-np.maximum(f[...,0],f[...,2]);al=np.clip(1-(d-20)/165,0,1);a=np.maximum(al,.15)[...,None]
+  # Grünanteil herausrechnen, Rest ohne Grünstich
+  c=((f-(1-al[...,None])*np.array([0,250,0],np.float32))/a).clip(0,255);c[...,1]=np.minimum(c[...,1],np.maximum(c[...,0],c[...,2])+4)
+  # Taue und Kanten: kein Lilastich, dunkler Hanfton
+  z=np.clip((.97-al)*4,0,1)[...,None];hell=c.mean(2);c=c*(1-z)+np.dstack([hell*.98,hell*.82,hell*.64]).clip(0,150)*z
+  k,L,st,_=cv2.connectedComponentsWithStats((al>.12).astype(np.uint8));al=al*np.isin(L,[i for i in range(1,k) if st[i,4]>1500]);return c,al
 def foto(n):
-  im=np.asarray(Image.open(N%(n,"0")).convert("RGB"));rgb,al=frei(im);ys,xs=np.where(al>.4);z=(slice(ys.min(),ys.max()+1),slice(xs.min(),xs.max()+1));rgb,al=rgb[z],al[z];h,w=al.shape
+  im=np.asarray(Image.open(N%(n,"0")).convert("RGB"));rgb,al=freifoto(im);ys,xs=np.where(al>.4);z=(slice(ys.min(),ys.max()+1),slice(xs.min(),xs.max()+1));rgb,al=rgb[z],al[z];h,w=al.shape
   for p,b,q in(("schiffe/seite",360,82),("karte/schiffe",150,80)):
     k=b/max(w,h);Image.fromarray(klein(rgb,al,round(w*k),round(h*k)).astype(np.uint8),"RGBA").save(f"img/{p}/{n}.webp",quality=q,method=6)
+    if p=="schiffe/seite" and n in FOTOTUCH:
+      M=segel(rgb,al,min(h,w)/768);c,L,st,_=cv2.connectedComponentsWithStats(cv2.morphologyEx((M>.3).astype(np.uint8),cv2.MORPH_OPEN,np.ones((37,37),np.uint8)));gr=st[1:,4].max();M=M*cv2.dilate(np.isin(L,[i for i in range(1,c) if st[i,4]>gr*.1]).astype(np.uint8),np.ones((13,13),np.uint8))  # nur Segel, kein helles Holz
+      M=cv2.resize(M.astype(np.float32),(round(w*k),round(h*k)),interpolation=cv2.INTER_AREA).clip(0,1);Image.fromarray(np.dstack([np.full(M.shape+(3,),255,np.uint8),(M*255).astype(np.uint8)]),"RGBA").save(f"img/{p}/{n}_s.webp",lossless=True)
 if __name__=="__main__":
   L=sys.argv[1:];D=[n for n in L if os.path.exists(N%(n,"h2"))]
   with ProcessPoolExecutor() as ex:
