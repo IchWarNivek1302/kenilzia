@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-98
+- Kogge im Seegefecht als echtes 3D-Schiff (`js/schiff3d.js`, WebGL2 ohne Bibliothek): dreht stufenlos, schaukelt, neigt sich, Segel folgt dem Wind und dem Segelregler, Schatten, Schaum, Untergang mit Volllaufen. Rund 7.200 Dreiecke, Textur aus dem Foto (`werkzeug/schiffe3d/kogge_textur.py`).
+- Schalter „Kogge im Gefecht · 3D/Bild“ unter Seekarte (`S.layers.flachShips`). Ohne WebGL2 kommen von selbst die 5-Grad-Bilder. Karte und Hafen unverändert. Offen: Bildrate auf dem Handy, dann die anderen Bauarten.
+
 ## 23.12.2026 · kz-97
 - Blinde Passagiere sind nicht mehr auswendig zu lernen: 16 Leute mit wechselnden Namen und Vorgeschichten, drei zufällige Antworten, und jede Antwort würfelt aus mehreren Ausgängen, sofort und später.
 - Beträge hängen am Vermögen (1 bis 2 %, bei kleinem Vermögen etwas mehr), auch beim Diebstahl von Ware. Was Bezahlen kostet, steht am Knopf.
