@@ -457,3 +457,10 @@ function rareDeck(k){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 100"><g stroke="'+t+'" stroke-width="5">'+deck+'</g><g stroke="#6b482a" stroke-width="1" opacity=".7">'+Array.from({length:8},(_,i)=>'<path d="M25 '+(15+i*10)+'H274"/>').join('')+'</g><rect x="18" y="30" width="45" height="40" rx="4" fill="'+col+'" stroke="'+t+'" stroke-width="2"/>'+m.masts.map(([x])=>'<circle cx="'+(155+x*1.7)+'" cy="50" r="6" fill="#67462a" stroke="'+t+'"/>').join('')+'</svg>';
  return "data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,"%27")
 }
+
+// Schwarze Flagge mit Totenkopf, weht über jedem Piraten auf der Karte und im Gefecht. x, y: Fuß der Stange, h: Höhe, t: Sekunden
+function pirFlagge(c,x,y,h,t=0){const b=h*.95,q=h*.62,w=u=>Math.sin(t*4-u*4.2)*h*.06*u;c.save();c.translate(x,y);c.lineCap="round";c.lineJoin="round";
+ c.strokeStyle="#2b1a0e";c.lineWidth=h*.09;c.beginPath();c.moveTo(0,0);c.lineTo(0,-h*1.06);c.stroke();
+ c.beginPath();c.moveTo(0,-h);for(let i=1;i<=6;i++)c.lineTo(b*i/6,-h+w(i/6));for(let i=6;i>=0;i--)c.lineTo(b*i/6,-h+q+w(i/6));c.closePath();c.fillStyle="#141417";c.fill();c.strokeStyle="#e9e2d0";c.lineWidth=h*.035;c.stroke();
+ const X=b*.5,Y=-h+q*.42+w(.5),r=q*.24;c.strokeStyle="#f4efe2";c.lineWidth=q*.09;c.beginPath();c.moveTo(X-r*1.5,Y+r*.5);c.lineTo(X+r*1.5,Y+r*1.75);c.moveTo(X+r*1.5,Y+r*.5);c.lineTo(X-r*1.5,Y+r*1.75);c.stroke();
+ c.fillStyle="#f4efe2";c.beginPath();c.arc(X,Y,r,0,7);c.fill();c.fillRect(X-r*.55,Y+r*.6,r*1.1,r*.65);c.fillStyle="#141417";c.beginPath();c.arc(X-r*.4,Y+r*.05,r*.26,0,7);c.arc(X+r*.4,Y+r*.05,r*.26,0,7);c.fill();c.restore()}

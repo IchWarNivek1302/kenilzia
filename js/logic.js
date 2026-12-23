@@ -896,7 +896,8 @@ const KLV=3.12,kLv=a=>clamp(Math.round(KLV*Math.log(1+Math.max(0,a)/5)),0,20);
 const foeSpd=o=>KINDS[o.k??1][2]*npcSpdF(o)*loadF(o)*(o.hp!=null?cond(o):1),escChance=(lo,hi)=>clamp((lo/Math.max(.1,hi)-.9)*1.5,0,.55);
 // Pech trotz Sieg: das schwächste Geleitschiff kann sinken, je knapper der Kampf, desto eher
 function badLuck(s,ch){const f=flock(s);if(!f.length||R()>=(1-ch)*.35)return"";const m=f.sort((x,y)=>strength(x)-strength(y))[0];lose(m);ev("pech");return` Pech: Die ${m.name} aus dem Geleit sinkt im Gefecht.`}
-const fleeChance=s=>clamp(.65+(eff(s)-.9)*1.3+.04*(sk(s,2)-1)-(capOf(s)?.tr===5?.08:0),.3,.95);
+// Angeschlagene Piraten sind langsam: gegen sie flieht es sich leichter
+const fleeChance=(s,p)=>clamp(.65+(p?Math.max(0,88-(p.hp??70))*.004:0)+(eff(s)-.9)*1.3+.04*(sk(s,2)-1)-(capOf(s)?.tr===5?.08:0),.3,.95);
 // Hinweis auf ein Versteck: ungefähre Gegend, alle vier Tage neu
 const hintOf=p=>({x:p.x+(R()-.5)*220,y:p.y+(R()-.5)*220,t:nearest([p.x,p.y]),d:Math.floor(S.t)});
 // Piraten siehst du nur in der Nähe deiner Schiffe und Kontore
@@ -918,22 +919,34 @@ let seaCells=null;
 const bestShip=lo=>Math.max(lo,...S.ships.filter(s=>!s.away).map(s=>(armPow(s)+s.crew)*Math.sqrt(tough(s))));
 // Waffen und Leute zu einer Stärke: nie mehr Leute, als auf n Schiffe passen, der Rest wird Bewaffnung
 function gang(aim,n,cap,share=.45){let arms=kit(aim*share,12+n*4);const crew=Math.max(6*n,Math.min(cap*n,Math.round(aim-armPow({arms}))));if(aim-armPow({arms})-crew>3)arms=kit(aim-crew,24*n);return{arms,guns:sum(arms),crew}}
-function spawnPirate(){const home=pick(S.nests);seaCells??=[...free.keys()].filter(i=>free[i]);for(let k=0;k<1200;k++){const i=seaCells[Math.floor(R()*seaCells.length)],[x,y]=home&&k<300?[home.x+(R()-.5)*300,home.y+(R()-.5)*300]:xy(i);if(!isFree([x,y])||PORT.some(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)<380)||safe(x,y))continue;
+/* Piraten lauern an den Handelswegen (seit kz-99, vorher blieb wegen 380 Abstand zum Hafen fast nur der leere Nordatlantik).
+   Ein Punkt auf dem Weg zwischen zwei Häfen, mindestens PIRWEIT vom nächsten Hafen weg, oft auf den Wegen deiner Schiffe */
+const PIRWEIT=80,PIRRUHE=45;
+// Piraten sind nie ganz heil: jeder kommt nur auf 58 bis 79 % (Kriegsgegner und Legenden bis 88 %). Deshalb sind sie langsamer
+const pirHeil=p=>p.war||p.legend||p.block!=null?88:58+(p.id||0)%22;
+function pirWeg(){const N=PORT.length,own=S.ships.filter(s=>!s.away&&!s.lead).map(s=>s.at<0&&s.to>=0?s.to:s.at).filter(t=>t>=0&&t<N);
+ for(let k=0;k<60;k++){const a=own.length&&R()<.55?pick(own):Math.floor(R()*N),b=Math.floor(R()*N);if(a===b)continue;const w=way(a,b);if(!w?.len)continue;const q=along(w,R()*w.len),x=q.x+(R()-.5)*60,y=q.y+(R()-.5)*60;
+  if(isFree([x,y])&&!nearPort(x,y,PIRWEIT)&&!safe(x,y))return[x,y]}return null}
+function spawnPirate(){const home=pick(S.nests);seaCells??=[...free.keys()].filter(i=>free[i]);for(let k=0;k<1200;k++){const i=seaCells[Math.floor(R()*seaCells.length)],[x,y]=home&&k<300?[home.x+(R()-.5)*300,home.y+(R()-.5)*300]:k<900&&pirWeg()||xy(i);if(!isFree([x,y])||nearPort(x,y,PIRWEIT)||safe(x,y)||k<900&&S.ships.some(s=>s.at<0&&Math.hypot(here(s)[0]-x,here(s)[1]-y)<200))continue;
  // Piraten sind etwa so stark wie dein bestes Schiff, mal etwas schwächer, mal stärker
  const n=S.rank>=5&&R()<.15?3:R()<Math.min(.5,.15+S.rank*.05)?2:1,aim=bestShip(8)*(.5+Math.min(.2,S.rank*.04)+R()*.4)*(1+.45*(n-1))*dif("kampf"),hull=pick(aim/n>70?[8,8,3,6]:aim/n>30?[1,6,6,8]:[0,1,6,6]),{arms,guns,crew}=gang(aim,n,Math.round(KINDS[hull][6]*1.2));
- const p={n,id:S.nid++,name:PIRN.find(n=>!S.pir.some(q=>q.name===n))||"Namenloser Freibeuter",x,y,w:null,dist:0,guns,arms,crew,hp:Math.round(55+R()*30),cool:0,k:hull,q:R()<.45?-Math.round(45*R()):rollQ(),tr:rollTr(),bounty:Math.round((150+armPow({arms})*15+crew*12)/10)*10};if(fineOk(1/150)){makeFine(p,40+Math.round(R()*30));p.arms=p.arms.map(x=>Math.round(x*1.3));p.guns=sum(p.arms);p.bounty=Math.round(p.bounty*2/10)*10}p.hint=hintOf(p);
+ const p={n,id:S.nid++,name:PIRN.find(n=>!S.pir.some(q=>q.name===n))||"Namenloser Freibeuter",x,y,w:null,dist:0,guns,arms,crew,hp:Math.round(45+R()*20),cool:0,k:hull,q:R()<.45?-Math.round(45*R()):rollQ(),tr:rollTr(),bounty:Math.round((150+armPow({arms})*15+crew*12)/10)*10};if(fineOk(1/150)){makeFine(p,40+Math.round(R()*30));p.arms=p.arms.map(x=>Math.round(x*1.3));p.guns=sum(p.arms);p.bounty=Math.round(p.bounty*2/10)*10}p.hint=hintOf(p);
  S.pir.push(p);say(`Seeleute warnen: ${p.name} kapert Schiffe auf See${n>1?`, im Verband mit ${n} Schiffen`:""}.`);return p}}
 // Piraten denken mit: Sie jagen nur fern der Häfen, lassen starke Schiffe ziehen, bevorzugen volle Laderäume und
 // laufen angeschlagen ins Versteck zum Reparieren. Ganz heil sind sie nie.
 const nearPort=(x,y,r)=>PORT.some(o=>Math.hypot(xy(o)[0]-x,xy(o)[1]-y)<r);
 function pirMove(p,d){p.hp??=70;if(p.block!=null){p.hp=Math.min(90,p.hp+.3*d);return}const nest=S.nests.length?S.nests.reduce((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)<Math.hypot(b.x-p.x,b.y-p.y)?a:b):null;
- if(p.hp<45)p.mend=1;if(p.mend&&nest){const l=Math.hypot(nest.x-p.x,nest.y-p.y);if(l<90||p.goHome&&p.w&&p.dist>=p.w.len){p.hp=Math.min(85,p.hp+4*d);if(p.hp>=80)p.mend=0;return}
+ if(p.hp<45)p.mend=1;if(p.mend&&nest){const l=Math.hypot(nest.x-p.x,nest.y-p.y);if(l<90||p.goHome&&p.w&&p.dist>=p.w.len){p.hp=Math.min(pirHeil(p),p.hp+4*d);if(p.hp>=pirHeil(p)-1)p.mend=0;return}
   if(!p.w||!p.goHome||p.dist>=p.w.len){const a=nearFree([p.x,p.y]),b=nearFree([nest.x,nest.y]);if(a!=null&&b!=null){p.w=find(a,b,[p.x,p.y],xy(b));p.dist=0;p.goHome=1}}
   if(p.w){p.dist+=SPEED*.32*npcSpdF(p)*d;const q=along(p.w,p.dist);p.x=q.x;p.y=q.y;p.ang=q.ang}return}
- p.goHome=0;p.hp=Math.min(88,p.hp+.15*d);
- const tg=S.ships.filter(s=>s.at<0&&strength(s)*(p.war?1:1+Math.max(0,(S.fear||0)-40)/60)<pstr(p)*1.4&&(p.war||sum(members(s).map(m=>sum(m.hold.map((h,g)=>h*G[g][1]))))>=1500)).map(s=>[s,here(s)]).map(([s,q])=>[s,q,Math.hypot(q[0]-p.x,q[1]-p.y)]).filter(a=>a[2]<(imNebel(...a[1])?NEBELSICHT:PIRSEE)&&!nearPort(...a[1],260)&&clear([p.x,p.y],a[1])).sort((a,b)=>a[2]-b[2])[0];
+ p.goHome=0;if(!nest&&p.hp>=45)p.mend=0;p.hp=p.hp>pirHeil(p)?p.hp-.3*d:Math.min(pirHeil(p),p.hp+.15*d);
+ const tg=S.ships.filter(s=>s.at<0&&strength(s)*(p.war?1:1+Math.max(0,(S.fear||0)-40)/60)<pstr(p)*1.4&&(p.war||sum(members(s).map(m=>sum(m.hold.map((h,g)=>h*G[g][1]))))>=1500)).map(s=>[s,here(s)]).map(([s,q])=>[s,q,Math.hypot(q[0]-p.x,q[1]-p.y)]).filter(a=>a[2]<(imNebel(...a[1])?NEBELSICHT:PIRSEE)&&!nearPort(...a[1],PIRRUHE)&&clear([p.x,p.y],a[1])).sort((a,b)=>a[2]-b[2])[0];
  if(tg&&p.cool<=S.t){const[,q,l]=tg,v=Math.min(l,SPEED*Math.min(.5,eff(tg[0])*.6)*d);p.x+=(q[0]-p.x)/l*v;p.y+=(q[1]-p.y)/l*v;p.ang=Math.atan2(q[1]-p.y,q[0]-p.x);p.w=null;return}
- if(!p.w||p.dist>=p.w.len){let e;for(let k=0;k<30;k++){const i=Math.floor(R()*free.length),c=xy(i);if(free[i]&&Math.hypot(c[0]-p.x,c[1]-p.y)<700&&PORT.every(o=>Math.hypot(xy(o)[0]-c[0],xy(o)[1]-c[1])>320)){e=i;break}}if(e==null)return;p.w=find(nearFree([p.x,p.y]),e,[p.x,p.y],xy(e));p.dist=0}
+ // Sonst Händler: am liebsten schlecht gewartete, die sind langsam. Gesunde fahren meist davon
+ if(p.cool<=S.t&&!p.mend){let g=null,gl=1e9;for(const r of S.riv)if(r.at<0&&r.n&&!r.fight&&(r.flieh||0)<=S.t){const q=here(r),l=Math.hypot(q[0]-p.x,q[1]-p.y);if(l<PIRSEE&&l-(r.dmg||0)<gl&&!nearPort(...q,PIRRUHE)&&rivWehr(r)<pstr(p)*1.2&&clear([p.x,p.y],q)){gl=l-(r.dmg||0);g=[q,l]}}
+  if(g){const[q,l]=g,v=Math.min(l,SPEED*.5*npcSpdF(p)*(.5+.5*p.hp/100)*d);if(l>1){p.x+=(q[0]-p.x)/l*v;p.y+=(q[1]-p.y)/l*v;p.ang=Math.atan2(q[1]-p.y,q[0]-p.x)}p.w=null;return}}
+ if(!p.w||p.dist>=p.w.len){// Nächstes Revier: ein Handelsweg in der Nähe, sonst der nächstgelegene von einigen
+  let e=null,ed=1e9;for(let k=0;k<12&&ed>700;k++){const c=pirWeg();if(!c)break;const l=Math.hypot(c[0]-p.x,c[1]-p.y);if(l>120&&l<ed){const i=nearFree(c);if(i!=null){ed=l;e=i}}}if(e==null)return;p.w=find(nearFree([p.x,p.y]),e,[p.x,p.y],xy(e));p.dist=0}
  p.dist+=SPEED*.32*npcSpdF(p)*d;const a=along(p.w,p.dist);p.x=a.x;p.y=a.y;p.ang=a.ang}
 const loot=(s,k)=>{let n=0;s.hold.forEach((h,g)=>{const m=Math.floor(h*k);if(m){s.paid[g]-=s.paid[g]/h*m;s.hold[g]-=m;n+=m}});return n};
 function sinkPirate(p){S.pir=S.pir.filter(q=>q!==p);S.calm=S.t+45;S.offers=S.offers.filter(o=>o.pid!==p.id);const j=S.jobs.find(o=>o.pid===p.id);if(j)done(j)}
@@ -946,8 +959,8 @@ const members=s=>[s,...flock(s)];
 const hurt=(s,a,b,base,spread,crew)=>{for(const m of members(s)){m.hp=Math.round(m.hp-(base+spread*R()*b/(a+b))/tough(m));m.crew=Math.max(0,m.crew-Math.ceil(m.crew*crew*R()));loseArm(m)}};
 // Schwer beschädigt geht ab und zu eine Waffe verloren
 function loseArm(m){if(!(m.guns>0)||m.hp>=35||R()>(35-m.hp)/70)return;const i=pick(m.arms.map((n,i)=>n>0?i:-1).filter(i=>i>=0));m.arms[i]--;m.guns=sum(m.arms);say(`Auf der ${m.name} geht eine ${WPN[i][0]} über Bord.`)}
-function pirateWon(s,p,take){gvPir(p);maPir(p);if(p.block!=null){ev("blockade",p.block);say(`Die Blockade vor ${T[p.block][0]} ist gebrochen! Die Stadt atmet auf.`);fame(p.block,8)}const pz=take?prize(s,p):null;if(p.legend&&S.leg)S.leg.end=pz?"taken":"sunk";if(p.war)warAdd(5);fear(1);ev("sieg");if(p.name==="Der Graue Abt")ev("abt");if(pz)ev("prise");for(const m of members(s))m.hp=Math.max(5,m.hp);postGold("Kopfgeld",+(p.bounty));if(p.raub)postGold("Beute",p.raub);S.bounty+=p.bounty;S.wins++;const g=Math.floor(R()*NG),n=Math.max(0,Math.min(fits(s,g),Math.round(80/G[g][1]*(1+R()*2)*(take?2:1))));if(n>0)s.hold[g]+=n;
- learn(s,2,.25);const t=nearest(here(s));fame(t,4);fame(HOME,2);sinkPirate(p);const r=`Sieg! ${pz?`Die ${s.name} entert ${p.name}. Das Schiff gehört jetzt dir: die ${pz.name} (${label(pz)}), schwer beschädigt, im Konvoi der ${s.name}`:take?`Die ${s.name} entert ${p.name}, aber für ein weiteres Schiff fehlt dir der Rang, ihr versenkt es`:`Die ${s.name} versenkt ${p.name}`}. Kopfgeld ${f0(p.bounty)} Taler${p.raub?`, dazu ${f0(p.raub)} Taler geraubtes Stadtgeld`:""}${n>0?`, erbeutet: ${n} ${G[g][0]}`:""}.`;say(r);return r}
+function pirateWon(s,p,take){gvPir(p);maPir(p);if(p.block!=null){ev("blockade",p.block);say(`Die Blockade vor ${T[p.block][0]} ist gebrochen! Die Stadt atmet auf.`);fame(p.block,8)}const pz=take?prize(s,p):null;if(p.legend&&S.leg)S.leg.end=pz?"taken":"sunk";if(p.war)warAdd(5);fear(1);ev("sieg");if(p.name==="Der Graue Abt")ev("abt");if(pz)ev("prise");for(const m of members(s))m.hp=Math.max(5,m.hp);postGold("Kopfgeld",+(p.bounty));if(p.raub)postGold("Beute",p.raub);S.bounty+=p.bounty;S.wins++;const bt=pirBeute(s,p),g=Math.floor(R()*NG),n=Math.max(0,Math.min(fits(s,g),Math.round(80/G[g][1]*(1+R()*2)*(take?2:1))));if(n>0)s.hold[g]+=n;
+ learn(s,2,.25);const t=nearest(here(s));fame(t,4);fame(HOME,2);sinkPirate(p);const r=`Sieg! ${pz?`Die ${s.name} entert ${p.name}. Das Schiff gehört jetzt dir: die ${pz.name} (${label(pz)}), schwer beschädigt, im Konvoi der ${s.name}`:take?`Die ${s.name} entert ${p.name}, aber für ein weiteres Schiff fehlt dir der Rang, ihr versenkt es`:`Die ${s.name} versenkt ${p.name}`}. Kopfgeld ${f0(p.bounty)} Taler${p.raub?`, dazu ${f0(p.raub)} Taler geraubtes Stadtgeld`:""}${n>0?`, erbeutet: ${n} ${G[g][0]}`:""}.${bt} Dein Ansehen in ${T[t][0]} steigt.`;say(r);return r}
 function pirateLost(s,p){if(p.war)warAdd(-4);p.hp=Math.max(20,(p.hp??70)-10-R()*20);let n=0;for(const m of members(s))n+=loot(m,.7);p.cool=S.t+5;if(p.guns<14){p.arms[1]++;p.guns++}
  const gone=members(s).filter(m=>m.hp<=0);for(const m of members(s))m.hp=Math.max(m.hp,1);gone.forEach(m=>{say(`Die ${m.name} wurde von ${p.name} gekapert.`);lose(m)});
  const r=gone.includes(s)?`Die ${s.name} wurde von ${p.name} gekapert und ist verloren.`:`Niederlage gegen ${p.name}. Die ${s.name} ist schwer beschädigt${n?`, ${n} Fässer Ladung sind fort`:""}.`;say(r);return r}
@@ -955,7 +968,7 @@ function fight(s,p,k=1){const a=fleetStr(s)*k,b=pstr(p),raw=winRaw(a,b),ch=raw,z
  if(win){hurt(s,a,b,4,26,.2);if(z>=AUTOMAX||R()<slip(s,p)){p.hp=Math.max(15,(p.hp??70)-15-R()*20);p.cool=S.t+5;for(const m of members(s))m.hp=Math.max(5,m.hp);ev("entkommen");const x=`${p.name} ist geschlagen, aber schneller als du und entkommt.`+badLuck(s,ch);say(x);return x}const take=R()<.35,n=take?enterLoss(s,p.crew,PKNIFE):0,x=pirateWon(s,p,take)+(n?` Beim Entern ${n===1?"fällt einer deiner Leute":`fallen ${n} deiner Leute`}.`:""),y=badLuck(s,ch);if(y)say(y.trim());return x+y}
  if(R()<escChance(eff(s),foeSpd(p))){hurt(s,a,b,14,24,.15);for(const m of members(s))m.hp=Math.max(5,m.hp);p.cool=S.t+3;ev("flucht");const x=`Die ${s.name} unterliegt ${p.name}, ist aber schneller und entkommt schwer beschädigt.`;say(x);return x}
  hurt(s,a,b,25,35,.3);return pirateLost(s,p)}
-function flee(s,p){if(R()<fleeChance(s)){p.cool=S.t+3;ev("flucht");const r=`Die ${s.name} entkommt ${p.name}.`;say(r);return r}return"Flucht misslungen. "+fight(s,p,.8)}
+function flee(s,p){if(R()<fleeChance(s,p)){p.cool=S.t+3;ev("flucht");const r=`Die ${s.name} entkommt ${p.name}.`;say(r);return r}return"Flucht misslungen. "+fight(s,p,.8)}
 function yieldTo(s,p){p.cool=S.t+6;let n=0;for(const m of members(s))n+=loot(m,.5);let r;if(n)r=`${p.name} plündert die ${s.name}: ${n} Fässer Ladung sind weg.`;else{const x=Math.min(800,Math.floor(S.gold*.1));postGold("Piraten",-(x));r=`${p.name} findet keine Ladung und erpresst ${x} Taler.`}say(r);return r}
 // Versteck ausheben: stärker bewacht als ein Schiff, aber reiche Beute
 function nestWon(s,n){if(n.rescue)ev("befreit");ev("versteck");if(n.gv){const a=S.gv?.act.find(a=>a.id===n.gv);if(a)gvHit(a,"festung");ev("festung")}if(n.ma)maNest(n);if(n.name==="Nebelschlund")ev("nebelschlund");for(const m of members(s))m.hp=Math.max(5,m.hp);postGold("Kopfgeld",+(n.loot));S.bounty+=n.loot;S.wins++;S.nests=S.nests.filter(o=>o!==n);award("für das ausgehobene Versteck");
@@ -968,7 +981,14 @@ function raid(s,n){const a=fleetStr(s),b=pstr(n),raw=winRaw(a,b,NESTX),z=R();S.f
  if(z<raw){hurt(s,a,b,8,20,.2);for(const m of members(s))m.hp=Math.max(5,m.hp);n.cool=S.t+4;const x=`Der Sturm auf ${n.name} bleibt im Geschützfeuer stecken. Die ${s.name} zieht sich zurück und sammelt die Leute.`;say(x);return x}hurt(s,a,b,30,35,.35);return nestLost(s,n)}
 const f0=n=>Math.round(n).toLocaleString("de-DE");
 // Schiffe auf Routen entscheiden selbst
-const autoFight=(s,p)=>strength(s)>=pstr(p)*.9?fight(s,p):load(s)?yieldTo(s,p):flee(s,p);
+// „Kapitän machen lassen“: Bei guten Aussichten greift er an, sonst sucht er das Weite. Klappt das nicht, gibt er Ladung her oder kämpft
+function kapMacht(s,p,jagd=false){const c=capOf(s),w=c?`Kapitän ${c.name}`:"Der Steuermann";if(jagd||winRaw(fleetStr(s),pstr(p))>=.55)return`${w} lässt angreifen. `+fight(s,p);
+ if(R()<fleeChance(s,p)){p.cool=S.t+6;ev("flucht");const r=`${w} dreht ab: Die ${s.name} entkommt ${p.name}.`;say(r);return r}
+ return`${w} will fliehen, aber ${p.name} holt euch ein. `+(load(s)?yieldTo(s,p):fight(s,p,.8))}
+// Beute vom versenkten oder geenterten Piraten: was er Händlern geraubt hat, dazu ein Teil seiner Waffen (freie Plätze zuerst, der Rest wird verkauft)
+function pirBeute(s,p){const t=[];if(p.ware){const[g,n]=p.ware,m=Math.min(fits(s,g),n);if(m>0){s.hold[g]+=m;t.push(`${m} ${G[g][0]} aus seinem Raubgut`)}p.ware=null}
+ let an=0,geld=0;(p.arms||[]).forEach((n,i)=>{const W=WPN[i];if(!W)return;let k=0;for(let j=0;j<n;j++)if(R()<.4)k++;for(;k>0;k--){if(s.arms&&slotsUsed(s)+W[7]<=slotMax(s)&&space(s)>=W[2]){s.arms[i]++;s.guns=sum(s.arms);an++}else geld+=Math.round(W[1]*.25)}});
+ if(an)t.push(an===1?"eine Waffe, gleich an Bord aufgestellt":an+" Waffen, gleich an Bord aufgestellt");if(geld){postGold("Beute",geld);t.push(`übrige Waffen für ${f0(geld)} Taler verkauft`)}return t.length?" Dazu: "+t.join(", ")+".":""}
 const nearest=q=>{let b=0,d=1e9;T.forEach((t,i)=>{const e=Math.hypot(t[1]-q[0],t[2]-q[1]);if(e<d){d=e;b=i}});return b};
 
 /* Routen: Halt {t, load:[Waren], mode:"sell"|"kontor"} */
@@ -1499,15 +1519,17 @@ function trafficDay(){
  leichtDay();const g=houseGoals();S.houses.forEach((h,i)=>{if(houseShips(i)<g[i]&&S.riv.length+S.hbuild.length<RIVMAX&&R()<.3)houseBuild(i)});
  if(S.t>30&&S.riv.filter(r=>r.rich).length<RICHMAX&&R()<1/40){const i=S.houses.reduce((b,h,j)=>h.w>S.houses[b].w?j:b,0);newRival(i,richTown(),true)}
  if(R()<.01)S.houses.forEach((h,i)=>{const t=HOUSEX[i]?.[0],lv=yardLv(t)+1;if(t!=null&&t!==HOME&&lv<=3&&!S.yup.some(u=>u.t===t)&&h.w>YARDUP[lv]*4){h.w-=YARDUP[lv];S.yup.push({t,lv,end:Math.floor(S.t)+YARDDAYS[lv]})}})}
+// Zwei von fünf Händlern sparen an der Werft: Ihr Schiff verschleißt mit jeder Fahrt, wird langsamer und ist leichte Beute für Piraten
+const schlamp=r=>!r.rich&&!r.silver&&(r.id||0)%5<2,rivTempo=r=>1-Math.min(.35,(r.dmg||0)*.0045),rivWehr=r=>rstr(r)*(1-(r.dmg||0)/200),rivFlucht=r=>clamp(.85-(r.dmg||0)*.012,.1,.85);
 // Ein Händler im Hafen: erst löschen und liegen, dann reparieren, wenn nötig, dann laden und weiter
 function rival(r){
  if(r.work){if(r.work>S.t)return;r.work=0;r.dmg=0;for(const e of r.esc||[])e.dmg=0}
  const a=r.at,h=S.houses[r.house||0];
- if(!r.dock){r.dock=1;const sup=r.n&&(S.hbuild||[]).find(b=>b.h===(r.house||0)&&b.t===a&&b.end==null&&b.need.some(x=>x[0]===r.g));if(sup){const x=sup.need.find(x=>x[0]===r.g),m=Math.min(x[1],r.n);x[1]-=m;r.n-=m;hbStock(sup)}if(r.n){S.stock[a][r.g]+=r.n;if(h){const c=r.cost??price(a,r.g);h.w+=Math.round(r.n*Math.max(price(a,r.g)-c,-c*.15)*.25)}r.n=0}r.stay=S.t+.4+R()*1.6;return}
+ if(!r.dock){r.dock=1;if(schlamp(r))r.dmg=Math.min(80,(r.dmg||0)+2+R()*5);const sup=r.n&&(S.hbuild||[]).find(b=>b.h===(r.house||0)&&b.t===a&&b.end==null&&b.need.some(x=>x[0]===r.g));if(sup){const x=sup.need.find(x=>x[0]===r.g),m=Math.min(x[1],r.n);x[1]-=m;r.n-=m;hbStock(sup)}if(r.n){S.stock[a][r.g]+=r.n;if(h){const c=r.cost??price(a,r.g);h.w+=Math.round(r.n*Math.max(price(a,r.g)-c,-c*.15)*.25)}r.n=0}r.stay=S.t+.4+R()*1.6;return}
  if(r.stay>S.t)return;
  if(r.rich&&S.t>r.until){sinkRival(r);if(h)h.lost--;return}
  const dm=(r.dmg||0)+sum((r.esc||[]).map(e=>e.dmg||0));
- if((r.dmg||0)>=25||(r.esc||[]).some(e=>(e.dmg||0)>=40)){r.work=S.t+Math.max(2,Math.ceil(dm/FIXDAY));if(h)h.w-=Math.round(dm*KINDS[r.k??1][3]/260);return}
+ if((r.dmg||0)>=(schlamp(r)?65:25)||(r.esc||[]).some(e=>(e.dmg||0)>=40)){r.work=S.t+Math.max(2,Math.ceil(dm/FIXDAY));if(h)h.w-=Math.round(dm*KINDS[r.k??1][3]/260);return}
  const H=HOUSEX[r.house||0],cand=new Set([H?.[0]]);for(let k=0;k<12&&cand.size<9;k++)cand.add(richTown(a));const lt=leichtR(r);if(lt)for(const t in FLUSS)cand.add(+t);cand.delete(a);for(const b of[...cand])if(b!=null&&zuTief(r,b))cand.delete(b);
  const maxP=Math.max(...S.pop),goods=r.rich?G.map((_,g)=>g).filter(g=>G[g][1]>=50):G.map((_,g)=>g),cap=r.rich?60:14+10*sum((r.esc||[]).map(e=>e.cargo?1:0)),hold=Math.round(rivHold(r)*.6);let best=0,to=-1,bg=0,bn=0;
  // Was andere Händler schon unterwegs haben, drückt den Preis am Ziel: so verteilen sich die Händler auf viele Waren und Häfen
@@ -1625,11 +1647,13 @@ function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
   if(s.route&&s.route.stops[s.route.i].t===s.at)doStop(s);else if(s.route){if(routeTief(s))depart(s,s.route.stops[s.route.i].t)}else{say(`Die ${s.name} ist in ${T[s.at][0]} angekommen.`);out.push({s})}}
  // Konvoi: Folgeschiffe übernehmen Lage und Kurs des Führungsschiffs
  for(const f of S.ships)if(f.lead){const L=S.ships.find(x=>x.id===f.lead);if(!L){f.lead=null;continue}if(moving(L)){const q=here(L),st=inStorm(...q)&&!safe(...q);f.hp=Math.max(st?Math.min(f.hp,8):1,f.hp-hullWear(f,d,st,0))}Object.assign(f,{at:L.at,from:L.from,to:L.to,w:L.w,anchor:L.anchor,dist:L.dist})}
- if(!FAMX){for(const r of S.riv)if(!r.fight&&(r.at>=0||move(r,d*.6)))rival(r);
+ if(!FAMX){for(const r of S.riv)if(!r.fight&&(r.at>=0||move(r,d*.6*rivTempo(r))))rival(r);
  for(const o of S.storms){o.x+=Math.cos(S.wind)*STZUG*d;o.y+=Math.sin(S.wind)*STZUG*d}for(const o of S.fog){o.x+=Math.cos(S.wind)*8*d;o.y+=Math.sin(S.wind)*8*d}}
  for(const p of[...S.pir]){if(p.fight)continue;if(!FAMX){pirMove(p,d);if(p.cool>S.t)continue;
-  for(const r of S.riv)if(r.at<0&&r.n&&rstr(r)<pstr(p)*1.2){const q=here(r);if(Math.hypot(q[0]-p.x,q[1]-p.y)<45){r.n=0;p.cool=S.t+2;const h=S.houses[r.house||0]||pick(S.houses);h.w=Math.round(h.w*.97);if(R()<.3){sinkRival(r);if(R()<.5)say(`${p.name} hat ein Schiff von ${h.n} versenkt.`)}else{hurtRival(r,20+R()*40);if(R()<.4)say(`${p.name} hat ein Schiff von ${h.n} geplündert.`)}break}}}
-  if(p.cool>S.t)continue;for(const s of S.ships){if(s.at>=0||s.lead||s.fight||!S.pir.includes(p))continue;const q=here(s);if(Math.hypot(q[0]-p.x,q[1]-p.y)<30){const val=sum(members(s).map(m=>sum(m.hold.map((h,g)=>h*G[g][1]))));if(p.shy&&(S.t<p.shy||R()<.5)||p.mend||val<1500&&!p.war||!p.war&&(S.fear||0)>=60&&R()<.5||nearPort(...q,260)||strength(s)>pstr(p)*1.3||R()>(.2+.4*Math.min(1,val/8000))*dif("pir")*(safe(...q)?.5:1)){p.cool=S.t+8;break}p.cool=S.t+6;ev("ueberfall");if(s.route)autoFight(s,p);else out.push({s,p});break}}}
+  if(!p.mend)for(const r of S.riv)if(r.at<0&&r.n&&!r.fight&&(r.flieh||0)<=S.t&&rivWehr(r)<pstr(p)*1.2){const q=here(r);if(Math.hypot(q[0]-p.x,q[1]-p.y)<30&&!nearPort(...q,PIRRUHE)){
+   if(R()<rivFlucht(r)){r.flieh=S.t+12;p.cool=S.t+2;break}
+   if(!p.ware||p.ware[1]*G[p.ware[0]][1]<r.n*G[r.g][1])p.ware=[r.g,r.n];r.n=0;p.cool=S.t+10;const h=S.houses[r.house||0]||pick(S.houses);h.w=Math.round(h.w*.985);if(R()<.08+(r.dmg||0)*.005){sinkRival(r);if(R()<.5)say(`${p.name} hat ein Schiff von ${h.n} versenkt.`)}else{hurtRival(r,20+R()*40);if(R()<.4)say(`${p.name} hat ein Schiff von ${h.n} geplündert.`)}break}}}
+  if(p.cool>S.t)continue;for(const s of S.ships){if(s.at>=0||s.lead||s.fight||!S.pir.includes(p))continue;const q=here(s);if(Math.hypot(q[0]-p.x,q[1]-p.y)<30){const val=sum(members(s).map(m=>sum(m.hold.map((h,g)=>h*G[g][1]))));if(p.shy&&(S.t<p.shy||R()<.5)||p.mend||val<1500&&!p.war||!p.war&&(S.fear||0)>=60&&R()<.5||nearPort(...q,PIRRUHE)||strength(s)>pstr(p)*1.3||R()>(.15+.25*Math.min(1,val/8000))*dif("pir")*(safe(...q)?.5:1)){p.cool=S.t+6;break}p.cool=S.t+6;ev("ueberfall");out.push({s,p});break}}}
  for(const s of S.ships){if(!s.jolly||s.lead||s.fight||s.at>=0)continue;const q=here(s);for(const r of S.riv){if(r.at>=0||(r.cool||0)>S.t)continue;const o=here(r);if(Math.hypot(o[0]-q[0],o[1]-q[1])<34){r.cool=S.t+2;out.push({s,r});break}}}
  for(const n of S.nests)for(const s of S.ships){if(s.at>=0||s.lead||s.fight)continue;const q=here(s),l=Math.hypot(q[0]-n.x,q[1]-n.y);
   if(!n.found&&l<170){n.found=true;ev("versteckgefunden");say(`Die ${s.name} hat ein Piratenversteck entdeckt: ${n.name}! Schick ein starkes Schiff hin, um es auszuheben.`)}

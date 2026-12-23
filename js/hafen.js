@@ -13,6 +13,9 @@ const hModell=v=>v.jolly&&!foreign(v.k)?"pirat":MAPSHIP[v.k??1],hEins=v=>foreign
 // Echte Schiffe: ein Sammelbild, beim Drehen wandert nur der Ausschnitt. So lädt nichts nach und nichts blinkt
 const hDreh=v=>!foreign(v.k)&&DREH[hModell(v)]?hModell(v):null;
 function drehSvg(m,w,hex,fertig){const[px,py,l]=DREH[m],q=w*1.04/l;return`<g transform="translate(0 ${-w*.17})"><ellipse fill="#08262f" opacity=".3"/><g class="dreh"><svg x="${-px*q}" y="${-py*q}" width="${q}" height="${q}" viewBox="0 0 1 1"><image href="${drehUrl(m,hex,fertig)}" width="6" height="6"/></svg></g></g>`}
+// 3D-Schiff als kleine Leinwand in der Stadt. Safari setzt so etwas an die falsche Stelle, dort bleiben die 5°-Bilder
+const HDREI=/^((?!chrome|chromium|android|crios|fxios).)*safari/i.test(navigator.userAgent)?0:1,hDrei=v=>HDREI&&!foreign(v.k)&&dreiAn(hModell(v))?"schiffe/drei/"+hModell(v):null;
+function dreiSvg(w){const q=w*1.04*SCHIFF3D.BILD;return`<foreignObject class="hdrei" x="${-q/2}" y="${-w*.17-q*(.5+SCHIFF3D.MITTE/SCHIFF3D.BILD)}" width="${q}" height="${q}"><canvas></canvas></foreignObject>`}
 function drehStell(b,n,w){const[sp,ze,f]=drehBild(n),d=b.querySelector(".dreh"),e=b.querySelector("ellipse"),a=n*Math.PI/36,x=Math.cos(a),y=Math.sin(a)/2;d.firstElementChild.setAttribute("viewBox",`${sp} ${ze} 1 1`);d.setAttribute("transform",f?"scale(-1 1)":"scale(1 1)");e.setAttribute("rx",w*.5*Math.hypot(x,y));e.setAttribute("ry",w*(.1+.05*Math.abs(y)));e.setAttribute("transform",`translate(${-w*.03} ${w*.03}) rotate(${Math.atan2(y,x)*180/Math.PI})`)}
 function shipSvg(v,own,w,ri){const m=hModell(v),a=ri*Math.PI/4,[n,f]=shipView(a),eins=hEins(v),co=Math.cos(a),p=foreign(v.k)?"schiffe/fremd/"+m:eins?"schiffe/seite/"+m:"karte/schiffe/r/"+m+"_"+n,sail=own&&!v.jolly&&!foreign(v.k)?shipCol(v):null;if(!picOk(p))return"";
  const box=`x="${-w/2}" y="${-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"`;
@@ -46,10 +49,20 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map,kv=new Map;let
    else{c.o=1;if(c.fa!=null){const d=wDiff(c.fa,c.a);if(Math.abs(d)<.03){c.a=c.fa;c.fa=null}else c.a+=clamp(d,-HDREH*dt,HDREH*dt)}}
    mal(c)}
   return an}
+ // 3D-Schiffe laufend neu zeichnen, höchstens 25-mal je Sekunde. Braucht das Gerät zu lange, nur noch, wenn sich das Schiff bewegt
+ let dLauf=0,dVor=0,dMs=0;
+ const dreiLos=()=>{if(!dLauf)dLauf=requestAnimationFrame(dreiBild)};
+ function dreiBild(t){dLauf=0;if(cityOn<0)return;const A=[...L.values()].filter(c=>c.drei);if(!A.length)return;if(!document.hidden&&t-dVor>=38){dVor=t;const spar=calm.matches||dMs>14,a=performance.now();let n=0;for(const c of A)if(!spar||c.tx!=null||c.fa!=null||!c.d3n){dreiMal(c,t/1000);n++}if(n)dMs+=(performance.now()-a-dMs)*.08}dreiLos()}
+ function dreiMal(c,t){const cv=c.el.querySelector(".hdrei canvas");if(!cv)return;const q=c.w*1.04*SCHIFF3D.BILD,n=clamp(Math.ceil(q*(tsv.getScreenCTM()?.a||1)*Math.min(2,devicePixelRatio||1)/64)*64,64,768);if(cv.width!==n)cv.width=cv.height=n;const x=cv.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,n,n);x.setTransform(n/q,0,0,n/q,0,0);
+  const faehrt=c.tx!=null,ok=SCHIFF3D.zeichne(x,pic(c.drei),c.m3??={},{a:c.a,wind:c.a+(faehrt?.3:.5),t,fahrt:faehrt?c.s/150:0,segel:faehrt?1:.8,hp:100,phase:c.k*2.3+(c.v.id||0)%7,ruhig:calm.matches,farbe:c.own?shipCol(c.v):null},q/2,q*(.5+SCHIFF3D.MITTE/SCHIFF3D.BILD),c.w*1.04);c.d3n=1;
+  if(!ok){c.sig=null;inhalt(c);mal(c)}}
+ // Textur noch nicht da: erst das 5°-Bild, dann umschalten
+ const dreiDa=v=>{const p=hDrei(v);if(!p)return null;if(SCHIFF3D.bereit(pic(p)))return p;const i=pic(p);if(!i.complete&&!i.wartet){i.wartet=1;i.addEventListener("load",()=>sync(),{once:true})}return null};
  function mal(c){const o=c.el;o.style.transform=`translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`;o.style.opacity=c.o<1?c.o.toFixed(2):"";o.dataset.y=c.y;
   for(let n;(n=o.nextElementSibling)&&+n.dataset.y<c.y;)n.after(o);for(let n;(n=o.previousElementSibling)&&+n.dataset.y>c.y;)n.before(o);
   // Richtung erst wechseln, wenn der Kurs klar weiter ist, sonst zappelt das Bild an der Grenze
   const g=hBoden(c.a),eins=hEins(c.v);
+  if(c.drei){c.soll=c.bild=0;return dreiLos()}
   if(c.dreh){if(c.soll==null||Math.abs(wDiff(g,c.soll*Math.PI/36))>.056)c.soll=((Math.round(g*36/Math.PI)%72)+72)%72;if(c.soll!==c.bild){c.bild=c.soll;drehStell(o.querySelector(".srumpf"),c.soll,c.w)}return}
   if(eins)c.soll=Math.cos(g)>.12?1:Math.cos(g)<-.12?3:c.soll??1;else if(c.soll==null||Math.abs(wDiff(g,c.soll*Math.PI/4))>.44)c.soll=(Math.round(g*4/Math.PI)%8+8)%8;
   if(c.soll===c.bild)return;const svg=shipSvg(c.v,c.own,c.w,c.soll);if(!svg)return los();c.bild=c.soll;
@@ -59,8 +72,8 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map,kv=new Map;let
  const warte=[];let vor=0;
  function vorab(p,hex){pic(p);if(!hex||warte.some(x=>x[0]===p&&x[1]===hex))return;warte.push([p,hex,0]);if(!vor)vor=setInterval(()=>{const x=warte.shift();if(!x){clearInterval(vor);vor=0;return}if(picOk(x[0]))sailHref(x[0],x[1]);else if(++x[2]<40)warte.push(x)},120)}
  // Inhalt nur neu schreiben, wenn sich am Schiff etwas geändert hat
- function inhalt(c){const v=c.v,own=c.own,g=grade(v),w=TW*(HGROSS[v.k??1]||.95+KINDS[v.k][1]/700),cap=own&&capOf(v),sig=[v.name,v.k,g,v.jolly,own&&shipCol(v),cap?.name,own&&!!convLead(v).route,own&&flock(v).map(x=>x.name)].join("|");if(sig===c.sig)return;c.sig=sig;c.w=w;c.bild=null;c.soll=null;c.dreh=hDreh(v);const hex=own&&!v.jolly?shipCol(v):null;if(!foreign(v.k)&&!hEins(v)&&!c.dreh)for(let n=0;n<5;n++)vorab("karte/schiffe/r/"+hModell(v)+"_"+n,hex);
-  const ro=own&&!!convLead(v).route,art=`<g class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}"><g class="bob"><g class="srumpf">${c.dreh?drehSvg(c.dreh,w,hex,u=>{if(c.sig===sig)c.el.querySelector(".dreh image")?.setAttribute("href",u)}):""}</g>${own?shipBanner(g,w*.24,-w*.86,w*.045):""}${ro?routeMark(w*.2,-w*.83,w*.028):""}</g></g>${own?shipTag(v.name)+(flock(v).length?kvZahl(1+flock(v).length,-w*1.02):""):""}`;
+ function inhalt(c){const v=c.v,own=c.own,g=grade(v),drei=dreiDa(v),w=TW*(HGROSS[v.k??1]||.95+KINDS[v.k][1]/700),cap=own&&capOf(v),sig=[v.name,v.k,g,v.jolly,drei,own&&shipCol(v),cap?.name,own&&!!convLead(v).route,own&&flock(v).map(x=>x.name)].join("|");if(sig===c.sig)return;c.sig=sig;c.w=w;c.bild=null;c.soll=null;c.drei=drei;c.d3n=0;c.dreh=drei?null:hDreh(v);const hex=own&&!v.jolly?shipCol(v):null;if(!foreign(v.k)&&!hEins(v)&&!c.dreh&&!drei)for(let n=0;n<5;n++)vorab("karte/schiffe/r/"+hModell(v)+"_"+n,hex);
+  const ro=own&&!!convLead(v).route,art=`<g class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}"><g${drei?"":` class="bob"`}><g class="srumpf">${drei?dreiSvg(w):c.dreh?drehSvg(c.dreh,w,hex,u=>{if(c.sig===sig)c.el.querySelector(".dreh image")?.setAttribute("href",u)}):""}</g>${own?shipBanner(g,w*.24,-w*.86,w*.045):""}${ro?routeMark(w*.2,-w*.83,w*.028):""}</g></g>${own?shipTag(v.name)+(flock(v).length?kvZahl(1+flock(v).length,-w*1.02):""):""}`;
   c.el.innerHTML=own?hitBox("ship",v.name,-w/2,-w,w,w,art,`data-id="${v.id}"`)+pin(0,-w*1.15,(cap?"🎖 ":"")+(flock(v).length?"Konvoi "+[v,...flock(v)].map(x=>x.name).join(", "):v.name+" · Güte "+g)+(cap?" · Kapitän "+cap.name:"")+(ro?" · fährt eine Route":""),"own"):art;REGUNG.neu()}
  // Abgleich mit dem Spielstand: Wer neu im Hafen ist, fährt ein, wer abgelegt hat, fährt hinaus
  function sync(){const t=cityOn;if(t<0)return;const kiste=tsv.querySelector("#cwasser");if(!kiste)return;const P=cityPlan(t),neu=ort!==t;if(neu){leer();ort=t}

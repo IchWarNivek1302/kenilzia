@@ -100,11 +100,11 @@ const CMD={
   if(res==="fled"||res==="escaped"){const p=(own||[]).filter(u=>u[3]===2).map(u=>byId(u[0])).filter(Boolean),n=sum(p.map(x=>loot(x,.7)));if(n)r+=` Geplündert: ${n} Fässer von ${p.map(x=>"der "+x.name).join(" und ")}.`}
   if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>lose(x));if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
   if(r)say(r);for(const m of members(s))delete m.fight;if(foe&&typeof foe==="object")delete foe.fight;return r||""},
- // Begegnung auf See ohne Selbststeuern: typ "p" Pirat, "n" Versteck, "r" Händler; k: auto, flee, yield, sink, leave
+ // Begegnung auf See ohne Selbststeuern: typ "p" Pirat, "n" Versteck, "r" Händler; k: lenken und jagd (Kapitän entscheidet), auto, flee, yield, sink, leave
  begegnung(sid,typ,fid,k){const s=byId(sid),x=typ==="p"?S.pir.find(p=>p.id===fid):typ==="n"?S.nests.find(n=>n.id===fid):S.riv.find(r=>r.id===fid);
   if(s)for(const m of members(s))delete m.fight;if(x)delete x.fight;
   if(!s||!x)return"Der Gegner ist nicht mehr da.";if(k==="leave"){x.cool=S.t+3;return""}
-  return typ==="p"?(k==="auto"?fight(s,x):k==="flee"?flee(s,x):yieldTo(s,x)):typ==="n"?raid(s,x):board(s,x,k==="auto")},
+  return typ==="p"?(k==="lenken"?kapMacht(s,x):k==="jagd"?kapMacht(s,x,true):k==="auto"?fight(s,x):k==="flee"?flee(s,x):yieldTo(s,x)):typ==="n"?raid(s,x):board(s,x,k==="auto")},
  // Verfolgung eines fremden Schiffs (k: "p" Pirat, "r" Händler)
  verfolgen(sid,k,fid){const s=byId(sid),o=k==="p"?S.pir.find(p=>p.id===fid):S.riv.find(r=>r.id===fid);if(!s||!o)return false;chase(s,k,o);return true},
  // Expedition: Schiffe, Halte, Art und Kasse

@@ -1,4 +1,4 @@
-// Echte 3D-Schiffe (WebGL2, ohne Bibliothek). Bisher nur die Kogge, nur im Seegefecht. Textur aus werkzeug/schiffe3d/kogge_textur.py.
+// Echte 3D-Schiffe (WebGL2, ohne Bibliothek). Bisher nur die Kogge, im Seegefecht (warDrei) und im Hafen (hafen.js). Textur aus werkzeug/schiffe3d/kogge_textur.py.
 // Modell: x zum Bug, y nach Steuerbord, z nach oben, Wasserlinie z = 0, Schiffslänge 1, Mast bei x = 0. Blick wie überall: 30 Grad von oben, ohne Perspektive.
 // Geht etwas nicht (kein WebGL2, Bild fehlt), liefert zeichne false und das Spiel nimmt die 5-Grad-Bilder.
 const SCHIFF3D=(()=>{
@@ -188,4 +188,6 @@ function haltung(m,o){
   rolle:-m.kraeng+w*(Math.sin(t*1.25+f)*.05+Math.sin(t*.73+f*2)*.02)+wund*.17+s*1.15,stampf:w*(Math.sin(t*1.02+f*1.7)*.035+m.fahrt*.012*Math.sin(t*2.1+f))+wund*.03+s*.42,hub:w*Math.sin(t*1.4+f)*.007-wund*.028-s*.62,da:q>.85?(1-q)/.15:1}}
 // Zeichnet auf c mit der Wasserlinie des Masts bei x, y. lang wie bei drehDraw. false: 5-Grad-Bild nehmen
 function zeichne(c,img,m,o,x,y,lang){if(o.tot>3.4)return true;if(!bereit(img))return false;const M=c.getTransform(),q=lang*BILD,n=klemm(Math.ceil(q*Math.hypot(M.a,M.b)/64)*64,64,1536),k=rendere(haltung(m,o),n);if(kaputt)return false;c.drawImage(k,x-q/2,y-q*(.5+MITTE/BILD),q,q);return true}
-return{zeichne,bereit,info:()=>({dreiecke,kaputt})}})();
+return{zeichne,bereit,BILD,MITTE,info:()=>({dreiecke,kaputt})}})();
+// Diese Bauart als 3D zeigen? Abschaltbar unter Seekarte
+const dreiAn=n=>n==="kogge"&&!S.layers?.flachShips;

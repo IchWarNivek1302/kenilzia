@@ -229,12 +229,12 @@ function isoShip(u){const n=warShip(u),[v,fl,rest]=shipView(u.a),p="karte/schiff
   drawHullView(c,n,u.a,u.len*2.15,u.side===0&&u.ref?shipTier(grade(u.ref)):0,mySail(u))
  }
  c.shadowBlur=0;c.restore();return warBalken(u)}
-// Echtes 3D-Schiff (js/schiff3d.js), bisher nur die Kogge. Schalter „Schiffe im Gefecht“ unter Seekarte. false: Bilder nehmen
-function warDrei(c,n,u){if(n!=="kogge"||S.layers?.flachShips)return false;const glanz=u.glow>0&&!u.dead;
+// Echtes 3D-Schiff (js/schiff3d.js), bisher nur die Kogge. Schalter unter Seekarte (dreiAn). false: Bilder nehmen
+function warDrei(c,n,u){if(!dreiAn(n))return false;const glanz=u.glow>0&&!u.dead;
  if(glanz&&SCHIFF3D.bereit(pic("schiffe/drei/"+n))){c.save();c.translate(u.x,u.y);c.scale(1,.55);const g=c.createRadialGradient(0,0,u.len*.4,0,0,u.len*1.35);g.addColorStop(0,`rgba(255,205,70,${Math.min(.75,.25+u.glow/140)})`);g.addColorStop(1,"rgba(255,205,70,0)");c.fillStyle=g;c.beginPath();c.arc(0,0,u.len*1.35,0,7);c.fill();c.restore()}
  return SCHIFF3D.zeichne(c,pic("schiffe/drei/"+n),u.d3||={},{a:u.a,wind:S.wind,t:war.t,fahrt:u.v/70,segel:u.sail??1,hp:u.hp,tot:u.dead,phase:u.x0??=u.x,ruhig:calm.matches,farbe:mySail(u)},u.x,u.y+u.wid*.25,u.len*2.2)}
-// Feuer, Punkt und Lebensbalken über dem Schiff
-function warBalken(u){const c=wcx;if(u.burn>0)picDraw(wcx,"schiffe/kampf/feuer",u.x,u.y,u.len*1.1);
+// Feuer, Punkt und Lebensbalken über dem Schiff, bei Piraten darüber die schwarze Flagge
+function warBalken(u){const c=wcx;if(u.pir&&!u.dead)pirFlagge(c,u.x-u.len*.2,u.y-u.len*1.9-17,Math.max(20,u.len*.5),calm.matches?0:war.t);if(u.burn>0)picDraw(wcx,"schiffe/kampf/feuer",u.x,u.y,u.len*1.1);
  if(!u.dead){c.fillStyle=u.side?"#d8382a":"#f0b429";c.beginPath();c.arc(u.x,u.y-u.len*1.9,5,0,7);c.fill();const bw=u.len*1.3,by=u.y-u.len*1.9-14,h=clamp(u.hp,0,100)/100;c.fillStyle="#0009";c.fillRect(u.x-bw/2-1,by-1,bw+2,7);c.fillStyle=h>.6?"#4cc26a":h>.3?"#f0b429":"#e0442f";c.fillRect(u.x-bw/2,by,bw*h,5)}return true}
 function topShip(u){if(isoShip(u))return;const n=warImg(u);if(picOk("schiffe/kampf/"+n)){const c=wcx;c.save();c.translate(u.x,u.y);
   if(u.dead){c.globalAlpha=Math.max(0,1-u.dead/1.4);picDraw(c,"schiffe/kampf/sinkt",0,0,u.len*2.6,.5,.5);c.restore();return}

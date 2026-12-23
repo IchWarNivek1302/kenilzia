@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-99
+- Piraten waren praktisch nie zu sehen: Sie hielten 380 Abstand zu jedem Hafen, damit blieb fast nur der leere Nordatlantik. Jetzt lauern sie an den Handelswegen (`pirWeg`, `PIRWEIT` 80) und greifen bis kurz vor den Hafen an (`PIRRUHE` 45, vorher 260). Alte Piraten kommen von selbst zurück.
+- Piraten jagen jetzt auch Händler. Zwei von fünf Händlern warten ihr Schiff schlecht (`schlamp`), werden langsamer und verlieren öfter Ladung oder Schiff, gesunde entkommen meist (`rivFlucht`). Piraten sind nie heil (`pirHeil`, 58 bis 79 %), darum flieht es sich leichter.
+- Überfall: Fenster jetzt auch bei Schiffen auf Route. „Selbst steuern“ oder „Kapitän machen lassen“ (`kapMacht`: greift bei guten Aussichten an, sonst Flucht). Sieg bringt dazu sein Raubgut und einen Teil seiner Waffen (`pirBeute`). `autoFight` ist weg.
+- Schwarze Flagge mit Totenkopf über jedem Piraten, auf der Seekarte und im Gefecht (`pirFlagge` in `art.js`).
+- Die Kogge ist auch im Hafen ein 3D-Schiff (`dreiMal` in `hafen.js`), gleicher Schalter wie im Gefecht. In Safari bleiben dort die Bilder.
+
 ## 23.12.2026 · kz-98
 - Kogge im Seegefecht als echtes 3D-Schiff (`js/schiff3d.js`, WebGL2 ohne Bibliothek): dreht stufenlos, schaukelt, neigt sich, Segel folgt dem Wind und dem Segelregler, Schatten, Schaum, Untergang mit Volllaufen. Rund 7.200 Dreiecke, Textur aus dem Foto (`werkzeug/schiffe3d/kogge_textur.py`).
 - Schalter „Kogge im Gefecht · 3D/Bild“ unter Seekarte (`S.layers.flachShips`). Ohne WebGL2 kommen von selbst die 5-Grad-Bilder. Karte und Hafen unverändert. Offen: Bildrate auf dem Handy, dann die anderen Bauarten.
