@@ -36,7 +36,7 @@ def klein(rgb,al,w,h):
   p=np.dstack([rgb*al[...,None],al*255]);p=cv2.resize(p,(w,h),interpolation=cv2.INTER_AREA);a=p[...,3:]/255
   return np.dstack([p[...,:3]/np.maximum(a,1e-3),p[...,3]]).clip(0,255)
 # Helligkeit und Wärme je Bauart, damit alle Schiffe nebeneinander zusammenpassen (Rot, Grün, Blau)
-TON={"hulk":(1.27,1.18,1.04),"windlaeufer":(1.12,1.0,.8)}
+TON={"hulk":(1.27,1.18,1.04),"windlaeufer":(1.12,1.0,.8),"orlog":(1.12,1.04,.92),"kriegsholk":(1.27,1.17,1.0),"pirat":(1.2,1.16,1.1)}
 # Tuchmasken aller Ansichten: aus dem 3D-Modell (schiffe3d/maske.py), wenn es sie gibt, sonst nach der Farbe
 def masken(n,A):
   if not os.path.exists(N%(n,"1-maske")):return {a:segel(*A[a]) for a in A}
@@ -70,8 +70,6 @@ def eins(n):
   os.makedirs("img/schiffe/dreh",exist_ok=True)
   Image.fromarray(G,"RGBA").save(f"img/schiffe/dreh/{n}.webp",quality=80,method=6);Image.fromarray(T,"RGBA").save(f"img/schiffe/dreh/{n}_s.webp",quality=50,alpha_quality=60,method=6)
   sx=xs.max()-xs.min();print(n,'Ausschnitt',ox,oy,C,flush=True);return f' {n}:[{(px-ox)/C:.3f},{(py-oy)/C:.3f},{sx/C:.3f}],'
-# Bauarten, die im Hafen noch als Foto liegen, brauchen eine Tuchmaske (seite/<name>_s.webp)
-FOTOTUCH={"orlog"}
 def freifoto(im):
   """wie frei, aber mit weichem Rand: dünne Taue bleiben stehen, lose Krümel fliegen raus"""
   f=im.astype(np.float32);d=f[...,1]-np.maximum(f[...,0],f[...,2]);al=np.clip(1-(d-20)/165,0,1);a=np.maximum(al,.15)[...,None]
@@ -84,9 +82,6 @@ def foto(n):
   im=np.asarray(Image.open(N%(n,"0")).convert("RGB"));rgb,al=freifoto(im);ys,xs=np.where(al>.4);z=(slice(ys.min(),ys.max()+1),slice(xs.min(),xs.max()+1));rgb,al=rgb[z],al[z];h,w=al.shape
   for p,b,q in(("schiffe/seite",360,82),("karte/schiffe",150,80)):
     k=b/max(w,h);Image.fromarray(klein(rgb,al,round(w*k),round(h*k)).astype(np.uint8),"RGBA").save(f"img/{p}/{n}.webp",quality=q,method=6)
-    if p=="schiffe/seite" and n in FOTOTUCH:
-      M=segel(rgb,al,min(h,w)/768);c,L,st,_=cv2.connectedComponentsWithStats(cv2.morphologyEx((M>.3).astype(np.uint8),cv2.MORPH_OPEN,np.ones((37,37),np.uint8)));gr=st[1:,4].max();M=M*cv2.dilate(np.isin(L,[i for i in range(1,c) if st[i,4]>gr*.1]).astype(np.uint8),np.ones((13,13),np.uint8))  # nur Segel, kein helles Holz
-      M=cv2.resize(M.astype(np.float32),(round(w*k),round(h*k)),interpolation=cv2.INTER_AREA).clip(0,1);Image.fromarray(np.dstack([np.full(M.shape+(3,),255,np.uint8),(M*255).astype(np.uint8)]),"RGBA").save(f"img/{p}/{n}_s.webp",lossless=True)
 if __name__=="__main__":
   L=sys.argv[1:];D=[n for n in L if os.path.exists(N%(n,"h2"))]
   with ProcessPoolExecutor() as ex:

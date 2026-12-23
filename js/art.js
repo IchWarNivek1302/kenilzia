@@ -38,20 +38,18 @@ function tuchMaske(roh,w,h,art){let M=new Float32Array(w*h);for(let y=0,n=0;y<h;
  const rad=Math.max(2,Math.round(4*w/230)),glatt=(A,ver)=>{const B=new Float32Array(w*h),N=ver?h:w,Q=ver?w:h,st=ver?w:1,zl=ver?1:w;for(let a=0;a<Q;a++){let sum=0;const at=k=>A[a*zl+clamp(k,0,N-1)*st];for(let k=-rad;k<=rad;k++)sum+=at(k);for(let k=0;k<N;k++){B[a*zl+k*st]=sum/(2*rad+1);sum+=at(k+rad+1)-at(k-rad)}}return B};
  M=glatt(glatt(M),1);for(let n=0;n<M.length;n++)M[n]=clamp((M[n]-.22)/.45,0,1);return glatt(glatt(M),1)}
 const tuchArt=p=>HULL_MODELS[/r\/([a-z]+)_\d$/.exec(p)?.[1]]?.[1]||"linen";
-// Fotos: Tuch aus der mitgelieferten Maske, sonst färbt helles Holz an Deck mit
-function fotoTuch(p,w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(pic(p+"_s"),0,0,w,h);const a=x.getImageData(0,0,w,h).data,M=new Float32Array(w*h);for(let k=0;k<M.length;k++)M[k]=a[k*4+3]/255;return M}
 const tintCache=new Map();
-function sailPic(p,hex){const i=pic(p);if(!i.complete||!i.naturalWidth)return null;const key=p+hex;let c=tintCache.get(key);if(c)return c;const foto=p.startsWith("schiffe/seite/");if(foto&&!picOk(p+"_s"))return null;
+function sailPic(p,hex){const i=pic(p);if(!i.complete||!i.naturalWidth)return null;const key=p+hex;let c=tintCache.get(key);if(c)return c;
  c=document.createElement("canvas");c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,0);
  try{const d=x.getImageData(0,0,c.width,c.height),a=d.data,[R,G,B]=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16));
-  const art=tuchArt(p),W=c.width,ref={linen:225,red:92,tan:128,black:62}[art],M=foto?fotoTuch(p,W,c.height):art==="linen"?null:tuchMaske(a,W,c.height,art);
-  for(let k=0;k<a.length;k+=4){if(a[k+3]<20)continue;const r=a[k],g=a[k+1],b=a[k+2],t=foto?M[k/4]:M?clamp(M[k/4]*1.6-.3,0,1):tuch(art,k/4%W,k/4/W|0,W,c.height,a,k),l=Math.min(1.25,(r+g+b)/3/ref);if(!t)continue;a[k]=r*(1-t)+Math.min(255,R*l)*t;a[k+1]=g*(1-t)+Math.min(255,G*l)*t;a[k+2]=b*(1-t)+Math.min(255,B*l)*t}
+  const art=tuchArt(p),W=c.width,ref={linen:225,red:92,tan:128,black:62}[art],M=art==="linen"?null:tuchMaske(a,W,c.height,art);
+  for(let k=0;k<a.length;k+=4){if(a[k+3]<20)continue;const r=a[k],g=a[k+1],b=a[k+2],t=M?clamp(M[k/4]*1.6-.3,0,1):tuch(art,k/4%W,k/4/W|0,W,c.height,a,k),l=Math.min(1.25,(r+g+b)/3/ref);if(!t)continue;a[k]=r*(1-t)+Math.min(255,R*l)*t;a[k+1]=g*(1-t)+Math.min(255,G*l)*t;a[k+2]=b*(1-t)+Math.min(255,B*l)*t}
   x.putImageData(d,0,0)}catch{}
  if(tintCache.size>200)tintCache.delete(tintCache.keys().next().value);tintCache.set(key,c);return c}
 function picDraw(c,p,x,y,w,ax=.5,ay=1,sail=null){const t=sail&&sailPic(p,sail);if(t){const h=w*t.height/t.width;c.drawImage(t,x-w*ax,y-h*ay,w,h);return true}const i=pic(p);if(!i.complete||!i.naturalWidth)return false;const h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w*ax,y-h*ay,w,h);return true}
 // Echte Schiffe zum Drehen: je Bauart ein Sammelbild mit 36 Ansichten in 5°-Schritten (img/schiffe/dreh, erzeugt mit werkzeug/schiffe_drehen.py),
 // die andere Hälfte wird gespiegelt. Werte: Drehpunkt x, y und Schiffslänge als Anteil einer Ansicht. Bauarten ohne Eintrag werden wie bisher gezeichnet
-const DREH={kogge:[.495,.773,.911],schnigge:[.513,.761,.891],holk:[.511,.78,.887],kraweel:[.494,.781,.899],karacke:[.49,.797,.884],ewer:[.513,.766,.874],hulk:[.453,.769,.923],kaperjolle:[.489,.744,.922],windlaeufer:[.453,.761,.952]};
+const DREH={kogge:[.495,.773,.911],schnigge:[.513,.761,.891],holk:[.511,.78,.887],kraweel:[.494,.781,.899],karacke:[.49,.797,.884],ewer:[.513,.766,.874],hulk:[.453,.769,.923],kaperjolle:[.489,.744,.922],windlaeufer:[.453,.761,.952],orlog:[.466,.785,.89],kriegsholk:[.455,.798,.846],pirat:[.459,.79,.951]};
 // Kurs am Bildschirm in Kurs auf dem Boden umrechnen (Boden 2:1)
 const hBoden=a=>Math.atan2(Math.sin(a)*2,Math.cos(a));
 // Schritt 0 bis 71 (je 5°, 0 = Bug rechts, 18 = Bug zum Betrachter) → Spalte, Zeile, gespiegelt

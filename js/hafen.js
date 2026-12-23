@@ -4,19 +4,17 @@ const KAIKURS=Math.atan(.5),HDREH=.95;
 const wDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 // Am Kai liegt das Schiff längsseits, in die Richtung, die näher liegt
 const kaiKurs=(a,v)=>hEins(v)||Math.abs(wDiff(KAIKURS,a))<=Math.PI/2?KAIKURS:KAIKURS+Math.PI;
-// Gemalte Schiffe wie in Werft und Flotte. 8 Richtungen (img/karte/schiffe/r), fremde Bauarten und der Orlog haben nur eine Ansicht, die wird gespiegelt
+// Gemalte Schiffe wie in Werft und Flotte. 8 Richtungen (img/karte/schiffe/r), fremde Bauarten haben nur eine Ansicht, die wird gespiegelt
 // Größe im Hafen je Bauart (Reihenfolge wie KINDS), fremde Bauarten nach Laderaum
 const HGROSS=[.82,1,1.25,1.4,1.55,.88,.78,1.55,1,1.15,1.38];
-// Bauarten, die bis zu ihren Drehbildern als Foto im Hafen liegen (mit Tuchmaske seite/<name>_s)
-const FOTO={8:1};
 // Der wievielte Platz am Kai: erst jeder zweite, damit große Schiffe Luft haben, dann die Lücken
 const liegeplatz=(P,n)=>{const m=Math.ceil((P.h+1)/2);return n<m?n*2:(n-m)*2+1};
-const hModell=v=>v.jolly&&!foreign(v.k)?"pirat":MAPSHIP[v.k??1],hEins=v=>foreign(v.k)||!!FOTO[v.k]&&!v.jolly&&!DREH[MAPSHIP[v.k]];
+const hModell=v=>v.jolly&&!foreign(v.k)?"pirat":MAPSHIP[v.k??1],hEins=v=>foreign(v.k);
 // Echte Schiffe: ein Sammelbild, beim Drehen wandert nur der Ausschnitt. So lädt nichts nach und nichts blinkt
 const hDreh=v=>!foreign(v.k)&&DREH[hModell(v)]?hModell(v):null;
 function drehSvg(m,w,hex,fertig){const[px,py,l]=DREH[m],q=w*1.04/l;return`<g transform="translate(0 ${-w*.17})"><ellipse fill="#08262f" opacity=".3"/><g class="dreh"><svg x="${-px*q}" y="${-py*q}" width="${q}" height="${q}" viewBox="0 0 1 1"><image href="${drehUrl(m,hex,fertig)}" width="6" height="6"/></svg></g></g>`}
 function drehStell(b,n,w){const[sp,ze,f]=drehBild(n),d=b.querySelector(".dreh"),e=b.querySelector("ellipse"),a=n*Math.PI/36,x=Math.cos(a),y=Math.sin(a)/2;d.firstElementChild.setAttribute("viewBox",`${sp} ${ze} 1 1`);d.setAttribute("transform",f?"scale(-1 1)":"scale(1 1)");e.setAttribute("rx",w*.5*Math.hypot(x,y));e.setAttribute("ry",w*(.1+.05*Math.abs(y)));e.setAttribute("transform",`translate(${-w*.03} ${w*.03}) rotate(${Math.atan2(y,x)*180/Math.PI})`)}
-function shipSvg(v,own,w,ri){const m=hModell(v),a=ri*Math.PI/4,[n,f]=shipView(a),eins=hEins(v),co=Math.cos(a),p=foreign(v.k)?"schiffe/fremd/"+m:eins?"schiffe/seite/"+m:"karte/schiffe/r/"+m+"_"+n,sail=own&&!v.jolly&&!foreign(v.k)?shipCol(v):null;if(!picOk(p)|(eins&&sail?!picOk(p+"_s"):0))return"";
+function shipSvg(v,own,w,ri){const m=hModell(v),a=ri*Math.PI/4,[n,f]=shipView(a),eins=hEins(v),co=Math.cos(a),p=foreign(v.k)?"schiffe/fremd/"+m:eins?"schiffe/seite/"+m:"karte/schiffe/r/"+m+"_"+n,sail=own&&!v.jolly&&!foreign(v.k)?shipCol(v):null;if(!picOk(p))return"";
  const box=`x="${-w/2}" y="${-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"`;
  return`<g><ellipse cy="${-w*.05}" rx="${w*(eins?.4:.2+.2*Math.abs(co))}" ry="${w*.09}" fill="#08262f" opacity=".26"/><g${(eins?co<-.1:f)?' transform="scale(-1 1)"':""}><image href="${sailHref(p,sail)}" ${box}/></g></g>`}
 // Kleines Namensschild am Rumpf eigener Schiffe

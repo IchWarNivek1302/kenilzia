@@ -115,11 +115,12 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  const boat=(o,p,k,i,img,owner,mine=false,sail=null)=>{
   k*=SHIPK;cx.save();cx.translate(p.x,p.y+bob(i*1.7)*1.2);
   if(owner.silver)img="silberflotte";
- if(img==="pirat"){const j=["Die Rabenkrone","Der Eiserne Hai","Schwarzes Segel","Die Witwenmacherin"].indexOf(owner.name);img=KZ147.models[j<0?22+Math.abs(owner.id||i)%8:18+j]}
+ // Piraten fahren alle das echte Piratenschiff mit dunklen Segeln, die vier Berüchtigten etwas größer. Die gemalten nur, bis das Bild geladen ist
+ if(img==="pirat"){sail=null;const j=["Die Rabenkrone","Der Eiserne Hai","Schwarzes Segel","Die Witwenmacherin"].indexOf(owner.name);if(j>=0)k*=1.25;if(!picOk("schiffe/dreh/pirat"))img=KZ147.models[j<0?22+Math.abs(owner.id||i)%8:18+j]}
  const special=KZ147.models.indexOf(img)>=17;
  const fine=!mine&&grade(owner)>=PRACHT;
  if(!special&&DREH[img]&&picOk("schiffe/dreh/"+img)){const angle=easedCourse(owner,p.ang||0,now,still),tier=mine||fine?shipTier(grade(owner)):0;
-   cx.scale(k,k);cx.rotate(bob(i)*.026);if(tier>=2){const v=KZ147.models.indexOf(img);KZ147.select(v);KZ147.power(cx,v,tier,63/110,false)}
+   cx.scale(k,k);cx.rotate(bob(i)*.026);if(tier>=2){const v=Math.max(0,KZ147.models.indexOf(img==="pirat"?"kriegsholk":img));KZ147.select(v);KZ147.power(cx,v,tier,63/110,false)}
    if(!drehDraw(cx,img,angle,0,4,60,sail))drehDraw(cx,img,angle,0,4,60)
   }else if(!S.layers?.classicShips||special||fine||mine&&(foreign(owner.k)||grade(owner)>=150)){
    const angle=easedCourse(owner,p.ang||0,now,still);

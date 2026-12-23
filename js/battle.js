@@ -208,7 +208,7 @@ const warImg=u=>u.pir?"pirat":u.side===1&&war.kind==="stadt"?"kriegsholk":"k"+(u
 const warShip=u=>u.pir?(u.len<45?"kaperjolle":"pirat"):u.side===1&&war.kind==="stadt"?"kriegsholk":MAPSHIP[u.k??1]||"kogge";
 // Eigene Schiffe tragen auch im Gefecht die gewählte Segelfarbe
 const mySail=u=>u.side===0&&!u.ally&&u.ref?shipCol(u.ref):null;
-function isoShip(u){const n=warShip(u),[v,fl,rest]=shipView(u.a),p="karte/schiffe/r/"+n+"_"+v;if(S.layers?.classicShips&&!foreign(u.k)&&!picOk(p))return false;const c=wcx,w=u.len*3;c.save();c.translate(u.x,u.y);
+function isoShip(u){const n=warShip(u),[v,fl,rest]=shipView(u.a),p="karte/schiffe/r/"+n+"_"+v;if(S.layers?.classicShips&&!foreign(u.k)&&!DREH[n]&&!picOk(p))return false;const c=wcx,w=u.len*3;c.save();c.translate(u.x,u.y);
  if(u.dead&&picOk("g147/wrecks")){const j=u.pir?19:u.k??1;c.globalAlpha=Math.max(0,1-u.dead/1.4);c.rotate(u.a);c.drawImage(pic("g147/wrecks"),j%5*184,Math.floor(j/5)*184,184,184,-w*.42,-w*.42,w*.84,w*.84);c.restore();return true}
  if(u.dead){c.globalAlpha=Math.max(0,1-u.dead/1.4);c.translate(0,u.dead*6);c.rotate(u.dead*.25)}else if(u.hp<40){const k=(40-u.hp)/40;c.translate(0,k*u.wid*.7);c.rotate(k*.18*(u.side?1:-1))}
  if(u.glow>0){c.shadowColor=`rgba(255,205,70,${Math.min(1,.35+u.glow/110)})`;c.shadowBlur=8+u.glow*.35}

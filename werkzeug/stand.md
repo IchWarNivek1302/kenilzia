@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-90
+- Orlog, Kriegsholk und Pirat drehen sich in 5°-Schritten. Damit sind alle zwölf eigenen Bauarten fertig. Piraten auf der Karte fahren das neue Piratenschiff mit dunklen Segeln, die vier Berüchtigten etwas größer. Noch gemalt: fremde Bauarten und Silberflotte.
+
 ## 23.12.2026 · kz-89
 - Windläufer dreht sich in 5°-Schritten. Segelmasken kommen jetzt direkt aus dem 3D-Modell (`schiffe3d/maske.py <name>`, danach `schiffe_drehen.py <name>`), auch für Hulk und Kaperjolle. Es fehlen noch Orlog, Kriegsholk und Pirat.
 
