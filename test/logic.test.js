@@ -1571,7 +1571,7 @@ new Function("assert",src+`
 {// Hafenzettel, 90-Tage-Höchstpreis und eigene Kopie der Route je Schiff (kz-91)
  fresh();S.car=null;S.pir=[];const s=S.ships[0],t=s.at,w=(g,o)=>({g,a:"w",k:-1,v:-1,l:-1,n:-1,...o});S.gold=6e4;S.caps[0].sk.fill(4);S.caps[0].ship=s.id;const k=S.kon[t]??=newKontor(t);k.keep={};
  const lauf=(items,o={})=>{s.route=null;s.work=null;s.at=t;s.to=-1;s.hp=100;s.hz=[];startRoute(s,[{t,items,rest:false,...o},{t:5,items:[w(12,{k:999})],rest:false}]);return s.hz[0]},leer=()=>{s.hold.fill(0);s.paid.fill(0);k.hold.fill(0);k.paid.fill(0);S.stock[t].fill(100)},hat=(z,m,g,c)=>z.w?.find(w=>w[0]===m&&w[1]===g&&w[2]===c);
- leer();s.hold[3]=8;s.paid[3]=8;let g0=S.gold,z=lauf([w(3,{v:0})]);assert(z.t===t&&z.v[3][0]===8&&z.v[3][1]===S.gold-g0-(z.b||0)&&z.v[3][1]>0&&!z.w,"verkauft mit Erlös");
+ leer();s.hold[3]=8;s.paid[3]=8;let g0=S.gold,z=lauf([w(3,{v:0})]);assert(z.t===t&&z.v[3][0]===8&&z.v[3][1]===S.gold-g0-(z.b||0)&&z.v[3][1]>0&&z.v[3][2]===z.v[3][1]-8&&!z.w,"verkauft mit Erlös und Gewinn");
  leer();s.hold[3]=8;s.paid[3]=8;z=lauf([w(3,{v:9999})]);assert(hat(z,"v",3,"preis")[4]===9999&&!z.v,"zahlt zu wenig");
  leer();z=lauf([w(3,{v:0}),w(1,{k:999,n:1})]);assert(hat(z,"v",3,"leer"),"nichts an Bord");
  leer();g0=S.gold;z=lauf([w(3,{k:999,n:5})]);assert(z.k[3][0]===5&&z.k[3][1]===S.gold-g0&&!z.w,"gekauft");

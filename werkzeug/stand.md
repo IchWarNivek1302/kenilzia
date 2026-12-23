@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-100
+- Route neben dem Markt (PC): Minikarte und Seekarten-Knopf bleiben sichtbar, das Blatt lässt links Platz (erst unter 1020 px Breite weicht beides).
+- Routensuche: „auto“ eintippen, in der Liste wählen oder „Preis auto“ antippen zeigt nur Waren, deren „mindestens Taler“ auf auto steht (`rAuto`, `rAutoG`).
+- Hafenzettel: neben Einnahmen und Ausgaben jetzt Gewinn oder Verlust der Verkäufe, je Ware und gesamt (dritter Wert in `z.v`, `hzWin`).
+
 ## 23.12.2026 · kz-99
 - Piraten waren praktisch nie zu sehen: Sie hielten 380 Abstand zu jedem Hafen, damit blieb fast nur der leere Nordatlantik. Jetzt lauern sie an den Handelswegen (`pirWeg`, `PIRWEIT` 80) und greifen bis kurz vor den Hafen an (`PIRRUHE` 45, vorher 260). Alte Piraten kommen von selbst zurück.
 - Piraten jagen jetzt auch Händler. Zwei von fünf Händlern warten ihr Schiff schlecht (`schlamp`), werden langsamer und verlieren öfter Ladung oder Schiff, gesunde entkommen meist (`rivFlucht`). Piraten sind nie heil (`pirHeil`, 58 bis 79 %), darum flieht es sich leichter.

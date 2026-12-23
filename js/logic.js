@@ -1054,16 +1054,16 @@ function routeSave(s,stops,nurPlan){if(!stops){delete s.rplan;return"weg"}const 
 function routeNext(s){const r=s.route,n=r.stops.length;for(let k=1;k<=n;k++){const i=(r.i+k)%n;if(stopUseful(s,r.stops[i]))return i}return -1}
 // Nächster Halt in einer anderen Stadt: Nach dessen Preisen richtet sich das automatische Kaufen
 function routeZiel(s){const r=s.route,n=r.stops.length;for(let k=1;k<n;k++){const x=r.stops[(r.i+k)%n];if(x.t!==s.at&&stopUseful(s,x))return x.t}return s.at}
-// Hafenzettel s.hz, neueste zuerst: {d Zeit, t Stadt, v verkauft, k gekauft, a ins Kontor, h aus dem Kontor (je {Ware: [Menge, Taler]}), b Stammkunden-Zuschlag,
+// Hafenzettel s.hz, neueste zuerst: {d Zeit, t Stadt, v verkauft, k gekauft, a ins Kontor, h aus dem Kontor (je {Ware: [Menge, Taler, beim Verkauf Gewinn]}), b Stammkunden-Zuschlag,
 // w Gründe [Art, Ware, Grund, Zahl, Zahl, Stadt], l [Ladung, Platz], s ausgelassene Städte, f Tage in der Werft}. Dieselbe Stadt gleich noch einmal zählt zum selben Zettel
 const HZMAX=8;
-function zettelZu(s,z,dep){const l=s.hz??=[],p=l[0];if(dep&&p?.t===z.t&&p.d===z.d){for(const m of["v","k","a","h"])for(const g in z[m]){const e=(p[m]??={})[g]??=[0,0];e[0]+=z[m][g][0];e[1]+=z[m][g][1]}p.w=[...(p.w||[]),...z.w];p.b=(p.b||0)+(z.b||0);p.l=z.l}else l.unshift(z);
+function zettelZu(s,z,dep){const l=s.hz??=[],p=l[0];if(dep&&p?.t===z.t&&p.d===z.d){for(const m of["v","k","a","h"])for(const g in z[m]){const e=(p[m]??={})[g]??=[0,0];e[0]+=z[m][g][0];e[1]+=z[m][g][1];if(z[m][g][2]!=null)e[2]=(e[2]||0)+z[m][g][2]}p.w=[...(p.w||[]),...z.w];p.b=(p.b||0)+(z.b||0);p.l=z.l}else l.unshift(z);
  const x=l[0];for(const m of["v","k","a","h"])if(x[m]&&!Object.keys(x[m]).length)delete x[m];if(!x.w?.length)delete x.w;if(!x.b)delete x.b;if(l.length>HZMAX)l.length=HZMAX}
 function doStopX(s,dep=0){const r=s.route,st=r.stops[r.i],t=s.at,k=S.kon[t],fl=members(s),earn0=r.earn,cash0=S.gold;
  for(const v of fl.slice(1))Object.assign(v,{at:t,from:t,to:t,w:null,anchor:null,dist:0});
  // Hafenzettel: was an diesem Halt geschah und warum etwas nicht ging (Aufbau bei zettelZu)
- const z={d:S.t,t,v:{},k:{},a:{},h:{},w:[]},zu=(m,g,n,x)=>{if(!n)return;const e=m[g]??=[0,0];e[0]+=n;e[1]+=x},nicht=(...a)=>z.w.push(a);
- const tr=(v,g,n,ok)=>{const c0=v.paid[g],q=trade(v,g,n,ok);zu(n>0?z.k:z.v,g,q[0],Math.round(n>0?-q[1]:q[1]+c0-v.paid[g]));return q};
+ const z={d:S.t,t,v:{},k:{},a:{},h:{},w:[]},zu=(m,g,n,x,w)=>{if(!n)return;const e=m[g]??=[0,0];e[0]+=n;e[1]+=x;if(w!=null)e[2]=(e[2]||0)+w},nicht=(...a)=>z.w.push(a);
+ const tr=(v,g,n,ok)=>{const c0=v.paid[g],q=trade(v,g,n,ok);zu(n>0?z.k:z.v,g,q[0],Math.round(n>0?-q[1]:q[1]+c0-v.paid[g]),n>0?null:Math.round(q[1]));return q};
  const um=(g,x)=>{const q=shift({conv:fl},k,g,x);zu(x>0?z.a:z.h,g,q,0);return q};
  for(const v of fl)if(short(v))hire(v,minCrew(v)-v.crew);
  routeEntry(s,S.gold-cash0,"Mannschaft");

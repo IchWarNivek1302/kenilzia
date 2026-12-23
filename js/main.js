@@ -89,7 +89,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.rgo!=null||d.redx!=null){cur=+(d.rgo??d.redx);mode="ship";view=-1;tab="route";routeBack=null;if(d.redx!=null&&rDa(ship()))rAuf(ship());else draw(true);$("body").scrollTop=0;return limit()}
  if(d.ralle!=null)return book("besitz");
  if(d.rhalt!=null)return rAuf(s,+d.rhalt);
- if(d.rsg!=null&&D){rSuch=d.rsg===""?"":G[+d.rsg][0];rSuchZu(rNorm(D));document.activeElement?.blur();return draw(true)}
+ if(d.rsg!=null&&D){rSuch=d.rsg===""?"":d.rsg==="auto"?"auto":G[+d.rsg][0];rSuchZu(rNorm(D));document.activeElement?.blur();return draw(true)}
  if(d.rtip!=null){const p=routeTips(s)[+d.rtip];if(p)draft[s.id]=tipStops(p);return draw(true)}
  if(d.gvi)return cmd("gvTip",[d.gvi],e=>{if(e)toast(e);else{sfx("coin",.6);toast(S.log[0][1])}save();draw(true)});
  if(d.bit!=null)return cmd("bitTake",[+d.bit],e=>{if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true)});
