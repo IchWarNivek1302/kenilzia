@@ -1205,7 +1205,7 @@ new Function("assert",src+`
  const geheim=foreignHulls.map(x=>x[0]);assert(SCHIFFSNAMEN.every(L=>L.length>=100&&L.every(n=>n.length<=16&&!geheim.includes(n)&&!LEGN.includes(n)&&thema("Die "+n+" liegt in X.")===thema("Die Alma liegt in X."))),"mindestens 100 brauchbare Namen je Typ");
  const n=new Set();for(let i=0;i<60;i++){const s=newShip(10,0);S.ships.push(s);assert(SCHIFFSNAMEN[10].includes(s.name)&&!n.has(s.name),"passender, freier Name");n.add(s.name)}
  for(let k=0;k<KINDS.length;k++)for(const w of vkWerte({k}))assert(w.grund===w.jetzt&&w.grund>=0&&w.grund<=5&&w.grund*2%1===0,"Grundsterne halb oder ganz");
- const s=newShip(1,0),g=vkWerte(s);s.up={cap:50,spd:-20};const v=vkWerte(s);assert(v[0].jetzt>g[0].jetzt&&v[0].grund===g[0].grund&&v[1].jetzt<v[1].grund&&v[2].jetzt===g[2].jetzt,"Meisterwerk gibt goldene Sterne, Fehlschlag kostet welche");
+ const s=newShip(1,0),g=vkWerte(s);s.up={cap:50,spd:-20};const v=vkWerte(s);assert(g.every(x=>x.p===0)&&v[0].p===Math.round(KINDS[1][1]*1.5)-KINDS[1][1]&&v[1].p<0&&vkWerte({...s,k:2})[0].p>0,"Zugewinn in Zahlen, auch nach Umbau");assert(v[0].jetzt>g[0].jetzt&&v[0].grund===g[0].grund&&v[1].jetzt<v[1].grund&&v[2].jetzt===g[2].jetzt,"Meisterwerk gibt goldene Sterne, Fehlschlag kostet welche");
 `)(assert);
 ok("Über 100 Schiffsnamen je Typ ohne Doppelte, Visitenkarte mit Grund- und Goldsternen");
 

@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-123
+- Visitenkarte: neben jedem Wert steht in Klammern, wie viel Güte, Meisterwerk und Ausbau dazugeben, z. B. 195 Fass (+25). Umbau zeigt die echten Werte dieses Schiffs vorher und nachher samt allem, was mitgeht, statt der Grundwerte.
+
 ## 23.12.2026 · kz-122
 - Blinder Passagier von damals meldet sich: Das Fenster zeigt jetzt, was es gebracht hat (Taler, Ansehen, Meisterbriefe, Sympathie, `stowDiff`), bei Sympathie auch den neuen Stand und wofür sie gut ist.
 

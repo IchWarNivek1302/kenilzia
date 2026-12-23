@@ -1355,3 +1355,8 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 @keyframes mwgut{0%{transform:scale(.7);opacity:0}65%{transform:scale(1.05);opacity:1}100%{transform:none}}
 @keyframes mwweh{0%,100%{transform:none}15%{transform:translateX(-9px) rotate(-1deg)}35%{transform:translateX(8px) rotate(1deg)}55%{transform:translateX(-6px)}75%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.mwerk{animation:none!important}}
+
+/* Werte mit Zugewinn in Klammern, Umbau vorher und nachher */
+.vkp{font-weight:600;font-size:.88em}.vkp.up{color:#1f6b3a}.vkp.down{color:#a3281a}
+.ubt{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin:4px 0;font-variant-numeric:tabular-nums}.ubt>span{white-space:nowrap}
+.kind.ub{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}.kind.ub>button{grid-column:1/-1;width:100%}
