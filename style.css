@@ -1360,3 +1360,4 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 .vkp{font-weight:600;font-size:.88em}.vkp.up{color:#1f6b3a}.vkp.down{color:#a3281a}
 .ubt{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin:4px 0;font-variant-numeric:tabular-nums}.ubt>span{white-space:nowrap}
 .kind.ub{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}.kind.ub>button{grid-column:1/-1;width:100%}
+#sheet #body .kv.mes button{line-height:1.1;padding:9px 13px}#sheet #body .kv.mes button small{font-size:12px;white-space:nowrap}

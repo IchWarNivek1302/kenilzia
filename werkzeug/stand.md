@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-126
+- Entermesser kosten 50 statt 12 Taler (`KNIFEP`), der Preis steht auf den Knöpfen. „Alle“ zeigt die Summe; reicht Geld oder Platz nicht, steht dort die mögliche Zahl (`kMehr`). Aufgabe L51 zahlt dafür 250 statt 60.
+
 ## 23.12.2026 · kz-125
 - Seegefecht: Wer mehrere Schiffe entert (Piratenverband, Begleitschiffe, Wachschiffe), bekommt jetzt jedes davon, nicht nur das erste (`mehrPrisen`). Ist die Flotte voll, steht das mit Zahl dabei. Vorstoß-Quest bleibt wie sie war.
 

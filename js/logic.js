@@ -79,7 +79,7 @@ const WPN=[["Steinschleuder",150,3,200,6,3.2,4,1,"","Billig und robust, aber kur
  ["Armbrustbatterie",90,1,160,3,1.2,3,1,"crew","Leicht und günstig, lädt schnell. Trifft vor allem die Mannschaft."],["Langrohr",1950,5,460,5,3.4,5,1,"","Schießt am weitesten, macht aber wenig Schaden."],["Kettenschleuder",380,4,230,4,3,5,1,"sails","Zerfetzt Segel und Takelage: der Gegner wird langsam."],
  ["Brandtopf-Blide",450,7,220,7,3.8,7,1,"fire","Wirft brennendes Pech. Das Feuer frisst weiter.."],["Donnerbüchse",5250,16,270,34,6.5,18,1,"","Riesiges Rohr, verheerender Schaden, sehr schwer.."]];
 const FXT={crew:"tötet Mannschaft",sails:"bremst",fire:"setzt in Brand"};
-const KNIFE=.6,KNIFEP=12,NOARMS=()=>WPN.map(()=>0),armRoom=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][2]))+Math.ceil((s.knives||0)/10),armPow=x=>x.arms?sum(x.arms.map((n,i)=>n*WPN[i][6])):(x.guns||0)*6,armVal=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][1])),slotsUsed=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][7]));
+const KNIFE=.6,KNIFEP=50,NOARMS=()=>WPN.map(()=>0),armRoom=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][2]))+Math.ceil((s.knives||0)/10),armPow=x=>x.arms?sum(x.arms.map((n,i)=>n*WPN[i][6])):(x.guns||0)*6,armVal=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][1])),slotsUsed=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][7]));
 // Rang: Titel, nötiges Vermögen, nötiges Ansehen in der Heimatstadt
 const RANKS=[["Hausierer",0,0],["Krämer",4000,8],["Händler",12000,15],["Kaufmann",35000,25],["Großkaufmann",90000,35],["Ratsherr",200000,50],["Ratsältester",400000,65],["Bundesvogt",800000,80],
  // Ab hier: Vermögen, Ansehen und Meisterbriefe [3]. Jeder Rang bringt +1 Kontor, +2 Schiffe, 10 % weniger Sundzoll und Rangsold (RANKPAY).
@@ -491,7 +491,9 @@ function convRepWhy(s){const ms=convFix(s),L=s.lead&&S.ships.find(x=>x.id===s.le
 function repairConvoy(s){if(convRepWhy(s))return false;const ms=convFix(s),end=S.t+convDays(ms),L=s.lead&&S.ships.find(x=>x.id===s.lead)||s;
  ms.forEach((m,i)=>{const p=Math.ceil(100-m.hp);postGold("Werft",-repCost(m,p));useRep(m,p);m.work={w:"repair",b:S.t,end,points:p,quiet:i>0,conv:i?0:ms.length}});ev("ausbessern",L.at);
  say(`Der Konvoi der ${L.name} geht mit ${ms.length} Schiffen in die Werft. Fertig am ${dstr(end)}.`);return true}
-function knives(s,n){if(s.at<0)return 0;s.knives??=0;const m=n>0?Math.max(0,Math.min(n,s.crew-s.knives,Math.floor(S.gold/KNIFEP),Math.floor(space(s))*10+(10-s.knives%10)%10)):Math.max(n,-s.knives);if(!m)return 0;if(m>0)ev("messer",s.at,null,m);s.knives+=m;postGold("Waffen",-(m>0?m*KNIFEP:Math.round(m*KNIFEP*.5)));return m}
+// So viele Entermesser gehen noch an Bord: Leute ohne Messer, Geld, Platz
+const kMehr=s=>{const k=s.knives||0;return Math.max(0,Math.min(s.crew-k,Math.floor(S.gold/KNIFEP),Math.floor(space(s))*10+(10-k%10)%10))};
+function knives(s,n){if(s.at<0)return 0;s.knives??=0;const m=n>0?Math.min(n,kMehr(s)):Math.max(n,-s.knives);if(!m)return 0;if(m>0)ev("messer",s.at,null,m);s.knives+=m;postGold("Waffen",-(m>0?m*KNIFEP:Math.round(m*KNIFEP*.5)));return m}
 const handMoney=()=>taleDone("S32")?10:HIRE;
 function hire(s,n){if(s.at<0)return 0;const max=KINDS[s.k][6],m=n>0?Math.min(n,Math.max(0,Math.floor(space(s)*10+1e-6)),max-s.crew,Math.floor(S.sail[s.at]),Math.floor(S.gold/handMoney())):Math.max(n,-s.crew);if(!m)return 0;s.crew+=m;if(m>0){postGold("Personal",-(m*handMoney()));S.sail[s.at]-=m;ev("matrosen",s.at,null,m)}else S.sail[s.at]-=m;return m}
 /* Waffenschmiede: Waffen in Auftrag geben, sie landen im Kontor. Eisen und Holz kommen aus dem Kontor, was fehlt, kauft der Schmied auf dem Markt. */
