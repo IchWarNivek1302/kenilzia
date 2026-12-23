@@ -407,19 +407,19 @@ function modell(art){if(mods[art])return mods[art];
  const vs=gl.createVertexArray();gl.bindVertexArray(vs);puf(m.S,0,4);idx(m.SI);gl.bindVertexArray(null);return mods[art]={va,n:m.I.length,vs,sn:m.SI.length}}
 function textur(art,img){const tex=texe[art]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,4);const e=gl.getExtension("EXT_texture_filter_anisotropic");if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,4)}
 // Rendert ein Schiff in die eigene Fläche. z: kurs (Boden), rah, bauch, tuch, flat, t, rolle, stampf, hub, wind (zum Schiff), fahrt 0 bis 1, da (Deckkraft), farbe
-function rendere(art,z,n){const mod=modell(art),tex=texe[art],A=ART[art];A.seg??=new Float32Array(20).map((_,i)=>A.R[i>>2]?.[i%4]||0);A.lat??=new Float32Array(12).map((_,i)=>A.L?.[i>>2]?.[i%4]||0);A.latb??=new Float32Array(12).map((_,i)=>A.L?.[i>>2]?.[4+i%4]||0);A.fuss??=new Float32Array(5).map((_,i)=>A.R[i]?.[4]||1);
- if(cv.width!==n)cv.width=cv.height=n;
+function rendere(art,z,n,X=0,Y=0){const mod=modell(art),tex=texe[art],A=ART[art];A.seg??=new Float32Array(20).map((_,i)=>A.R[i>>2]?.[i%4]||0);A.lat??=new Float32Array(12).map((_,i)=>A.L?.[i>>2]?.[i%4]||0);A.latb??=new Float32Array(12).map((_,i)=>A.L?.[i>>2]?.[4+i%4]||0);A.fuss??=new Float32Array(5).map((_,i)=>A.R[i]?.[4]||1);
  const f=z.farbe?[1,3,5].map(k=>(parseInt(z.farbe.slice(k,k+2),16)/255)**2.2):null;
  const w={kurs:z.kurs,rah:z.rah,bauch:z.bauch,tuch:z.tuch,flat:z.flat,t:z.t%1000,rolle:z.rolle,stampf:z.stampf,hub:z.hub,wind:z.wind,dick:Math.max(0,.55*BILD/n-.0022),fahrt:z.fahrt,da:z.da};
  const an=k=>{const{p,u}=pr[k];gl.useProgram(p);for(const i in w)if(u["u_"+i])gl.uniform1f(u["u_"+i],w[i]);if(u["u_seg[0]"])gl.uniform4fv(u["u_seg[0]"],A.seg);if(u["u_fuss[0]"])gl.uniform1fv(u["u_fuss[0]"],A.fuss);if(u.u_top)gl.uniform2f(u.u_top,A.TOP,A.FX);if(u["u_lat[0]"]){gl.uniform4fv(u["u_lat[0]"],A.lat);gl.uniform4fv(u["u_latb[0]"],A.latb)}return u},mal=()=>gl.drawElements(gl.TRIANGLES,mod.n,gl.UNSIGNED_SHORT,0);
  gl.bindVertexArray(mod.va);gl.disable(gl.BLEND);gl.disable(gl.STENCIL_TEST);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
  gl.bindFramebuffer(gl.FRAMEBUFFER,schF);gl.viewport(0,0,1024,1024);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);an("tiefe");mal();gl.disable(gl.POLYGON_OFFSET_FILL);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,n,n);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(X,Y,n,n);gl.enable(gl.SCISSOR_TEST);gl.scissor(X,Y,n,n);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
  gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);an("wasser");mal();gl.disable(gl.STENCIL_TEST);
  gl.bindVertexArray(mod.vs);an("schaum");gl.drawElements(gl.TRIANGLES,mod.sn,gl.UNSIGNED_SHORT,0);
- gl.bindVertexArray(mod.va);gl.enable(gl.DEPTH_TEST);const u=an("schiff");gl.uniform4f(u.u_farbe,...(f||[1,1,1]),f?1:0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,sch);gl.uniform1i(u.u_sch,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(u.u_tex,0);mal();gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
- return cv}
+ gl.bindVertexArray(mod.va);gl.enable(gl.DEPTH_TEST);const u=an("schiff");gl.uniform4f(u.u_farbe,...(f||[1,1,1]),f?1:0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,sch);gl.uniform1i(u.u_sch,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(u.u_tex,0);mal();gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.disable(gl.SCISSOR_TEST)}
+// Die Fläche wird nur größer, nie kleiner: jedes Umstellen kostet die Grafikkarte viel Zeit
+const platz=(w,h)=>{if(cv.width<w)cv.width=w;if(cv.height<h)cv.height=h},feld=(c,lang)=>{const M=c.getTransform();return klemm(Math.ceil(lang*BILD*Math.hypot(M.a,M.b)/64)*64,64,1536)};
 function bereit(art){if(kaputt||!ART[art])return false;try{if(!texe[art]){const img=pic("schiffe/drei/"+art);if(!img.complete||!img.naturalWidth)return false;if(!gl)start();modell(art);textur(art,img)}return true}catch(e){kaputt=true;console.warn("3D-Schiff aus:",e.message);return false}}
 const um=a=>{a%=2*pi;return a>pi?a-2*pi:a<-pi?a+2*pi:a},boden=a=>Math.atan2(Math.sin(a)*2,Math.cos(a));
 // Bewegung aus Kurs, Fahrt und Wind. o: a (Kurs am Bildschirm), wind (wohin er weht), t, fahrt 0 bis 1, segel 0 bis 1, hp, tot (Sekunden seit dem Untergang), phase, ruhig, farbe. m merkt sich die Trägheit
@@ -432,7 +432,16 @@ function haltung(m,o,leicht=1){
  return{kurs,rah:m.rah,bauch:m.bauch,tuch:m.tuch,flat:(o.ruhig?0:1)*(raum<-.55?1.6:.55),t:o.ruhig?0:t,wind:wr,fahrt:m.fahrt*(1-q),farbe:o.farbe,
   rolle:-m.kraeng+w*(Math.sin(t*1.25+f)*.05+Math.sin(t*.73+f*2)*.02)+wund*.17+s*1.15,stampf:w*(Math.sin(t*1.02+f*1.7)*.035+m.fahrt*.012*Math.sin(t*2.1+f))+wund*.03+s*.42,hub:w*Math.sin(t*1.4+f)*.007-wund*.028-s*.62,da:q>.85?(1-q)/.15:1}}
 // Zeichnet auf c mit der Wasserlinie des Masts bei x, y. lang wie bei drehDraw. false: 5-Grad-Bild nehmen
-function zeichne(c,art,m,o,x,y,lang){if(o.tot>3.4)return true;if(!bereit(art))return false;const M=c.getTransform(),q=lang*BILD,n=klemm(Math.ceil(q*Math.hypot(M.a,M.b)/64)*64,64,1536),k=rendere(art,haltung(m,o,ART[art].leicht),n);if(kaputt)return false;c.drawImage(k,x-q/2,y-q*(.5+MITTE/BILD),q,q);return true}
-return{zeichne,bereit,BILD,MITTE,info:()=>({dreiecke:Object.fromEntries(Object.entries(mods).map(([k,m])=>[k,m.n/3])),kaputt})}})();
+function zeichne(c,art,m,o,x,y,lang){if(o.tot>3.4)return true;if(!bereit(art))return false;const q=lang*BILD,n=feld(c,lang);platz(n,n);rendere(art,haltung(m,o,ART[art].leicht),n);if(kaputt)return false;c.drawImage(cv,0,cv.height-n,n,n,x-q/2,y-q*(.5+MITTE/BILD),q,q);return true}
+// Viele Schiffe auf einmal (Seegefecht): alle in einem Rutsch auf ein Blatt, dann nur einmal herüberkopieren. L: [{art,m,o,lang}], jedes bekommt sein Feld in m.f
+let blattC=null,blattX=null;
+function blatt(c,L){const B=2048;let X=0,Y=0,H=0,W=0;const F=[];for(const e of L){e.m.f=null;if(e.o.tot>3.4||!bereit(e.art))continue;const n=Math.min(1024,feld(c,e.lang));if(X&&X+n>B){Y+=H+4;X=H=0}F.push([e,n,X,Y]);X+=n+4;H=Math.max(H,n);W=Math.max(W,X)}
+ if(!F.length||kaputt)return;H+=Y;platz(W,H);for(const[e,n,x,y]of F)rendere(e.art,haltung(e.m,e.o,ART[e.art].leicht),n,x,y);if(kaputt)return;
+ if(!blattC){blattC=document.createElement("canvas");blattC.width=blattC.height=1;blattX=blattC.getContext("2d")}if(blattC.width<W)blattC.width=W;if(blattC.height<H)blattC.height=H;
+ blattX.globalCompositeOperation="copy";blattX.drawImage(cv,0,cv.height-H,W,H,0,0,W,H);for(const[e,n,x,y]of F)e.m.f=[x,H-y-n,n]}
+function vomBlatt(c,m,x,y,lang){const f=m.f,q=lang*BILD;if(!f)return false;c.drawImage(blattC,f[0],f[1],f[2],f[2],x-q/2,y-q*(.5+MITTE/BILD),q,q);return true}
+// Zeichnet der Browser ohne Grafikkarte, ist 3D viel zu langsam
+let lahmW=null;function lahm(){if(lahmW!=null)return lahmW;lahmW=false;try{const g=document.createElement("canvas").getContext("webgl2"),e=g?.getExtension("WEBGL_debug_renderer_info");lahmW=!g||/swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));g?.getExtension("WEBGL_lose_context")?.loseContext()}catch{}return lahmW}
+return{lahm,zeichne,blatt,vomBlatt,bereit,BILD,MITTE,info:()=>({dreiecke:Object.fromEntries(Object.entries(mods).map(([k,m])=>[k,m.n/3])),kaputt})}})();
 // Diese Bauart als 3D zeigen? Abschaltbar unter Seekarte
 const DREIS=["kogge","schnigge","holk","kraweel","karacke","ewer","kaperjolle","hulk","orlog","windlaeufer","kriegsholk","pirat"],dreiAn=n=>DREIS.includes(n)&&!S.layers?.flachShips;

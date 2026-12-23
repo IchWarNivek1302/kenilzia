@@ -1299,9 +1299,9 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 .mstr .mrez img{width:44px;height:40px;object-fit:contain}.mstr .mrez b{font-size:13.5px;overflow-wrap:anywhere;hyphens:auto}.mstr .mrisk span{font:600 23px/1 "Grenze Gotisch",Georgia,serif;color:#ffdc84}.mstr :is(.mrez,.mrisk) small{font-size:12.5px;margin:0}
 .mstr .mtext{margin:8px 0;text-align:center;font-style:italic}
 .mstr .mmat{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.mstr .mmat span{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:2px 10px;border-radius:17px;background:#0b1c12b3;border:1px solid #79b482}.mstr .mmat .fehlt{border-color:#e08a72}.mstr .mmat b{color:#a9ecae}.mstr .mmat .fehlt b{color:#ffb39e}.mstr .mmat img{width:24px;height:24px}
-.mstr .mstufe{display:grid;justify-items:center;gap:4px;margin-top:10px;text-align:center}.mstr .mstufe i{display:inline-block;width:13px;height:13px;margin:0 3px;border-radius:50%;border:1px solid #d9a941;background:#06120b}.mstr .mstufe i.an{background:radial-gradient(circle at 35% 30%,#fff3b0,#e0a21c 60%,#9a6a0a)}.mstr .mstufe small b{color:#ffdc84}
+.mstr .mstufe{display:grid;justify-items:center;gap:4px;margin-top:10px;text-align:center}.mstr .mrez button{min-height:92px!important}.mstr .mstufe i{display:inline-block;width:13px;height:13px;margin:0 3px;border-radius:50%;border:1px solid #d9a941;background:#06120b}.mstr .mstufe i.an{background:radial-gradient(circle at 35% 30%,#fff3b0,#e0a21c 60%,#9a6a0a)}.mstr .mstufe small b{color:#ffdc84}
 #body .mstr .mbrief{display:grid;grid-template-columns:24px 46px minmax(0,1fr);gap:9px;align-items:center;margin:12px 0 0;padding:6px 10px;min-height:56px;border:1px dashed #d9a941;border-radius:9px;background:#0b1c12b3;cursor:pointer}.mstr .mbrief input{width:22px;height:22px;margin:0;accent-color:#e0a21c}.mstr .mbrief img{width:46px;height:46px}.mstr .mbrief small{display:block}.mstr .mbrief.leer{opacity:.65}.mstr .mbrief:has(:checked){border-style:solid;box-shadow:0 0 12px #ffcf5a66}
-.mstr .mno{margin:10px 0 0;text-align:center;color:#ffc4b2;font-weight:700}
+.mstr .mno{margin:10px 0 0;text-align:center;color:#ffc4b2;font-weight:700}.mstr .mno.gut{color:#a9ecae}.mstapel{display:grid}.mstapel>*{grid-area:1/1;min-width:0;align-self:center}.mstapel>.mzu{visibility:hidden}
 #body .mstr .mgo{margin-top:10px;min-height:56px;font:600 23px/1.05 "Grenze Gotisch",Georgia,serif}#body .mstr .mgo small{display:block;font:500 14px/1.2 inherit;font-family:"Alegreya Sans",system-ui,sans-serif;color:inherit}
 @media(max-width:420px){#body .card details.mstr{margin-inline:-12px}.mstr .mkopf{grid-template-columns:88px minmax(0,1fr)}.mstr .mschiff{width:88px;height:88px;background-size:88px}#body .mstr>summary b{font-size:22px}}
 /* Marktkopf: festes Raster statt Umbruch, damit die Mengen-Knöpfe beim Handeln nie springen */
@@ -1310,3 +1310,5 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 @media(min-width:800px){#body .mhead .top{min-height:62px}}
 #body .urg{box-sizing:border-box;min-height:36px;display:flex;align-items:center}
 @media(min-width:800px) and (max-width:1199px){.dkon .mhead .top .fass{display:none}}
+/* Der große Knopf bleibt immer aus Holz, auch wenn noch etwas fehlt, dann nur dunkler */
+#sheet #body .mstr button.mgo:disabled{background:none;box-shadow:none;border:0;border-image:var(--knopf) 28% 10% fill / 10px 19px;color:#ffeec4;text-shadow:0 1px 2px #000c;filter:brightness(.72) saturate(.75)}

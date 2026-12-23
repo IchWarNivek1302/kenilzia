@@ -25,7 +25,7 @@ function startBattle(kind,s,foe){speed=.1;mpWar(true,s);if(MP.on&&foe&&typeof fo
  {const dx=kind==="vorstoss"?800:(AW-1600)/2,dy=land?0:(AH-1100)/2;for(const u of[...us,...them]){u.x+=dx;u.y+=dy}}
  war={kind,s,foe,units:[...us,...them],isles:isles(land,[...us,...them]),fog:fogs(land,[...us,...them]),balls:[],fx:[],t:0,land,msg:kind==="vorstoss"?"Bring die Händler nach links aus dem Bild. Schick ein schnelles Schiff vor!":"Schiff ziehen oder Wasser wählen. Selbst feuern.",keys:{},auto:false,over:null,zm:1,sel:null,ord:"a",first:null};
  $("war").hidden=false;$("warname").textContent=kind==="stadt"?`Überfall auf ${T[foe][0]}`:kind==="nest"?`Angriff auf ${foe.name}`:kind==="handel"?"Kaperfahrt":kind==="vorstoss"?"Der Vorstoß":`Gefecht gegen ${foe.name}`;
- war.contacts=new Set();war.points=new Map();wsize();warT0=performance.now();requestAnimationFrame(wframe)}
+ war.contacts=new Set();war.points=new Map();warQNeu();wsize();warT0=performance.now();requestAnimationFrame(wframe)}
 // Kleine Inseln: Deckung vor Kugeln, Hindernis zum Umfahren. Auflaufen bremst und kostet Rumpf.
 function isles(land,units){const L=[],n=7+Math.floor(R()*8),top=(land||0)+170;for(let k=0;k<400&&L.length<n;k++){const r=38+R()*48,x=430+R()*(AW-860),y=top+R()*(AH-top-150);
   if(L.some(o=>Math.hypot(o.x-x,o.y-y)<o.r+r+170)||units.some(u=>Math.hypot(u.x-x,u.y-y)<r+150))continue;
@@ -210,7 +210,17 @@ function closeWar(){war=null;$("war").hidden=true;$("warend").hidden=true;draw(t
 
 /* Zeichnen */
 const wcv=$("wcv"),wcx=wcv.getContext("2d");let WV={w:1,h:1,z:1},warT0=0;const wpat={};
-function wsize(){const b=wcv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);WV.w=b.width;WV.h=b.height;wcv.width=b.width*d;wcv.height=b.height*d;WV.z=clamp(Math.min(WV.w,WV.h)/760,.45,1)}
+// Kommt der Rechner nicht mit, wird das Gefecht stufenweise in kleinerer Auflösung gezeichnet. Bringt eine Stufe nichts, geht es zurück und bleibt so. Jedes Gefecht versucht es wieder eine Stufe schöner. Stufe: [Auflösung, gemalte statt 3D-Schiffe]
+const WQS=[[1,0],[.8,0],[.65,0],[.65,1],[.5,1]];let warQ=0,warM=null;
+const warQNeu=()=>{warM=null;try{warQ=clamp((+localStorage.getItem("kz-wq")||0)-1,0,WQS.length-1)}catch{}},ohneKarte=()=>S.layers?.flachShips==null&&SCHIFF3D.lahm(),warD3=n=>!WQS[warQ][1]&&!ohneKarte()&&dreiAn(n);
+const warQSet=q=>{warQ=q;wsize();try{localStorage.setItem("kz-wq",q)}catch{}};
+function warTakt(ms){const M=warM||={n:-20,s:0,alt:0,fest:false};if(M.fest||document.hidden||ms>400)return;if(++M.n<=0)return;M.s+=ms;if(M.n<50)return;const a=M.s/M.n;M.n=-10;M.s=0;
+ if(M.alt&&a>M.alt*.92){M.fest=true;warQSet(warQ-1);return}M.alt=0;if(a>21&&warQ<WQS.length-1){M.alt=a;warQSet(warQ+1)}}
+// Weicher runder Fleck, einmal gemalt und dann nur noch gestempelt
+const TUPF={};function warTupf(n,st){if(TUPF[n])return TUPF[n];const k=TUPF[n]=document.createElement("canvas");k.width=k.height=128;const x=k.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);for(const[a,f]of st)g.addColorStop(a,f);x.fillStyle=g;x.fillRect(0,0,128,128);return k}
+// Welle oder Schaumkrone als Stempel, je Windrichtung und Bildgröße. mal zeichnet mit dem Wind (wx, wy) in Weltmaß um 0, 0
+const WSTEMP={};function warStempel(n,rad,px,wx,wy,mal){const k=WSTEMP[n]||={},sig=Math.round(px*8)+"/"+Math.round(Math.atan2(wy,wx)*40);if(k.sig===sig)return k.cv;k.sig=sig;const cv=k.cv||=document.createElement("canvas");cv.width=cv.height=Math.max(8,Math.ceil(rad*2*px));const x=cv.getContext("2d");x.setTransform(px,0,0,px,cv.width/2,cv.height/2);x.lineCap="round";mal(x);return cv}
+function wsize(){const b=wcv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1)*WQS[warQ][0];WV.w=b.width;WV.h=b.height;wcv.width=b.width*d;wcv.height=b.height*d;WV.z=clamp(Math.min(WV.w,WV.h)/760,.45,1)}
 addEventListener("resize",()=>war&&wsize());
 // Gemalte Schiffe (Schiffe 3): Bug zeigt je Bild etwas anders nach unten, BOW gleicht das aus
 const BOW={k0:1.0,k1:1.75,k2:2.35,k3:2.55,pirat:1.7,kriegsholk:2.0};
@@ -232,9 +242,13 @@ function isoShip(u){const n=warShip(u),[v,fl,rest]=shipView(u.a),p="karte/schiff
  }
  c.shadowBlur=0;c.restore();return warBalken(u)}
 // Echtes 3D-Schiff (js/schiff3d.js), Bauarten in DREIS. Schalter unter Seekarte (dreiAn). false: Bilder nehmen
-function warDrei(c,n,u){if(!dreiAn(n))return false;const glanz=u.glow>0&&!u.dead;
+function warDrei(c,n,u){if(!warD3(n))return false;const glanz=u.glow>0&&!u.dead;
  if(glanz&&SCHIFF3D.bereit(n)){c.save();c.translate(u.x,u.y);c.scale(1,.55);const g=c.createRadialGradient(0,0,u.len*.4,0,0,u.len*1.35);g.addColorStop(0,`rgba(255,205,70,${Math.min(.75,.25+u.glow/140)})`);g.addColorStop(1,"rgba(255,205,70,0)");c.fillStyle=g;c.beginPath();c.arc(0,0,u.len*1.35,0,7);c.fill();c.restore()}
- return SCHIFF3D.zeichne(c,n,u.d3||={},{a:u.a,wind:S.wind,t:war.t,fahrt:u.v/70,segel:u.sail??1,hp:u.hp,tot:u.dead,phase:u.x0??=u.x,ruhig:calm.matches,farbe:mySail(u)},u.x,u.y+u.wid*.25,u.len*2.2)}
+ return u.dead>3.4||SCHIFF3D.vomBlatt(c,u.d3||={},u.x,u.y+u.wid*.25,u.len*2.2)}
+// Alle sichtbaren 3D-Schiffe auf ein Blatt, höchstens gut 30-mal je Sekunde. Die Lage auf dem Wasser stimmt trotzdem in jedem Bild
+let warBlattT=0;
+function warBlatt(c,L,now){if(now-warBlattT<27&&L.every(u=>u.d3?.f||!warD3(warShip(u))))return;warBlattT=now;
+ SCHIFF3D.blatt(c,L.filter(u=>warD3(warShip(u))).map(u=>({art:warShip(u),m:u.d3||={},lang:u.len*2.2,o:{a:u.a,wind:S.wind,t:war.t,fahrt:u.v/70,segel:u.sail??1,hp:u.hp,tot:u.dead,phase:u.x0??=u.x,ruhig:calm.matches,farbe:mySail(u)}})))}
 // Feuer, Punkt und Lebensbalken über dem Schiff, bei Piraten darüber die schwarze Flagge
 function warBalken(u){const c=wcx;if(u.pir&&!u.dead)pirFlagge(c,u.x-u.len*.2,u.y-u.len*1.9-17,Math.max(20,u.len*.5),calm.matches?0:war.t);if(u.burn>0)picDraw(wcx,"schiffe/kampf/feuer",u.x,u.y,u.len*1.1);
  if(!u.dead){c.fillStyle=u.side?"#d8382a":"#f0b429";c.beginPath();c.arc(u.x,u.y-u.len*1.9,5,0,7);c.fill();const bw=u.len*1.3,by=u.y-u.len*1.9-14,h=clamp(u.hp,0,100)/100;c.fillStyle="#0009";c.fillRect(u.x-bw/2-1,by-1,bw+2,7);c.fillStyle=h>.6?"#4cc26a":h>.3?"#f0b429":"#e0442f";c.fillRect(u.x-bw/2,by,bw*h,5)}return true}
@@ -261,16 +275,21 @@ function warSea(){if(war.sea)return war.sea;const rnd=Math.random,mood=pick(SEAS
  return war.sea={mood,cv,caps:Array.from({length:620},()=>[rnd()*AW,rnd()*AH,9+rnd()*20,rnd()*6.283,rnd()]),rip:Array.from({length:1600},()=>[rnd()*AW,rnd()*AH,6+rnd()*9,rnd()]),clouds:Array.from({length:12},()=>[rnd()*AW,rnd()*AH,300+rnd()*330,.4+rnd()*.4])}}
 // Das Wasser geht außerhalb des Gefechts weiter: box ist der sichtbare Ausschnitt, z der Zoom
 function paintSea(c,now,box,z=1){const g=warSea(),[x0,y0,x1,y1]=box,bw=x1-x0,bh=y1-y0,KX=[],KY=[],t=war.t,wx=Math.cos(S.wind),wy=Math.sin(S.wind),wrap=(v,m)=>((v%m)+m)%m,still=calm.matches;
- const ok=picOk("karte/boden/see");c.fillStyle=ok?(wpat.see||=c.createPattern(pic("karte/boden/see"),"repeat")):"#1a7280";c.fillRect(x0,y0,bw,bh);
+ const ok=picOk("karte/boden/see");if(ok&&!g.pat){// Farbstimmung gleich ins Muster gerechnet, das spart eine Lage über das ganze Bild
+  const b=pic("karte/boden/see"),k=document.createElement("canvas"),kx=k.getContext("2d");k.width=b.naturalWidth;k.height=b.naturalHeight;kx.drawImage(b,0,0);kx.globalCompositeOperation="multiply";kx.fillStyle=g.mood[0];kx.fillRect(0,0,k.width,k.height);g.pat=c.createPattern(k,"repeat");g.pat2=c.createPattern(k,"repeat")}
+ c.fillStyle=ok?g.pat:"#0f5566";c.fillRect(x0,y0,bw,bh);
  for(let i=Math.floor(x0/AW);i*AW<x1;i++)KX.push(i*AW);for(let i=Math.floor(y0/AH);i*AH<y1;i++)KY.push(i*AH);
  // Zweite, größere und gedrehte Lage darüber: so wiederholt sich das Muster nicht mehr sichtbar
- if(ok){wpat.see2||=c.createPattern(pic("karte/boden/see"),"repeat");wpat.see2.setTransform?.(new DOMMatrix().translate(wx*t*5,wy*t*5).rotate(37).scale(2.6));c.globalAlpha=.45;c.fillStyle=wpat.see2;c.fillRect(x0,y0,bw,bh);c.globalAlpha=1}
- c.globalCompositeOperation="multiply";c.fillStyle=g.mood[0];c.fillRect(x0,y0,bw,bh);c.globalCompositeOperation="source-over";for(const kx of KX)for(const ky of KY)c.drawImage(g.cv,kx,ky,AW,AH);
- for(const[X,Y,q,f]of g.clouds){const x=wrap(X+wx*t*14,AW+q*2)-q,y=wrap(Y+wy*t*14,AH+q*2)-q;if(x+q<x0||x-q>x1||y+q<y0||y-q>y1)continue;c.save();c.translate(x,y);c.scale(1,f);const gr=c.createRadialGradient(0,0,q*.2,0,0,q);gr.addColorStop(0,"rgba(2,16,26,.3)");gr.addColorStop(1,"rgba(2,16,26,0)");c.fillStyle=gr;c.beginPath();c.arc(0,0,q,0,7);c.fill();c.restore()}
+ if(ok){g.pat2.setTransform?.(new DOMMatrix().translate(wx*t*5,wy*t*5).rotate(37).scale(2.6));c.globalAlpha=.45;c.fillStyle=g.pat2;c.fillRect(x0,y0,bw,bh);c.globalAlpha=1}
+ for(const kx of KX)for(const ky of KY)c.drawImage(g.cv,kx,ky,AW,AH);
+ for(const[X,Y,q,f]of g.clouds){const x=wrap(X+wx*t*14,AW+q*2)-q,y=wrap(Y+wy*t*14,AH+q*2)-q;if(x+q<x0||x-q>x1||y+q<y0||y-q>y1)continue;c.drawImage(warTupf("wolke",[[.2,"rgba(2,16,26,.3)"],[1,"rgba(2,16,26,0)"]]),x-q,y-q*f,q*2,q*2*f)}
  // Kleine Wellen und Schaumkronen laufen mit dem Wind, jede in ihrem eigenen Takt
- const far=(x,y)=>x<x0-30||x>x1+30||y<y0-30||y>y1+30,m=still?0:t*20;c.lineCap="round";
- for(const lay of[0,1]){c.strokeStyle=lay?"rgba(190,232,232,.3)":"rgba(150,205,212,.18)";c.lineWidth=lay?1.8:1.4;c.beginPath();for(const[X,Y,l,f]of g.rip){if((f>.5?1:0)!==lay||z<.3&&f*100%2<1)continue;const xa=wrap(X+wx*m*(.7+f*.6),AW),ya=wrap(Y+wy*m*(.7+f*.6),AH);for(const kx of KX)for(const ky of KY){const x=xa+kx,y=ya+ky;if(far(x,y))continue;c.moveTo(x-wy*l,y+wx*l);c.quadraticCurveTo(x+wx*l*.7,y+wy*l*.7,x+wy*l,y-wx*l)}}c.stroke()}
- for(const[X,Y,l,ph,f]of g.caps){const a=Math.sin((still?1:t)*(.5+f*.5)+ph);if(a<=.25)continue;const xa=wrap(X+wx*m*.8,AW),ya=wrap(Y+wy*m*.8,AH);for(const kx of KX)for(const ky of KY){const x=xa+kx,y=ya+ky;if(far(x,y))continue;c.strokeStyle=`rgba(238,250,250,${(a-.25)*.75})`;c.lineWidth=2.4;c.beginPath();c.moveTo(x-wy*l,y+wx*l);c.quadraticCurveTo(x+wx*l*.45,y+wy*l*.45,x+wy*l,y-wx*l);c.stroke();c.lineWidth=1.2;c.beginPath();c.moveTo(x-wy*l*.5-wx*7,y+wx*l*.5-wy*7);c.lineTo(x+wy*l*.35-wx*7,y-wx*l*.35-wy*7);c.stroke()}}c.lineCap="butt"}
+ const far=(x,y)=>x<x0-30||x>x1+30||y<y0-30||y>y1+30,m=still?0:t*20,px=c.getTransform().a;
+ const bogen=(x,l,b)=>{x.beginPath();x.moveTo(-wy*l,wx*l);x.quadraticCurveTo(wx*l*b,wy*l*b,wy*l,-wx*l);x.stroke()};
+ const W=[0,1].map(lay=>warStempel("welle"+lay,14,px*1.3,wx,wy,x=>{x.strokeStyle=lay?"rgba(190,232,232,.3)":"rgba(150,205,212,.18)";x.lineWidth=lay?1.8:1.4;bogen(x,10.5,.7)}));
+ for(const[X,Y,l,f]of g.rip){if(z<.3&&f*100%2<1)continue;const xa=wrap(X+wx*m*(.7+f*.6),AW),ya=wrap(Y+wy*m*(.7+f*.6),AH),q=14*l/10.5;for(const kx of KX)for(const ky of KY){const x=xa+kx,y=ya+ky;if(!far(x,y))c.drawImage(W[f>.5?1:0],x-q,y-q,q*2,q*2)}}
+ const K=warStempel("krone",26,px*1.3,wx,wy,x=>{const l=19;x.strokeStyle="#eefafa";x.lineWidth=2.4;bogen(x,l,.45);x.lineWidth=1.2;x.beginPath();x.moveTo(-wy*l*.5-wx*7,wx*l*.5-wy*7);x.lineTo(wy*l*.35-wx*7,-wx*l*.35-wy*7);x.stroke()});
+ for(const[X,Y,l,ph,f]of g.caps){const a=Math.sin((still?1:t)*(.5+f*.5)+ph);if(a<=.25)continue;const xa=wrap(X+wx*m*.8,AW),ya=wrap(Y+wy*m*.8,AH),q=26*l/19;for(const kx of KX)for(const ky of KY){const x=xa+kx,y=ya+ky;if(far(x,y))continue;c.globalAlpha=(a-.25)*.75;c.drawImage(K,x-q,y-q,q*2,q*2)}}c.globalAlpha=1}
 // Grenze des Gefechts: draußen etwas dunkler, dazu ein schlichter Rahmen. An Land gibt es oben keine
 function paintRand(c,box,z){const[x0,y0,x1,y1]=box,a=-AGR,X=AW+AGR,Y=AH+AGR,oben=war.land?war.land:a;if(x0>a&&x1<X&&y0>oben&&y1<Y)return;
  c.save();c.fillStyle="rgba(3,18,32,.42)";c.beginPath();c.rect(x0,y0,x1-x0,y1-y0);c.rect(a,Math.min(oben,y0),X-a,Y-Math.min(oben,y0));c.fill("evenodd");
@@ -303,7 +322,7 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
  if(war.land){c.fillStyle=picOk("karte/boden/wiese")?(wpat.wiese||=c.createPattern(pic("karte/boden/wiese"),"repeat")):"#d9b34c";const lx=Math.floor(Math.min(0,box[0])/80)*80-80,rx=Math.ceil(Math.max(AW,box[2])/80)*80+80,ly=Math.min(0,box[1])-20;c.beginPath();c.moveTo(lx,ly);c.lineTo(rx,ly);c.lineTo(rx,war.land-20);for(let x=rx;x>=lx;x-=80)c.lineTo(x,war.land-10+Math.sin(x*.03)*14);c.closePath();c.fill();c.strokeStyle="#f3dc94";c.lineWidth=10;c.stroke();
   const hs=war.kind==="nest"?["karte/orte/nest"]:["stadt/haus/haus_back","stadt/haus/haus_fach","stadt/haus/haus_creme","stadt/geb/kirche","stadt/haus/haus_ocker","stadt/haus/haus_rot"];if(picOk(hs[0])){for(let x=60,i=0;x<AW;x+=war.kind==="nest"?260:110,i++)picDraw(c,hs[i%hs.length],x+17,war.land-30,war.kind==="nest"?150:84)}else for(let x=60;x<AW;x+=110){c.fillStyle=war.kind==="nest"?"#4a3b2e":"#e0894f";c.fillRect(x,war.land-70,34,26);c.fillStyle=war.kind==="nest"?"#2b211a":"#8e2415";c.beginPath();c.moveTo(x-4,war.land-70);c.lineTo(x+17,war.land-88);c.lineTo(x+38,war.land-70);c.fill()}}
  for(const u of war.units)if(u.still&&!u.gone){c.save();c.globalAlpha=u.dead?Math.max(0,1-u.dead):1;c.fillStyle="#7d7466";c.beginPath();c.arc(u.x,u.y,u.len,0,7);c.fill();c.fillStyle="#5d564b";c.beginPath();c.arc(u.x,u.y,u.len*.6,0,7);c.fill();c.strokeStyle="#2a2622";c.lineWidth=5;c.beginPath();c.moveTo(u.x,u.y);c.lineTo(u.x+Math.cos(u.aim||1.57)*u.len*1.3,u.y+Math.sin(u.aim||1.57)*u.len*1.3);c.stroke();c.restore()}
- for(const u of war.units)if(!u.still&&!u.gone&&(u.side===0||seen(u,m)))topShip(u);
+ const da=war.units.filter(u=>!u.still&&!u.gone&&(u.side===0||seen(u,m))&&u.x>box[0]-u.len*2&&u.x<box[2]+u.len*2&&u.y>box[1]-u.len*2&&u.y<box[3]+u.len*3.2);warBlatt(c,da,now);for(const u of da)topShip(u);
  for(const u of war.units){if(u.side||!alive(u))continue;if(war.grp?.includes(u)){c.globalAlpha=.9;c.strokeStyle="#ffe68b";c.lineWidth=2/z;c.beginPath();c.arc(u.x,u.y,u.len*1.05,0,7);c.stroke()}const on=u===m;c.globalAlpha=on?.95:.45;c.lineWidth=on?2.5:1.5;
   if(on&&!u.mel)for(const sd of [0,1]){
    const a=warArms(u,sd),range=Math.max(...a.map((n,i)=>n?WPN[i][3]:0));if(!range)continue;
@@ -334,7 +353,7 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
   c.fillStyle="#7bd88f";c.save();c.translate(ex,ey);c.rotate(wa);c.beginPath();c.moveTo(14,0);c.lineTo(-8,-10);c.lineTo(-8,10);c.fill();c.restore();
   c.font="bold "+13/z+"px Alegreya Sans,sans-serif";c.textAlign="center";c.lineWidth=4/z;c.strokeStyle="#0c414c";const tx=ex+Math.cos(wa)*30/z,ty=ey+Math.sin(wa)*18/z+5/z;if(war.t<10){c.strokeText("Volle Fahrt",tx,ty);c.fillText("Volle Fahrt",tx,ty)}c.globalAlpha=1}
  for(const g of war.mel||[])paintMelee(c,g,z);
- for(const f of war.fog)for(const[a,d,s]of f.p){const x=f.x+Math.cos(a+war.t*.05)*f.r*d*.6,y=f.y+Math.sin(a+war.t*.05)*f.r*d*.6,rr=f.r*s*1.3,g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,"rgba(232,236,236,.85)");g.addColorStop(.6,"rgba(225,230,232,.55)");g.addColorStop(1,"rgba(225,230,232,0)");c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,7);c.fill()}
+ for(const f of war.fog)for(const[a,d,s]of f.p){const x=f.x+Math.cos(a+war.t*.05)*f.r*d*.6,y=f.y+Math.sin(a+war.t*.05)*f.r*d*.6,rr=f.r*s*1.3,g=warTupf("nebel",[[0,"rgba(232,236,236,.85)"],[.6,"rgba(225,230,232,.55)"],[1,"rgba(225,230,232,0)"]]);if(x+rr>box[0]&&x-rr<box[2]&&y+rr>box[1]&&y-rr<box[3])c.drawImage(g,x-rr,y-rr,rr*2,rr*2)}
  for(const b of war.balls){const sp=Math.hypot(b.vx,b.vy),bi=b.w===5?"kette":b.w===6?"brandtopf":b.w===3?null:"kugel";if(bi&&picOk("schiffe/kampf/"+bi)){c.save();c.translate(b.x,b.y);c.rotate(Math.atan2(b.vy,b.vx)+(bi==="kugel"?.4:bi==="brandtopf"?-.5:0));picDraw(c,"schiffe/kampf/"+bi,0,0,b.w===7?22:b.w===2?17:14,.5,.5);c.restore();continue}if(b.w===3){c.strokeStyle="#2a2018";c.lineWidth=1.6;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-b.vx/sp*9,b.y-b.vy/sp*9);c.stroke();continue}
   if(b.w===5){c.strokeStyle="#333";c.lineWidth=1.5;c.beginPath();c.moveTo(b.x-b.vy/sp*5,b.y+b.vx/sp*5);c.lineTo(b.x+b.vy/sp*5,b.y-b.vx/sp*5);c.stroke()}
   c.fillStyle=b.w===6?"#ff7a1a":"#141414";c.beginPath();c.arc(b.x,b.y,b.w===7?5.5:b.w===2?4:b.w===6?3.4:2.6,0,7);c.fill()}
@@ -378,13 +397,13 @@ function whud(){const m=sel();if(!m)return;const t=m.tgt||war.units.filter(u=>u.
  for(const sd of [0,1]){
   const b=$(sd?"wfr":"wfl"),a=warArms(m,sd),times=a.flatMap((n,i)=>n?[m.rl[sd][i]]:[]);
   const wait=Math.min(...times),ready=wait===0;
-  b.disabled=war.auto||!ready||!!m.mel;
+  const aus=war.auto||!ready||!!m.mel;if(b.disabled!==aus)b.disabled=aus;
   const details=a.flatMap((n,i)=>n?[n+" × "+WPN[i][0]+" · Reichweite "+WPN[i][3]+" · Schaden "+WPN[i][4]]:[]).join("\n");
   if(b.title!==details)b.title=details;
   const on=ready&&a.some((n,i)=>n&&!m.rl[sd][i]&&inArc(m,sd,WPN[i][3]));
   b.classList.toggle("ready",ready&&!war.auto);b.classList.toggle("trifft",on&&!war.auto);
-  b.style.setProperty("--p",Math.max(0,...a.map((n,i)=>n?1-m.rl[sd][i]/WPN[i][5]:0))*100+"%");
-  b.textContent=(sd?"Stb.":"Bb.")+" "+(!times.length?"–":ready?on?"Feuer!":"Feuer":wait.toFixed(1)+" s")
+  const lad=(Math.max(0,...a.map((n,i)=>n?1-m.rl[sd][i]/WPN[i][5]:0))*100).toFixed(1)+"%";if(b.lad!==lad)b.style.setProperty("--p",b.lad=lad);
+  const wort=(sd?"Stb.":"Bb.")+" "+(!times.length?"–":ready?on?"Feuer!":"Feuer":wait.toFixed(1)+" s");if(b.textContent!==wort)b.textContent=wort
  }
  const bd=$("wbd"),auto=$("wauto");
  bd.disabled=!m.mel&&(m.bcool||0)>war.t;
@@ -409,7 +428,7 @@ function edgePan(dt){
  const [x,y,z]=war.cam;
  war.zoom=z;war.pan=[x+war.edge[0]*dt*490/z,y+war.edge[1]*dt*490/z]
 }
-function wframe(now){if(!war)return;const dt=Math.min(.05,(now-warT0)/1000);warT0=now;edgePan(dt);if(!war.over){const m=sel(),kk=(war.keys.r?1:0)-(war.keys.l?1:0);if(m&&!war.auto){if(kk){m.go=null;m.ord=null;m.steer=kk}else if(!m.go)m.steer=0}wstep(dt);whud()}wpaint(now);requestAnimationFrame(wframe)}
+function wframe(now){if(!war)return;warTakt(now-warT0);const dt=Math.min(.05,(now-warT0)/1000);warT0=now;edgePan(dt);if(!war.over){const m=sel(),kk=(war.keys.r?1:0)-(war.keys.l?1:0);if(m&&!war.auto){if(kk){m.go=null;m.ord=null;m.steer=kk}else if(!m.go)m.steer=0}wstep(dt);whud()}wpaint(now);requestAnimationFrame(wframe)}
 
 /* Bedienung im Gefecht: halten zum Steuern, tippen zum Feuern */
 function warMode(auto){

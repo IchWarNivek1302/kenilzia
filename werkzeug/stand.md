@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-113
+- Seegefecht viel flüssiger: Die verdeckte Weltkarte wird nicht mehr mitgemalt, alle 3D-Schiffe entstehen zusammen auf einem Blatt, das Meer besteht aus fertigen Stempeln, Schiffe außerhalb des Bildes werden übersprungen. Reicht es trotzdem nicht, senkt das Gefecht von allein die Auflösung und nimmt zuletzt die gemalten Schiffe.
+- Meisterwerk der Werft: Der große Knopf ist immer aus Holz (dunkler, solange etwas fehlt), und das Fenster bleibt bei jedem Umbau gleich groß.
+
 ## 23.12.2026 · kz-112
 - Routenblatt friert nicht mehr ein (öffnen, ändern, „Fertig“): Der Rechenmeister hat sein Angebot am Stück gerechnet, bei langen Routen rund 3 Sekunden. Jetzt rechnet er in kleinen Häppchen nebenher und dazu etwa viermal so schnell, mit genau denselben Räten.
 
