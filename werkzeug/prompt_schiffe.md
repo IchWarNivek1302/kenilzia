@@ -8,27 +8,35 @@ Die Schiffe sollen überall wie echte Schiffe aussehen, nicht wie gezeichnet. Je
 
 ## Auftrag für die restlichen sechs Schiffe (ein Schiff nach dem anderen)
 
-Stand 23.12.2026: Kogge, Schnigge, Holk, Kraweel, Karacke und Ewer sind fertig und im Spiel. Für Hulk, Kaperjolle, Windläufer, Orlog, Kriegsholk und Pirat liegen die Fotos (`-0.png`) bereit, es fehlen nur die vier Drehbögen.
+Stand 23.12.2026: Kogge, Schnigge, Holk, Kraweel, Karacke und Ewer sind fertig und im Spiel. Die ersten Drehbögen der Hulk sind abgelehnt (glattes Spielzeugmodell, Winkel stimmen), deshalb jetzt erst ein Probebild je Schiff, dann die vier Bögen.
 
 ```
-My usage limit is almost reached. Use as little as possible: do not explore the repository, do not read any documentation or code, no previews, no variants, no explanations. This message contains everything you need.
+The hulk sheets you pushed are rejected. They look like a smooth toy model: plain brown surfaces, a tiled deck, thin simple parts, no weathering. The headings and the grid were right, only the look is wrong. The goal is a real ship, like in the photo.
 
-Repository IchWarNivek1302/kenilzia, branch main, folder werkzeug/bildbogen/neu/.
+Repository IchWarNivek1302/kenilzia, branch main, folder werkzeug/bildbogen/neu/. Open only these two images:
+- schiff-hulk-0.png: this is exactly how the ship must look.
+- schiff-holk-1.png: your own earlier sheet. This is the quality and style I want.
+Do not read other files of the repository.
 
-Task: turning sheets for one ship, exactly like the ones you made for kogge, schnigge, holk, kraweel, karacke and ewer. Reuse your existing 3D setup and script, same camera, light, scale and mast position.
+STEP 1, only one test image. Build the hulk again with the same method as your first six ships (kogge, schnigge, holk, kraweel, karacke, ewer), not with the simplified model of the last hulk. Requirements:
+1. Real photo textures. Take the wood, planks, tar, rope and sail cloth directly from schiff-hulk-0.png: project the photo onto the visible side of the model, mirror it for the other side, and fill deck, stern and inside with wood patches cut from the same photo. No plain colours, no procedural brown wood, no tiles.
+2. The same shape as in the photo: broad, deep, round belly, high closed aftercastle with panelled sides, raised deck and stairs, low waist, small raised bow, short thick bowsprit, stern rudder, long deck planks, hatches, crates, barrels, coiled ropes, shrouds with deadeyes.
+3. The same colours as in the photo: weathered grey-brown wood, almost black tar near the waterline, some lighter worn planks. Not orange, not evenly brown.
+4. Thick, heavy, creased linen sail with seams, stains and soft folds, irregular lower edge, no regular stripes.
+5. Soft overcast light, dark contact shadows between planks and under the rail, fine detail everywhere.
+Render one single view at 35 degrees (bow to the lower right, like the photo), 1536 x 1536, camera 30 degrees above the horizon, no perspective, pure green background #00FF00. Put it next to the photo and compare honestly. If it still looks like a toy, a game model or a drawing, improve it before you show it to me. Save it as probe-hulk.png in the same folder, commit, push, show it to me and STOP. Do not make the sheets yet.
 
-Do only ONE ship per message. Order: hulk, kaperjolle, windlaeufer, orlog, kriegsholk, pirat. Only look at the file names in the folder: the next ship is the first one without schiff-<name>-h2.png. Open only its photo schiff-<name>-0.png, no other image. Do not change the photo.
-
-Build the ship like in the photo: hull shape, colours, planks, castles, shields, oars, masts, sails. Smooth sail cloth without noise, clearly brighter and greyer than the wood.
-
-Four images, each 2304 x 2304, 3 x 3 cells, left to right, top to bottom, background pure green #00FF00, nothing cut off, no water, no shadow, no text:
+STEP 2, only after I write "passt": render the four sheets of the hulk with exactly this model and light and overwrite schiff-hulk-1.png, -2.png, -h1.png, -h2.png. Each 2304 x 2304, 3 x 3 cells, left to right, top to bottom, nothing cut off, same mast position and scale in every cell, no water, no shadow on the ground, no text:
 -1.png: 0, 5, 10, 15, 20, 25, 30, 35, 40 degrees
 -2.png: 45, 50, 55, 60, 65, 70, 75, 80, 85 degrees
 -h1.png: -5, -10, -15, -20, -25, -30, -35, -40, -45 degrees
 -h2.png: -50, -55, -60, -65, -70, -75, -80, -85, -90 degrees
-0 = bow points right, positive = bow turns towards the camera, -90 = seen from behind. Camera 30 degrees above the horizon, no perspective.
+0 = bow points right, positive = bow turns towards the camera, -90 = seen from behind.
+Also save your scripts in werkzeug/schiffe3d/, so that the method is not lost for the next ships. One commit, push, then STOP.
 
-Render all four in one run, check them once with a single small overview, save them as schiff-<name>-1.png, -2.png, -h1.png, -h2.png, make one commit and push to main. Then answer with one line, "<name> done, next: <name>", and stop. Do not start the next ship until I write "weiter".
+STEP 3, only after I write "weiter": the next ship in the same way, first one test image (probe-<name>.png), then STOP, after "passt" the four sheets. Order: kaperjolle, windlaeufer, orlog, kriegsholk, pirat. Each time the photo schiff-<name>-0.png is the model.
+
+Work economically, but good quality comes first. No long explanations.
 ```
 
 ## schnigge
