@@ -524,6 +524,12 @@ const wHave=(t,w)=>{S.wst??=[];S.wst[t]??=WPN.map((_,i)=>wMax(t,i));return Math.
 const wRestock=()=>T.forEach((_,t)=>{if(!S.wst?.[t])return;WPN.forEach((_,w)=>{if(S.wst[t][w]<wMax(t,w))S.wst[t][w]=Math.min(wMax(t,w),S.wst[t][w]+Math.max(.34,wMax(t,w)/4))})});
 // Warum keine Waffe mehr dazu kann
 function armWhy(s,w,t=s.at){const W=WPN[w];if(t<0)return"Nur im Hafen";if(!S.kon[t])return"Kein Kontor hier";if(slotsUsed(s)+W[7]>slotMax(s))return"Alle Plätze voll";if(space(s)<W[2])return"Kein Laderaum";if(konArms(S.kon[t],w))return"";if(wHave(t,w)<1)return"Ausverkauft";if(S.gold<W[1])return"Zu wenig Geld";return""}
+/* Waffen im Kontor: am Markt kaufen und verkaufen (n > 0 kauft), dann zwischen Schiff und Kontor umladen (n > 0 aufs Schiff). Kostet beim Umladen nichts */
+function konWaffeWhy(t,w){if(!S.kon[t])return"Kein Kontor hier";if(banned(t))return"Hier bist du geächtet";if(wHave(t,w)<1)return"Ausverkauft";if(S.gold<WPN[w][1])return"Zu wenig Geld";return""}
+function konWaffe(t,w,n){const k=S.kon[t],W=WPN[w];if(!k||!W||banned(t))return 0;let m=0;k.arms??=NOARMS();while(k.arms.length<WPN.length)k.arms.push(0);
+ if(n>0)while(m<n&&!konWaffeWhy(t,w)){postGold("Waffen",-W[1]);S.wst[t][w]--;useUp(t,[[5,2+W[2]],[1,1]]);k.arms[w]++;m++}else while(m<-n&&k.arms[w]>0){k.arms[w]--;postGold("Waffen",Math.round(W[1]*SELLF));wHave(t,w);S.wst[t][w]++;m++}return m}
+function waffeUmWhy(s,w){const k=S.kon[s.at];if(!k)return"Kein Kontor hier";if(!konArms(k,w))return"Keine im Kontor";return armWhy(s,w)}
+function waffeUm(s,w,n){const k=S.kon[s.at];if(s.at<0||!k||!WPN[w])return 0;k.arms??=NOARMS();while(k.arms.length<WPN.length)k.arms.push(0);let m=0;if(n>0){while(m<n&&!waffeUmWhy(s,w)){s.arms[w]++;s.guns++;k.arms[w]--;m++}if(m)ev("waffe",s.at,null,m)}else while(m<-n&&s.arms[w]>0){s.arms[w]--;s.guns--;k.arms[w]++;m++}return m}
 function arm(s,n,w=1){const r=arm0(s,n,w);if(r>0)ev("waffe",s.at,null,r);return r}
 function arm0(s,n,w=1){if(s.at<0||n>0&&!S.kon[s.at])return 0;const W=WPN[w],k=S.kon[s.at];let m=0;if(n>0)while(m<n&&!armWhy(s,w)){s.arms[w]++;s.guns++;if(konArms(k,w))k.arms[w]--;else{postGold("Waffen",-(W[1]));S.wst[s.at][w]--;useUp(s.at,[[5,2+W[2]],[1,1]])}m++}else while(m<-n&&s.arms[w]>0){s.arms[w]--;s.guns--;postGold("Waffen",+(Math.round(W[1]*SELLF)));wHave(s.at,w);S.wst[s.at][w]++;m++}return m}
 

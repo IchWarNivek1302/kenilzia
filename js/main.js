@@ -103,6 +103,9 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.office){const ds=docked(t),v=ds.includes(s)?s:ds[0];part=d.office==="x"&&v?"x"+v.id:"k";tradeFilter="all";if(kDuoGeht()){kDuoSet(true);draw(true);return limit()}return open(t,"markt")}
  if(d.ptl!=null){pickOpen=pickOpen===+d.ptl?-1:+d.ptl;return draw(true)}
  if(d.ysid){const i=S.ships.findIndex(v=>v.id===+d.ysid);if(i>=0)cur=i;pickOpen=-1;return draw(true)}
+ if(d.mart)mArt=d.mart;if(d.wsh){wSchiff=+d.wsh;const i=S.ships.indexOf(byId(+d.wsh));if(i>=0)cur=i}
+ if(d.wk){const[w,n]=d.wk.split(":").map(Number);cmd("konWaffe",[t,w,n],k=>{if(k)sfx(n>0?"coin":"sell");else toast(konWaffeWhy(t,w)||"Das geht gerade nicht.");save();draw(true)})}
+ if(d.wu){const[id,w,n]=d.wu.split(":").map(Number);cmd("waffeUm",[id,w,n],k=>{if(k)sfx("click");else toast(waffeUmWhy(byId(id),w)||"Das geht gerade nicht.");save();draw(true)})}
  if(d.pt!=null&&!d.rp){pickOpen=-1;part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}
  if(d.q){q=+d.q;carUI(q>=999?"mengemax":"menge"+q)}
  // Handel nur mit Partnern, die jetzt in dieser Stadt liegen

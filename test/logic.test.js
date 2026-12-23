@@ -474,6 +474,11 @@ fresh();{const s=S.ships[0],to=s.at===9?8:9;order(s,{t:to});s.jolly=true;const h
  const g0=S.gold;S.kas[to]=5000;townWon(s,to);assert(S.gold-g0>=2e4&&S.gold-g0<=20*RAUBMANN,"reiche Beute, begrenzt durch die Leute: "+(S.gold-g0));assert(s.vor==null&&banned(to));s.vor=to;assert(raidWhy(s,to),"gleich danach nichts zu holen");
  S.ban[to]=0;s.jolly=false;order(s,{t:to});n=0;while(moving(s)&&n++<5000)move(s,.05);assert(s.at===to,"ohne Flagge läuft es ein");
  ok("Piratenflagge: bleibt oben, Stadt angreifen, reiche Beute")}
+// Waffen am Markt ins Kontor kaufen und umladen
+fresh();{const s=S.ships[0],t=s.at;s.k=1;s.cap=90;s.hold.fill(0);s.up={arm:20};s.arms=NOARMS();s.guns=0;S.gold=1e5;S.kon[t]=null;assert.equal(konWaffe(t,0,1),0,"ohne Kontor kein Kauf");S.kon[t]=newKontor(t);
+ S.wst=[];S.wst[t]=WPN.map(()=>3);const g0=S.gold;assert.equal(konWaffe(t,0,1e3),3,"so viele wie da sind");assert.equal(g0-S.gold,3*WPN[0][1]);assert.equal(konArms(S.kon[t],0),3);assert(slotMax(s)>=2);
+ const g1=S.gold,m=waffeUm(s,0,1e3);assert(m===Math.min(3,slotMax(s))&&s.arms[0]===m&&s.guns===m&&konArms(S.kon[t],0)===3-m&&S.gold===g1,"Umladen kostet nichts");assert.equal(waffeUm(s,0,-1e3),m);assert(s.guns===0&&konArms(S.kon[t],0)===3);
+ assert.equal(konWaffe(t,0,-1),1);assert.equal(S.gold-g1,Math.round(WPN[0][1]*SELLF));S.ban[t]=S.t+9;assert.equal(konWaffe(t,0,1),0,"geächtet kein Waffenkauf");ok("Waffen am Markt: ins Kontor kaufen, umladen, verkaufen")}
 // Unter der Flagge greift niemand von allein an; Ladung und Prise überall verkaufen; wenig Leute reichen
 fresh();{const s=S.ships[0],r=S.riv[0],t=s.at;s.jolly=true;s.arms=[0,2,0,0,0,0,0,0];s.guns=2;S.pir=[];const p=T[t];s.at=-1;s.w=null;s.to=-1;s.anchor=[p[1]+60,p[2]];r.at=-1;r.n=5;r.anchor=[p[1]+65,p[2]];assert(!advance(.05).some(e=>e.r),"kein Angriff ohne Befehl");
  s.jolly=false;s.at=s.from=s.to=t;s.anchor=null;s.hold.fill(0);s.hold[3]=6;s.hold[0]=4;s.paid.fill(0);const w=ladWeg(s),g0=S.gold;assert(w>0);assert(Math.abs(ladVerkauf(s)-w)<=w*.05&&S.gold>g0&&load(s)===0,"ganze Ladung verkauft");
