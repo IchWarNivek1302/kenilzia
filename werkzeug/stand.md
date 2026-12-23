@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-97
+- Blinde Passagiere sind nicht mehr auswendig zu lernen: 16 Leute mit wechselnden Namen und Vorgeschichten, drei zufällige Antworten, und jede Antwort würfelt aus mehreren Ausgängen, sofort und später.
+- Beträge hängen am Vermögen (1 bis 2 %, bei kleinem Vermögen etwas mehr), auch beim Diebstahl von Ware. Was Bezahlen kostet, steht am Knopf.
+- Lehrling und Katharina bringen dem Kapitän öfter etwas bei (35 %). Katharina heimzubringen geht immer gut aus.
+
 ## 23.12.2026 · kz-96
 - Konvoi in der Schiffsleiste: Tippen auf das Schiff mit dem Anker klappt alle Schiffe des Konvois nach oben auf, viele scrollen. Antippen öffnet das einzelne Schiff.
 - Blinde Passagiere alle 250 bis 350 Tage, dazu sechs neue Leute mit zufälligen Namen, die immer wieder kommen.

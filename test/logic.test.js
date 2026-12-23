@@ -1411,13 +1411,20 @@ new Function("assert",src+`
  // Linie gegen Linie: gewonnen macht zum Stammkunden mit Aufschlag
  S.linie={id:1,h:0,t:14,o:10,rid:S.riv.find(r=>r.house===0)?.id,goal:50,me:0,you:0,st:"neu",end:S.t+14};linieDo(1);S.linie.me=999;S.t+=91;linieDay();assert.equal(S.cust[14],1);assert(!S.linie&&!S.riv.some(r=>r.line));
  const g1=S.gold;custPay(14,{kon:1,at:14},1000);assert.equal(S.gold-g1,30);
- // Blinder Passagier: jede Wahl hat eine spätere Folge
- // An Bord geblieben (kz-95): 20 % halber Stern, 40 % nichts, 30 % Diebstahl, 10 % Ansehen weg
- {const s=S.ships[0],c=S.caps[0],h0=[...s.hold],p0=[...s.paid],sk=[...c.sk],alt=c.ship,g0=S.gold,r0=S.rep[HOME],Z=[0,0,0,0];c.ship=s.id;for(let i=0;i<2000;i++){c.sk.fill(2);s.hold.fill(0);s.paid.fill(0);s.hold[3]=20;s.paid[3]=200;S.gold=5000;S.rep[HOME]=30;const[t,e]=stowBord({w:1,s:s.id,h:1},0);assert(!/[{}]|undefined/.test(t));
-   if(e.k){Z[0]++;assert(c.sk[3]===2.5&&e.k.a[3]===2&&e.k.b[3]===2.5)}else assert(c.sk[3]===2);if(e.w){assert(e.w[0]===3&&e.w[1]>=3&&e.w[1]<=5&&s.hold[3]===20-e.w[1]&&Math.abs(s.paid[3]-10*s.hold[3])<1e-6)}else assert(s.hold[3]===20);
-   assert(S.gold===5000-(e.g||0)&&S.rep[HOME]===30-(e.u||0));if(e.w||e.g)Z[2]++;else if(e.weg)Z[3]++;else if(!e.k)Z[1]++}
-  [400,800,600,200].forEach((x,i)=>assert(Math.abs(Z[i]-x)<90,"Verteilung "+Z));s.hold=h0;s.paid=p0;c.sk=sk;c.ship=alt;S.gold=g0;S.rep[HOME]=r0}
- STOW.forEach((x,w)=>x[2].forEach((_,i)=>{S.stow.cur={w,s:S.ships[0].id,h:1,...(w>=STOWEIN?{n:"Joost Tamm"}:{})};const e=stowDo(i);assert(e.n&&e.t&&!/undefined|NaN|[{}]/.test(e.t+(e.x||"")));const d=S.stow.done.at(-1);assert(!d.ok===!!e.sp&&(w>=STOWEIN||!!d.ok===!!e.weg));if(w>=STOWEIN&&!i)assert(STOWAB[w+"/0"].length===5);if(!x[2][i][4]){S.stow.done.pop();return}delete d.ok;S.t=d.due+1;const n=DONE.length;stowDay();assert(d.ok&&DONE.length===n+1&&!/undefined|NaN/.test(DONE.at(-1)))}));
+ // Blinder Passagier (kz-97): alle Leute, alle Antworten, alle Ausgänge, auch später
+ {const s=S.ships[0],c=S.caps[0],h0=[...s.hold],p0=[...s.paid],sk=[...c.sk],alt=c.ship,g0=S.gold,r0=[...S.rep],j0=S.jokers,m0=S.houses.map(h=>h.mood),k0=[...S.exp.known],n0=S.caps.length,pir=[...S.pir],ok=t=>assert(t&&!/undefined|NaN|[{}]|null/.test(t),t),Z=[0,0,0,0],arten=new Set();c.ship=s.id;
+  const reset=()=>{c.sk.fill(2);s.hold.fill(0);s.paid.fill(0);s.hold[3]=20;s.paid[3]=200;S.gold=50000;S.rep.fill(30);S.stow.done=[]};
+  STOW.forEach((P,w)=>{for(let i=0;i<90;i++){reset();S.stow.cur=stowFill({w,s:s.id,h:1,...(w>=STOWEIN?{n:"Joost Tamm"}:{})});ok(stowText(S.stow.cur));const A=stowAnt(S.stow.cur);assert(A.length===3&&A.some(a=>a.art==="bord"));const k=i%3;arten.add(A[k].art);const e=stowDo(k);ok(e.t+e.x);
+    const G1=(e.d.find(q=>q[0]==="Taler")||[0,0])[1]-(e.g||0);assert(Math.abs(S.gold-50000-G1)<1,"Taler stimmen");if(e.w)assert(s.hold[3]===20-e.w[1]&&e.w[1]>=3&&Math.abs(s.paid[3]-10*s.hold[3])<1e-6);else assert(s.hold[3]===20);if(e.k)assert(c.sk[e.k.i]===2.5&&e.k.a[e.k.i]===2);
+    if(w===1&&A[k].art==="vater")assert(S.stow.done[0].p==="haus"&&!e.d.some(q=>q[1]<0),"Katharina daheim: glücklich")}});
+  assert.equal(arten.size,Object.keys(STOWK).length+1);
+  for(let i=0;i<2000;i++){reset();const x=stowX({w:9,s:s.id,h:1,n:"Birte Tamm"}),[t]=stowBord({w:9,s:s.id,h:1,n:"Birte Tamm"},x),e=x.e;ok(stowTx({w:9,h:1,n:"Birte Tamm"},t,x));Z[e.k?0:e.w||e.g?2:e.weg?3:1]++}[400,800,600,200].forEach((x,i)=>assert(Math.abs(Z[i]-x)<90,"Verteilung "+Z));
+  for(const p in STOWS)for(let i=0;i<60;i++){reset();const w={w:p==="haus"?1:4,s:s.id,h:1,n:"Joost Tamm",p,due:S.t};S.stow.done=[w];const n=DONE.length;stowDay();assert(w.ok&&DONE.length===n+1);ok(DONE.at(-1))}
+  // Beträge wachsen mit dem Vermögen
+  for(const[v,a,b]of[[5e4,500,1600],[5e5,5000,10100],[1e6,10000,20000]]){S.gold=0;S.gold=v-worth();for(let i=0;i<50;i++){const x=stowBetrag();assert(x>=a&&x<=b,v+" "+x)}}
+  // Alter Stand: feste Folge wird umgesetzt, wartender Passagier bekommt Antworten
+  S.stow={cur:{w:2,s:s.id,h:0},done:[{w:1,c:1,h:0,s:s.id,due:S.t+9}],nx:S.t+9};stowInit();assert(S.stow.done[0].p==="haus"&&S.stow.cur.a.length===3);S.stow.cur=null;S.stow.done=[];
+  s.hold=h0;s.paid=p0;c.sk=sk;c.ship=alt;S.gold=g0;S.rep=r0;S.jokers=j0;S.houses.forEach((h,i)=>h.mood=m0[i]);S.exp.known=k0;S.caps.length=n0;S.pir=pir}
  // Vorschlag nur auf Leicht
  T.forEach((_,i)=>see(i));assert.equal(routeTips(S.ships[0]).length,0);S.diff.handel=.7;const tips=routeTips(S.ships[0]);assert(tips.length&&tipStops(tips[0]).length===2);
  startRoute(S.ships[0],tipStops(tips[0]));assert(!S.ships[0].route||routeState(S.ships[0]).k);
