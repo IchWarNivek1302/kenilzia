@@ -161,3 +161,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 Kapitäne mit Erfahrung, Belagerungen über mehrere Tage, Seeschlachten mit mehreren Gegnern, Handelsbündnisse mit den Familien.
 - Mauer und Türme (kz-51): Bilder `img/stadt/stein` aus `werkzeug/mauer.py`, bemalt mit `werkzeug/bildbogen/neu` (Umriss dort muss zur Vorlage passen) (n/w/o = Mauer Nord/West/Ost, 0 und 1 im Wechsel, 2 und 3 halbe Stücke, `torn/torw/toro`, `t0..t3`, Winter `w_`), Lage `STEINBOX`, Zeichnung `stoneWall`. Turmplätze `P.tow` (8, Reihenfolge fest wie `TOWN`), Stufen `S.tow[t].at`, Baustelle `b` mit Platz `bk` (fremde Städte: Ziel `bl`), `lv` 0 bis 5 aus der Summe über `TPTS`. Fertig meldet `towerDone(t)`.
 - Leere Weiden `land/*_leer` aus `werkzeug/weide_leer.py`. Wohnhäuser nach Einwohnern: `homeMix`/`homeImg`. Betrieb antippen: `bizCard`. Seeenge: `engeZu(p)`, `ENGEAMT`.
+- Betriebe: `bizLage(k,g)` (soll, ist, Gründe), Zutatenkauf `zutatHol`/`zutatWhy`, abschaltbar `k.zaus[g]`, echte Menge `k.h7[g]`.
+- Gekaperte eigene Schiffe: `S.kapt` = [{p Pirat, s Schiff, t Stadt, d Tag}], `kaptOf`, `kaptNimm`, `kaptHeim`, `kaptTag`; `pstr` zählt sie mit. Im Gefecht: `u.lost` (gerade gekapert, Seite 1), `u.kid` (schon früher gekapert), `entfuehrt`, `zurueck`, `streicht`.
+- Gefecht abbrechen: `warAb`, `abbruchArt`, Ergebnisse `abbruch` und `aufgabe` in `gefechtEnde`. Lage beim Treffen: `treffKurs`, `frontal`, `u.traeg`.
+- Sicht der anderen auf Piraten: `sichtAuf(s,r)` mit `SEEN`, `HAFENSICHT`, `KSICHT`.

@@ -498,6 +498,10 @@ fresh();{const s=S.ships[0];S.rank=8;s.at=-1;s.w=null;s.to=-1;s.anchor=[T[9][1]+
   // Alles gekapert
   const n=S.ships.length;spawnPirate();const y=S.pir.at(-1);for(const x of S.ships)x.lead=null;s.at=-1;s.w=null;s.anchor=[T[9][1]+300,T[9][2]-60];r=CMD.gefechtEnde("pirat",s.id,y.id,"lost",[[s.id,40,0,4,s.name]],[],null,null,[],[]);assert(S.ships.length===n-1&&kaptOf(y).length===1&&r.includes("Niederlage"),r)}
  ok("Piraten behalten gekaperte Schiffe, bis du sie zurückholst")}
+// Treffen auf der Seekarte: frontal, von hinten, und Gefecht abbrechen
+fresh();{const s=S.ships[0];s.at=-1;s.w=null;s.anchor=[1000,1000];const p={x:1030,y:1000,ang:Math.PI};assert(frontal(treffKurs(s,p))>.99);p.ang=0;assert(frontal(treffKurs(s,p))<-.99);p.ang=Math.PI/2;assert(Math.abs(frontal(treffKurs(s,p)))<.01);
+ S.pir=[];spawnPirate();const q=S.pir[0];s.hold[0]=20;s.hp=90;const g=S.gold;let r=CMD.gefechtEnde("pirat",s.id,q.id,"abbruch",[[s.id,90,s.crew,0,s.name]],[],s.id,null,[],[]);assert(r.includes("lässt von")&&s.hold[0]===20&&S.gold===g&&q.cool>S.t&&S.pir.includes(q));
+ r=CMD.gefechtEnde("pirat",s.id,q.id,"aufgabe",[[s.id,90,s.crew,0,s.name]],[],s.id,null,[],[]);assert(s.hold[0]===10&&r.includes("plündert"));const h=S.riv[0];r=CMD.gefechtEnde("handel",s.id,h.id,"abbruch",[[s.id,90,s.crew,0,s.name]],[],s.id,null,[],[]);assert(r.includes("ziehen"));ok("Kurs beim Treffen, Gefecht abbrechen")}
 // Alle Schiffe in der Stadt auf Mindestbesatzung
 fresh();{const t=S.ships[0].at,a=newShip(4,t),b=newShip(1,t),c=newShip(1,t===3?4:3);S.ships.push(a,b,c);for(const s of S.ships)s.crew=0;S.sail[t]=100;S.gold=1e5;const n=sum(minFehlt(t).map(minCrew)),g0=S.gold;assert.equal(minFehlt(t).length,3);assert.equal(hireMin(t),n);
  assert(!minFehlt(t).length&&a.crew===minCrew(a)&&c.crew===0&&g0-S.gold===n*handMoney()&&S.sail[t]===100-n);assert.equal(hireMin(t),0);b.crew=0;a.crew=0;S.sail[t]=minCrew(b);hireMin(t);assert(!short(b)&&short(a),"erst die kleinen Lücken");ok("Alle Schiffe auf Mindestbesatzung")}

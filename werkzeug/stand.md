@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-140
+- Seegefecht: Knopf „Abbrechen“ oben (`warAb`, `abbruchArt`). Umsonst, wenn kein kampflustiger Pirat näher als 450 ist oder der Gegner flieht (Ergebnis `abbruch`). Sonst nimmt der Pirat die halbe Ladung oder Lösegeld (`aufgabe`, wie `yieldTo`). Gekaperte Schiffe bleiben bei ihm. Solange die Frage offen ist, steht das Gefecht.
+- Eingeholte Gegner stehen im Gefecht wie auf der Seekarte (`treffKurs`, `frontal`): gleiche Peilung, gleicher Kurs, beide mit Fahrt. Frontal erwischt drehen sie bis zu 7 Sekunden nur mit 30 % (`WENDE`, `WENDEF`), von hinten fahren sie schon weg.
+- Karte: Bei laufender Jagd heißt „Anhalten“ jetzt „Verfolgung abbrechen“.
+
 ## 23.12.2026 · kz-139
 - Piraten kapern echt: Ein überwältigtes Schiff bekommt eine Prisenmannschaft und kämpft im selben Gefecht gegen dich (`entfuehrt`). Zurückentern holt es wieder (`zurueck`), fast zerschossen streicht es die Flagge (`streicht`). Sieg: alles gehört wieder dir. Flucht oder Niederlage: Der Pirat behält es (`S.kapt`, `kaptNimm`), ist damit stärker, wird auf der Karte rot eingekreist und bringt es ins nächste Gefecht mit. Nach dem Sieg kommt es zurück (`kaptHeim`). Verschwindet er anders, bringen Fischer es in einen Hafen (`kaptTag`). Gilt nur gegen Piraten auf See, nicht bei Händlern, Städten und Verstecken.
 - „Aus alten Tagen“ öffnet kein Fenster mehr, steht nur im Logbuch und höchstens zweimal im Jahr.

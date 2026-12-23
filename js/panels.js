@@ -911,9 +911,9 @@ const mehrActs=L=>`<small>${L.length} Schiffe gewählt. Ziel ${matchMedia("(poin
 function acts(s){if(mark&&pv)return`<button class="go" data-a="mark">Hierher segeln: ${trip(pv,s)}</button><button data-a="clear" aria-label="Markierung entfernen">×</button>`;
  const alt=rAlt(s),rw=alt?`<button class="go" data-rwied="${alt.id}">Route wieder starten</button>`:"";
  if(s.route)return"";if(s.at>=0)return rw+`<button data-a="open">Handeln in ${T[s.at][0]}</button>`;
- const nb=s.lead||flock(s).length?null:S.ships.find(L=>L!==s&&!L.lead&&!convWhy(L)&&closeTo(s,L));if(nb)return rw+`<button class="go" data-jn="${nb.id}">Zum Konvoi der ${nb.name} hinzufügen</button>`+(s.anchor?"":`<button data-a="stop">Anhalten</button>`);
+ const nb=s.lead||flock(s).length?null:S.ships.find(L=>L!==s&&!L.lead&&!convWhy(L)&&closeTo(s,L));if(nb)return rw+`<button class="go" data-jn="${nb.id}">Zum Konvoi der ${nb.name} hinzufügen</button>`+(s.anchor?"":`<button data-a="stop">${s.chase?"Verfolgung abbrechen":"Anhalten"}</button>`);
  if(s.vor!=null&&s.jolly&&s.anchor)return`<button class="go" data-a="vor">Vor ${T[s.vor][0]}: angreifen oder einlaufen</button>`;if(s.anchor)return rw;
- return rw+`<button data-a="back">Umkehren</button><button data-a="stop">Anhalten</button><button data-a="jump">Sofort da</button>`}
+ return rw+`<button data-a="back">Umkehren</button><button data-a="stop">${s.chase?"Verfolgung abbrechen":"Anhalten"}</button><button data-a="jump">Sofort da</button>`}
 let shown="";
 // Einem Konvoi beitreten, der hier liegt oder dicht dabei fährt. Knopf je Konvoi, ohne Konvoi in der Nähe grau mit Grund
 function kvBei(s){const D=s.work?[]:S.ships.filter(L=>L!==s&&!L.lead&&!L.away&&!L.work&&flock(L).length&&!convWhy(L)&&(s.at>=0?L.at===s.at:closeTo(s,L)));

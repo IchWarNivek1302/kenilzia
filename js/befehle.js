@@ -93,7 +93,7 @@ const CMD={
   for(const[id,hp]of pir||[]){const p=S.pir.find(x=>x.id===id);if(p)p.hp=Math.max(15,hp)}
   for(const[id,hp,crew,dead]of own||[]){const x=byId(id);if(!x)continue;x.hp=Math.max(dead===1?0:1,hp);x.crew=Math.max(0,crew);x.knives=Math.min(x.knives||0,x.crew)}
   for(const[id,hp,,dead,name]of own||[]){const c=capOf(byId(id)||{});if(!c)continue;
-   const outcome=dead===1?"Schiff verloren":dead===2?"Überwältigt":dead===4?"Gekapert":res==="won"?"Sieg":res==="taken"?"Prise erobert":res==="fled"?"Rückzug":res==="lost"?"Niederlage":"Gegner entkommen";
+   const outcome=dead===1?"Schiff verloren":dead===2?"Überwältigt":dead===4?"Gekapert":res==="won"?"Sieg":res==="taken"?"Prise erobert":["fled","abbruch","aufgabe"].includes(res)?"Rückzug":res==="lost"?"Niederlage":"Gegner entkommen";
    sailorTale(c,outcome+" · "+name+" · "+hp+" % Rumpf")}
   const take=res==="taken";let r;
   // Früher gekaperte Schiffe, die in diesem Gefecht gesunken oder wieder deins sind
@@ -105,10 +105,10 @@ const CMD={
   if(kind==="pirat")for(const u of own||[]){const x=u[3]===2&&byId(u[0]);if(!x)continue;for(const v of members(sl).filter(v=>v!==x&&!weg.includes(v)).sort((a,b)=>b.crew-a.crew)){const n=clamp(minCrew(x)-x.crew,0,Math.max(0,v.crew-minCrew(v)));v.crew-=n;x.crew+=n}}
   if(kind==="vorstoss")r=res==="won"||take?vorWon(sl,{...foe,bounty:Math.round(foe.bounty*vor.share)},vor.lostA,vor.fast):vorLost(sl);
   if(kind==="pirat"&&(res==="won"||take))ev("selbstsieg");
-  if(kind==="pirat")r=res==="won"||take?pirateWon(sl,foe,take):res==="lost"?pirateLost(sl,foe,weg):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):(foe.cool=S.t+3,`Die ${sl.name} ist entkommen.`);
+  if(kind==="pirat")r=res==="won"||take?pirateWon(sl,foe,take):res==="lost"?pirateLost(sl,foe,weg):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):res==="aufgabe"?yieldTo(sl,foe):res==="abbruch"?(foe.cool=S.t+4,`Die ${sl.name} lässt von ${foe.name} ab.`):(foe.cool=S.t+3,`Die ${sl.name} ist entkommen.`);
   if(kind==="nest")r=res==="won"||take?nestWon(sl,foe):res==="lost"?nestLost(sl,foe):(foe.cool=S.t+3,`Die ${sl.name} zieht sich vor ${foe.name} zurück.`);
   if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),delete sl.vor,`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
-  if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):rivalLost(sl,foe);
+  if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):res==="abbruch"?(foe.cool=S.t+4,`Die ${sl.name} lässt die Händler ziehen.`):rivalLost(sl,foe);
   // Mehrere Schiffe geentert: Jedes zählt, nicht nur das erste
   if(take&&mehr?.length&&r&&S.ships.includes(sl))r+=mehrPrisen(sl,mehr,kind==="handel"?`einem Händler von ${S.houses[foe.house||0]?.n}`:kind==="stadt"?`der Stadtwache von ${T[foe][0]}`:foe.name,kind==="handel"?{g:foe.g,n:foe.rest}:null);
   // Überwältigte Schiffe (2): geplündert, wenn die Piraten davonkommen

@@ -1787,13 +1787,16 @@ function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
 // Verfolgen: das Schiff segelt einem Piraten oder Händler hinterher, bis es ihn stellt oder nach 10 Tagen aufgibt
 const CHASEDAYS=10;
 const chaseFoe=c=>c.k==="p"?S.pir.find(x=>x.id===c.id):c.id!=null?S.riv.find(x=>x.id===c.id):S.riv[c.ri];
+// Wie sich zwei auf der Seekarte treffen: [Peilung von s zum Gegner, sein Kurs]. frontal: 1 = er kommt genau auf dich zu, -1 = du kommst von hinten
+function treffKurs(s,o){const q=here(s),pir=o.x!=null&&o.at==null,p=pir?[o.x,o.y]:here(o),f=pir?o.ang:!o.anchor&&o.w?along(wayOf(o),o.dist).ang:null,b=Math.hypot(p[0]-q[0],p[1]-q[1])>4?Math.atan2(p[1]-q[1],p[0]-q[0]):s.w?along(wayOf(s),s.dist).ang:0;return[b,f??b]}
+const frontal=k=>k?-Math.cos(k[1]-k[0]):0,kursTx=k=>{const v=frontal(k);return v>.5?"Du kommst frontal, der Gegner muss erst wenden.":v<-.5?"Du kommst von hinten, der Gegner fährt schon vor dir weg.":"Du kommst von der Seite, der Gegner muss sich noch drehen."};
 function chase(s,k,o){if(s.work)return;if(s.route)s.oldRoute=s.route;s.route=null;s.chase={k,id:o.id,ri:k==="r"?S.riv.indexOf(o):-1,until:S.t+CHASEDAYS,at:null};chaseAim(s,o)}
 function chaseAim(s,o){const q=o.x!=null&&o.at==null?[o.x,o.y]:here(o);s.chase.at=q;order(s,{p:q})}
 function chaseStep(out){for(const s of S.ships){const c=s.chase;if(!c)continue;const o=chaseFoe(c);
   if(!o||(c.k==="r"&&o.at>=0)){s.chase=null;say(`Die ${s.name} hat ihr Ziel verloren und bricht die Verfolgung ab.`);continue}
   if(S.t>c.until){s.chase=null;halt(s);say(`Die ${s.name} gibt die Jagd nach ${CHASEDAYS} Tagen auf.`);out.push({s,gaveUp:1});continue}
   const q=here(s),p=c.k==="p"?[o.x,o.y]:here(o),d=Math.hypot(q[0]-p[0],q[1]-p[1]);
-  if(d<34){s.chase=null;halt(s);if(c.k==="p"){o.cool=S.t+3;out.push({s,p:o,mine:1})}else{o.cool=S.t+2;out.push({s,r:o,mine:1})}continue}
+  if(d<34){const kurs=treffKurs(s,o);s.chase=null;halt(s);if(c.k==="p"){o.cool=S.t+3;out.push({s,p:o,mine:1,kurs})}else{o.cool=S.t+2;out.push({s,r:o,mine:1,kurs})}continue}
   if(!c.at||Math.hypot(c.at[0]-p[0],c.at[1]-p[1])>18||!moving(s))chaseAim(s,o)}}
 
 // Ehrentafel und Jahreschronik: Lebenszähler S.tot (mit Stadt k@t), Jahreszähler S.yr.c, Ehren S.hon (id → Tag), Rückblicke S.chron

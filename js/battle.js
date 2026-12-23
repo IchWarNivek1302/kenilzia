@@ -7,12 +7,14 @@ const AW=5200,AH=3600,AGR=60,BALL=300;
 const PIREDGE=.35,PIRTOUGH=1.1,NESTT=1.3,NESTD=1.15;
 // Gegner zielen sichtbar: So lange vorher steht fest, wohin die Salve geht. Wer dann Kurs oder Tempo ändert, weicht aus.
 const AIMT=.9;
+// So viele Sekunden dreht ein frontal erwischter Gegner nur mit WENDEF seiner Wendigkeit
+const WENDE=7,WENDEF=.3;
 // Einheit im Gefecht aus einem Schiff, Piraten, Händler oder einer Batterie
 function unitOf(x,side,o={}){const k=x.k??1,K=KINDS[k];return{x:0,y:0,a:0,v:0,side,ref:x,k,name:x.name||K[0],hp:x.hp??100,tough:tough(x),pool:60+K[1]*.3+K[7]*5,arms:WPN.map((_,i)=>x.arms?.[i]??(i===1?x.guns||0:0)),crew:x.crew??10,knives:x.knives??(x.pir||side===1&&S.pir?.includes(x)?Math.round((x.crew||10)*PKNIFE):0),min:K[5],
  spd:(x.spd||K[2]*npcSpdF(x))*loadF(x),turn:1.9/(.7+K[1]/220),rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30+K[1]/6,wid:11+K[1]/25,glow:Math.min(100,plus(x)),col:K[4],sail:1,steer:0,dead:0,gone:false,still:false,...o}}
 function battery(x,y,arms,name){return{x,y,a:0,v:0,side:1,still:true,name,hp:100,tough:1.4,pool:90,arms,crew:20,min:0,rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30,wid:30,dead:0,gone:false,glow:0}}
 
-function startBattle(kind,s,foe){speed=.1;mpWar(true,s);if(MP.on&&foe&&typeof foe==="object")foe.fight=true;const W=S.wind,us=[s,...flock(s)].map((m,i)=>Object.assign(unitOf(m,0),{x:420-i*60,y:560+i*90,a:0,me:i===0}));let them=[],land=null;
+function startBattle(kind,s,foe,kurs){speed=.1;mpWar(true,s);if(MP.on&&foe&&typeof foe==="object")foe.fight=true;const W=S.wind,us=[s,...flock(s)].map((m,i)=>Object.assign(unitOf(m,0),{x:420-i*60,y:560+i*90,a:0,me:i===0}));let them=[],land=null;
  const edge=kind==="vorstoss"?1:1+PIREDGE*clamp((fleetStr(s)-40)/160,0,1);const pirs=(foe,x0=1150)=>{const n=foe.n||1,part=(a,i)=>a.map(c=>Math.floor(c/n)+(i<c%n?1:0));return Array.from({length:n},(_,i)=>{const u=Object.assign(unitOf(foe,1),{x:x0+i*70,y:540+(i%2?-1:1)*i*110,a:Math.PI,pir:true,brave:R()<.5});if(i){u.ref={k:foe.k,arms:part(foe.arms,i),crew:Math.round(foe.crew/n),hp:foe.hp};u.name=foe.name+" ("+(i+1)+")";u.k=foe.k??1}u.arms=WPN.map((_,j)=>part(foe.arms,i)[j]||0);u.crew=Math.max(4,Math.round(foe.crew/n));u.knives=Math.round(u.crew*PKNIFE);u.tough*=edge*PIRTOUGH;u.df=edge*PIRTOUGH;return u})};
  // Gekaperte eigene Schiffe fahren beim Piraten mit (kid = Schiffs-id)
  if(kind==="pirat")them=[...pirs(foe),...kaptOf(foe).map((e,i)=>Object.assign(unitOf(e.s,1),{x:1240+i*70,y:540+(i%2?1:-1)*(170+i*60),a:Math.PI,pir:true,brave:R()<.5,kid:e.s.id,knives:Math.round(e.s.crew*PKNIFE)}))];
@@ -24,7 +26,9 @@ function startBattle(kind,s,foe){speed=.1;mpWar(true,s);if(MP.on&&foe&&typeof fo
   const g=foe.crew>200?3:foe.crew>90?2:foe.crew>30?1:0,cr=Math.round(Math.min(60,foe.crew*.4/Math.max(1,g)));for(let i=0;i<g;i++)them.push(Object.assign(unitOf({k:cr>30?8:6,arms:kit(cr*.5,8),crew:cr,q:0},1),{x:900+i*160,y:430+(i%2)*110,a:Math.PI,name:g>1?"Wachschiff "+(i+1):"Wachschiff",pir:true,brave:R()<.6,knives:Math.round(cr*PKNIFE)}))}
  if(kind==="stadt"){land=160;const t=foe,lv=S.tow[t].lv;for(let i=0;i<lv;i++){const a=NOARMS();a[1]=2+i*2;a[2]=1+i;a[4]=i;them.push(battery(300+i*(1000/Math.max(1,lv-1||1)),150,a,TOWER[lv][0]))};for(let i=0;i<guardN(t);i++)them.push(Object.assign(unitOf(guard(t),1),{x:1150-i*130,y:480+i*130,a:Math.PI,...(i?{name:"Wachschiff "+(i+1)}:{})}))}
  {const dx=kind==="vorstoss"?800:(AW-1600)/2,dy=land?0:(AH-1100)/2;for(const u of[...us,...them]){u.x+=dx;u.y+=dy}}
- war={kind,s,foe,units:[...us,...them],isles:isles(land,[...us,...them]),fog:fogs(land,[...us,...them]),balls:[],fx:[],t:0,land,msg:kind==="vorstoss"?"Bring die Händler nach links aus dem Bild. Schick ein schnelles Schiff vor!":"Schiff ziehen oder Wasser wählen. Selbst feuern.",keys:{},auto:false,over:null,zm:1,sel:null,ord:"a",first:null};
+ // Eingeholt: Lage und Kurs wie auf der Seekarte, beide mit Fahrt. Wer frontal erwischt wird, dreht anfangs nur schwer (u.traeg Sekunden)
+ if(kurs&&(kind==="pirat"||kind==="handel")){const[b,f]=kurs,cx=AW/2-50,cy=AH/2,c=Math.cos(b),n=Math.sin(b),v=Math.max(0,frontal(kurs));for(const u of[...us,...them]){const x=u.x-cx,y=u.y-cy;u.x=cx+x*c-y*n;u.y=cy+x*n+y*c;u.a=u.side?f:b;u.v=70*u.spd*wf(u.a)*.7;if(u.side)u.traeg=WENDE*v}}
+ war={kind,s,foe,units:[...us,...them],isles:isles(land,[...us,...them]),fog:fogs(land,[...us,...them]),balls:[],fx:[],t:0,land,msg:kind==="vorstoss"?"Bring die Händler nach links aus dem Bild. Schick ein schnelles Schiff vor!":kurs?kursTx(kurs):"Schiff ziehen oder Wasser wählen. Selbst feuern.",keys:{},auto:false,over:null,zm:1,sel:null,ord:"a",first:null};
  $("war").hidden=false;$("warname").textContent=kind==="stadt"?`Überfall auf ${T[foe][0]}`:kind==="nest"?`Angriff auf ${foe.name}`:kind==="handel"?"Kaperfahrt":kind==="vorstoss"?"Der Vorstoß":`Gefecht gegen ${foe.name}`;
  war.contacts=new Set();war.points=new Map();warQNeu();wsize();warT0=performance.now();requestAnimationFrame(wframe)}
 // Kleine Inseln: Deckung vor Kugeln, Hindernis zum Umfahren. Auflaufen bremst und kostet Rumpf.
@@ -159,7 +163,7 @@ function meleeLeave(u){const g=u.mel;if(!g)return;const n=Math.min(u.crew-1,Math
  if(!g.a.length){for(const x of g.b)x.bcool=war.t+8;meleeFree(g)}war.msg=`${g.by?"Taue gekappt":"Rückzug"}! ${n?n===1?"Einer fällt":n+" fallen":"Alle kommen heil"} beim Sprung zurück aufs eigene Deck.`}
 
 function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){f.x+=Math.cos(S.wind)*6*dt;f.y+=Math.sin(S.wind)*6*dt}
- for(const u of war.units){coolGuns(u.rl,dt);if(u.dead){u.dead+=dt;continue}streicht(u);if(u.gone)continue;u.slow=Math.max(0,u.slow-dt);if(u.burn>0){u.burn-=dt;u.hp-=1.3*dt;if(R()<dt*6)war.fx.push({x:u.x+(R()-.5)*u.len,y:u.y+(R()-.5)*u.wid,t:0,k:"fire"});if(u.hp<=0&&!u.dead){u.dead=.01;u.hp=0;war.msg=`${u.name} brennt nieder!`}}
+ for(const u of war.units){coolGuns(u.rl,dt);if(u.dead){u.dead+=dt;continue}streicht(u);if(u.gone)continue;if(u.traeg>0)u.traeg-=dt;u.slow=Math.max(0,u.slow-dt);if(u.burn>0){u.burn-=dt;u.hp-=1.3*dt;if(R()<dt*6)war.fx.push({x:u.x+(R()-.5)*u.len,y:u.y+(R()-.5)*u.wid,t:0,k:"fire"});if(u.hp<=0&&!u.dead){u.dead=.01;u.hp=0;war.msg=`${u.name} brennt nieder!`}}
   if(u.tele&&war.t>=u.tele.t){const w=u.tele;u.tele=null;fire(u,w.sd,w.d,w.aim)}
   if(u.still){const t=war.units.filter(o=>o.side!==u.side&&alive(o)).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];if(t&&!u.tele){u.aim=Math.atan2(t.y-u.y,t.x-u.x);tele(u,0,Math.hypot(t.x-u.x,t.y-u.y),t)}continue}
   if(u.mel)continue;
@@ -177,7 +181,7 @@ function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){
   if(u.flee&&u.ref?.n>1&&R()<dt*.05){const q=here(war.s),m=jettison(u.ref,q[0],q[1]);u.spd=(u.ref.spd||KINDS[u.k][2]*npcSpdF(u.ref))*loadF(u.ref);war.msg=`Die Händler werfen ${m} ${G[u.ref.g][0]} über Bord und werden schneller!`}
   // Tempo: Wind, Segel, Schäden und Mannschaft
   const top=70*u.spd*u.sail*wf(u.a)*(u.slow?.45:1)*Math.max(u.side?.18:.4,hpF(u.hp))*(u.crew>=u.min?1:.6);u.v+=(top-u.v)*Math.min(1,dt*(top<u.v&&u===sel()&&!war.auto?1.8:.8));
-  u.a+=u.steer*u.turn*(u.side===0?1.5:1)*dt*(.5+.5*Math.min(1,Math.abs(u.v)/50))*(.6+.4*u.hp/100);u.x+=Math.cos(u.a)*u.v*dt;u.y+=Math.sin(u.a)*u.v*dt;
+  u.a+=u.steer*u.turn*(u.side===0?1.5:u.traeg>0?WENDEF:1)*dt*(.5+.5*Math.min(1,Math.abs(u.v)/50))*(.6+.4*u.hp/100);u.x+=Math.cos(u.a)*u.v*dt;u.y+=Math.sin(u.a)*u.v*dt;
   if(war.land&&u.y<war.land+u.len){u.y=war.land+u.len;u.v*=.5}
   for(const o of war.isles){const a=Math.atan2(u.y-o.y,u.x-o.x),R0=isleR(o,a)+u.wid+4,d=Math.hypot(u.x-o.x,u.y-o.y);if(d<R0){u.x=o.x+Math.cos(a)*R0;u.y=o.y+Math.sin(a)*R0;if(u.v>18){u.hp-=Math.min(6,(u.v-18)*.12);if(u.me){war.msg="Aufgelaufen! Der Rumpf ächzt.";sfx("ground")}}u.v*=.3}}
   const rand=Math.min(u.x,AW-u.x,AH-u.y,war.land?1e9:u.y)+AGR;
@@ -203,10 +207,18 @@ function bump(){const contacts=new Set(),previous=war.contacts;war.contacts=cont
  if(!a.still&&!b.still)for(const[m,o]of[[a,b],[b,a]])if(m.armed&&!m.mel&&(m.bcool||0)<=war.t&&(a.side!==b.side?o.mel||m.v>0&&!previous.has(key):o.mel)){
   if(a.side!==b.side)boardIt(o,m);else boardIt((m.side?o.mel.a:o.mel.b)[0],m);break}
  const wa=a.still?0:b.still?1:.5,wb=1-wa;a.x-=px*wa*.5;a.y-=py*wa*.5;b.x+=px*wb*.5;b.y+=py*wb*.5;a.v*=.9;b.v*=.9}}
+/* Abbrechen: ist kein kampflustiger Gegner in der Nähe, geht es umsonst (auch die Jagd auf Fliehende). Sonst holt der Pirat dich ein und nimmt sich seinen Teil */
+function abbruchArt(){const U=war.units.filter(u=>u.side===0&&!u.ally&&alive(u));if(U.some(u=>u.mel))return war.kind==="pirat"?"aufgabe":"mel";if(war.kind!=="pirat")return"abbruch";
+ return war.units.some(e=>e.side===1&&alive(e)&&e.hp>=22&&U.some(u=>Math.hypot(u.x-e.x,u.y-e.y)<ABNAH))?"aufgabe":"abbruch"}
+const ABNAH=450;
+function warAb(){if(!war||war.over)return;const a=abbruchArt(),k=war.kind,f=war.units.filter(u=>k==="pirat"&&u.side===1&&(u.lost||u.kid!=null)).map(u=>"die "+u.name),beute=war.units.some(u=>u.side===1&&u.taken);
+ if(a==="mel"){war.msg="Erst aus dem Enterkampf lösen: Rückzug.";return}
+ askBox(`<b>Kampf abbrechen?</b><br>${a==="aufgabe"?`Der Gegner ist zu nah, um einfach wegzufahren. Er nimmt sich ${war.units.some(u=>u.side===0&&u.ref?.hold&&load(u.ref))?"die halbe Ladung":"Lösegeld, höchstens 800 Taler"}, dann lässt er euch ziehen.`:k==="stadt"?"Der Überfall ist dann gescheitert, und die Stadt ächtet dich 90 Tage.":k==="vorstoss"?"Die Händler sind dann verloren.":k==="nest"?"Ihr zieht euch zurück.":"Ihr lasst den Gegner ziehen. Das kostet nichts."}${f.length?`<br>Er behält ${f.join(" und ")}.`:""}${beute&&k==="handel"?"<br>Was ihr geentert habt, gehört euch.":beute&&k==="pirat"?"<br>Geenterte Piratenschiffe lasst ihr zurück.":""}`,()=>war&&!war.over&&end(k==="handel"&&beute?"taken":k==="pirat"||k==="handel"?a:"fled"),"Weiterkämpfen","Abbrechen")}
+$("waus").onclick=warAb;
 /* Ergebnis an die Spielregeln geben */
 function end(res){if(war.over)return;war.over=res;const{kind,s,foe}=war;
  // Das Gefecht läuft nur hier. Ergebnis als ein Befehl mit einfachen Werten, die Welt wendet es an (gefechtEnde in befehle.js)
- const fort=u=>res==="lost"||res==="fled"||res==="escaped"&&u.fled,own=war.units.filter(u=>(u.side===0||u.lost)&&u.kid==null&&!u.ally&&u.ref).map(u=>[u.ref.id,Math.round(u.hp),Math.round(u.lost?u.c0??u.crew:u.crew),u.dead?1:u.lost?kind==="pirat"&&fort(u)?4:2:0,u.name]),
+ const fort=u=>["lost","fled","abbruch","aufgabe"].includes(res)||res==="escaped"&&u.fled,own=war.units.filter(u=>(u.side===0||u.lost)&&u.kid==null&&!u.ally&&u.ref).map(u=>[u.ref.id,Math.round(u.hp),Math.round(u.lost?u.c0??u.crew:u.crew),u.dead?1:u.lost?kind==="pirat"&&fort(u)?4:2:0,u.name]),
   // Schon früher gekaperte Schiffe: [id, 1 gesunken / 0 wieder deins, Leute]
   frei=war.units.filter(u=>u.kid!=null&&(u.dead||u.side===0||!fort(u))).map(u=>[u.kid,u.dead?1:0,u.side===0?Math.round(u.crew):0]),
   pir=war.units.filter(u=>u.side===1&&u.ref&&S.pir?.includes(u.ref)).map(u=>[u.ref.id,Math.round(u.hp)]),lead=war.units.find(u=>u.me&&alive(u))?.ref?.id??null;
@@ -216,7 +228,7 @@ function end(res){if(war.over)return;war.over=res;const{kind,s,foe}=war;
  // Weitere geenterte Schiffe: Beim Verband und Händlerzug steckt das erste schon im normalen Sieg, Wachschiffe zählen alle
  const zu=kind==="vorstoss"?[]:war.units.filter(u=>u.side===1&&u.taken).slice(kind==="pirat"||kind==="handel"?1:0),mehr=zu.map(u=>({k:u.k,q:u.ref===foe?0:u.ref?.q||0,tr:u.ref?.tr||"cap",arms:u.arms})),alt=new Set(S.ships.map(x=>x.id));
  if(mpGuest())mpWar(false,s);cmd("gefechtEnde",[kind,s.id,fid,res,own,pir,lead,vor,mehr,frei],r=>warShow(kind,s,foe,res,r,alt))}
-function warShow(kind,s,foe,res,r,alt){r=r||"";const sl=s,PZ=res==="taken"?S.ships.filter(x=>x.prise&&!alt.has(x.id)&&x.prise.d>=Math.floor(S.t)-1):[],pz=PZ[0];save();const gut=res!=="lost"&&!/gekapert und segelt/.test(r)&&/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r);$("warend").innerHTML=`<h2>${gut?"Gefecht vorbei":"Bitter"}</h2>${kind==="handel"&&/entert/.test(r)?kaperAnim(s,foe.k??1,/gehört jetzt dir/.test(r)):""}<p>${pz?r.replace(/ An Bord: [^.]*\./,""):r}</p>${PZ.map(p=>`<div class="prise"><b>An Bord der ${p.name}</b>${prizeWare(p)}</div>`).join("")}${capHtml(sl,gut?"win":"lose")}<div class="row">${PZ.map(p=>`<button data-pz="${p.id}">${PZ.length>1?p.name:"Prise"} ansehen</button>`).join("")}<button class="go" id="warok">Weiter</button></div>`;$("warend").hidden=false;const ok=$("warok");ok.disabled=true;setTimeout(()=>{ok.disabled=false;ok.focus()},600)}
+function warShow(kind,s,foe,res,r,alt){r=r||"";const sl=s,PZ=res==="taken"?S.ships.filter(x=>x.prise&&!alt.has(x.id)&&x.prise.d>=Math.floor(S.t)-1):[],pz=PZ[0];save();const gut=res!=="lost"&&!/gekapert und segelt/.test(r)&&/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r);$("warend").innerHTML=`<h2>${gut?"Gefecht vorbei":res==="abbruch"?"Abgebrochen":"Bitter"}</h2>${kind==="handel"&&/entert/.test(r)?kaperAnim(s,foe.k??1,/gehört jetzt dir/.test(r)):""}<p>${pz?r.replace(/ An Bord: [^.]*\./,""):r}</p>${PZ.map(p=>`<div class="prise"><b>An Bord der ${p.name}</b>${prizeWare(p)}</div>`).join("")}${capHtml(sl,gut?"win":"lose")}<div class="row">${PZ.map(p=>`<button data-pz="${p.id}">${PZ.length>1?p.name:"Prise"} ansehen</button>`).join("")}<button class="go" id="warok">Weiter</button></div>`;$("warend").hidden=false;const ok=$("warok");ok.disabled=true;setTimeout(()=>{ok.disabled=false;ok.focus()},600)}
 function closeWar(){war=null;$("war").hidden=true;$("warend").hidden=true;draw(true);dirty=true}
 
 /* Zeichnen */
@@ -439,7 +451,7 @@ function edgePan(dt){
  const [x,y,z]=war.cam;
  war.zoom=z;war.pan=[x+war.edge[0]*dt*490/z,y+war.edge[1]*dt*490/z]
 }
-function wframe(now){if(!war)return;warTakt(now-warT0);const dt=Math.min(.05,(now-warT0)/1000);warT0=now;edgePan(dt);if(!war.over){const m=sel(),kk=(war.keys.r?1:0)-(war.keys.l?1:0);if(m&&!war.auto){if(kk){m.go=null;m.ord=null;m.steer=kk}else if(!m.go)m.steer=0}wstep(dt);whud()}wpaint(now);requestAnimationFrame(wframe)}
+function wframe(now){if(!war)return;warTakt(now-warT0);const dt=Math.min(.05,(now-warT0)/1000);warT0=now;edgePan(dt);if(!war.over&&!$("ask").open){const m=sel(),kk=(war.keys.r?1:0)-(war.keys.l?1:0);if(m&&!war.auto){if(kk){m.go=null;m.ord=null;m.steer=kk}else if(!m.go)m.steer=0}wstep(dt);whud()}wpaint(now);requestAnimationFrame(wframe)}
 
 /* Bedienung im Gefecht: halten zum Steuern, tippen zum Feuern */
 function warMode(auto){
