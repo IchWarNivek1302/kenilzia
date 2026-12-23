@@ -284,7 +284,7 @@ function cityAct(el,e){const go=el.dataset.go,t=cityOn;
  if(go==="info"){carUI("gebaeude");toast(el.dataset.say);return}
  if(bauWahl)return bauTipp(el);
  if(go==="lot"){buildAt=+el.dataset.lot;open(t,"bauen");return}
- if(go==="ship"){const v=byId(el.dataset.id);if(v&&(multiAn||e&&mehrTaste(e)))return mehrTog(S.ships.indexOf(v));if(v){mehrAus();cur=S.ships.indexOf(v);part="s"+v.id}open(-1,"ladung");return}
+ if(go==="ship"){const v=byId(el.dataset.id);if(v&&(multiAn||e&&mehrTaste(e)))return mehrTog(S.ships.indexOf(v));if(v){mehrAus();waehle(S.ships.indexOf(v));part=pool(ship(),cityOn)?.id||"s"+ship().id}open(-1,"ladung");return}
  if(go==="stadt"||go==="bauen")buildAt=-1;if(el.dataset.say&&go==="bad")toast(el.dataset.say);open(t,go)}
 const cityTap=(el,e)=>cityAct(el,e);
 // Bauen: im Baumenü aussuchen (bauStart), Platz antippen (bauTipp), Auftrag geben (bauLos)

@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-127
+- Konvoi anklicken (Karte, Übersicht, Hafen, Stadt, Schiffsleiste) wählt immer das Führungsschiff (`waehle` in state.js). Einzelne Schiffe des Konvois gibt es weiter über den Anker in der Leiste und die Auswahl in Werft und Markt.
+
 ## 23.12.2026 · kz-126
 - Entermesser kosten 50 statt 12 Taler (`KNIFEP`), der Preis steht auf den Knöpfen. „Alle“ zeigt die Summe; reicht Geld oder Platz nicht, steht dort die mögliche Zahl (`kMehr`). Aufgabe L51 zahlt dafür 250 statt 60.
 

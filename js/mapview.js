@@ -54,7 +54,7 @@ mcv.onpointermove=e=>{if(!mdrag||!mz)return;const dx=e.clientX-mdrag.x,dy=e.clie
 mcv.onpointercancel=()=>{clearTimeout(mhold);mhold=null;mdrag=null};
 mcv.addEventListener("wheel",e=>{e.preventDefault();carUI("minizoom");mz=clamp(mz+(e.deltaY<0?1:-1),0,MZ.length-1);if(!mz)mcen=null;miniSave();mini()},{passive:false});
 mcv.onpointerup=e=>{const dr=mdrag;mdrag=null;if(e.button)return;if(dr&&dr.moved>=6&&mz)return;if(mhold===0){mhold=null;return}clearTimeout(mhold);mhold=null;const o=mworld(e),h=mnear(o.X,o.Y,h=>h.s!=null);
- if(h){cur=h.s;toast(`${S.ships[cur].name} gewählt. Klick auf die Übersicht schickt sie hin, Rechtsklick im Zeitraffer.`);draw(true);dirty=true;return}
+ if(h){waehle(h.s);toast(`${S.ships[cur].name} gewählt. Klick auf die Übersicht schickt sie hin, Rechtsklick im Zeitraffer.`);draw(true);dirty=true;return}
  mgo(e,false)};
 mcv.onauxclick=e=>{if(e.button===1)e.preventDefault()};
 mcv.oncontextmenu=e=>{e.preventDefault();clearTimeout(mhold);mhold=null;mgo(e,true)};

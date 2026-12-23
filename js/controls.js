@@ -88,15 +88,15 @@ cv.onpointerup=e=>{drop();$("foe").hidden=true;const mb=mBox;mBox=null;boxMal();
  if(mb){const P=spots(),h=portHits.find(h=>Math.hypot(h[0]-X,h[1]-Y)<15),n=h&&h[2]>=0?h[2]:P.findIndex((p,k)=>S.ships[k].at<0&&Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z));if(n>=0)return mehrTog(n);if(mehrTaste(e))return}
  const d0=dotAt(X,Y);if(!mouse){const dest=townTarget(X,Y);if(dest>=0)return touchPort(dest,d0>=0);clearTownTap()}if(d0>=0)return fahr({t:d0},false);
  const fh=famHits.find(h=>Math.hypot(h[0]-X,h[1]-Y)<12);if(fh){famShipBox(X,Y,fh[2]);return}
- const ph=portHits.find(h=>Math.hypot(h[0]-X,h[1]-Y)<15);if(ph&&ph[2]>=0){mehrAus();cur=ph[2];open(-1);return}
+ const ph=portHits.find(h=>Math.hypot(h[0]-X,h[1]-Y)<15);if(ph&&ph[2]>=0){mehrAus();waehle(ph[2]);open(-1);return}
  const lb=labHits.find(([a,b,w])=>X>=a&&X<=a+w&&Y>=b&&Y<=b+20);
  const t=lb?lb[3]:townHit(X,Y),P=spots(),i=P.findIndex((p,k)=>S.ships[k].at<0&&Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z));
- if(!lb&&i>=0){mehrAus();cur=i;carUI("sichtkreis");open(-1);return}
+ if(!lb&&i>=0){mehrAus();waehle(i);carUI("sichtkreis");open(-1);return}
  const pi=S.pir.find(p=>sighted(p)&&Math.hypot(p.x-x,p.y-14-y)<Math.max(30,24/V.z));if(pi&&t<0){foeBox(X,Y,pi,true);seeShow={id:pi.id,until:performance.now()+7000};dirty=true;return}
  const rv=S.riv.find(r=>{if(r.at>=0)return false;const p=pos(r);return !verhuellt(p.x,p.y)&&Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z)});if(rv&&t<0){foeBox(X,Y,rv,false);return}
  const fv=famShips().find(v=>{if(v.at>=0||v.away||v.lead!=null)return false;const p=pos(v);return Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z)});if(fv&&t<0){famShipBox(X,Y,fv);return}
  if(t<0&&mapSign(x,y))return;
- if(t>=0){const own=S.ships.findIndex(v=>v.at===t);if(own>=0&&ship().at!==t)cur=own;if(sheet)shut();enterTown(t);return}
+ if(t>=0){const own=S.ships.findIndex(v=>v.at===t);if(own>=0&&ship().at!==t)waehle(own);else if(cur>=0)waehle(cur);if(sheet)shut();enterTown(t);return}
  // Offenes Blatt: ein Klick daneben schließt es nur, ganz knapp daneben passiert nichts
  if(sheet){if(!nearSheet(e))shut();return}
  if(dbl){mark=null;zoom(1.7,X,Y);draw(true);return}

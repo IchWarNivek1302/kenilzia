@@ -8,6 +8,8 @@ const TOUCH=matchMedia("(pointer:coarse)").matches,dv=s=>String(s).replace(/\{\{
 // cur = -1: kein Schiff gewählt (Esc). ship() liefert dann das zuletzt gewählte, damit Blätter und Märkte weiter etwas zum Zeigen haben
 let vorher=0;
 const ship=()=>S.ships[cur]||(cur<0?S.ships[vorher]||S.ships[0]:S.ships[cur=0]);
+// Schiff wählen, das man angetippt hat: Fährt es im Konvoi, ist immer das Führungsschiff gemeint
+const waehle=i=>{cur=S.ships.indexOf(convLead(S.ships[i]))};
 const abwahl=()=>{mehrAus();if(cur>=0){vorher=cur;cur=-1}};
 const ohneWahl=()=>{if(cur>=0)return false;toast("Kein Schiff gewählt. Wähle erst eins, auf der Karte oder unten in der Leiste.");return true};
 // Mehrere Spiele: Liste in localStorage kz-spiele [{id,key,art,name,mit,info}], art "allein", "koop" oder "zwei".
