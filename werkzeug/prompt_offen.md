@@ -70,7 +70,7 @@ One square image, highest resolution, as a clean invisible grid of 4 columns and
 Je Schiff zwei Bilder im selben Chat: erst das Foto (Bild 0), dann die Ansichten für das 3D-Modell. Mehr braucht es nicht, die Drehungen rechnet das Spiel selbst. Die Hintergrundfarbe wechselt mit Absicht, damit sie nicht auf die Segel abfärbt (bei der Kogge gab das einen Grünstich).
 
 ### Fremd 1, Bild 0: das Foto
-Anhängen: `img/schiffe/fremd/sturmschwalbe.webp`. Speichern als `schiff-fremd-1-0.png`
+Anhängen: `werkzeug/bildbogen/vorlage/fremd-1.webp`. Speichern als `schiff-fremd-1-0.png`
 ```
 Create a photorealistic picture of a real, seaworthy historical ship, as if photographed from a drone in soft overcast daylight. Square image, 1:1, highest resolution. The attached drawing shows my own design: keep its shape, masts, sails, colours and special features, but make it a real ship.
 Ship: a sleek, very fast two-masted lateen coaster, about 18 m long, low flat hull with fine lines, two very large triangular lateen sails, the front mast much taller. The sails are off-white linen with wide faded teal borders and one simple dark swallow painted on each. Long thin teal pennants. A few small swivel guns, coiled ropes and barrels on the open deck.
@@ -92,7 +92,7 @@ The ship is cut out completely: flat pure magenta (#FF00FF) background everywher
 ```
 
 ### Fremd 2, Bild 0: das Foto
-Anhängen: `img/schiffe/fremd/eisenkrone.webp`. Speichern als `schiff-fremd-2-0.png`
+Anhängen: `werkzeug/bildbogen/vorlage/fremd-2.webp`. Speichern als `schiff-fremd-2-0.png`
 ```
 Create a photorealistic picture of a real, seaworthy historical ship, as if photographed from a drone in soft overcast daylight. Square image, 1:1, highest resolution. The attached drawing shows my own design: keep its shape, masts, sails, colours and special features, but make it a real ship.
 Ship: a huge royal warship of about 1520, about 50 m long, heavy dark hull with iron bands, two full gun decks with bronze cannons in open ports, three masts with crow's nests, deep red square sails, a simple golden crown painted on the big mainsail, a very high richly carved and armoured stern castle with windows, a carved lion as figurehead.
@@ -114,7 +114,7 @@ The ship is cut out completely: flat pure green (#00FF00) background everywhere,
 ```
 
 ### Fremd 3, Bild 0: das Foto
-Anhängen: `img/schiffe/fremd/sonnenfalke.webp`. Speichern als `schiff-fremd-3-0.png`
+Anhängen: `werkzeug/bildbogen/vorlage/fremd-3.webp`. Speichern als `schiff-fremd-3-0.png`
 ```
 Create a photorealistic picture of a real, seaworthy historical ship, as if photographed from a drone in soft overcast daylight. Square image, 1:1, highest resolution. The attached drawing shows my own design: keep its shape, masts, sails, colours and special features, but make it a real ship.
 Ship: a fast, well armed long-distance trader of about 1500, about 38 m long, slim hull with a dark blue painted band and small golden suns, carved golden falcon as figurehead, tall mainmast with a big square sail and a small topsail, a lateen sail at the stern. Off-white sails, on the mainsail a faded golden falcon in front of a sun. Dark blue pennants.
@@ -136,7 +136,7 @@ The ship is cut out completely: flat pure green (#00FF00) background everywhere,
 ```
 
 ### Fremd 4, Bild 0: das Foto
-Anhängen: `img/schiffe/fremd/walruecken.webp`. Speichern als `schiff-fremd-4-0.png`
+Anhängen: `werkzeug/bildbogen/vorlage/fremd-4.webp`. Speichern als `schiff-fremd-4-0.png`
 ```
 Create a photorealistic picture of a real, seaworthy historical ship, as if photographed from a drone in soft overcast daylight. Square image, 1:1, highest resolution. The attached drawing shows my own design: keep its shape, masts, sails, colours and special features, but make it a real ship.
 Ship: a gigantic, round-bellied far eastern cargo junk, about 55 m long, very broad and high wooden hull like a whale's back, three masts with ribbed orange-brown junk sails with bamboo battens, at the stern a three-storey wooden pagoda tower with green tiled roofs and small lanterns, the open deck piled high with bales, crates and sacks under nets. No guns.
@@ -158,7 +158,7 @@ The ship is cut out completely: flat pure blue (#0000FF) background everywhere, 
 ```
 
 ### Fremd 5, Bild 0: das Foto
-Anhängen: `img/schiffe/fremd/seegurke.webp`. Speichern als `schiff-fremd-5-0.png`
+Anhängen: `werkzeug/bildbogen/vorlage/fremd-5.webp`. Speichern als `schiff-fremd-5-0.png`
 ```
 Create a photorealistic picture of a real, seaworthy historical ship, as if photographed from a drone in soft overcast daylight. Square image, 1:1, highest resolution. The attached drawing shows my own design: keep its shape, masts, sails, colours and special features, but make it a real ship.
 Ship: a tiny, funny, badly repaired tub, about 6 m long, round leaking hull of mismatched planks with moss at the waterline, one crooked mast with a single patched and torn sail, an old green rag as pennant, a crooked little cabin with a few red roof tiles, wooden buckets on ropes, one short oar, a hand pump with water running out, one live brown hen sitting on the rail.
@@ -180,7 +180,7 @@ The ship is cut out completely: flat pure magenta (#FF00FF) background everywher
 ```
 
 ### Fremd 6, Bild 0: das Foto
-Anhängen: `img/schiffe/fremd/nachtrochen.webp`. Speichern als `schiff-fremd-6-0.png`
+Anhängen: `werkzeug/bildbogen/vorlage/fremd-6.webp`. Speichern als `schiff-fremd-6-0.png`
 ```
 Create a photorealistic picture of a real, seaworthy historical ship, as if photographed from a drone in soft overcast daylight. Square image, 1:1, highest resolution. The attached drawing shows my own design: keep its shape, masts, sails, colours and special features, but make it a real ship.
 Ship: a big double-hulled voyaging canoe from the southern seas, about 24 m long, two long slim carved hulls joined by a wide platform with a small thatched hut, two masts with curved claw-shaped sails of dark midnight blue cloth with faded woven borders, one sail with a pale crescent moon, the other with small stars, tall carved stern posts, turquoise rope lashings, water gourds and dried plants on the platform.
