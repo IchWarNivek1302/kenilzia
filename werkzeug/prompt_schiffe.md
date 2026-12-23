@@ -8,7 +8,7 @@ Die Schiffe sollen überall wie echte Schiffe aussehen, nicht wie gezeichnet. Je
 
 ## Auftrag für die restlichen sechs Schiffe (ein Schiff nach dem anderen)
 
-Stand 23.12.2026: Kogge, Schnigge, Holk, Kraweel, Karacke, Ewer, Hulk und Kaperjolle sind fertig und im Spiel. Es fehlen Windläufer, Orlog, Kriegsholk und Pirat. Die Methode steckt in `werkzeug/schiffe3d/hulk.py`.
+Stand 23.12.2026: Kogge, Schnigge, Holk, Kraweel, Karacke, Ewer, Hulk, Kaperjolle und Windläufer sind fertig und im Spiel. Es fehlen Orlog, Kriegsholk und Pirat. Die Methode steckt in `werkzeug/schiffe3d/hulk.py`.
 
 ```
 The hulk is great and already in the game. From now on make every ship like this, directly right the first time.

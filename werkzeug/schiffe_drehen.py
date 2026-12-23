@@ -36,21 +36,26 @@ def klein(rgb,al,w,h):
   p=np.dstack([rgb*al[...,None],al*255]);p=cv2.resize(p,(w,h),interpolation=cv2.INTER_AREA);a=p[...,3:]/255
   return np.dstack([p[...,:3]/np.maximum(a,1e-3),p[...,3]]).clip(0,255)
 # Helligkeit und Wärme je Bauart, damit alle Schiffe nebeneinander zusammenpassen (Rot, Grün, Blau)
-TON={"hulk":(1.27,1.18,1.04)}
-# Nur ein Segel: allein die größte Tuchfläche zählt, sonst färbt helles Holz mit
-EINSEGEL={"kaperjolle","orlog"}
-def groesstes(M):
-  c,L,st,_=cv2.connectedComponentsWithStats(cv2.morphologyEx((M>.3).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((9,9),np.uint8)))
-  return M*cv2.dilate((L==1+st[1:,4].argmax()).astype(np.uint8),np.ones((3,3),np.uint8)) if c>1 else M
+TON={"hulk":(1.27,1.18,1.04),"windlaeufer":(1.12,1.0,.8)}
+# Tuchmasken aller Ansichten: aus dem 3D-Modell (schiffe3d/maske.py), wenn es sie gibt, sonst nach der Farbe
+def masken(n,A):
+  if not os.path.exists(N%(n,"1-maske")):return {a:segel(*A[a]) for a in A}
+  m={}
+  for b,a0,s in BOGEN:
+    im=np.asarray(Image.open(N%(n,b+"-maske"))).astype(np.float32);c=im.shape[0]//3
+    for q in range(9):a=s*(a0+q)*5;m[a]=(im[q//3*c:q//3*c+c,q%3*c:q%3*c+c]/200).clip(0,1)*A[a][1]
+  return m
+BOGEN=(("1",0,1),("2",9,1),("h1",1,-1),("h2",10,-1))
 def eins(n):
   A={}
-  for b,a0,s in(("1",0,1),("2",9,1),("h1",1,-1),("h2",10,-1)):
+  for b,a0,s in BOGEN:
     im=np.asarray(Image.open(N%(n,b)).convert("RGB"));c=im.shape[0]//3
     for q in range(9):A[s*(a0+q)*5]=frei(im[q//3*c:q//3*c+c,q%3*c:q%3*c+c])
+  ms=masken(n,A)
   if n in TON:
-    # Segel nur neutral aufhellen, sonst passt die Tuchmaske nicht mehr
+    # Segel nur neutral aufhellen
     for a,(q,al) in A.items():
-      h=(q*1.12).clip(0,250);M=segel(h,al)[...,None];A[a]=((q*np.array(TON[n],np.float32)).clip(0,250)*(1-M)+h*M,al)
+      M=ms[a][...,None];A[a]=((q*np.array(TON[n],np.float32)).clip(0,250)*(1-M)+(q*1.12).clip(0,250)*M,al)
   B={a:np.where(A[a][1]>.4) for a in A};x0=min(v[1].min() for v in B.values());x1=max(v[1].max() for v in B.values());y0=min(v[0].min() for v in B.values());y1=max(v[0].max() for v in B.values())
   C=int(max(x1-x0,y1-y0)*1.04)+6;ox=(x0+x1-C)//2;oy=(y0+y1-C)//2
   unten=lambda a:(lambda ys,xs:(xs[ys>ys.max()-8].mean(),ys.max()))(*B[a])
@@ -58,8 +63,6 @@ def eins(n):
   # Drehpunkt: Mitte zwischen Bug (von vorn) und Heck (von hinten), Länge aus der Seitenansicht
   ys,xs=B[0];u=ys>ys.max()-(ys.max()-ys.min())*.17;lang=xs[u].max()-xs[u].min();px=(xa+xb)/2;py=(ya+yb)/2-lang/4
   G=np.zeros((F*6,F*6,4),np.uint8);T=G.copy();probe=[]
-  ms={a:segel(*A[a]) for a in A}
-  if n in EINSEGEL:ms={a:groesstes(M) for a,M in ms.items()}
   ref=np.median(np.concatenate([A[a][0].mean(2)[ms[a]>.9] for a in A]))
   for i,a in enumerate(sorted(A)):
     rgb,al=A[a];M=ms[a];rgb=glatt(rgb,M);v=lambda z:z[oy:oy+C,ox:ox+C];g=klein(v(rgb),v(al),F,F);t=tuchbild(rgb,M,ref);t=klein(v(t[...,:3]),v(t[...,3]/255),F,F)

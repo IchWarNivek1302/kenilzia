@@ -21,7 +21,7 @@ const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal cr
  "schiffe/deck":"k0 k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 w0 w1 w2 w3 w4 w5 w6 w7 leer",
  "karte/boden":"see wiese",
  "schiffe/seite":"schnigge kogge holk kraweel karacke ewer kaperjolle hulk orlog orlog_s windlaeufer kriegsholk pirat",
- "schiffe/dreh":"kogge kogge_s schnigge schnigge_s holk holk_s kraweel kraweel_s karacke karacke_s ewer ewer_s hulk hulk_s kaperjolle kaperjolle_s",
+ "schiffe/dreh":"kogge kogge_s schnigge schnigge_s holk holk_s kraweel kraweel_s karacke karacke_s ewer ewer_s hulk hulk_s kaperjolle kaperjolle_s windlaeufer windlaeufer_s",
  "schiffe/kampf":"k0 k1 k2 k3 pirat kriegsholk sinkt feuer spritzer explosion kugel kette brandtopf",
  "stadt/bau":"bau1 bau2 bau3 bauplatz faesser karren",
  "stadt/gasse":"anker netze poller ruderboot saecke st_fisch st_gemuese st_tuch",
@@ -44,7 +44,7 @@ const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal cr
  "stadt/boden":"eis gras pflaster pflaster_w planken schnee wasser",
  "karte/meerestiere":"buckelwal seehund kegelrobbe riesenhai",
  "stadt/gaeste":"katze_schwarz katze_gefleckt hund gans eichhoernchen igel hausratte dohle"};
-const VERSION="kz-88",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="kz-89",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
  ...["wasser","world","welt","logic","glocke","linien","eigen","fahrt","career","befehle","stadtplan","state","icons","art","mapview","texts","controls","city","hafen","regung","tiere","leute","deckprof","panels","battle","carui","glockui","net","main","layout"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
