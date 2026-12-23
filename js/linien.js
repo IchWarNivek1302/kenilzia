@@ -8,6 +8,8 @@ function nbLots(t){const L=S.lots?.[t]||[],a=[];if(L.filter(l=>l?.w==="b").lengt
  for(const o of cityPlan(t).lots){const l=L[o.lot];if(l?.w==="b"&&!(l.end&&!(l.lv>1)))a.push({g:l.i,lv:l.end?l.lv-1:l.lv||1,i:o.i,j:o.j,lot:o.lot})}
  for(const x of a){x.with=a.filter(y=>y!==x&&Math.abs(y.i-x.i)<2&&Math.abs(y.j-x.j)<2&&nbFit(x.g,y.g));x.plus=Math.min(NBMAX,sum(x.with.map(y=>nbFit(x.g,y.g))))}
  return a}
+// Vorschau beim Bauen: Bonus, den ein neuer Betrieb g auf Bauplatz o durch seine Nachbarn bekäme
+const nbVor=(t,g,o)=>Math.min(NBMAX,sum(cityPlan(t).lots.filter(q=>S.lots[t][q.lot]?.w==="b"&&Math.abs(q.i-o.i)<2&&Math.abs(q.j-o.j)<2).map(q=>nbFit(g,S.lots[t][q.lot].i))));
 // Bonus einer Ware in einer Stadt, nach Ausbaustufen gewichtet
 function nbBonus(t,g,a=nbLots(t)){const m=a.filter(x=>x.g===g),n=sum(m.map(x=>x.lv));return n?1+sum(m.map(x=>x.plus*x.lv))/n:1}
 
@@ -126,20 +128,38 @@ const STOWEIN=4,STOWM=["Hinnerk","Matthes","Lorenz","Bartel","Eggert","Joost","K
 /* Was eine Antwort auslöst: [Gewicht, Text, Wirkung, später]. später: "dank" oder "rache" (STOWS).
    Wirkungen: geld Lohn (mal n), klau Diebstahl, ruf Ansehen in {stadt} (von, bis), heim Ansehen in der Heimat, haus Sympathie, lern Kapitän */
 const STOWK={
- zahl:[[26,"{v} kann es kaum glauben und drückt dir lange die Hand.",null,"dank"],[18,"Zum Dank zeigt {v} {kap} noch am selben Abend ein paar Kniffe.",x=>x.lern()],[20,"Am Kai haben viele zugesehen. In {stadt} spricht man gut über dich.",x=>x.ruf(3,7)],[16,"{v} steckt das Geld ein, nickt und ist weg. Mehr kommt da nicht."],[12,"Am Abend hörst du: {v} erzählt dieselbe Geschichte auf jedem Schiff. Das Geld ist futsch."],[8,"{v} zählt nach und findet es zu wenig. Beleidigt geht {er} von Bord.",null,"rache"]],
- land:[[28,"{v} verschwindet in der Menge."],[20,"{v} winkt, bis das Schiff nicht mehr zu sehen ist.",null,"dank"],[16,"In {stadt} erzählt {v} jedem, wer {ihn} mitgenommen hat.",x=>x.ruf(2,6)],[18,"Als {er} weg ist, fehlt etwas.",x=>x.klau(.8)],[10,"In {sein}em Versteck liegt noch ein Beutel. {v} kommt nicht zurück, um ihn zu holen.",x=>x.geld(.7)],[8,"{v} hatte auf mehr gehofft und schimpft noch lange vom Kai herüber.",null,"rache"]],
+ zahl:[[1,"„Ach, das hast du für mich bezahlt? Danke.“ {v} drückt dir lange die Hand. „Wir werden uns wiedersehen.“",null,"lehre"],[1,"{v} schaut auf das Geld, dann auf dich. „Danke. Ich mache etwas daraus, versprochen.“",null,"lehre"],[1,"„Das hat noch nie jemand für mich getan“, sagt {v} leise und geht von Bord. Am Kai dreht {er} sich noch einmal um.",null,"lehre"],[1,"{v} nickt nur und steckt das Geld ein. „Du hörst von mir.“",null,"lehre"]],
+ land:[[32,"{v} verschwindet in der Menge."],[22,"{v} winkt, bis das Schiff nicht mehr zu sehen ist.",null,"dank"],[20,"„Danke fürs Mitnehmen“, sagt {v}. „Wir sehen uns bestimmt wieder.“",null,"dank"],[18,"Als {er} weg ist, fehlt etwas.",x=>x.klau(.8)],[8,"{v} hatte auf mehr gehofft und schimpft noch lange vom Kai herüber.",null,"rache"]],
  wache:[[26,"Der Rat von {ort} nickt anerkennend.",x=>x.heim(2,5)],[24,"Auf {v} war eine Belohnung ausgesetzt.",x=>x.geld(1)],[20,"{v} schaut dir lange nach. Das vergisst {er} dir nicht.",null,"rache"],[18,"Nach einer Stunde ist {v} wieder frei: unschuldig. In {ort} redet man darüber, und nicht nett.",x=>x.heim(-5,-2)],[12,"Die Wache winkt ab. {v} spaziert pfeifend davon."]],
  heim:[[30,"Dort hat man {ihn} schon gesucht und zahlt dir einen Finderlohn.",x=>x.geld(1.1)],[24,"Erst wird geschrien, dann geweint, am Ende geben sich alle die Hand. {v} ist dir dankbar.",null,"dank"],[18,"Die Tür geht auf, {v} geht hinein, die Tür geht zu. Kein Wort, kein Taler."],[16,"{v} sagt auf dem ganzen Weg kein Wort und merkt sich deinen Namen.",null,"rache"],[12,"Man glaubt, du hättest {ihn} versteckt. In {ort} wird getuschelt.",x=>x.heim(-4,-2)]],
  vater:[[50,"Sie fällt ihrem Vater um den Hals. Die Hochzeit ist abgesagt, und du bekommst einen dicken Beutel.",x=>{x.geld(1.4);x.haus(12)},"haus"],[30,"Der Vater hatte sich große Sorgen gemacht. Die beiden vertragen sich, und du sitzt beim Essen auf dem Ehrenplatz.",x=>x.haus(20),"haus"],[20,"Der Vater ist auf Reisen, aber Katharina strahlt: Der Bräutigam hat längst eine andere geheiratet. Sie vergisst dir das nicht.",x=>x.haus(5),"haus"]],
  nimm:[[36,"Es lohnt sich.",x=>x.geld(1.2)],[22,"Es lohnt sich, aber {v} schreibt sich etwas auf.",x=>x.geld(1),"rache"],[16,"Das Silber ist falsch. In {ort} merkt man es schneller als du.",x=>x.heim(-5,-2)],[14,"Lauter Steine und ein alter Käse. {v} lacht noch, als {er} von Bord geht."],[12,"Während du zählst, bedient sich {v} an anderer Stelle.",x=>x.klau(1)]]};
 // Spätere Folgen: [Gewicht, Funktion → Meldung]. null: diese Folge passt gerade nicht, dann kommt die erste
+/* Bezahltes zahlt sich erst nach Monaten aus (stowLehre), manchmal gar nicht. Je Person: was du bezahlt hast, was daraus wurde.
+   STOWNIX: warum es nichts wurde. Die ersten STOWALLE Gründe passen für jeden, der Rest nur für Leute in Ausbildung */
+const STOWLEHR={0:["mir Geld für einen Anfang gegeben","Ich war zwei Jahre bei einem Segelmacher und klettere immer noch schneller als alle anderen"],1:["mir einen Neuanfang bezahlt","Ich führe jetzt mein eigenes kleines Kontor und kenne die Preise von hier bis Nowgorod"],3:["meine Schulden bezahlt","Ich zeichne wieder Karten, und diesmal stimmen sie"],
+ 4:["mir eine neue Lehre bezahlt","Ich bin jetzt Geselle und sehe jedem Schiff an, wo es leckt"],5:["mir eine Laute geschenkt","Ich singe jetzt auf Hochzeiten, und jede Mannschaft zieht im Takt"],6:["mir meinen Sold bezahlt","Ich habe damit eine Fechtschule aufgemacht"],7:["mir die Kräuterstube eingerichtet","Ich weiß jetzt genau, was an welcher Küste wächst"],
+ 10:["mir die Garküche bezahlt","Sie läuft so gut, dass sogar der Graf wieder bei mir isst"],12:["mir das Häuschen am Hafen bezahlt","Von meinem Fenster aus habe ich jede Untiefe aufgezeichnet"],13:["mir die Werkstatt bezahlt","Es knallt nur noch dann, wenn es soll"],14:["meine Schulden bezahlt","Ich habe mein Studium wirklich geschafft"],15:["mir den Anwalt bezahlt","Ich habe den Prozess gewonnen und fahre wieder zur See"]};
+const STOWALLE=5,STOWNIX=["Der Wein war stärker als ich.","Ich habe mit Würfeln versucht, das Geld zu verdoppeln. Frag nicht.","Ein Freund wollte darauf aufpassen. Er ist kein Freund mehr.","Eines Nachts hat es gebrannt. Ich war es nicht, aber alles war weg.","Ich lag den halben Winter mit Fieber im Bett, und der Bader wollte bezahlt werden.",
+ "Ich bin durch die Prüfung gefallen. Zweimal. Beim zweiten Mal hat der Meister geweint.","Meine Mutter wurde krank, und ich musste nach Hause.","Auf dem Hof meiner Eltern fehlten Hände. Erst kam die Ernte, dann die Aussaat, und dann war mein Platz vergeben.","Ich habe mich verliebt und bin bis Riga hinterhergereist. Es hat nicht gehalten.","Wir haben Zwillinge bekommen. Seitdem habe ich keine Nacht mehr geschlafen und nichts mehr gelernt.","Ich habe verschlafen. Jeden Tag, vier Wochen lang.","Der Meister hat das Lehrgeld genommen und ist damit nach Flandern verschwunden."];
+const STOWGUT=.62;
+function stowLehre(w,x){const[d,g]=STOWLEHR[w.w]||["mir geholfen","Ich habe etwas daraus gemacht"],an="„Weißt du noch? Damals hast du "+d+". ";
+ if(R()>=STOWGUT)return{t:`${an}Es tut mir leid, daraus ist nichts geworden. ${w.w===3||w.w===12?STOWNIX[Math.floor(R()*STOWALLE)]:pick(STOWNIX)}“ Das Geld ist weg.`};
+ const i=STOW[w.w][2],z=R();if(z<.6&&S.caps.some(c=>!c.train&&c.sk[i]<5))return{i,t:`${an}${g}. Jetzt gebe ich etwas zurück: Such dir einen Kapitän aus, dem bringe ich bei, was ich kann.“`};
+ if(z>=.92){S.jokers=(S.jokers||0)+1;return{t:`${an}${g}. Ich kenne inzwischen die richtigen Leute.“ Dazu liegt ein Meisterbrief für dich im Umschlag.`}}
+ if(z>=.8){const v=x.ruf(4,8);return{t:`${an}${g}. In {stadt} erzähle ich jedem davon.“ Dein Ansehen dort steigt um ${v}.`}}
+ return{t:`${an}${g}. Hier hast du dein Geld zurück, mit Zinsen.“ Im Beutel liegen ${x.geld(1.6+R())} Taler.`}}
+// Fenster bestätigen. Wer etwas beibringen will, braucht einen Kapitän (id)
+function stowPost(id,cap){const X=S.stow,q=X?.post?.find(q=>q.id===id);if(!q)return"";let k;if(q.i!=null&&S.caps.some(c=>!c.train&&c.sk[q.i]<5)){const c=S.caps.find(c=>c.id===cap&&!c.train&&c.sk[q.i]<5);if(!c)return"";const a=[...c.sk];c.sk[q.i]=Math.min(5.4,c.sk[q.i]+.5);k={id:c.id,i:q.i,a,b:[...c.sk]};say(`${q.n} hat ${c.name} etwas beigebracht: ${CSK[q.i]}.`)}
+ X.post=X.post.filter(o=>o!==q);return k?{n:q.n,t:"„Danke noch einmal. Jetzt sind wir quitt.“",d:[],k}:"ok"}
 const STOWS={
+ bord:[[0,x=>`{n} war lange an Bord und hat gut gespart. Zum Abschied liegen ${x.geld(1.2+R())} Taler auf deinem Tisch.`],[1,x=>{const k=x.lern();return k?`Nach Monaten an Bord zeigt sich, dass es richtig war. ${STOW[x.w][3][1]} ${CSK[k.i]}: ${stowHalb(k.a[k.i])} → ${stowHalb(k.b[k.i])} Sterne.`:null}]],
  dank:[[34,x=>`Erinnerst du dich an ${x.n}? {Er} hat es zu etwas gebracht und dankt es dir mit ${x.geld(1.5+R())} Talern.`],[14,x=>{S.jokers=(S.jokers||0)+1;return`{n} kennt inzwischen die richtigen Leute und schickt dir einen Meisterbrief.`}],[22,x=>{const v=x.ruf(4,8);return`In {stadt} spricht {n} gut über dich. Dein Ansehen dort steigt um ${v}.`}],[12,x=>stowChart(1)?"{n} schickt dir eine Seekarte mit einem fernen Ort, den noch keiner deiner Leute gesehen hat.":null],[18,x=>{const k=x.lern();return k?`{n} war zu Besuch und hat {kap} etwas beigebracht. ${CSK[k.i]}: ${stowHalb(k.a[k.i])} → ${stowHalb(k.b[k.i])} Sterne.`:null}]],
  rache:[[30,x=>`{n} hat dich beim Zoll angeschwärzt. Die Strafe kostet dich ${x.weg(1)} Taler.`],[26,x=>`{n} erzählt in {ort} Geschichten über dich, und nicht die netten. Dein Ansehen sinkt um ${-x.heim(-6,-3)}.`],[16,x=>{const p=spawnPirate();if(!p)return null;p.name=x.v+" der Vergessene";return"{n} ist unter die Piraten gegangen und fragt in jedem Hafen nach deinen Schiffen."}],[12,x=>{const h=pick(S.houses);h.mood=clamp((h.mood||0)-15,-100,100);return`{n} arbeitet jetzt für ${h.n} und redet schlecht über dich. Die Sympathie sinkt um 15.`}],[16,x=>"{n} wollte sich an dir rächen, hat es sich anders überlegt und trinkt jetzt auf dein Wohl."]],
  haus:[[1,x=>{x.haus(45);return"Katharina führt jetzt {haus}. Sie hat nicht vergessen, wer ihr geholfen hat: Das Haus ist dir sehr gewogen."}]],
  karte:[[1,x=>{const n=stowChart(2);S.jokers=(S.jokers||0)+1;return`Meister Ansgar hat sein Lebenswerk vollendet und schenkt es dir: ${n?`eine Seekarte mit ${n===1?"einem fernen Ort":n+" fernen Orten"}`:"eine Seekarte"} und einen Meisterbrief.`}]],
  joens:[[1,()=>{const c=newCap(HOME,false);c.name="Jöns Taunest";c.age=16;c.sk=c.sk.map(v=>Math.max(v,2.2));c.sk[1]=4.3;c.sk[3]=3.2;delete c.until;S.caps.push(c);return"Der Junge aus den Tauen ist erwachsen: Jöns wartet in {ort} als Kapitän auf dein Schiff und nimmt nur die übliche Heuer."}]]};
-// An Bord behalten: gut = Kapitän lernt einen halben Stern, nichts, klau, Rest übel = Ansehen weg und die Person ist fort
+// An Bord behalten: gut = nach Monaten lernt der Kapitän einen halben Stern (STOWS.bord), nichts, klau, Rest übel = Ansehen weg und die Person ist fort
 const STOWW={gut:.2,nichts:.4,klau:.3},stowHalb=v=>(Math.min(10,Math.floor(v*2+1e-6))/2).toLocaleString("de-DE");
 const byShip=id=>S.ships.find(s=>s.id===id);
 // Ferne Orte auf der Überseekarte eintragen, die noch niemand gesehen hat
@@ -153,7 +173,7 @@ const stowText=w=>stowTx(w,STOW[w.w][1][w.x||0]);
 // Werkzeug für die Wirkungen. e sammelt, was das Fenster zeigt: k Kapitän {id, i, a vorher, b nachher}, w gestohlene Ware [g, n], g gestohlene Taler
 function stowX(w){const s=byShip(w.s)||S.ships[0],c=s&&(capOf(s)||capOf(convLead(s))),e={},zw=(a,b)=>a+Math.floor(R()*(b-a+1)),frei=S.rep.map((_,t)=>t).filter(t=>t<24&&S.rep[t]<90),t=frei.length?pick(frei):0,mal=(t,v)=>{const a=S.rep[t];fame(t,v);return Math.round(S.rep[t]-a)},
  weg=n=>{const g=Math.min(stowBetrag(n),Math.max(0,Math.floor(S.gold)));postGold("Geschenke",-g);return g};
- return{e,t,n:stowName(w),v:stowBez(w),kap:c?.name,
+ return{e,t,w:w.w,n:stowName(w),v:stowBez(w),kap:c?.name,
   geld:n=>{const g=stowBetrag(n);postGold("Geschenke",g);return f0(g)},weg:n=>f0(weg(n)),ruf:(a,b)=>mal(t,zw(a,b)),heim:(a,b)=>mal(HOME,zw(a,b)),
   haus:d=>{const h=S.houses[w.h];if(h)h.mood=clamp((h.mood||0)+d,-100,100)},
   // Meist der Wert, der zur Person passt, manchmal etwas anderes. Volle Werte wachsen nicht
@@ -164,8 +184,8 @@ function stowX(w){const s=byShip(w.s)||S.ships[0],c=s&&(capOf(s)||capOf(convLead
    const[v,q]=pick(L),x=Math.min(Math.floor(v.hold[q]),clamp(Math.round(stowBetrag(n)/G[q][1]),3,Math.max(3+Math.floor(R()*3),Math.floor(v.hold[q]/4))));v.paid[q]-=v.paid[q]*x/v.hold[q];v.hold[q]-=x;e.w=[q,x]}}}
 // Wer an Bord bleibt → [Text, später]
 function stowBord(w,x){const P=STOW[w.w],B=P[3],X=P[5]||{},gut=X.gut||STOWW.gut,z=R(),sp=X.spaet||(R()<.5?"dank":0);
- if(z<gut&&x.lern())return[B[1],sp];if(z<STOWW.gut+STOWW.nichts)return[B[2]+" Sonst ändert sich an Bord nichts.",sp];
- if(z<STOWW.gut+STOWW.nichts+STOWW.klau){x.klau(1);return[x.e.g||x.e.w?B[3]:B[2]+" Sonst ändert sich an Bord nichts.",X.spaet||(R()<.3?"dank":0)]}
+ if(z<gut)return[B[2],X.spaet||"bord"];if(z<STOWW.gut+STOWW.nichts)return[B[2],sp];
+ if(z<STOWW.gut+STOWW.nichts+STOWW.klau){x.klau(1);return[x.e.g||x.e.w?B[3]:B[2],X.spaet||(R()<.3?"dank":0)]}
  x.heim(-7,-3);x.e.weg=1;return[B[4],0]}
 // Drei Antworten auswürfeln: an Bord behalten ist immer dabei. m: was „bezahlen“ kostet
 function stowFill(w){const P=STOW[w.w],A=P[4].map((_,i)=>i),z=L=>{for(let i=L.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L};
@@ -177,12 +197,13 @@ function stowDo(k){const w=S.stow?.cur,A=w?.a&&stowAnt(w)[k];if(!A||!A.ok)return
  if(A.art==="bord"){t=STOW[w.w][3][0];[r,sp]=stowBord(w,x)}else{let o=stowWahl(STOWK[A.art]);if(o[2]?.(x)===null)o=STOWK[A.art][0];r=o[1];sp=o[3]}
  if(w.w===1&&A.art!=="vater"&&!x.e.weg){t=(t+" {haus} sucht sie überall und ist sauer auf dich.").trim();x.haus(-10)}
  const b=st(),d=b.map((v,i)=>[i?i===1?"Sympathie bei "+S.houses[w.h]?.n:i===2?"Meisterbriefe":"Ansehen in "+T[i-3][0]:"Taler",Math.round(v-a[i]+(i?0:x.e.g||0))]).filter(q=>q[1]),X=S.stow;t=stowTx(w,t,x);r=stowTx(w,r,x);
- X.done.push({w:w.w,h:w.h,s:w.s,...(w.n?{n:w.n}:{}),...(sp?{p:sp}:{ok:1}),due:S.t+200+R()*700});X.cur=null;X.nx=S.t+STOWT[0]+R()*(STOWT[1]-STOWT[0]);ev("passagier");say(`Der blinde Passagier: ${t} ${r}`);
+ X.done.push({w:w.w,h:w.h,s:w.s,...(w.n?{n:w.n}:{}),...(sp?{p:sp}:{ok:1}),due:S.t+(sp==="lehre"||sp==="bord"?90+R()*240:200+R()*700)});X.cur=null;X.nx=S.t+STOWT[0]+R()*(STOWT[1]-STOWT[0]);ev("passagier");say(`Der blinde Passagier: ${t} ${r}`);
  return{n:stowName(w),t,x:r,d,...(x.e.weg?{}:{sp:1}),...x.e}}
-function stowSpaet(w){const L=STOWS[w.p]||STOWS.dank,x=stowX(w);return stowTx(w,stowWahl(L)[1](x)??L[0][1](x),x)}
+function stowSpaet(w){const x=stowX(w),a=S.gold;let q;if(w.p==="lehre")q=stowLehre(w,x);else{const L=STOWS[w.p]||STOWS.dank;q={t:stowWahl(L)[1](x)??L[0][1](x)}}
+ return{id:S.nid++,n:stowName(w),...q,t:stowTx(w,q.t,x),...(x.e.k?{k:x.e.k}:{})}}
 // Abstand zwischen zwei blinden Passagieren in Tagen
 const STOWT=[250,350];
-function stowDay(){const X=S.stow;for(const w of X.done)if(!w.ok&&S.t>=w.due){w.ok=1;finMsg(stowSpaet(w));return}
+function stowDay(){const X=S.stow;for(const w of X.done)if(!w.ok&&S.t>=w.due){w.ok=1;const q=stowSpaet(w);(X.post??=[]).push(q);if(X.post.length>5)X.post.shift();say(`Der blinde Passagier von damals, ${q.n}, meldet sich: ${q.t}`);return}
  if(X.done.length>30)X.done=X.done.filter(w=>w.w<STOWEIN||!w.ok||w===X.done.at(-1));
  if(X.cur||S.t<X.nx||S.rank<1||R()>.3)return;const nah=X.done.slice(-5).map(w=>w.w),c=STOW.map((_,i)=>i).filter(i=>i<STOWEIN?!X.done.some(w=>w.w===i):!nah.includes(i)),v=S.ships.filter(s=>s.at<0&&!s.lead&&!s.away&&!s.fight&&!s.work);if(!c.length||!v.length)return;
  const w=pick(c),g=STOW[w][0];X.cur=stowFill({w,s:pick(v).id,h:Math.floor(R()*S.houses.length),...(w>=STOWEIN?{n:pick(g==="f"?STOWF:STOWM)+" "+pick(STOWN)}:{})})}

@@ -1430,8 +1430,13 @@ new Function("assert",src+`
     const G1=(e.d.find(q=>q[0]==="Taler")||[0,0])[1]-(e.g||0);assert(Math.abs(S.gold-50000-G1)<1,"Taler stimmen");if(e.w)assert(s.hold[3]===20-e.w[1]&&e.w[1]>=3&&Math.abs(s.paid[3]-10*s.hold[3])<1e-6);else assert(s.hold[3]===20);if(e.k)assert(c.sk[e.k.i]===2.5&&e.k.a[e.k.i]===2);
     if(w===1&&A[k].art==="vater")assert(S.stow.done[0].p==="haus"&&!e.d.some(q=>q[1]<0),"Katharina daheim: glücklich")}});
   assert.equal(arten.size,Object.keys(STOWK).length+1);
-  for(let i=0;i<2000;i++){reset();const x=stowX({w:9,s:s.id,h:1,n:"Birte Tamm"}),[t]=stowBord({w:9,s:s.id,h:1,n:"Birte Tamm"},x),e=x.e;ok(stowTx({w:9,h:1,n:"Birte Tamm"},t,x));Z[e.k?0:e.w||e.g?2:e.weg?3:1]++}[400,800,600,200].forEach((x,i)=>assert(Math.abs(Z[i]-x)<90,"Verteilung "+Z));
-  for(const p in STOWS)for(let i=0;i<60;i++){reset();const w={w:p==="haus"?1:4,s:s.id,h:1,n:"Joost Tamm",p,due:S.t};S.stow.done=[w];const n=DONE.length;stowDay();assert(w.ok&&DONE.length===n+1);ok(DONE.at(-1))}
+  for(let i=0;i<2000;i++){reset();const x=stowX({w:9,s:s.id,h:1,n:"Birte Tamm"}),[t]=stowBord({w:9,s:s.id,h:1,n:"Birte Tamm"},x),e=x.e;ok(stowTx({w:9,h:1,n:"Birte Tamm"},t,x));Z[e.k?0:e.w||e.g?2:e.weg?3:1]++}[0,1200,600,200].forEach((x,i)=>assert(Math.abs(Z[i]-x)<90,"Verteilung "+Z));
+  for(const p in STOWS)for(let i=0;i<60;i++){reset();const w={w:p==="haus"?1:4,s:s.id,h:1,n:"Joost Tamm",p,due:S.t};S.stow.done=[w];S.stow.post=[];stowDay();const q=S.stow.post[0];assert(w.ok&&q);ok(q.t);assert(stowPost(q.id)==="ok"&&!S.stow.post.length)}
+  // Bezahltes wirkt erst Monate später, manchmal gar nicht
+  {let gut=0,nix=0;for(const wi of Object.keys(STOWLEHR))for(let i=0;i<60;i++){reset();S.stow.post=[];S.stow.cur=stowFill({w:+wi,s:s.id,h:1,n:"Joost Tamm"});S.stow.cur.a=[-1,STOW[wi][4].findIndex(a=>a[0]==="zahl"),0];const v=S.stow.cur.m;stowDo(1);assert(S.gold===50000-v&&c.sk.every(x=>x===2),"sofort nur bezahlt");
+    const w=S.stow.done[0];assert(w.p==="lehre"&&w.due-S.t>=90&&w.due-S.t<=330);w.due=S.t;const g=S.gold,ru=sum(S.rep),jo=S.jokers;stowDay();const q=S.stow.post[0];ok(q.t);
+    if(q.i!=null){gut++;assert(stowPost(q.id)===""&&S.stow.post.length===1,"erst Kapitän wählen");const e=stowPost(q.id,c.id);assert(c.sk[q.i]===2.5&&e.k&&!S.stow.post.length)}else if(/nichts geworden/.test(q.t)){nix++;assert(S.gold===g&&sum(S.rep)===ru&&S.jokers===jo)}else{gut++;assert(S.gold>g||sum(S.rep)>ru||S.jokers>jo)}}
+   assert(nix/(gut+nix)>.3&&nix/(gut+nix)<.46,"durchgefallen "+nix+" von "+(gut+nix))}
   // Beträge wachsen mit dem Vermögen
   for(const[v,a,b]of[[5e4,500,1600],[5e5,5000,10100],[1e6,10000,20000]]){S.gold=0;S.gold=v-worth();for(let i=0;i<50;i++){const x=stowBetrag();assert(x>=a&&x<=b,v+" "+x)}}
   // Alter Stand: feste Folge wird umgesetzt, wartender Passagier bekommt Antworten

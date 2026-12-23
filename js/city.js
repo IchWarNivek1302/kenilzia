@@ -112,7 +112,7 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
   if(fl?.w==="b"&&!fl.end){add(o.i,o.j,hitBox("betrieb",bizName(fl.i),x-TW*.45,y-TW*1.3,TW*.9,TW*1.3,estateArt(BIZIMG[fl.i],x,y,TW,(fl.lv||1)-1),`data-biz="${fl.i}" data-lot="${o.lot}"`));continue}
   if(o.lot!=null){if(!S.lots[t][o.lot]&&(!lotDa(t,o.lot)||lotTaken(t,o.lot))){if(!o.out||lotTaken(t,o.lot))add(o.i,o.j,spr(homeImg(t,o.s,CHOUSES[(o.lot*7+t)%CHOUSES.length]),x,y,TW*1.02));else if(bauWahl)add(o.i,o.j,hitBox("lotzu","Bauplatz, noch nicht frei",x-TW*.36,y-TH*.86,TW*.72,TH*.72,`<g class="lotfree zu"><path d="M${x} ${y-TH*.9}l${TW*.4} ${TH*.4}l${-TW*.4} ${TH*.4}l${-TW*.4} ${-TH*.4}z"/></g>`,`data-lot="${o.lot}"`));continue}const l=S.lots[t][o.lot];if(hideLots&&l)continue;
    // Freier Bauplatz: nur eine abgesteckte Fläche, mit Kontor zum Antippen
-   if(!l){const art=`<g class="lotfree${bauWahl?" wahl":""}"><path d="M${x} ${y-TH*.9}l${TW*.4} ${TH*.4}l${-TW*.4} ${TH*.4}l${-TW*.4} ${-TH*.4}z"/>${[[0,-.9],[.4,-.5],[0,-.1],[-.4,-.5]].map(([a,b])=>`<path class="pf" d="M${x+a*TW} ${y+b*TH}v-7"/>`).join("")}${lotsOk?`<path class="plus" d="M${x-9} ${y-TH*.5}h18M${x} ${y-TH*.5-9}v18"/>`:""}</g>`;
+   if(!l){const art=`<g class="lotfree${bauWahl?" wahl":""}"><path d="M${x} ${y-TH*.9}l${TW*.4} ${TH*.4}l${-TW*.4} ${TH*.4}l${-TW*.4} ${-TH*.4}z"/>${[[0,-.9],[.4,-.5],[0,-.1],[-.4,-.5]].map(([a,b])=>`<path class="pf" d="M${x+a*TW} ${y+b*TH}v-7"/>`).join("")}${lotsOk?`<path class="plus" d="M${x-9} ${y-TH*.5}h18M${x} ${y-TH*.5-9}v18"/>`:""}</g>${bauWahl?`<g class="geist">${estateArt(bauBild(bauWahl.w,bauWahl.i),x,y,TW,0)}</g>${bauWahl.w==="b"&&nbVor(t,bauWahl.i,o)?`<text class="nbv" x="${x}" y="${y-TH*.5+26}" text-anchor="middle">+${Math.round(nbVor(t,bauWahl.i,o)*100)} %</text>`:""}`:""}`;
     add(o.i,o.j,lotsOk?hitBox("lot","Freier Bauplatz",x-TW*.36,y-TH*.86,TW*.72,TH*.72,art,`data-lot="${o.lot}"`):art);continue}
    if(l.end){const k=clamp((S.t-(l.b??S.t-1))/Math.max(1,l.end-(l.b??l.end-1)),0,1);add(o.i,o.j,hitBox("lot","Baustelle",x-TW/2,y-TW*1.2,TW,TW*1.2,spr("bau/bau"+(1+Math.min(2,Math.floor(k*3))),x,y,TW)+person(x-20,y-10,"#6b3a7a","work")+pin(x,y-TW*1.35,`Fertig am ${dstr(l.end)}`,"site"),`data-lot="${o.lot}"`));continue}
    const img=l.w==="h"?HOUSEIMG[l.i]:l.w==="b"?BIZIMG[l.i]:"geb/schule";
@@ -275,7 +275,7 @@ function bauLos(t,w,i,L){const lot=w==="f"?L:L??freeLot(t);
  return cmd(w==="h"?"buildHouse":w==="b"?"buildBiz":"found",[t,i,lot],ok=>{
   if(ok){sfx("build");buildAt=-1;bauEnde();save();if(cityOn===t){shut();cityRefresh(true);return}}else toast(whyNot(t,w,i,L)||"Das geht gerade nicht.");save();draw(true)})}
 function bauStart(t,w,i){const no=whyNot(t,w,i);if(no)return toast(no);if(cityOn!==t)return bauLos(t,w,i);
- if(cityEdit)editMode(false);if(hideLots)$("thouse").onclick();buildAt=-1;shut();bauWahl={w,i};put($("bauwas"),`Wohin mit <b>${w==="f"?FOUND[i][0]:w==="h"?HOUSE[i][0]:bizName(i)}</b>? Tippe auf ein Feld mit Plus.`);$("baubar").hidden=false;document.body.classList.add("bauwahl");cityRefresh(true);
+ if(cityEdit)editMode(false);if(hideLots)$("thouse").onclick();buildAt=-1;shut();bauWahl={w,i};put($("bauwas"),`Wohin mit <b>${w==="f"?FOUND[i][0]:w==="h"?HOUSE[i][0]:bizName(i)}</b>? ${TOUCH?"Tippe":"Klicke"} auf ein Feld mit Plus.${w==="b"&&cityPlan(t).lots.some(o=>lotOk(t,o.lot)&&nbVor(t,i,o))?" Prozente: Bonus durch passende Nachbarn.":""}`);$("baubar").hidden=false;document.body.classList.add("bauwahl");cityRefresh(true);
  // Nächsten freien Platz ins Bild holen
  const P=cityPlan(t),mx=CV.x+vbW()/2,my=CV.y+vbH()/2,o=P.lots.filter(o=>lotOk(t,o.lot)).map(o=>[isoX(P,o.i,o.j),isoY(P,o.i,o.j)]).sort((a,b)=>Math.hypot(a[0]-mx,a[1]-my)-Math.hypot(b[0]-mx,b[1]-my))[0];
  if(o){CV.x=o[0]-vbW()/2;CV.y=o[1]-vbH()/2;moveCity()}}
@@ -298,14 +298,14 @@ function alphaAt(img,cx,cy){const r=img.getBoundingClientRect();if(cx<r.left||cx
  if(!c){const im=townCache.get(src)?.img||new Image();if(!im.src)im.src=src;if(!im.complete||!im.naturalWidth){ALPHA.set(src,null);im.onload=()=>ALPHA.delete(src);return 255}try{const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);const rgba=x.getImageData(0,0,cv.width,cv.height).data,mask=new Uint8Array(cv.width*cv.height);for(let i=0;i<mask.length;i++)mask[i]=rgba[4*i+3];c={mask,w:cv.width,h:cv.height};if(ALPHA.size>=100)ALPHA.delete(ALPHA.keys().next().value);ALPHA.set(src,c)}catch{return 255}}
  const s=Math.min(r.width/c.w,r.height/c.h),ox=r.left+(r.width-c.w*s)/2,oy=r.bottom-c.h*s,px=(cx-ox)/s,py=(cy-oy)/s;if(px<0||py<0||px>=c.w||py>=c.h)return 0;return c.mask[(py|0)*c.w+(px|0)]}
 function pickHit(cx,cy,sel="[data-go]"){const seen=new Set,list=[];for(const e of document.elementsFromPoint(cx,cy)){const h=e.closest?.("#tsv "+sel);if(h&&!seen.has(h)){seen.add(h);list.push(h)}}
- for(const h of list){if(h.dataset.go==="leute")return h;const im=h.querySelectorAll("image");if(!im.length||[...im].some(i=>alphaAt(i,cx,cy)>60))return h}return null}
+ for(const h of list){if(h.dataset.go==="leute")return h;const im=h.querySelectorAll("image:not(.geist image)");if(!im.length||[...im].some(i=>alphaAt(i,cx,cy)>60))return h}return null}
 // Namen nur beim Drüberfahren, Gebäude mit Fenster leuchten
 let hovEl=null,hoverFrame=0,hoverPoint=null;
 function queueHover(x,y){
  hoverPoint=[x,y];
  if(!hoverFrame)hoverFrame=requestAnimationFrame(()=>{hoverFrame=0;if(cityOn>=0&&hoverPoint)hover(...hoverPoint)})
 }
-function hover(cx,cy){const h=cx==null||cityMv?null:pickHit(cx,cy,cityEdit?"[data-mv]":undefined);if(h===hovEl&&(!h||h.isConnected))return;hovEl?.classList.remove("hov");tsv.querySelectorAll(".pin.show").forEach(p=>p.classList.remove("show"));hovEl=h;tsv.style.cursor=h&&h.dataset.go!=="info"?"pointer":"";if(!h)return;h.classList.add("hov");
+function hover(cx,cy){const h=cx==null||cityMv?null:pickHit(cx,cy,cityEdit?"[data-mv]":bauWahl?":is([data-go=lot],[data-go=lotzu])":undefined);if(h===hovEl&&(!h||h.isConnected))return;hovEl?.classList.remove("hov");tsv.querySelectorAll(".pin.show").forEach(p=>p.classList.remove("show"));hovEl=h;tsv.style.cursor=h&&h.dataset.go!=="info"?"pointer":"";if(!h)return;h.classList.add("hov");
  const b=h.getBoundingClientRect();let best=null,bd=1e9;for(const p of tsv.querySelectorAll(".pin")){const q=p.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;if(x<b.left||x>b.right||y<b.top-60||y>b.top+b.height*.6)continue;const d=Math.abs(x-(b.left+b.width/2))+Math.abs(y-b.top);if(d<bd){bd=d;best=p}}best?.classList.add("show")}
 {const pts=new Map;let moved=0;
  tsv.addEventListener("pointerdown",e=>{bizShut();cityPinch=0;hoverPoint=null;hover();tsv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=pts.size===1?0:99});

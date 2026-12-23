@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-105
+- Baumenü neu: Rubriken Wohnen, Rohstoffe, Handwerk, Stadt, Bestand mit Bildkarten. Darunter Ertrag, Zutaten, Arbeiter, Gewinn und Baustoffe (rot, was im Kontor fehlt). Bei der Platzwahl zeigt der PC das Haus als Vorschau, bei Betrieben steht der Nachbarbonus am Platz.
+- Blinde Passagiere: Bezahlen, Mitnehmen und Absetzen bringt sofort nichts mehr. Erst nach Monaten kommt ein Fenster „Weißt du noch?“: Lehre für einen Kapitän nach Wahl, Geld, Ansehen oder ein Meisterbrief. Gut ein Drittel scheitert, mit Ausrede.
+
 ## 23.12.2026 · kz-104
 - Baumenü ohne Umweg: Knopf „Bauen“ in der Stadt, im Zunfthaus und im Kontor unter Betriebe. Erst aussuchen, dann den Platz antippen oder „Platz egal“. Freie Plätze sind deutlicher zu sehen, auch vor der Mauer, gesperrte erscheinen beim Bauen grau.
 - Betriebe drosseln oder antreiben: Zu, 50, 75, 100, 120, 140 %. Weniger spart Lohn und Unterhalt, mehr bringt Ware, kostet aber Lohn, Zufriedenheit und Ansehen.
