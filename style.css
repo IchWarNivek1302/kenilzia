@@ -241,7 +241,8 @@ table.cg td{padding:4px;border-top:1px solid var(--line);white-space:nowrap}tabl
 #tsv .hit.hov:not([data-go=info]) image{filter:drop-shadow(0 0 3px #ffe08a) drop-shadow(0 0 9px #f0b429cc) brightness(1.08)}
 #mzoom #wmap{width:26px;height:26px;min-width:0;min-height:26px;padding:0;display:grid;place-items:center;background:var(--hud);border-radius:6px}#mzoom #wmap svg{width:18px;height:18px}
 /* Drehbare Schiffe: das Leuchten außen an der Gruppe, im Bild selbst würde es riesig und füllte den Ausschnitt gelb */
-#tsv .hit.hov:not([data-go=info]) .dreh image{filter:none}#tsv .hit.hov .dreh{filter:drop-shadow(0 0 3px #ffe08a) brightness(1.08)}#fleet svg.rmk2{position:absolute;left:3px;bottom:3px;width:18px;height:18px}
+#tsv .hit.hov:not([data-go=info]) .dreh image{filter:none}#tsv .hit.hov .dreh{filter:drop-shadow(0 0 3px #ffe08a) brightness(1.08)}#fleet svg.rmk2{position:absolute;left:3px;bottom:3px;width:13px;height:13px}
+#mbox{position:fixed;z-index:60;pointer-events:none;border:2px dashed #ffce65;background:#ffce6526;border-radius:3px}#mbox[hidden]{display:none}#wfleet button.grp{border-color:#ffe68b;background:#1f5a35ee}
 #tsv .cship{transform-box:view-box}#tsv .stag rect{fill:#3b2414;fill-opacity:.82;stroke:#c39a5a;stroke-opacity:.7;stroke-width:.8}#tsv .stag text{font:600 12.5px "Alegreya Sans",system-ui,sans-serif;fill:#f3e2bd}
 .rweg{margin:0 0 6px}#body .rweg button{min-height:36px}
 .intown #dock{inset:auto auto 10px 8px;justify-items:start}
@@ -360,7 +361,7 @@ details.ctrl summary h3{margin:0}
 #wfleet button,#wfleet .ally{position:relative;min-height:36px;padding:3px 8px 7px;border-radius:8px;background:#0c414cdd;color:#fff;font-size:12px;white-space:nowrap;border:1px solid #fff3;overflow:hidden}
 #wfleet button.on{border-color:#f0b429;box-shadow:0 0 0 2px #f0b42988}#wfleet .sunk{opacity:.45;text-decoration:line-through}
 #wfleet i{position:absolute;left:0;bottom:0;height:4px;background:#7bd88f}#wfleet .ally{background:#3a2a12dd;display:flex;flex-direction:column;justify-content:center;font-size:11px}#wfleet .ally.safe{background:#1d5a2edd}
-#wfleet .wo small{color:#fff;text-shadow:0 1px 2px #000}
+#wfleet .wo>*,#wfleet .wf>*{flex:none}#wfleet .wo small{color:#fff;text-shadow:0 1px 2px #000}
 .carmini.vor .tip{font-style:italic;color:light-dark(#7a5a10,#f0d35a)}
 @media (min-width:760px){#wfleet{left:auto;right:8px;width:560px}}
 

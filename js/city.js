@@ -178,7 +178,7 @@ const ownFlag=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 0V-21" str
 // Klick oder Tippen in der Stadt: Lage im Raster (j ab P.WT ist Hafenwasser)
 function cityXY(e){const P=cityPlan(cityOn),b=$("town").getBoundingClientRect(),k=CV.base*CV.z,ax=CV.x+(e.clientX-b.left)/k,ay=CV.y+(e.clientY-b.top)/k,a=(ax-P.n*TW/2)/(TW/2),c=(ay-TOP)/(TH/2);return{P,ax,ay,j:(c-a)/2}}
 // Ins Hafenwasser tippen holt das unten gewählte Schiff her, wenn es nicht schon hier liegt
-function cityCall(e){if(cityOn<0)return false;const{P,j,ax,ay}=cityXY(e),s=ship();if(!s||j<P.WT+.3)return false;if(ohneWahl())return true;if(s.lead)return toast(`Die ${s.name} fährt im Konvoi. Wähle das Führungsschiff.`),true;
+function cityCall(e){if(cityOn<0)return false;const{P,j,ax,ay}=cityXY(e),s=ship()&&convLead(ship());if(!s||j<P.WT+.3)return false;if(ohneWahl())return true;if(mehrS().length>1&&mehrS().some(v=>v.at!==cityOn))return sailAll({t:cityOn}),true;
  if(s.at===cityOn){const u=Math.max(0,P.WT+.7-j);if(!HAFEN.hin(s.id,ax-u*TW/2,ay+u*TH/2,j<P.WT+1.5))return false;sfx("sail",.5);return true}
  if(s.at<0&&s.to===cityOn&&!s.anchor)return toast(`Die ${s.name} ist schon unterwegs hierher.`),true;
  const los=()=>sailTo({t:cityOn});if(s.route)askBox(`Die <b>${s.name}</b> fährt eine feste Route. Soll sie die Route unterbrechen und nach ${T[cityOn][0]} segeln?`,los,"Nein","Segel setzen");else los();return true}
@@ -260,14 +260,14 @@ function bizCard(el){bizShut();const t=cityOn,g=+el.dataset.biz,lot=el.dataset.l
  const d=document.createElement("div");d.className="bizcard";d.innerHTML=`<button class="x" aria-label="Schließen">✕</button><b>${ico(g)}${bizName(g)}</b><small>${who}</small><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${mine?'<button class="go">Im Kontor ansehen</button>':""}`;
  $("town").append(d);bizEl=d;const b=el.getBoundingClientRect(),W=$("town").getBoundingClientRect(),rand=W.right-$("rcol").getBoundingClientRect().left+6,x=clamp(b.left+b.width/2-d.offsetWidth/2-W.left,8,Math.max(8,W.width-d.offsetWidth-rand)),y=b.top-W.top-d.offsetHeight-6;
  d.style.left=x+"px";const ob=W.width<700?168:60;d.style.top=clamp(y>ob?y:b.bottom-W.top+6,ob,Math.max(ob,W.height-d.offsetHeight-90))+"px";d.querySelector(".x").onclick=bizShut;const go=d.querySelector(".go");if(go)go.onclick=()=>{bizShut();open(t,"kontor")}}
-function cityAct(el){const go=el.dataset.go,t=cityOn;
+function cityAct(el,e){const go=el.dataset.go,t=cityOn;
  if(go==="leute")return KZLEUTE.tap(el);
  if(el.dataset.biz!=null){carUI("gebaeude");return bizCard(el)}
  if(go==="info"){carUI("gebaeude");toast(el.dataset.say);return}
  if(go==="lot"){buildAt=+el.dataset.lot;open(t,"stadt");return}
- if(go==="ship"){const v=byId(el.dataset.id);if(v){cur=S.ships.indexOf(v);part="s"+v.id}open(-1,"ladung");return}
+ if(go==="ship"){const v=byId(el.dataset.id);if(v&&(multiAn||e&&mehrTaste(e)))return mehrTog(S.ships.indexOf(v));if(v){mehrAus();cur=S.ships.indexOf(v);part="s"+v.id}open(-1,"ladung");return}
  if(go==="stadt")buildAt=-1;if(el.dataset.say&&go==="bad")toast(el.dataset.say);open(t,go)}
-const cityTap=el=>cityAct(el);
+const cityTap=(el,e)=>cityAct(el,e);
 function cityZoom(step,cx,cy){
  const level=clamp(CV.level+step,0,3);if(level===CV.level)return;
  const b=$("town").getBoundingClientRect(),px=cx-b.left,py=cy-b.top;
@@ -296,7 +296,7 @@ function hover(cx,cy){const h=cx==null||cityMv?null:pickHit(cx,cy,cityEdit?"[dat
   if(pts.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>8){CV.x-=(n[0]-o[0])/k;CV.y-=(n[1]-o[1])/k;CV.drag=performance.now();moveCity()}}
   else{const m=[...pts].find(p=>p[0]!==e.pointerId)[1];cityPinch+=Math.log(Math.max(1,Math.hypot(n[0]-m[0],n[1]-m[1]))/Math.max(1,Math.hypot(o[0]-m[0],o[1]-m[1])));
    if(Math.abs(cityPinch)>.16){cityZoom(Math.sign(cityPinch),(n[0]+m[0])/2,(n[1]+m[1])/2);cityPinch=0}}pts.set(e.pointerId,n)});
- tsv.addEventListener("pointerup",e=>{if(!pts.delete(e.pointerId)||moved>8)return;if(cityEdit)return cityEditTap(e);const hit=pickHit(e.clientX,e.clientY);if(hit)return cityTap(hit);if(cityCall(e))return;if(sheet&&!nearSheet(e))shut()});
+ tsv.addEventListener("pointerup",e=>{if(!pts.delete(e.pointerId)||moved>8)return;if(cityEdit)return cityEditTap(e);const hit=pickHit(e.clientX,e.clientY);if(hit)return cityTap(hit,e);if(cityCall(e))return;if(sheet&&!nearSheet(e))shut()});
  tsv.addEventListener("pointercancel",e=>pts.delete(e.pointerId));
  // Hafenwasser antippen (oder Rechtsklick): Liegt das gewählte Schiff hier, verholt es sich dorthin (nur fürs Auge), sonst setzt es Segel hierher
  tsv.addEventListener("contextmenu",e=>{e.preventDefault();if(!cityCall(e))toast("Klick ins Hafenbecken, dann kommt dein gewähltes Schiff dorthin.")});tsv.addEventListener("pointerleave",()=>{hoverPoint=null;hover()});

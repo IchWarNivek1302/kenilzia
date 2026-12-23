@@ -44,13 +44,13 @@ const wf=a=>.35+.65*(1+Math.cos(a-S.wind))/2;
 function steerAI(u,dt,T0){const foes=war.units.filter(o=>o.side!==u.side&&alive(o)&&(u.side===0||seen(o,u)));if(!T0&&!foes.length){u.steer=Math.sin(war.t*.3+u.x)*.3;u.sail=.5;return}const t=T0||foes.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
  const d=Math.hypot(t.x-u.x,t.y-u.y),to=Math.atan2(t.y-u.y,t.x-u.x);
  // Entern: gezählt wird, was gemeinsam herankommt. Eigene Schiffe entern bei klarer Übermacht, ohne Waffen oder auf Befehl; mutige Piraten auch. Wer kämpft, bekommt Hilfe.
- const own=u.side===0&&!u.ally,free=own&&(war.auto||u!==sel()),can=(own?free:u.pir&&(u.brave||t.mel)&&u.hp>=22)&&!t.still&&!u.flee&&!(u.bcool>war.t);
- if(can){const mates=war.units.filter(o=>o.side===u.side&&!o.ally&&!o.still&&!o.flee&&alive(o)&&(o===u||(o.mel?o.mel===t.mel:Math.hypot(o.x-t.x,o.y-t.y)<520&&(own?war.auto||o!==sel()||o.armed:o.pir)))),
+ const own=u.side===0&&!u.ally,free=own&&(war.auto||u!==sel()||!!u.ord),can=(own?free:u.pir&&(u.brave||t.mel)&&u.hp>=22)&&!t.still&&!u.flee&&!(u.bcool>war.t);
+ if(can){const mates=war.units.filter(o=>o.side===u.side&&!o.ally&&!o.still&&!o.flee&&alive(o)&&(o===u||(o.mel?o.mel===t.mel:Math.hypot(o.x-t.x,o.y-t.y)<520&&(own?war.auto||o!==sel()||o.ord||o.armed:o.pir)))),
    force=sum(mates.map(melee)),need=t.mel?gPow(u.side?t.mel.a:t.mel.b):melee(t);
-  const ram=own?war.ord==="e"&&!war.auto||(t.mel?force>=need*.5:force>=need*(sum(u.arms)?1.6:1.25)):t.mel?force>=need*.6:war.t>12&&force>=need*1.45&&d<300;u.armed=ram;
-  if(ram&&(d<300||t.mel||!sum(u.arms)||own&&war.ord==="e")){if(!t.mel)aimAll(u,to,d,t);u.go={x:t.x,y:t.y};steerGo(u);u.go=null;u.sail=1;return}}
+  const ram=own?ordOf(u)==="e"&&(!war.auto||!!u.ord)||(t.mel?force>=need*.5:force>=need*(sum(u.arms)?1.6:1.25)):t.mel?force>=need*.6:war.t>12&&force>=need*1.45&&d<300;u.armed=ram;
+  if(ram&&(d<300||t.mel||!sum(u.arms)||own&&ordOf(u)==="e")){if(!t.mel)aimAll(u,to,d,t);u.go={x:t.x,y:t.y};steerGo(u);u.go=null;u.sail=1;return}}
  // Begleiter ohne Waffen halten sich hinter dem Flaggschiff
- {const m=me();if(u.side===0&&!u.ally&&m&&u!==m&&!sum(u.arms)&&u.hp>=22&&war.ord!=="x"&&(war.auto||u!==sel()))return goTo(u,m.x-Math.cos(to)*160,m.y-Math.sin(to)*160)}
+ {const m=me();if(u.side===0&&!u.ally&&m&&u!==m&&!sum(u.arms)&&u.hp>=22&&ordOf(u)!=="x"&&(war.auto||u!==sel()||u.ord))return goTo(u,m.x-Math.cos(to)*160,m.y-Math.sin(to)*160)}
  const best=Math.max(...u.arms.map((n,i)=>n?WPN[i][3]:0),60);let want;const run=u.flee||u.hp<22&&!u.me||u.side===0&&!u.ally&&!sum(u.arms);
  if(run)want=to+Math.PI;else if(d>best*.85)want=to;else{const l=to+Math.PI/2,r=to-Math.PI/2;want=Math.abs(ang(l-u.a))<Math.abs(ang(r-u.a))?l:r;if(d<best*.4)want+=(want===l?.5:-.5)}
  for(const o of war.isles){const dx=o.x-u.x,dy=o.y-u.y,d2=Math.hypot(dx,dy),side=ang(Math.atan2(dy,dx)-u.a);if(d2<o.r+u.len+110&&Math.abs(side)<1.3)want=u.a-(side>0?1:-1)*1.1}
@@ -65,11 +65,20 @@ function leadAng(u,t,wait=0){const s=wait+Math.hypot(t.x-u.x,t.y-u.y)/BALL;retur
 function tele(u,sd,d,t){if(u.tele||!warArms(u,sd).some((n,i)=>n&&!u.rl[sd][i]&&d<=WPN[i][3]*1.05))return;u.tele={sd,d,t:war.t+AIMT,aim:leadAng(u,t,AIMT)};if(u.still)u.aim=u.tele.aim}
 const ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // Befehle an die Begleiter: f folgen, a angreifen, e gemeinsam entern, s Händler schützen, x abdrehen
-const ORD=[["f","Folgen"],["a","Angriff"],["e","Entern"],["s","Schutz"],["x","Abdrehen"]];
+const ORD=[["f","Folgen"],["a","Angriff"],["l","Flanke"],["e","Entern"],["s","Schutz"],["x","Abdrehen"]];
 const nearFoe=(u,from=u)=>war.units.filter(o=>o.side!==u.side&&alive(o)&&!o.still).sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y))[0];
 function broadside(u){const t=nearFoe(u);if(!t)return;aimAll(u,Math.atan2(t.y-u.y,t.x-u.x),Math.hypot(t.x-u.x,t.y-u.y),t)}
 function goTo(u,x,y,stop=60){const d=Math.hypot(x-u.x,y-u.y);u.go={x,y};steerGo(u);u.go=null;u.sail=d<stop?.25:d<stop*3?.6:1}
-function orderAI(u,dt){const o=war.ord,m=war.auto?me():sel();
+/* Gruppe: war.grp = gewählte Schiffe (Kästchen, Strg, „Mehrere“). Ein Befehl an die Gruppe steht am Schiff (u.ord) und geht vor war.ord. Wer selbst gesteuert wird, verliert ihn */
+const ordOf=u=>u.ord||war.ord,wGrp=()=>(war.grp||[]).filter(alive);
+function wWahl(L){war.grp=L;if(L.length&&!L.includes(sel()))war.sel=L.find(u=>u.me)?null:L[0];if(L.length)war.msg=L.length>1?`${L.length} Schiffe gewählt. Befehl, Kurs oder Gegner wählen.`:`${L[0].name} gewählt.`}
+function wTog(u){let L=wGrp();if(!L.length)L=[sel()];L=L.includes(u)?L.length>1?L.filter(x=>x!==u):L:[...L,u];wWahl(L)}
+// Flanke: im Bogen auf die Seite des Gegners, die den anderen eigenen Schiffen gegenüberliegt (allein: hinter sein Heck), dann angreifen
+function flankAI(u,dt){const t=u.tgt||nearFoe(u);if(!t)return steerAI(u,dt);const d=Math.hypot(u.x-t.x,u.y-t.y);if(u.flk===t&&d<480)return steerAI(u,dt,t);u.flk=null;
+ const F=war.units.filter(x=>x.side===0&&!x.ally&&x!==u&&alive(x)&&ordOf(x)!=="l"),r=230,b=Math.atan2(u.y-t.y,u.x-t.x),w=F.length?Math.atan2(t.y-sum(F.map(x=>x.y))/F.length,t.x-sum(F.map(x=>x.x))/F.length):t.a+Math.PI,o=ang(w-b);
+ if(Math.abs(o)<.6&&d<r*1.5){u.flk=t;return steerAI(u,dt,t)}const a=b+clamp(o,-.7,.7);goTo(u,clamp(t.x+Math.cos(a)*r,90,AW-90),clamp(t.y+Math.sin(a)*r,(war.land||0)+90,AH-90),0);broadside(u)}
+function orderAI(u,dt){const o=ordOf(u),m=war.auto?me():sel();
+ if(o==="l")return flankAI(u,dt);if(m===u&&o!=="x")return steerAI(u,dt,o==="e"?u.tgt||nearFoe(u):null);
  if(o==="a"||!m||m===u)return steerAI(u,dt);
  // Alle auf ein Schiff: das Ziel des gewählten, sonst das nächste vor dem gewählten
  if(o==="e")return steerAI(u,dt,m.mel?m.mel.b.find(alive):m.tgt&&alive(m.tgt)&&!m.tgt.still?m.tgt:nearFoe(u,m));
@@ -152,10 +161,10 @@ function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){
   if(u.ally)allyAI(u);
   else if(u.side===1)steerAI(u,dt);
   else if(war.auto) {
-   if(u.me||u.tgt)steerAI(u,dt,u.tgt);
+   if(u.me&&!u.ord||u.tgt&&(!u.ord||u.ord==="a"))steerAI(u,dt,u.tgt);
    else orderAI(u,dt);
   // Manuell: das gewählte Schiff steuerst du selbst. Alle anderen folgen deinem Ziel, deinem Kurs oder dem Befehl und feuern selbst
-  }else if(u!==sel()){if(u.tgt)steerAI(u,dt,u.tgt);else if(u.go){steerGo(u);u.sail=1;broadside(u)}else orderAI(u,dt)}
+  }else if(u!==sel()||u.ord){if(u.tgt&&(!u.ord||u.ord==="a"))steerAI(u,dt,u.tgt);else if(u.go){steerGo(u);u.sail=1;broadside(u)}else orderAI(u,dt)}
   else if(u.go)steerGo(u);
   // Fliehende Händler werfen ab und zu Ladung ab, um schneller zu werden
   if(u.flee&&u.ref?.n>1&&R()<dt*.05){const q=here(war.s),m=jettison(u.ref,q[0],q[1]);u.spd=(u.ref.spd||KINDS[u.k][2]*npcSpdF(u.ref))*loadF(u.ref);war.msg=`Die Händler werfen ${m} ${G[u.ref.g][0]} über Bord und werden schneller!`}
@@ -279,7 +288,7 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
   const hs=war.kind==="nest"?["karte/orte/nest"]:["stadt/haus/haus_back","stadt/haus/haus_fach","stadt/haus/haus_creme","stadt/geb/kirche","stadt/haus/haus_ocker","stadt/haus/haus_rot"];if(picOk(hs[0])){for(let x=60,i=0;x<AW;x+=war.kind==="nest"?260:110,i++)picDraw(c,hs[i%hs.length],x+17,war.land-30,war.kind==="nest"?150:84)}else for(let x=60;x<AW;x+=110){c.fillStyle=war.kind==="nest"?"#4a3b2e":"#e0894f";c.fillRect(x,war.land-70,34,26);c.fillStyle=war.kind==="nest"?"#2b211a":"#8e2415";c.beginPath();c.moveTo(x-4,war.land-70);c.lineTo(x+17,war.land-88);c.lineTo(x+38,war.land-70);c.fill()}}
  for(const u of war.units)if(u.still&&!u.gone){c.save();c.globalAlpha=u.dead?Math.max(0,1-u.dead):1;c.fillStyle="#7d7466";c.beginPath();c.arc(u.x,u.y,u.len,0,7);c.fill();c.fillStyle="#5d564b";c.beginPath();c.arc(u.x,u.y,u.len*.6,0,7);c.fill();c.strokeStyle="#2a2622";c.lineWidth=5;c.beginPath();c.moveTo(u.x,u.y);c.lineTo(u.x+Math.cos(u.aim||1.57)*u.len*1.3,u.y+Math.sin(u.aim||1.57)*u.len*1.3);c.stroke();c.restore()}
  for(const u of war.units)if(!u.still&&!u.gone&&(u.side===0||seen(u,m)))topShip(u);
- for(const u of war.units){if(u.side||!alive(u))continue;const on=u===m;c.globalAlpha=on?.95:.45;c.lineWidth=on?2.5:1.5;
+ for(const u of war.units){if(u.side||!alive(u))continue;if(war.grp?.includes(u)){c.globalAlpha=.9;c.strokeStyle="#ffe68b";c.lineWidth=2/z;c.beginPath();c.arc(u.x,u.y,u.len*1.05,0,7);c.stroke()}const on=u===m;c.globalAlpha=on?.95:.45;c.lineWidth=on?2.5:1.5;
   if(on&&!u.mel)for(const sd of [0,1]){
    const a=warArms(u,sd),range=Math.max(...a.map((n,i)=>n?WPN[i][3]:0));if(!range)continue;
    const d=u.a+(sd?1:-1)*Math.PI/2,targets=u.tgt?[u.tgt]:ships.filter(t=>t.side);
@@ -371,18 +380,20 @@ function whud(){const m=sel();if(!m)return;const t=m.tgt||war.units.filter(u=>u.
  $("wspeed").textContent="Segel "+$("wsail").value+" %";
  $("warwind").style.transform=`rotate(${S.wind}rad)`;fleetBar()}
 // Leiste: eigene Schiffe zum Wählen (Zustand als Balken), Händler zum Ansehen, Befehle für die Begleiter
-function fleetBar(){const own=war.units.filter(u=>u.side===0&&!u.ally),al=war.units.filter(u=>u.ally),cur=sel();if(own.length+al.length<2){put($("wfleet"),"");return}
+function fleetBar(){const own=war.units.filter(u=>u.side===0&&!u.ally),al=war.units.filter(u=>u.ally),cur=sel(),G=wGrp();if(own.length+al.length<2){put($("wfleet"),"");return}
  const hp=u=>Math.round(clamp(u.hp,0,100)/5)*5;
- put($("wfleet"),`<div class="wf">${own.map((u,i)=>`<button data-wu="${war.units.indexOf(u)}" class="${u===cur?"on":""}${alive(u)?"":" sunk"}" ${alive(u)?"":"disabled"}><b>${u.me?"⚑ ":""}${u.name}${u.mel?" ⚔":u.armed?" ✓":""}</b><i style="width:${hp(u)}%"></i></button>`).join("")}${al.map(u=>`<span class="ally${u.safe?" safe":alive(u)?"":" sunk"}"><b>${u.name}</b>${u.safe?"durch":alive(u)?`<i style="width:${hp(u)}%"></i>`:"gesunken"}</span>`).join("")}</div>${own.length>1?`<div class="wo"><small>Begleiter:</small>${ORD.map(([k,n])=>`<button data-word="${k}" class="${war.ord===k?"on":""}">${n}</button>`).join("")}</div>`:""}`)}
-$("wfleet").addEventListener("pointerdown",e=>{if(!war||war.over)return;const b=e.target.closest("[data-wu],[data-word]");if(!b||b.disabled)return;e.preventDefault();sfx("click",.4);
- if(b.dataset.word){war.ord=b.dataset.word;war.msg=`Begleiter: ${ORD.find(o=>o[0]===war.ord)[1]}.`;for(const u of war.units)if(u.side===0&&u!==sel()){u.go=null;u.tgt=null}return}
- const u=war.units[+b.dataset.wu];if(u&&alive(u)){war.sel=u.me?null:u;war.msg=`${u.name} gewählt. Kurs durch Ziehen setzen.`}});
+ put($("wfleet"),`<div class="wf">${own.map((u,i)=>`<button data-wu="${war.units.indexOf(u)}" class="${u===cur?"on":""}${G.includes(u)?" grp":""}${alive(u)?"":" sunk"}" ${alive(u)?"":"disabled"}><b>${u.me?"⚑ ":""}${u.name}${u.mel?" ⚔":u.armed?" ✓":""}</b><i style="width:${hp(u)}%"></i></button>`).join("")}${al.map(u=>`<span class="ally${u.safe?" safe":alive(u)?"":" sunk"}"><b>${u.name}</b>${u.safe?"durch":alive(u)?`<i style="width:${hp(u)}%"></i>`:"gesunken"}</span>`).join("")}</div>${own.length>1?`<div class="wo"><small>${G.length?G.length+" gewählt:":"Begleiter:"}</small><button data-wm class="${war.mehr?"on":""}">${G.length?"× Auswahl":"Mehrere"}</button>${ORD.map(([k,n])=>`<button data-word="${k}" class="${(G.length?G.every(u=>u.ord===k):war.ord===k)?"on":""}">${n}</button>`).join("")}</div>`:""}`)}
+$("wfleet").addEventListener("pointerdown",e=>{if(!war||war.over)return;const b=e.target.closest("[data-wu],[data-word],[data-wm]");if(!b||b.disabled)return;e.preventDefault();sfx("click",.4);
+ if(b.dataset.wm!=null){if(wGrp().length||war.mehr){war.grp=[];war.mehr=false}else{war.mehr=true;war.msg="Tippe deine Schiffe an oder zieh ein Kästchen darum."}return}
+ if(b.dataset.word&&wGrp().length){const k=b.dataset.word,L=wGrp();for(const u of L){u.ord=k==="f"&&u===sel()?null:k;u.go=null;u.flk=null;if(!"ale".includes(k))u.tgt=null}war.mehr=false;war.msg=`${L.length>1?L.length+" Schiffe":L[0].name}: ${ORD.find(o=>o[0]===k)[1]}.`;return}
+ if(b.dataset.word){war.ord=b.dataset.word;war.msg=`Begleiter: ${ORD.find(o=>o[0]===war.ord)[1]}.`;for(const u of war.units)if(u.side===0&&u!==sel()){u.go=null;u.tgt=null;u.ord=null}return}
+ const u=war.units[+b.dataset.wu];if(u&&alive(u)&&(war.mehr||mehrTaste(e)))return wTog(u);if(u&&alive(u)){war.grp=[];war.sel=u.me?null:u;war.msg=`${u.name} gewählt. Kurs durch Ziehen setzen.`}});
 function edgePan(dt){
  if(!war.edge||!war.cam||war.over)return;
  const [x,y,z]=war.cam;
  war.zoom=z;war.pan=[x+war.edge[0]*dt*490/z,y+war.edge[1]*dt*490/z]
 }
-function wframe(now){if(!war)return;const dt=Math.min(.05,(now-warT0)/1000);warT0=now;edgePan(dt);if(!war.over){const m=sel(),kk=(war.keys.r?1:0)-(war.keys.l?1:0);if(m&&!war.auto){if(kk){m.go=null;m.steer=kk}else if(!m.go)m.steer=0}wstep(dt);whud()}wpaint(now);requestAnimationFrame(wframe)}
+function wframe(now){if(!war)return;const dt=Math.min(.05,(now-warT0)/1000);warT0=now;edgePan(dt);if(!war.over){const m=sel(),kk=(war.keys.r?1:0)-(war.keys.l?1:0);if(m&&!war.auto){if(kk){m.go=null;m.ord=null;m.steer=kk}else if(!m.go)m.steer=0}wstep(dt);whud()}wpaint(now);requestAnimationFrame(wframe)}
 
 /* Bedienung im Gefecht: halten zum Steuern, tippen zum Feuern */
 function warMode(auto){
@@ -400,7 +411,7 @@ $("wbd").onclick=warBoard;
 $("wauto").onclick=()=>warMode(!war.auto);
 $("wfl").onclick=()=>!war.auto&&fire(sel(),0);
 $("wfr").onclick=()=>!war.auto&&fire(sel(),1);
-$("wsail").oninput=e=>{warMode(false);sel().sail=+e.target.value/100};
+$("wsail").oninput=e=>{warMode(false);sel().ord=null;sel().sail=+e.target.value/100};
 $("war").addEventListener("click",e=>{if(e.target.id==="warok"){closeWar();if(enc.length)showEnc()}});
 addEventListener("keydown",e=>{
  if(!war||war.over||e.ctrlKey||e.altKey||e.metaKey)return;
@@ -413,7 +424,7 @@ addEventListener("keydown",e=>{
  }
  const turn={KeyA:"l",ArrowLeft:"l",KeyD:"r",ArrowRight:"r"}[k];
  if(turn){e.preventDefault();warMode(false);war.keys[turn]=true;return}
- if(k==="KeyW"||k==="KeyS"){warMode(false);m.sail=clamp(m.sail+(k==="KeyW"?.1:-.1),0,1)}
+ if(k==="KeyW"||k==="KeyS"){warMode(false);m.ord=null;m.sail=clamp(m.sail+(k==="KeyW"?.1:-.1),0,1)}
  if(k==="Space")e.preventDefault();
  if(war.auto)return;
  if(k==="KeyQ"||k==="Space")fire(m,0);
@@ -437,10 +448,10 @@ wcv.onpointerdown=e=>{
  if(!war?.cam||war.over)return;
  const X=e.offsetX,Y=e.offsetY;
  war.edge=null;if(e.button===1)e.preventDefault();wcv.setPointerCapture(e.pointerId);war.points.set(e.pointerId,{x:X,y:Y});
- if(war.points.size>1){war.drag=null;war.pair=warPair();return}
+ if(war.points.size>1){war.drag=null;boxMal();war.pair=warPair();return}
  const p=warWorld(X,Y),dist=u=>Math.hypot(p.x-u.x,p.y-u.y);
  const hit=war.units.filter(u=>alive(u)&&!u.ally&&(!u.side||seen(u,sel()))&&dist(u)<Math.max(u.len*1.3,21/war.cam[2])).sort((a,b)=>dist(a)-dist(b))[0];
- war.drag={X,Y,hit,button:e.button,id:e.pointerId}
+ war.drag={X,Y,p,hit,button:e.button,id:e.pointerId}
 };
 wcv.onpointerleave=()=>{if(war)war.edge=null};
 wcv.onpointermove=e=>{
@@ -456,23 +467,30 @@ wcv.onpointermove=e=>{
   const a=war.pair,b=warPair(),[x,y,z]=war.cam;
   warZoom(b.d/a.d);war.pan=[x+(a.x-b.x)/z,y+(a.y-b.y)/z];war.pair=b;return
  }
- if(!d||d.id!==e.pointerId||Math.hypot(X-d.X,Y-d.Y)<6&&!d.dest)return;
+ if(!d||d.id!==e.pointerId||Math.hypot(X-d.X,Y-d.Y)<6&&!d.dest&&!d.box)return;
+ if(d.button===0&&(!d.hit||mehrTaste(e))&&war.units.filter(u=>!u.side&&!u.ally&&alive(u)).length>1){d.box=true;const r=wcv.getBoundingClientRect(),[x,y,z]=war.cam;boxMal([r.left+(d.p.x-x)*z+WV.w/2,r.top+(d.p.y-y)*z+WV.h/2,e.clientX,e.clientY]);return}
  if(d.button===1){const z=war.cam[2],[x,y]=war.pan||war.cam;war.zoom=z;war.pan=[x+(d.X-X)/z,y+(d.Y-Y)/z];d.X=X;d.Y=Y;return}
  d.dest=warWorld(X,Y)
 };
 function warRelease(e){
  if(!war)return;
  war.points.delete(e.pointerId);
- const d=war.drag;war.drag=null;
+ const d=war.drag;war.drag=null;boxMal();
  if(!d||e.type==="pointercancel"||war.over||d.button===1||d.id!==e.pointerId)return;
+ if(d.box){const q=warWorld(e.offsetX,e.offsetY),zw=(v,a,b)=>v>=Math.min(a,b)&&v<=Math.max(a,b),L=war.units.filter(u=>!u.side&&!u.ally&&alive(u)&&zw(u.x,d.p.x,q.x)&&zw(u.y,d.p.y,q.y));war.mehr=false;if(L.length)wWahl(L);else war.msg="In dem Kästchen ist keins deiner Schiffe.";return}
  const h=d.hit;
  if(h&&!alive(h))return;
- if(h&&!h.side&&d.button===0){war.sel=h;if(!d.dest)return}
- const m=sel();
+ if(h&&!h.side&&!d.dest&&(war.mehr||mehrTaste(e)))return wTog(h);
+ if(h&&!h.side&&d.button===0){if(!wGrp().includes(h)||!d.dest)war.grp=[];war.sel=h;if(!d.dest)return}
+ const m=sel(),G=wGrp();
+ if(G.length&&h?.side&&!d.dest&&d.button===0){const auf=G.every(u=>u.tgt===h);for(const u of G){u.tgt=auf?null:h;u.go=null;u.flk=null;u.ord=auf?null:"le".includes(u.ord||"-")?u.ord:"a"}war.mehr=false;war.msg=auf?"Ziel aufgehoben":`${G.length>1?G.length+" Schiffe":G[0].name} gegen ${h.name}.`;return}
  if(h?.side&&!d.dest&&d.button===0){m.tgt=m.tgt===h?null:h;war.msg=m.tgt?"Ziel · "+h.name:"Ziel aufgehoben";return}
  const p=warWorld(e.offsetX,e.offsetY);
  if(inIsle(p.x,p.y,4)||p.y<(war.land||0)){war.msg="Dort ist Land.";return}
- warMode(false);m.go={x:clamp(p.x,-40,AW+40),y:clamp(p.y,0,AH+40)};
+ warMode(false);war.mehr=false;
+ // Gruppe: nebeneinander quer zur Fahrtrichtung aufstellen
+ if(G.length>1){const n=G.length,a=Math.atan2(p.y-sum(G.map(u=>u.y))/n,p.x-sum(G.map(u=>u.x))/n)+Math.PI/2;[...G].sort((u,v)=>(u.x*Math.cos(a)+u.y*Math.sin(a))-(v.x*Math.cos(a)+v.y*Math.sin(a))).forEach((u,i)=>{const k=(i-(n-1)/2)*95;u.ord=u.tgt=u.flk=null;u.go={x:clamp(p.x+Math.cos(a)*k,-40,AW+40),y:clamp(p.y+Math.sin(a)*k,(war.land||0)+60,AH+40)}});war.msg=`Kurs für ${n} Schiffe gesetzt.`;sfx("click",.4);return}
+ m.ord=null;m.go={x:clamp(p.x,-40,AW+40),y:clamp(p.y,0,AH+40)};
  war.msg="Kurs gesetzt.";sfx("click",.4)
 }
 wcv.onpointerup=wcv.onpointercancel=warRelease;

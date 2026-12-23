@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-93
+- Mehrere Schiffe wählen: Strg oder Umschalt und Klick, Kästchen ziehen, am Handy „Mehrere“ in der Leiste. Alle fahren zum selben Ziel oder werden zusammen ein Konvoi.
+- Seegefecht: Kästchen auf dem Wasser wählt eine Gruppe. Befehl, Kurs und Ziel gelten dann nur für sie. Neuer Befehl „Flanke“.
+- Ein Konvoi liegt im Hafen und auf der Karte als ein Schiff. Die einzelnen Schiffe wählt man oben im Schiffsblatt. Fähnchen für die Güte und Routen-Zeichen am Schiff viel kleiner.
+- Markt: Grün und Rot richten sich nach dem Durchschnitt für die gewählte Menge, vorher nach dem Preis des ersten Fasses.
+
 ## 23.12.2026 · kz-92
 - Gelber Kasten beim Drüberfahren über Schiffe im Hafen behoben (Leuchten saß im Bild statt an der Gruppe). Zeichen „fährt eine Route“ (`routeMark`, `routeMarkC` in `art.js`) an Schiffen auf der Karte, im Hafen und in der Leiste. Beim Drüberfahren steht „Güte“ dabei. Text zu Jöns und seinen Zinsen klarer.
 
