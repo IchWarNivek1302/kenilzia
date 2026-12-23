@@ -110,9 +110,9 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
   if(o.found!=null&&!has(t,o.found)){if((S.fwork[t]||[]).some(f=>f.i===o.found))add(o.i,o.j,spr("bau/bau2",x,y,TW)+pin(x,y-TW*1.1,FOUND[o.found][0]+" im Bau","site"));continue}
   const fam=o.lot!=null&&famOthers().find(f=>f.lots?.[t]?.[o.lot]),fl=fam&&fam.lots[t][o.lot];
   if(fl?.w==="b"&&!fl.end){add(o.i,o.j,hitBox("betrieb",bizName(fl.i),x-TW*.45,y-TW*1.3,TW*.9,TW*1.3,estateArt(BIZIMG[fl.i],x,y,TW,(fl.lv||1)-1),`data-biz="${fl.i}" data-lot="${o.lot}"`));continue}
-  if(o.lot!=null){if(!S.lots[t][o.lot]&&(!lotDa(t,o.lot)||lotTaken(t,o.lot))){if(!o.out||lotTaken(t,o.lot))add(o.i,o.j,spr(homeImg(t,o.s,CHOUSES[(o.lot*7+t)%CHOUSES.length]),x,y,TW*1.02));continue}const l=S.lots[t][o.lot];if(hideLots&&l)continue;
+  if(o.lot!=null){if(!S.lots[t][o.lot]&&(!lotDa(t,o.lot)||lotTaken(t,o.lot))){if(!o.out||lotTaken(t,o.lot))add(o.i,o.j,spr(homeImg(t,o.s,CHOUSES[(o.lot*7+t)%CHOUSES.length]),x,y,TW*1.02));else if(bauWahl)add(o.i,o.j,hitBox("lotzu","Bauplatz, noch nicht frei",x-TW*.36,y-TH*.86,TW*.72,TH*.72,`<g class="lotfree zu"><path d="M${x} ${y-TH*.9}l${TW*.4} ${TH*.4}l${-TW*.4} ${TH*.4}l${-TW*.4} ${-TH*.4}z"/></g>`,`data-lot="${o.lot}"`));continue}const l=S.lots[t][o.lot];if(hideLots&&l)continue;
    // Freier Bauplatz: nur eine abgesteckte Fläche, mit Kontor zum Antippen
-   if(!l){const art=`<g class="lotfree"><path d="M${x} ${y-TH*.9}l${TW*.4} ${TH*.4}l${-TW*.4} ${TH*.4}l${-TW*.4} ${-TH*.4}z"/>${[[0,-.9],[.4,-.5],[0,-.1],[-.4,-.5]].map(([a,b])=>`<path class="pf" d="M${x+a*TW} ${y+b*TH}v-7"/>`).join("")}</g>`;
+   if(!l){const art=`<g class="lotfree${bauWahl?" wahl":""}"><path d="M${x} ${y-TH*.9}l${TW*.4} ${TH*.4}l${-TW*.4} ${TH*.4}l${-TW*.4} ${-TH*.4}z"/>${[[0,-.9],[.4,-.5],[0,-.1],[-.4,-.5]].map(([a,b])=>`<path class="pf" d="M${x+a*TW} ${y+b*TH}v-7"/>`).join("")}${lotsOk?`<path class="plus" d="M${x-9} ${y-TH*.5}h18M${x} ${y-TH*.5-9}v18"/>`:""}</g>`;
     add(o.i,o.j,lotsOk?hitBox("lot","Freier Bauplatz",x-TW*.36,y-TH*.86,TW*.72,TH*.72,art,`data-lot="${o.lot}"`):art);continue}
    if(l.end){const k=clamp((S.t-(l.b??S.t-1))/Math.max(1,l.end-(l.b??l.end-1)),0,1);add(o.i,o.j,hitBox("lot","Baustelle",x-TW/2,y-TW*1.2,TW,TW*1.2,spr("bau/bau"+(1+Math.min(2,Math.floor(k*3))),x,y,TW)+person(x-20,y-10,"#6b3a7a","work")+pin(x,y-TW*1.35,`Fertig am ${dstr(l.end)}`,"site"),`data-lot="${o.lot}"`));continue}
    const img=l.w==="h"?HOUSEIMG[l.i]:l.w==="b"?BIZIMG[l.i]:"geb/schule";
@@ -217,7 +217,7 @@ function prosperity(t){
  return clamp(Math.floor((S.pop[t]/T[t][5]-1)*6+sum(S.homes[t])*.5+S.found[t].length*.5+(S.wide[t]||0)+satisfaction(t)/32),0,5)
 }
 function streetCrowd(t){return clamp(8+Math.floor(S.pop[t]/650)+Math.ceil((S.residents?.[t]||0)/5),9,36)}
-function cityKey(t){return[t,homeMix(t),month(),S.wide[t]||0,JSON.stringify(S.cpos?.[t]||0),cityEdit,cityMv,plots(t),JSON.stringify(S.lots[t]),S.found[t].join(),(S.fwork[t]||[]).map(f=>f.i+":"+f.end).join(),JSON.stringify(S.tow[t]),S.kon[t]?.cap||0,S.offers.some(o=>o.t===t),banned(t),!buildRight(t,"h"),S.debt?1:0,sites(t).length?Math.floor(S.t):0].join("|")}
+function cityKey(t){return[t,homeMix(t),month(),S.wide[t]||0,JSON.stringify(S.cpos?.[t]||0),cityEdit,cityMv,bauWahl?1:0,plots(t),JSON.stringify(S.lots[t]),S.found[t].join(),(S.fwork[t]||[]).map(f=>f.i+":"+f.end).join(),JSON.stringify(S.tow[t]),S.kon[t]?.cap||0,S.offers.some(o=>o.t===t),banned(t),!buildRight(t,"h"),S.debt?1:0,sites(t).length?Math.floor(S.t):0].join("|")}
 function cityRefresh(force){if(cityOn<0)return;
  $("trep").textContent=`Ansehen ${Math.floor(S.rep[cityOn])} · ${repWord(S.rep[cityOn])}`;const no=buildRight(cityOn,"h");$("tinfo").textContent="Wohlstand "+prosperity(cityOn)+"/5 · "+(no||`Du hast Baurecht · ${usedPlots(cityOn)} von ${plots(cityOn)} Bauplätzen belegt`);
  const k=cityKey(cityOn),lk=cityOn+"|"+streetCrowd(cityOn);if(!force&&(k===citySig||k===cityWart)){HAFEN.sync();if(lk!==cityLeut&&k===citySig){cityLeut=lk;KZLEUTE.rebuilt()}return}
@@ -235,14 +235,14 @@ function cityRefresh(force){if(cityOn<0)return;
  }
  tsv.classList.toggle("picking",!!cityMv)}
 // In der Stadt läuft die Zeit langsam weiter (0,1×), außer man hat selbst ein anderes Tempo gewählt
-function enterTown(t){if(cityOn!==t)editMode(false);carUI("stadtrein");const fresh=cityOn!==t;if(fresh)sfx("gull",.5);if(fresh&&speed>.1)setSpeed(.1);cityOn=t;view=t;citySig="";document.body.classList.add("intown");$("town").hidden=false;
+function enterTown(t){if(cityOn!==t){bauEnde();editMode(false)}carUI("stadtrein");const fresh=cityOn!==t;if(fresh)sfx("gull",.5);if(fresh&&speed>.1)setSpeed(.1);cityOn=t;view=t;citySig="";document.body.classList.add("intown");$("town").hidden=false;
  put($("tname"),`${crest(t)}${T[t][0]}`);if(fresh){CV.level=2;cityPinch=0}camSize();cityRefresh(true);if(fresh){const P=cityPlan(t);CV.x=isoX(P,P.mi,P.mj+.5)-vbW()/2;CV.y=isoY(P,P.mi,P.mj+.5)-vbH()*.45;camClamp()}dirty=true;draw()}
-function leaveTown(){editMode(false);cityTicket++;KZTIERE.cityLeave();KZLEUTE.leave();bizShut();$("town").classList.remove("arriving");if(cityOn>=0)carUI("stadtraus");HAFEN.leer();cbTeile=null;cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
+function leaveTown(){bauEnde();editMode(false);cityTicket++;KZTIERE.cityLeave();KZLEUTE.leave();bizShut();$("town").classList.remove("arriving");if(cityOn>=0)carUI("stadtraus");HAFEN.leer();cbTeile=null;cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
 // Die eigene Figur gibt es nicht mehr: Pfeiltasten verschieben die Ansicht
 function cityStep(dt){if(cityOn<0)return;const kx=(CV.keys.r?1:0)-(CV.keys.l?1:0),ky=(CV.keys.d?1:0)-(CV.keys.u?1:0);if(kx||ky){CV.x+=kx*700*dt;CV.y+=ky*700*dt;movingCity();camClamp()}}
 // Stadt umbauen: erst ein Gebäude antippen, dann das Ziel. Freies Feld = verschieben, belegtes = tauschen
 function editMode(on){if(on&&!S.kon[cityOn])return toast("Umbauen kannst du nur, wo du ein Kontor hast.");if(cityEdit===on)return;
- cityEdit=on;cityMv=null;cityUndo=[];hover();$("tedit").textContent=on?"Fertig":"Umbauen";$("tedit").setAttribute("aria-pressed",String(on));$("tundo").hidden=$("treset").hidden=!on;$("thouse").hidden=$("toffice").hidden=on;
+ cityEdit=on;cityMv=null;cityUndo=[];hover();$("tedit").textContent=on?"Fertig":"Umbauen";$("tedit").setAttribute("aria-pressed",String(on));$("tundo").hidden=$("treset").hidden=!on;$("thouse").hidden=$("toffice").hidden=$("tbauen").hidden=on;
  if(on){if(sheet)shut();if(hideLots)$("thouse").onclick();toast("Tippe ein Gebäude an, dann das Ziel.")}if(cityOn>=0)cityRefresh(true)}
 function cityShift(key,i,j,back){const t=cityOn,o=cityPlan(t).objs.find(x=>x.key===key);if(!o)return;const from=[key,o.i,o.j];
  cmd("stadtUmbau",[t,key,i,j],x=>{if(x!=="ok")return toast(x);if(!back)cityUndo.push(from);cityMv=null;sfx("build",.4);save();if(cityOn===t)cityRefresh(true)})}
@@ -253,7 +253,7 @@ function cityEditTap(e){if(!cityMv){const el=pickHit(e.clientX,e.clientY,"[data-
 let bizEl=null;const bizShut=()=>{bizEl?.remove();bizEl=null};
 function bizCard(el){bizShut();const t=cityOn,g=+el.dataset.biz,lot=el.dataset.lot,k=S.kon[t],mine=lot!=null&&S.lots[t][lot],fam=!mine&&lot!=null&&famOthers().find(f=>f.lots?.[t]?.[lot]),need=(NEED[g]||[]).map(([i])=>G[i][0]).join(", ");
  let who,rows;if(mine){const st=bizStats(k,g),lv=mine.lv||1,q=lv/Math.max(1,st.n);who=`Dein Betrieb · Stufe ${lv}`;
-   rows=[["Stellt her",`${f(Math.round(st.now*q))} Fass ${G[g][0]} pro Woche`],["Voll besetzt",`${f(Math.round(st.max*q))} Fass`],...(st.n>lv?[["Alle hier",`${f(Math.round(st.now))} Fass aus ${st.n} Betriebsstufen${st.bonus>1?`, +${Math.round(st.bonus*100-100)} % Verbund`:""}`]]:[]),["Im Kontor",`${f(Math.round(k.hold[g]))} Fass`],["Zustand",plantStatus(k,g)]]}
+   rows=[["Stellt her",`${f(Math.round(st.now*q))} Fass ${G[g][0]} pro Woche`],["Voll besetzt",`${f(Math.round(st.max*q))} Fass`],...(st.n>lv?[["Alle hier",`${f(Math.round(st.now))} Fass aus ${st.n} Betriebsstufen${st.bonus>1?`, +${Math.round(st.bonus*100-100)} % Verbund`:""}`]]:[]),["Im Kontor",`${f(Math.round(k.hold[g]))} Fass`],["Auslastung",lastVon(k,g)[1]],["Zustand",plantStatus(k,g)]]}
  else if(fam){const lv=fam.lots[t][lot].lv||1;who=`Gehört ${fam.famName||"einer anderen Familie"} · Stufe ${lv}`;rows=[["Stellt her",`bis ${f(Math.round(bizOut(g)*bizSeason(g)*7*lv))} Fass ${G[g][0]} pro Woche`]]}
  else{who=`Gehört der Stadt ${T[t][0]}`;rows=[["Stellt her",`etwa ${f(Math.round(natural(t,g)*.56))} Fass ${G[g][0]} pro Woche`],["Am Markt",`${f(Math.round(S.stock[t][g]))} Fass, Preis ${f(buyP(t,g))}`]]}
  if(need)rows.push(["Braucht",need]);
@@ -264,10 +264,27 @@ function cityAct(el,e){const go=el.dataset.go,t=cityOn;
  if(go==="leute")return KZLEUTE.tap(el);
  if(el.dataset.biz!=null){carUI("gebaeude");return bizCard(el)}
  if(go==="info"){carUI("gebaeude");toast(el.dataset.say);return}
- if(go==="lot"){buildAt=+el.dataset.lot;open(t,"stadt");return}
+ if(bauWahl)return bauTipp(el);
+ if(go==="lot"){buildAt=+el.dataset.lot;open(t,"bauen");return}
  if(go==="ship"){const v=byId(el.dataset.id);if(v&&(multiAn||e&&mehrTaste(e)))return mehrTog(S.ships.indexOf(v));if(v){mehrAus();cur=S.ships.indexOf(v);part="s"+v.id}open(-1,"ladung");return}
- if(go==="stadt")buildAt=-1;if(el.dataset.say&&go==="bad")toast(el.dataset.say);open(t,go)}
+ if(go==="stadt"||go==="bauen")buildAt=-1;if(el.dataset.say&&go==="bad")toast(el.dataset.say);open(t,go)}
 const cityTap=(el,e)=>cityAct(el,e);
+// Bauen: im Baumenü aussuchen (bauStart), Platz antippen (bauTipp), Auftrag geben (bauLos)
+let bauWahl=null;
+function bauLos(t,w,i,L){const lot=w==="f"?L:L??freeLot(t);
+ return cmd(w==="h"?"buildHouse":w==="b"?"buildBiz":"found",[t,i,lot],ok=>{
+  if(ok){sfx("build");buildAt=-1;bauEnde();save();if(cityOn===t){shut();cityRefresh(true);return}}else toast(whyNot(t,w,i,L)||"Das geht gerade nicht.");save();draw(true)})}
+function bauStart(t,w,i){const no=whyNot(t,w,i);if(no)return toast(no);if(cityOn!==t)return bauLos(t,w,i);
+ if(cityEdit)editMode(false);if(hideLots)$("thouse").onclick();buildAt=-1;shut();bauWahl={w,i};put($("bauwas"),`Wohin mit <b>${w==="f"?FOUND[i][0]:w==="h"?HOUSE[i][0]:bizName(i)}</b>? Tippe auf ein Feld mit Plus.`);$("baubar").hidden=false;document.body.classList.add("bauwahl");cityRefresh(true);
+ // Nächsten freien Platz ins Bild holen
+ const P=cityPlan(t),mx=CV.x+vbW()/2,my=CV.y+vbH()/2,o=P.lots.filter(o=>lotOk(t,o.lot)).map(o=>[isoX(P,o.i,o.j),isoY(P,o.i,o.j)]).sort((a,b)=>Math.hypot(a[0]-mx,a[1]-my)-Math.hypot(b[0]-mx,b[1]-my))[0];
+ if(o){CV.x=o[0]-vbW()/2;CV.y=o[1]-vbH()/2;moveCity()}}
+function bauTipp(el){const t=cityOn,{w,i}=bauWahl,L=+el.dataset.lot;
+ if(el.dataset.go==="lotzu")return toast(isOwn(t)?"Dieser Platz wird frei, wenn deine Stadt wächst.":`Dieser Platz wird frei, wenn ${T[t][0]} ${f((L-5-4*(S.wide[t]||0))*1200)} Einwohner hat oder die Stadtmauer erweitert wird.`);
+ if(el.dataset.go==="lot"&&lotOk(t,L))return bauLos(t,w,i,L);toast("Hier ist kein freier Bauplatz. Tippe auf ein Feld mit Plus.")}
+function bauEnde(){if(!bauWahl)return;bauWahl=null;$("baubar").hidden=true;document.body.classList.remove("bauwahl");if(cityOn>=0)cityRefresh(true)}
+$("bauegal").onclick=()=>{const{w,i}=bauWahl;bauLos(cityOn,w,i)};$("bauweg").onclick=()=>bauEnde();
+$("tbauen").onclick=()=>{buildAt=-1;open(cityOn,"bauen")};
 function cityZoom(step,cx,cy){
  const level=clamp(CV.level+step,0,3);if(level===CV.level)return;
  const b=$("town").getBoundingClientRect(),px=cx-b.left,py=cy-b.top;
@@ -296,7 +313,7 @@ function hover(cx,cy){const h=cx==null||cityMv?null:pickHit(cx,cy,cityEdit?"[dat
   if(pts.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>8){CV.x-=(n[0]-o[0])/k;CV.y-=(n[1]-o[1])/k;CV.drag=performance.now();moveCity()}}
   else{const m=[...pts].find(p=>p[0]!==e.pointerId)[1];cityPinch+=Math.log(Math.max(1,Math.hypot(n[0]-m[0],n[1]-m[1]))/Math.max(1,Math.hypot(o[0]-m[0],o[1]-m[1])));
    if(Math.abs(cityPinch)>.16){cityZoom(Math.sign(cityPinch),(n[0]+m[0])/2,(n[1]+m[1])/2);cityPinch=0}}pts.set(e.pointerId,n)});
- tsv.addEventListener("pointerup",e=>{if(!pts.delete(e.pointerId)||moved>8)return;if(cityEdit)return cityEditTap(e);const hit=pickHit(e.clientX,e.clientY);if(hit)return cityTap(hit,e);if(cityCall(e))return;if(sheet&&!nearSheet(e))shut()});
+ tsv.addEventListener("pointerup",e=>{if(!pts.delete(e.pointerId)||moved>8)return;if(cityEdit)return cityEditTap(e);const hit=bauWahl&&pickHit(e.clientX,e.clientY,":is([data-go=lot],[data-go=lotzu])")||pickHit(e.clientX,e.clientY);if(bauWahl&&!hit)return;if(hit)return cityTap(hit,e);if(cityCall(e))return;if(sheet&&!nearSheet(e))shut()});
  tsv.addEventListener("pointercancel",e=>pts.delete(e.pointerId));
  // Hafenwasser antippen (oder Rechtsklick): Liegt das gewählte Schiff hier, verholt es sich dorthin (nur fürs Auge), sonst setzt es Segel hierher
  tsv.addEventListener("contextmenu",e=>{e.preventDefault();if(!cityCall(e))toast("Klick ins Hafenbecken, dann kommt dein gewähltes Schiff dorthin.")});tsv.addEventListener("pointerleave",()=>{hoverPoint=null;hover()});

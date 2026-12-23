@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-104
+- Baumenü ohne Umweg: Knopf „Bauen“ in der Stadt, im Zunfthaus und im Kontor unter Betriebe. Erst aussuchen, dann den Platz antippen oder „Platz egal“. Freie Plätze sind deutlicher zu sehen, auch vor der Mauer, gesperrte erscheinen beim Bauen grau.
+- Betriebe drosseln oder antreiben: Zu, 50, 75, 100, 120, 140 %. Weniger spart Lohn und Unterhalt, mehr bringt Ware, kostet aber Lohn, Zufriedenheit und Ansehen.
+
 ## 23.12.2026 · kz-103
 - Chronik beginnt mit „Woher das Geld kam“: große Beträge mit Namen (`S.gross`, laufender Tag in `S.grossH`, Text als dritter Wert von `postGold`) und je Monat der Saldo pro Posten. Alte Stände übernehmen, was noch in Glocke und Kassenbuch steht. Der Jahresrückblick nennt die größten Posten (`S.yr.q`).
 - Ehrenaufgaben und Aufgaben der Jahreszeit laufen ohne Annehmen mit und bringen nur noch 20 % (`PASSIV`).

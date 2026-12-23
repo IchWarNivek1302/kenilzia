@@ -1603,5 +1603,11 @@ new Function("assert",src+`
  S.ships.forEach(x=>{x.at=t;x.route=null});S.inf=[];S.kon[7]=null;S.phoch=[];see(7);assert.equal(preisHoch(7,3),0,"ohne Informant nichts gemerkt");S.inf=[7];S.stock[7][3]=1;see(7);const h=S.known[7].p[3];S.stock[7][3]=500;see(7);assert(preisHoch(7,3)===h&&S.known[7].p[3]<h);
  S.t+=60;assert.equal(preisHoch(7,3),h);S.t+=40;assert.equal(preisHoch(7,3),0,"nach 90 Tagen vorbei");
  S=JSON.parse(JSON.stringify(S));delete S.phoch;defaults();assert(Array.isArray(S.phoch)&&S.phoch.length===T.length,"alter Stand")}
+{// Auslastung der Betriebe: weniger spart Leute und Geld, mehr kostet Ansehen, alte Stände laufen normal
+ const t=10,g=2;S.kon[t]=newKontor(t);const k=S.kon[t];k.biz[g]=4;delete k.last;const w=()=>[bizFull(k,g,1),bizWoche(k,g),bizLeute(k,g),kontorCost(k)],n=w();assert(n[1]===4*bizWeek(g),"normal wie früher");
+ assert(runCmd("auslastung",[t,g,1]));const h=w();assert(Math.abs(h[0]-n[0]/2)<1e-9&&h[1]<n[1]&&h[2]===Math.ceil(n[2]/2)&&h[3]<n[3]&&lastDruck(t,4)===0,"gedrosselt");
+ assert(runCmd("auslastung",[t,g,0]));assert(bizFull(k,g)===0&&bizLeute(k,g)===0&&bizWoche(k,g)>0&&plantStatus(k,g)==="Geschlossen");const v=k.hold[g];work(k);assert.equal(k.hold[g],v,"zu stellt nichts her");
+ const z=satisfaction(t);assert(runCmd("auslastung",[t,g,5]));const o=w();assert(o[0]>n[0]&&o[1]>n[1]&&o[2]===n[2]&&satisfaction(t)<z);S.rep[t]=50;lastMood();assert(S.rep[t]<50,"Ansehen sinkt");
+ assert(!runCmd("auslastung",[t,g,9])&&!runCmd("auslastung",[t,3,1])&&runCmd("auslastung",[t,g,3])&&k.last[g]===undefined)}
 `)(assert);
 ok("Hafenzettel mit Gründen, Höchstpreis in 90 Tagen, Routen bleiben je Schiff getrennt")

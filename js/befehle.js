@@ -126,6 +126,7 @@ const CMD={
  // Einstellungen, die im Spielstand liegen
  schwierig(k,v){S.diff[k]=v;return true},
  hausZu(t,i,n){return hausZu(t,i,n)},
+ auslastung(t,g,n){return lastSetz(t,g,n)},
  miete(t,v){if(!S.homes[t])return false;S.rentLv[t]=v;return true},
  merken(g){S.favs??=[];S.favs=S.favs.includes(g)?S.favs.filter(i=>i!==g):[...S.favs,g];return true},
  verwalter(t,g,i,v){const k=S.kon[t];if(!k?.mgr?.[g])return false;const m=k.mgr[g];m[i]=v;

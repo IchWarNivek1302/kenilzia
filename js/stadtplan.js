@@ -45,7 +45,7 @@ function cityPlan(t){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringif
  def(-1,1,{img:"geb/schenke",go:"schenke",name:"Schenke · Kapitäne",pin:1});def(-2,1,{img:"haus/eck",house:1});
  // Bürgerviertel im Westen: öffentliche Häuser am Markt, dahinter Wohnhäuser
  def(-4,3,{img:"geb/bad",go:"bad",name:"Badehaus",pin:1,bath:1});def(-4,4,{img:"geb/pfand",go:"pfand",name:"Pfandhaus",pin:1,pawn:1});
- def(-4,6,{img:"geb/zunft",go:"info",name:"Zunfthaus",say:`Im Zunfthaus beraten die Meister von ${T[t][0]}. Wer hier baut, lässt die Zünfte gut verdienen.`});
+ def(-4,6,{img:"geb/zunft",go:"bauen",name:"Zunfthaus",pin:1});
  def(-4,7,{img:"geb/schule",go:"info",name:"Schule",say:"In der Lateinschule lernen die Kinder der Kaufleute Rechnen und Schreiben."});
  // Gewerbe der Stadt im Nordosten, Höfe und Weiden draußen an der Weststraße
  def(4,9,{img:"haus/schmiede",go:"schmiede",name:"Waffenschmiede",pin:1});

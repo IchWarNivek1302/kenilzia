@@ -498,23 +498,30 @@ function buildBiz(t,g,lot=freeLot(t)){const k=S.kon[t],c=bizCost(g);if(!k||!canB
 function sellBiz(t,g){const k=S.kon[t];if(!k||!k.biz[g])return false;const a=S.lots[t],j=a.findIndex(l=>l?.w==="b"&&l.i===g&&!l.end);
  if(j<0)return false;
  if(a[j].lv>1)a[j].lv--;else a[j]=null;
- k.biz[g]--;postGold("Betriebsverkauf",Math.round(bizCost(g)*SELLF));return true}
+ k.biz[g]--;if(!k.biz[g]&&k.last)delete k.last[g];postGold("Betriebsverkauf",Math.round(bizCost(g)*SELLF));return true}
 // Einkäufe des Verwalters je Ware, dieser und der vorige Monat: k.ek[Ware] = [Monat, Stück, Taler, Stück davor, Taler davor]
 function mgrBuch(k,g,n,p){if(!n)return;const m=Math.floor(S.t/30),e=(k.ek??={})[g];if(!e||e[0]!==m)k.ek[g]=[m,0,0,...(e?.[0]===m-1?[e[1],e[2]]:[0,0])];k.ek[g][1]+=n;k.ek[g][2]+=p}
 const mgrEk=(k,g)=>{const e=k.ek?.[g],d=e?Math.floor(S.t/30)-e[0]:9;return d===0?[e[1]+e[3],e[2]+e[4]]:d===1?[e[1],e[2]]:[0,0]};
 const konHands=k=>Math.ceil(load(k)/250),konMgrs=k=>Math.ceil(k.mgr.filter(m=>m[0]).length/6);
-const bizStaff=k=>sum(k.biz.map((n,g)=>n*bizInfo(g).p)),bizUp=k=>sum(k.biz.map((n,g)=>n?n*bizInfo(g).u:0));
+// Auslastung je Ware im Kontor (k.last[g], fehlt = normal): Leistung, Name, Lohn je Arbeiter, Unterhalt, Ansehen am Tag, Zufriedenheit
+const LAST=[[0,"Geschlossen",1,.25,0,0],[.5,"Halbe Kraft",1,.6,0,0],[.75,"Gemütlich",1,.8,0,0],[1,"Normal",1,1,0,0],[1.2,"Fleißig",1.1,1.2,-.04,-3],[1.4,"Schinderei",1.25,1.4,-.12,-9]];
+const lastLv=(k,g)=>k.last?.[g]??3,lastVon=(k,g)=>LAST[lastLv(k,g)]||LAST[3],bizLeute=(k,g,l=lastVon(k,g))=>Math.ceil((k.biz[g]||0)*bizInfo(g).p*Math.min(1,l[0])),bizWoche=(k,g,l=lastVon(k,g))=>bizLeute(k,g,l)*WORKER*l[2]+(k.biz[g]||0)*bizInfo(g).u*l[3];
+function lastSetz(t,g,n){const k=S.kon[t];if(!k?.biz[g]||!LAST[n])return false;k.last??={};if(n===3)delete k.last[g];else k.last[g]=n;return true}
+// Wie sehr Überarbeitung drückt: 0 bis 1 nach Zahl der betroffenen Arbeiter
+const lastDruck=(t,q)=>{const k=S.kon[t];return k?.last?sum(k.biz.map((n,g)=>n?lastVon(k,g)[q]*Math.min(1,.3+bizLeute(k,g)/40):0)):0},lastMuede=t=>Math.max(-12,lastDruck(t,5));
+function lastMood(){for(const k of kontors()){const d=Math.max(-.2,lastDruck(k.at,4));if(d<0)fame(k.at,d)}}
+const bizStaff=k=>sum(k.biz.map((n,g)=>n?bizLeute(k,g):0)),bizUp=k=>sum(k.biz.map((n,g)=>n?bizWoche(k,g)-bizLeute(k,g)*WORKER:0));
 const konStaff=k=>2+konHands(k)+bizStaff(k)+konMgrs(k)*2,kontorCost=k=>konStaff(k)*WORKER+bizUp(k);
 const staff=()=>sum(S.ships.map(s=>s.crew))+sum(kontors().map(konStaff));
 // Tagesarbeit eines Kontors: Betriebe herstellen, Verwalter handelt
 // Volle Tagesmenge eines Betriebs: Stufen, Arbeitskräfte, Jahreszeit, Bonus für viele gleiche Betriebe
-const bizFull=(k,g,staffed=townLabor(k.at).rate)=>{const n=k.biz[g]||0;return staffed*n*bizOut(g)*bizSeason(g)*bizBonus(n)*nbBonus(k.at,g)*(g===7&&S.car?.tales?.done.S16?.choice===1?2:1)};
+const bizFull=(k,g,staffed=townLabor(k.at).rate)=>{const n=k.biz[g]||0;return staffed*lastVon(k,g)[0]*n*bizOut(g)*bizSeason(g)*bizBonus(n)*nbBonus(k.at,g)*(g===7&&S.car?.tales?.done.S16?.choice===1?2:1)};
 function work(k){const t=k.at,staffed=townLabor(t).rate;
  k.biz.forEach((n,g)=>{if(!n)return;const full=bizFull(k,g,staffed),need=NEED[g]||[];
   const out=Math.max(0,Math.min(Math.floor(full+R()),fits(k,g),...need.map(([i,q])=>Math.floor(k.hold[i]/q))));
   if(out<full*.5){if(k.idle!==g){k.idle=g;const miss=need.find(([i,q])=>k.hold[i]<full*q);say(`Betriebe in ${T[t][0]} stocken: ${miss?"es fehlt "+G[miss[0]][0]:"das Lager ist voll"}.`)}}else if(k.idle===g)k.idle=-1;
   if(!out)return;for(const[i,q]of need){const u=Math.min(k.hold[i],Math.floor(out*q+R())),c=k.hold[i]?k.paid[i]/k.hold[i]*u:0;k.hold[i]-=u;k.paid[i]-=c;k.paid[g]+=c}
-  k.paid[g]+=n*bizWeek(g)/7;k.hold[g]+=out;
+  k.paid[g]+=bizWoche(k,g)/7;k.hold[g]+=out;
   const by=BETR[g]?.n;
   if(by){
    const acc=k.byp??={};acc[g]=(acc[g]||0)+out*by[1];
@@ -633,7 +640,7 @@ function hausZu(t,i,n){if(!S.homes[t]||!(n>=0&&n<=S.homes[t][i]))return false;((
 // Öffentliche Stellen binden zunächst die örtlichen Arbeitskräfte. Wohnungen ziehen Fachkräfte an.
 function townLabor(t,lv=rentLv(t)){
  const k=S.kon[t],militia=8+4*(S.tow[t]?.lv||0),smiths=4+(k?.forge?4:0);
- const fish=(k?.biz[2]||0)*bizInfo(2).p,shops=k?konStaff(k)-fish:0;
+ const fish=k?.biz[2]?bizLeute(k,2):0,shops=k?konStaff(k)-fish:0;
  const jobs=militia+smiths+fish+shops,beds=sum(HOUSE.map((H,i)=>hauf(t,i)*H[2]));
  const locals=Math.round(S.pop[t]/150);
  const potential=clamp(.65+.4*supply(t)+RENT[lv][2],0,1);
@@ -643,7 +650,7 @@ function townLabor(t,lv=rentLv(t)){
  const available=locals+tenants+publicPeople,missing=Math.max(0,jobs-available);
  return{jobs,beds,suchen,zuzug,arbeiter,available,publicPeople,militia,smiths,fish,shops,tenants,missing,locals,rate:clamp((available-militia-smiths)/Math.max(1,fish+shops),0,1)}
 }
-const satisfaction=t=>Math.round(clamp(10+80*supply(t)+Math.min(10,S.found[t].length*2)-Math.min(20,townLabor(t).missing)+(S.fest[t]>S.t?5:0)+KTAX[kTax(t)][3]-(!isOwn(t)&&S.kasX?.[t]-S.t>XTAXREST-60?6:0),0,100));
+const satisfaction=t=>Math.round(clamp(10+80*supply(t)+Math.min(10,S.found[t].length*2)-Math.min(20,townLabor(t).missing)+(S.fest[t]>S.t?5:0)+KTAX[kTax(t)][3]-(!isOwn(t)&&S.kasX?.[t]-S.t>XTAXREST-60?6:0)+lastMuede(t),0,100));
 const occ=(t,i,lv)=>{const a=townLabor(t,lv);return a.beds?a.tenants/a.beds:0};
 // Miethöhe je Stadt: niedrig bringt Ansehen und volle Häuser, hoch bringt Geld und Ärger. Normal deckt die Kosten mit etwas Gewinn.
 // Stufe: Name, Faktor auf die Grundmiete, Belegung, Ansehen am Tag
@@ -1577,7 +1584,7 @@ function renewLoot(){
  // Ein abgelaufener Fund darf umziehen, aber auch dabei gilt der globale Cooldown.
  for(const l of expired)if(driftReady(l.rich))drift(l.rich)
 }
-function tick(){if(S.storms.length){for(const s of S.ships)if(s.route)umfahren(s);if(!FAMX)for(const r of S.riv)umfahren(r)}for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)};const day=Math.floor(S.t);finishWork();wallDay();shadyDay();jollyDay();suitsDue();if(!FAMX)wrecks();shortCrew();forgeDay();if(day%7===0&&!FAMX)wRestock();rentMood();yardWork();elections();elderDay();S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id&&!n.found));loansDue();capDay();
+function tick(){if(S.storms.length){for(const s of S.ships)if(s.route)umfahren(s);if(!FAMX)for(const r of S.riv)umfahren(r)}for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)};const day=Math.floor(S.t);finishWork();wallDay();shadyDay();jollyDay();suitsDue();if(!FAMX)wrecks();shortCrew();forgeDay();if(day%7===0&&!FAMX)wRestock();rentMood();lastMood();yardWork();elections();elderDay();S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id&&!n.found));loansDue();capDay();
  if(!FAMX){renewLoot();taverns();if(driftReady(true)&&R()<.012)drift(true);if(driftReady(false)&&R()<.1)drift();S.wind+=(R()-.5)*.25;
  // Andere bauen auch Schiffe: das zieht Holz, Pech, Seile und Segeltuch aus den Städten
  if(R()<.15)useUp(Math.floor(R()*T.length),shipMat(pick([0,1,2])));S.ev=S.ev.filter(e=>e.end>S.t);
@@ -2207,11 +2214,11 @@ function bizStats(k,g){
  const days=need.length?Math.min(...need.map(([i,q])=>full?k.hold[i]/(q*full):0)):Infinity;
  const now=n?Math.max(0,Math.min(full*7,fits(k,g)+full,...need.map(([i,q])=>k.hold[i]/q))):0;
  const inUnit=need.reduce((a,[i,q])=>a+q*(k.hold[i]>0?k.paid[i]/k.hold[i]:buyP(t,i)),0);
- const week=n*bizWeek(g),unit=now>0?inUnit+week/now:null,mp=sellP(t,g),prof=now>0?now*(mp-unit):-week;
- return{n,b,max,now,use:max?now/max:0,days,unit,mp,prof,week,amort:prof>0?n*bizCost(g)/prof*7/30:null,bonus:bizBonus(n),nb:nbBonus(t,g),season:bizSeason(g),staff:n*b.p}
+ const week=n?bizWoche(k,g):0,unit=now>0?inUnit+week/now:null,mp=sellP(t,g),prof=now>0?now*(mp-unit):-week;
+ return{n,b,max,now,use:max?now/max:0,days,unit,mp,prof,week,amort:prof>0?n*bizCost(g)/prof*7/30:null,bonus:bizBonus(n),nb:nbBonus(t,g),season:bizSeason(g),staff:n?bizLeute(k,g):0}
 }
 function plantStatus(k,g){
- const n=k.biz[g];if(!n)return "";
+ const n=k.biz[g];if(!n)return "";if(!lastVon(k,g)[0])return"Geschlossen";
  const out=bizFull(k,g,1);
  const missing=(NEED[g]||[]).filter(([i,q])=>k.hold[i]<q).map(([i])=>G[i][0]);
  if(!fits(k,g))return "Stillstand · Lager voll";

@@ -15,7 +15,7 @@ $("zo").addEventListener("dblclick",worldMap);
 $("purse").onclick=()=>sheet&&mode==="book"?shut():book();
 const keys={Digit1:.1,Digit2:.5,Digit3:5};
 addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||$("fin").open||$("ask").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="KeyM")return worldMap();// Esc räumt der Reihe nach weg: fremdes Schiff, Blatt, Stadt, zuletzt die Auswahl. Das Schiffsblatt schließt samt Auswahl
- if(e.code==="Escape"){if(kvZu())return;mark=null;if(!$("foe").hidden){$("foe").hidden=true;return}if(!sheet&&cityOn>=0)leaveTown();else{if(!sheet||mode==="ship")abwahl();shut()}return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===5?.1:5);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
+ if(e.code==="Escape"){if(kvZu())return;mark=null;if(!$("foe").hidden){$("foe").hidden=true;return}if(bauWahl){bauEnde();return}if(!sheet&&cityOn>=0)leaveTown();else{if(!sheet||mode==="ship")abwahl();shut()}return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===5?.1:5);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
 $("tabs").onclick=e=>{const t=e.target.closest("[data-tab]")?.dataset.tab;if(t){tab=t;if(mode==="book")carUI("buch."+t);$("body").scrollTop=0;draw(true);limit()}};
 $("close").onclick=shut;
 {let y0=null;const g=$("grip");g.onpointerdown=e=>{if(e.target.id==="close"||wide())return;y0=e.clientY;g.setPointerCapture(e.pointerId);$("sheet").style.transition="none"};
@@ -124,6 +124,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.xsup!=null)cmd("xSupply",[XP.ships,XP.stops,XP.mode],x=>{toast(x);sfx("coin");save();draw(true)});
  if(d.xagain!=null){const l=S.exp.log[+d.xagain];if(l?.plan){XP.stops=JSON.parse(JSON.stringify(l.plan)).map(s=>s.p!=null?{p:s.p,buy:s.buy||[]}:{at:s.at});XP.mode=l.mode||0;toast("Ziele übernommen. Jetzt Schiffe wählen.")}}
  if(d.yu!=null)cmd("yardUp",[+d.yu],built);
+ if(d.last!=null)cmd("auslastung",[t,+d.last,+d.n],()=>{save();draw(true)});if(d.wo){const[w,i]=d.wo.split(":");return bauStart(t,w,+i)}
  if(d.hzu!=null)cmd("hausZu",[t,+d.hzu,+d.n],()=>{save();draw(true)});
  if(d.houseSale!=null)cmd("sellHouse",[t,+d.houseSale]);
  if(d.growbiz!=null)cmd("improveBiz",[t,+d.growbiz],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(bizUpgradeBlock(t,S.lots[t][+d.growbiz]))});
@@ -138,9 +139,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.rent!=null)cmd("miete",[t,+d.rent],ok=>ok&&toast(`Miete in ${T[t][0]}: ${RENT[+d.rent][0]}.`));
  if(d.lend)cmd("lend",[t,+d.lend],r=>r&&sfx("coin"));if(d.sz)cmd("seize",[+d.sz],r=>{if(r){toast(r);sfx("coin")}});if(d.dfr)cmd("defer",[+d.dfr]);
  if(d.ub){const[id,k]=d.ub.split(":");cmd("umbauen",[+id,+k],ok=>{if(ok){sfx("build");toast(S.log[0][1])}})}
- if(d.bl){const[w,i]=d.bl.split(":"),L=+d.lot>=0?+d.lot:undefined;
-  return cmd(w==="h"?"buildHouse":w==="b"?"buildBiz":"found",w==="f"||!(w==="h"||w==="b")?[t,+i,L]:[t,+i,L??freeLot(t)],ok=>{
-  if(ok){sfx("build");buildAt=-1;save();if(cityOn===t){shut();cityRefresh(true);return}}else toast(whyNot(t,w,+i,L)||"Das geht gerade nicht.");save();draw(true)})}
+ if(d.bl){const[w,i]=d.bl.split(":");return bauLos(t,w,+i,+d.lot>=0?+d.lot:undefined)}
  if(d.ug)cmd("meisterwerk",[+d.ug,fit.i,fit.r,fit.j],r=>{if(r){fit.j=false;toast(r);sfx("build")}});
  if(d.jn){const L=byId(d.jn);if(L)cmd("anschliessen",[s.id,L.id],r=>{if(r==="ok")toast(`Die ${s.name} folgt jetzt der ${L.name}.`);else if(r)toast(r)})}if(d.lv||d.dis){
   const x=byId(d.lv||d.dis);if(!x)return;
@@ -184,7 +183,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.dl){cmd("abgeben",[+d.dl,d.src],r=>{if(r){sfx("ach");abFenster(r)}else toast("Abgabe nicht möglich. Prüfe Auftrag, Hafen und Warenmenge.");save();draw(true)})}
  if(d.dn)cmd("donate",[t,+d.dn],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}});if(d.lo){const v=d.lo==="x"?Math.round(+($("loanamt")?.value||0)/100)*100:+d.lo;if(v>0)cmd("borrow",[v],ok=>{if(ok)sfx("coin");else toast(`So viel leiht dir niemand. Höchstens ${f(loanMax())} Taler.`)});else toast(`So viel leiht dir niemand. Höchstens ${f(loanMax())} Taler.`)}if(d.rpay){const v=d.rpay==="x"?+($("loanamt")?.value||0):S.gold;cmd("repay",[v])}
  if(d.sel!=null){cur=+d.sel;mark=null;part="";centre(pos(ship()));return open(ship().at)}
- if(d.ko!=null&&+d.ko>=0){if(d.tab==="rathaus"&&cityOn!==+d.ko)enterTown(+d.ko);return open(+d.ko,d.tab||"kontor")}
+ if(d.ko!=null&&+d.ko>=0){if(d.tab==="bauen")buildAt=-1;if(d.tab==="rathaus"&&cityOn!==+d.ko)enterTown(+d.ko);return open(+d.ko,d.tab||"kontor")}
  if(d.kb){const[t,g,n]=d.kb.split(":").map(Number);return cmd("behalten",[t,g,n],()=>{save();draw(true)})}
  if(d.rq){rQ=+d.rq;lss("kz-rschritt",rQ);return draw(true)}
  if(d.rkop&&D){const[i,a]=d.rkop.split(":"),n=rKopie(rNorm(D),+i,a==="v"),p=D[(+i+D.length-1)%D.length];toast(n?`${n} ${n>1?"Waren":"Ware"} wie in ${T[p.t][0]} eingestellt.`:"Nichts zu übernehmen.");return draw(true)}
