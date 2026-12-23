@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-102
+- Verwalter: Haken „auch für Routen“ neben „davon behalten“. Dann geht ein Feld auf, wie viel alle Handelsrouten im Kontor liegen lassen (derselbe Wert `k.keep` wie unter Lager, Befehl `behalten`). Ohne Haken dürfen Routen alles abholen.
+- Bauen in einer Stadt braucht kein Schiff im Hafen mehr, das eigene Kontor reicht (`buildRight`).
+
 ## 23.12.2026 · kz-101
 - Schnigge als 3D-Schiff in Hafen und Seegefecht (Textur aus `werkzeug/schiffe3d/schnigge_textur.py`, rund 7.200 Dreiecke). `schiff3d.js` kann jetzt mehrere Bauarten: Maße in `ART`, Aufbauten in `baue(art)`, Freigabe in `DREIS`.
 - Der User will die Schiffe einzeln: eins live, dann auf sein Go warten. Offen: Holk, Kraweel, Karacke, Ewer, Kaperjolle, Hulk, Orlog, Windläufer, Kriegsholk, Pirat.

@@ -546,9 +546,8 @@ const bplan=(w,i)=>w==="b"?[bizInfo(i).d,BUILD.b[1],BUILD.b[2]]:BUILD[w][i];
 const matNeed=(t,w,i)=>{const[,h,z]=bplan(w,i),k=S.kon[t];return[[1,h],[10,z],...(w==="h"&&i===2?[[36,6]]:[])].map(([g,n])=>[g,n,Math.min(n,k?k.hold[g]:0)])};
 const matCost=(t,w,i)=>Math.round(sum(matNeed(t,w,i).map(([g,n,o])=>(n-o)*price(t,g)*1.15)));
 function useMat(t,w,i){const k=S.kon[t];for(const[g,n,o]of matNeed(t,w,i)){if(k&&o){k.paid[g]*=1-o/k.hold[g];k.hold[g]-=o}S.stock[t][g]=Math.max(0,S.stock[t][g]-(n-o))}}
-// Baurecht: eigenes Kontor, selbst mit einem Schiff im Hafen, und für Wohnhäuser und Stiftungen genug Ansehen
+// Baurecht: eigenes Kontor (die Leute dort bauen auch ohne Schiff im Hafen) und für Wohnhäuser und Stiftungen genug Ansehen
 function buildRight(t,w){if(isMine(t)&&S.kon[t])return"";if(isOwn(t)&&!isMine(t))return"Diese Stadt gehört einer anderen Familie.";if(banned(t))return"Hier bist du geächtet.";if(!S.kon[t])return`In ${T[t][0]} hast du kein Kontor. Bauen darfst du nur, wo du ein Kontor hast.`;
- if(!S.ships.some(s=>s.at===t&&!s.away))return"Zum Bauen musst du selbst vor Ort sein: Ein Schiff von dir muss im Hafen liegen.";
  if(w!=="b"&&S.rep[t]<BAUREP&&!mayor(t))return`Der Rat gibt dir erst Baurecht, wenn dein Ansehen hier steigt (${Math.floor(S.rep[t])} von ${BAUREP}).`;return""}
 const sites=t=>[...(S.lots[t]||[]).map((l,j)=>l&&l.end?{...l,lot:j}:null).filter(Boolean),...(S.fwork[t]||[]).map(f=>({w:"f",...f}))];
 const building=(t,w,i)=>sites(t).some(x=>x.w===w&&x.i===i);

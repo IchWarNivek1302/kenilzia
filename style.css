@@ -1248,3 +1248,4 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 @media(min-width:1020px){#sheet.duos,#sheet.duos:has(.mlist){width:min(1240px,calc(100vw - 80px - max(var(--miniR,208px),208px) - 48px))}}
 @media(min-width:800px) and (max-width:1019px){body:has(#sheet.duos:not(.off)) :is(#minibox,#tleave){visibility:hidden}}
 .hz .hzb{white-space:nowrap;text-align:right}.hz .hzb .hzg{margin-left:7px}@media(min-width:800px){#karten:has(.karte.hz){width:320px}}.hz .hzb .hzg{opacity:1;font-weight:600}.hz .hzb .hzg.up{color:#2c6b38!important}.hz .hzb .hzg.down{color:#a8321f!important}
+.mrz{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:0 10px}.mrz label{display:inline-flex;align-items:center;gap:5px;min-height:36px;margin:0;font-size:13px;cursor:pointer}#sheet #body .mrz input{accent-color:#2f6b40;width:20px;height:20px;min-height:0;margin:0}.mwl>span>small{display:block;font-size:12px;opacity:.8}

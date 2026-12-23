@@ -50,6 +50,7 @@ $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.val
  if(D&&d.rgw)D[d.rgw].gew=v;
  if(D&&d.rfu!=null){const x=D[d.rfu];if(v<0)delete x.fu;else x.fu={g:v,k:Math.max(1,Math.ceil(S.known[x.t].b[v]*1.1))}}if(D&&d.rfk!=null){const x=D[d.rfk],z=Math.floor(v||0);if(x.fu&&z>0)x.fu.k=z}
  if(d.kbi||d.kbs&&el.value!==""){const[t,g]=d.kbi?d.kbi.split(":").map(Number):[+d.kbs,v];cmd("behalten",[t,g,d.kbi?v||0:20],()=>{save();draw(true)});return}
+ if(d.mrs){const[t,g,n]=d.mrs.split(":").map(Number);cmd("behalten",[t,g,el.checked?n:0],()=>{save();draw(true)});return}
  if(D&&d.rfx!=null)D[d.rfx].fix=el.checked?FIXDEF:0;if(D&&d.rfp)D[d.rfp].fix=v;
  if(D&&d.rh)D[d.rh].halt=el.value;
  if(D&&d.limit){const [i,g]=d.limit.split(":"),limits=D[i].limits??={};if(el.value==="")delete limits[g];else limits[g]=Math.max(0,Math.floor(v||0))}

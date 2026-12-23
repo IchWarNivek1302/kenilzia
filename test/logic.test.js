@@ -263,9 +263,9 @@ ok("Piraten: Kampf und Plünderung");
 fresh();S.gold=1e5;const t0=HOME,g1=S.gold;assert(buildHouse(t0,0));assert(!buildHouse(t0,2),"Giebelhaus erst ab Rang Kaufmann");assert(S.homes[t0][0]===0&&S.lots[t0][0].end,"Baustelle steht");S.t+=10;S.gold=1e5;tick();assert(S.homes[t0][0]===1,"Kate fertig gebaut");assert(S.led.rent>0,"Miete fließt");
 for(let i=0;i<20;i++)buildHouse(t0,0);assert(usedPlots(t0)<=plots(t0),"Bauplätze sind begrenzt");
 S.rank=2;assert(found(t0,2)&&!found(t0,2),"Stiftung nur einmal");S.t+=40;tick();assert(has(t0,2),"Leuchtturm fertig");
-{// Baurecht: kein Bauen ohne Kontor, ohne eigenes Schiff im Hafen oder ohne Ansehen
- const o=(HOME+1)%T.length;S.gold=1e6;assert(!buildHouse(o,0),"ohne Kontor kein Bau");S.kon[o]=newKontor(o);assert(!buildHouse(o,0),"ohne Schiff vor Ort kein Bau");
- S.ships[0].at=o;S.rep[o]=3;assert(!buildHouse(o,0)&&buildRight(o,"h").includes("Ansehen"),"ohne Ansehen kein Baurecht");assert(buildBiz(o,T[o][3][0])||!canBiz(o,T[o][3][0]),"Betrieb braucht kein Ansehen");
+{// Baurecht: kein Bauen ohne Kontor oder ohne Ansehen
+ const o=(HOME+1)%T.length;S.gold=1e6;assert(!buildHouse(o,0),"ohne Kontor kein Bau");S.kon[o]=newKontor(o);
+ S.ships[0].at=o===10?14:10;assert.equal(buildRight(o,"b"),"","Kontor reicht zum Bauen, auch ohne Schiff im Hafen");S.ships[0].at=o;S.rep[o]=3;assert(!buildHouse(o,0)&&buildRight(o,"h").includes("Ansehen"),"ohne Ansehen kein Baurecht");assert(buildBiz(o,T[o][3][0])||!canBiz(o,T[o][3][0]),"Betrieb braucht kein Ansehen");
  S.rep[o]=20;const st=S.stock[o][10];assert(buildHouse(o,1),"mit Kontor, Schiff und Ansehen geht es");assert(S.stock[o][10]<st,"Ziegel vom Markt verbaut");S.ships[0].at=HOME}const[x0,y0]=[T[t0][1],T[t0][2]];assert(safe(x0+50,y0));
 ok("Wohnhäuser bringen "+S.led.rent+" Taler Miete am Tag, Leuchtturm schützt");
 fresh();{const o={id:999,type:"lief",t:0,to:5,g:13,n:10,pay:800,rep:0,due:S.t+50,end:S.t+20};S.offers.push(o);assert(typeof accept(o)==="string","Annehmen nur vor Ort");
