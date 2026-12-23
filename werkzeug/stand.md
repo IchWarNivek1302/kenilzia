@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-129
+- Reichweite aller Waffen 20 % größer (Spalte 4 in `WPN`), gilt auch für Gegner und Türme.
+
 ## 23.12.2026 · kz-128
 - Piratenflagge bleibt oben, bis man sie einholt (keine Woche, keine Ruhezeit mehr). Angegriffen wird nur noch, wen man antippt und angreift. Kein Hafen lässt das Schiff ein: Es liegt davor (`s.vor`), `stadtBox` fragt: angreifen, Flagge einholen und einlaufen (3 Ansehen), abwarten.
 - Städte überfallen bringt viel mehr: Stadtkasse, Geld der Kaufleute (`RAUBKOPF`, wächst in 360 Tagen nach) und 80 % der Speicher, begrenzt durch die Leute (`RAUBMANN`). Nach einem Überfall 90 Tage Pause je Stadt. Große Städte haben bis zu drei Wachschiffe (`guardN`). Drei Sterne Piraterie sind nicht mehr nötig, jeder Stern bringt 10 % mehr.
