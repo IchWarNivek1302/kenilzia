@@ -8,7 +8,7 @@ Die Schiffe sollen überall wie echte Schiffe aussehen, nicht wie gezeichnet. Je
 
 ## Auftrag für die restlichen sechs Schiffe (ein Schiff nach dem anderen)
 
-Stand 23.12.2026: Kogge, Schnigge, Holk, Kraweel, Karacke und Ewer sind fertig und im Spiel. Die ersten Drehbögen der Hulk sind abgelehnt (glattes Spielzeugmodell, Winkel stimmen), deshalb jetzt erst ein Probebild je Schiff, dann die vier Bögen.
+Stand 23.12.2026: Kogge, Schnigge, Holk, Kraweel, Karacke und Ewer sind fertig und im Spiel. Die ersten Drehbögen der Hulk sind abgelehnt (glattes Spielzeugmodell, Winkel stimmen), deshalb jetzt erst ein Probebild je Schiff, dann die vier Bögen. Vorher neue Fotos (`-0.png`) für Hulk (zu klein geraten, ist im Spiel der riesige Frachter) und Orlog (ist eine Orlogkogge mit einem Mast, das Foto zeigt einen Dreimaster), Prompts in `prompt_gemini.md`.
 
 ```
 The hulk sheets you pushed are rejected. They look like a smooth toy model: plain brown surfaces, a tiled deck, thin simple parts, no weathering. The headings and the grid were right, only the look is wrong. The goal is a real ship, like in the photo.
@@ -20,7 +20,7 @@ Do not read other files of the repository.
 
 STEP 1, only one test image. Build the hulk again with the same method as your first six ships (kogge, schnigge, holk, kraweel, karacke, ewer), not with the simplified model of the last hulk. Requirements:
 1. Real photo textures. Take the wood, planks, tar, rope and sail cloth directly from schiff-hulk-0.png: project the photo onto the visible side of the model, mirror it for the other side, and fill deck, stern and inside with wood patches cut from the same photo. No plain colours, no procedural brown wood, no tiles.
-2. The same shape as in the photo: broad, deep, round belly, high closed aftercastle with panelled sides, raised deck and stairs, low waist, small raised bow, short thick bowsprit, stern rudder, long deck planks, hatches, crates, barrels, coiled ropes, shrouds with deadeyes.
+2. The same shape as in the photo: a gigantic, very broad and deep round belly, two masts with one square sail each, broad low aftercastle, tiny forecastle, short thick bowsprit, stern rudder, long deck planks, big cargo hatches, many barrels and crates, loading boom, rowing boat on deck, shrouds with deadeyes. It is one of the biggest ships of the game, so barrels, doors and ladders are tiny compared to the hull.
 3. The same colours as in the photo: weathered grey-brown wood, almost black tar near the waterline, some lighter worn planks. Not orange, not evenly brown.
 4. Thick, heavy, creased linen sail with seams, stains and soft folds, irregular lower edge, no regular stripes.
 5. Soft overcast light, dark contact shadows between planks and under the rail, fine detail everywhere.
