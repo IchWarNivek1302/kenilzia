@@ -151,11 +151,11 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  // Die Silberflotte (Piratenauftrag): immer markiert, auch im Hafen
  for(const r of S.riv)if(r.silver&&S.gv?.act.some(a=>a.rid===r.id)){const p=r.at>=0?{x:T[r.at][1],y:T[r.at][2]}:pos(r);if(!on(p.x,p.y))continue;cx.strokeStyle="#e8e8f0";cx.lineWidth=3/V.z;cx.setLineDash([8/V.z,5/V.z]);cx.beginPath();cx.arc(p.x,p.y-8,48,0,7);cx.stroke();cx.setLineDash([]);
   cx.font=`700 ${14/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#2a2a3a";cx.lineWidth=4/V.z;cx.strokeText("Silberflotte",p.x,p.y-62);cx.fillText("Silberflotte",p.x,p.y-62)}
- const hunt=new Set(S.jobs.filter(j=>j.type==="jagd").map(j=>j.pid));
+ const hunt=new Set([...S.jobs.filter(j=>j.type==="jagd").map(j=>j.pid),...(S.kapt||[]).map(e=>e.p)]);
  // Gejagte Piraten: Suchgebiet aus den letzten Hinweisen
  S.pir.forEach(p=>{const h=recentReport(p);if(!h||sighted(p)||(!hunt.has(p.id)&&!S.layers?.danger))return;cx.fillStyle="#d8382a1c";cx.strokeStyle="#d8382a";cx.lineWidth=2.5/V.z;cx.setLineDash([10/V.z,7/V.z]);cx.beginPath();cx.arc(h.x,h.y,190,0,7);cx.fill();cx.stroke();cx.setLineDash([]);
   cx.font=`700 ${15/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#7a1d14";cx.lineWidth=4/V.z;cx.strokeText("Suchgebiet: "+p.name,h.x,h.y);cx.fillText("Suchgebiet: "+p.name,h.x,h.y)});
- S.pir.forEach((p,i)=>{if(!on(p.x,p.y)||!sighted(p))return;if(hunt.has(p.id)){cx.strokeStyle="#d8382a";cx.lineWidth=3/V.z;cx.setLineDash([6/V.z,5/V.z]);cx.beginPath();cx.arc(p.x,p.y-14,40,0,7);cx.stroke();cx.setLineDash([])}aura(p,p,.82);boat(rogue,{x:p.x,y:p.y,ang:p.ang||0},.9,i+30,"pirat",p);flagge(p,i+30);badge({x:p.x-31,y:p.y+2},p.n||1,.9)});
+ S.pir.forEach((p,i)=>{if(!on(p.x,p.y)||!sighted(p))return;if(hunt.has(p.id)){cx.strokeStyle="#d8382a";cx.lineWidth=3/V.z;cx.setLineDash([6/V.z,5/V.z]);cx.beginPath();cx.arc(p.x,p.y-14,40,0,7);cx.stroke();cx.setLineDash([])}aura(p,p,.82);boat(rogue,{x:p.x,y:p.y,ang:p.ang||0},.9,i+30,"pirat",p);flagge(p,i+30);badge({x:p.x-31,y:p.y+2},(p.n||1)+kaptOf(p).length,.9)});
  // Sichtweiten nach dem Antippen eines Piraten: rot seine, blau die deiner Schiffe
  // Eigene Sicht immer leicht sichtbar: blau für Schiffe, gold für Treibgut (wächst mit der Weitsicht des Kapitäns)
  for(const v of S.ships){if(v.at>=0||(v.lead!=null&&S.ships.some(o=>o.id===v.lead)))continue;const q=here(v);if(!on(q[0],q[1]))continue;cx.setLineDash([6/V.z,8/V.z]);cx.lineWidth=1.5/V.z;

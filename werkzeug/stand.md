@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-139
+- Piraten kapern echt: Ein überwältigtes Schiff bekommt eine Prisenmannschaft und kämpft im selben Gefecht gegen dich (`entfuehrt`). Zurückentern holt es wieder (`zurueck`), fast zerschossen streicht es die Flagge (`streicht`). Sieg: alles gehört wieder dir. Flucht oder Niederlage: Der Pirat behält es (`S.kapt`, `kaptNimm`), ist damit stärker, wird auf der Karte rot eingekreist und bringt es ins nächste Gefecht mit. Nach dem Sieg kommt es zurück (`kaptHeim`). Verschwindet er anders, bringen Fischer es in einen Hafen (`kaptTag`). Gilt nur gegen Piraten auf See, nicht bei Händlern, Städten und Verstecken.
+- „Aus alten Tagen“ öffnet kein Fenster mehr, steht nur im Logbuch und höchstens zweimal im Jahr.
+- Schiffsblatt: Knopf „Konvoi beitreten“ unter „Konvoi bilden“ (`kvBei`).
+
 ## 23.12.2026 · kz-138
 - Pirat sein leichter: Andere sehen beim Hissen nur noch 90 weit (vorher 230), Häfen 120 (290), Piraten zählen gar nicht mehr. Zeugen beim Kapern nur noch bis 45 (150). Je Stern Piraterie 8 % weniger, im Nebel höchstens 60 (`sichtAuf`). Gemessen: Hissen geht auf 78 % statt 46 % des Meeres, Zeugen bei gut 40 % statt 91 % der Angriffe, davon klagen weiter 40 %.
 

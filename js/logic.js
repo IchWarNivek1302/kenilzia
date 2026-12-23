@@ -990,7 +990,7 @@ function borrow(x){x=Math.min(x,loanMax());if(x<=0)return false;S.debt+=x;postGo
 function repay(x){x=Math.min(x,S.debt,S.gold);if(x<=0)return false;S.debt-=x;postGold("Tilgung",-x);if(S.debt<1){S.debt=0;ev("schuldenfrei")}return true}
 
 /* Piraten */
-const strength=s=>!s.crew?0:(armPow(s)+s.crew)*(.5+.5*s.hp/100)*Math.sqrt(tough(s)),fleetStr=s=>(strength(s)+sum(flock(s).map(strength)))*capFight(s),pstr=p=>(armPow(p)+p.crew)*(.5+.5*(p.hp??70)/100)*Math.sqrt(npcTough(p));
+const strength=s=>!s.crew?0:(armPow(s)+s.crew)*(.5+.5*s.hp/100)*Math.sqrt(tough(s)),fleetStr=s=>(strength(s)+sum(flock(s).map(strength)))*capFight(s),pstr=p=>(armPow(p)+p.crew)*(.5+.5*(p.hp??70)/100)*Math.sqrt(npcTough(p))+sum(kaptOf(p).map(e=>strength(e.s)));
 // Waffen zufällig verteilen, bis die gewünschte Wucht erreicht ist
 const WGT=[3,5,2,3,2,2,2,.3],kit=(pow,max)=>{const a=NOARMS();let w=0;while(w<pow&&sum(a)<max){let r=R()*sum(WGT),i=0;while(r>WGT[i]){r-=WGT[i];i++}a[i]++;w+=WPN[i][6]}return a};
 // Schnellkampf: nie sicherer als AUTOMAX. Wer haushoch überlegen ist, verliert zwar nicht, aber der Gegner kann entkommen (Rest bis winRaw; ab vierfacher Stärke ist eine Niederlage ausgeschlossen).
@@ -1076,10 +1076,21 @@ const hurt=(s,a,b,base,spread,crew)=>{for(const m of members(s)){m.hp=Math.round
 // Schwer beschädigt geht ab und zu eine Waffe verloren
 function loseArm(m){if(!(m.guns>0)||m.hp>=35||R()>(35-m.hp)/70)return;const i=pick(m.arms.map((n,i)=>n>0?i:-1).filter(i=>i>=0));m.arms[i]--;m.guns=sum(m.arms);say(`Auf der ${m.name} geht eine ${WPN[i][0]} über Bord.`)}
 function pirateWon(s,p,take){gvPir(p);maPir(p);if(p.block!=null){ev("blockade",p.block);say(`Die Blockade vor ${T[p.block][0]} ist gebrochen! Die Stadt atmet auf.`);fame(p.block,8)}const pz=take?prize(s,p):null;if(p.legend&&S.leg)S.leg.end=pz?"taken":"sunk";if(p.war)warAdd(5);fear(1);ev("sieg");if(p.name==="Der Graue Abt")ev("abt");if(pz)ev("prise");for(const m of members(s))m.hp=Math.max(5,m.hp);postGold("Kopfgeld",+(p.bounty));if(p.raub)postGold("Beute",p.raub);S.bounty+=p.bounty;S.wins++;const wo=pz?[pz,s]:[s],bt=pirBeute(s,p,pz),g=Math.floor(R()*NG),n=beuteLad(wo,g,Math.round(80/G[g][1]*(1+R()*2)*(take?2:1)));if(pz)prizeHeim(pz,s,p.name);
- learn(s,2,.25);const t=nearest(here(s));fame(t,4);fame(HOME,2);sinkPirate(p);const r=`Sieg! ${pz?`Die ${s.name} entert ${p.name}. Das Schiff gehört jetzt dir: die ${pz.name} (${label(pz)}), schwer beschädigt. ${prizeTx(pz).slice(0,-1)}`:take?`Die ${s.name} entert ${p.name}, aber deine Flotte ist voll (${S.ships.length+S.orders.length} von ${maxShips()}), ihr versenkt es`:`Die ${s.name} versenkt ${p.name}`}. Kopfgeld ${f0(p.bounty)} Taler${p.raub?`, dazu ${f0(p.raub)} Taler geraubtes Stadtgeld`:""}${n>0?`, erbeutet: ${n} ${G[g][0]}`:""}.${bt} Dein Ansehen in ${T[t][0]} steigt.`;say(r);return r}
-function pirateLost(s,p){if(p.war)warAdd(-4);p.hp=Math.max(20,(p.hp??70)-10-R()*20);let n=0;for(const m of members(s))n+=loot(m,.7);p.cool=S.t+5;if(p.guns<14){p.arms[1]++;p.guns++}
- const gone=members(s).filter(m=>m.hp<=0);for(const m of members(s))m.hp=Math.max(m.hp,1);gone.forEach(m=>{say(`Die ${m.name} wurde von ${p.name} gekapert.`);lose(m)});
- const r=gone.includes(s)?`Die ${s.name} wurde von ${p.name} gekapert und ist verloren.`:`Niederlage gegen ${p.name}. Die ${s.name} ist schwer beschädigt${n?`, ${n} Fässer Ladung sind fort`:""}.`;say(r);return r}
+ learn(s,2,.25);const t=nearest(here(s));fame(t,4);fame(HOME,2);const zur=kaptTx(kaptOf(p).map(e=>kaptHeim(e,s,p)));sinkPirate(p);const r=`Sieg! ${pz?`Die ${s.name} entert ${p.name}. Das Schiff gehört jetzt dir: die ${pz.name} (${label(pz)}), schwer beschädigt. ${prizeTx(pz).slice(0,-1)}`:take?`Die ${s.name} entert ${p.name}, aber deine Flotte ist voll (${S.ships.length+S.orders.length} von ${maxShips()}), ihr versenkt es`:`Die ${s.name} versenkt ${p.name}`}. Kopfgeld ${f0(p.bounty)} Taler${p.raub?`, dazu ${f0(p.raub)} Taler geraubtes Stadtgeld`:""}${n>0?`, erbeutet: ${n} ${G[g][0]}`:""}.${bt}${zur} Dein Ansehen in ${T[t][0]} steigt.`;say(r);return r}
+/* Gekaperte eigene Schiffe: S.kapt = [{p Pirat, s das Schiff, t nächste Stadt, d Tag}]. Der Pirat fährt mit ihnen weiter, sie kämpfen gegen dich.
+   Wer ihn besiegt, bekommt sie zurück (kaptHeim). Verschwindet der Pirat anders, bringen Fischer sie in den Hafen (kaptTag) */
+const kaptOf=p=>p?.id==null?[]:(S.kapt||[]).filter(e=>e.p===p.id);
+function kaptNimm(p,x){const t=nearest(here(x)),g=x.hold.reduce((b,n,i)=>n*G[i][1]>x.hold[b]*G[b][1]?i:b,0);if(!p.ware&&x.hold[g]>=1)p.ware=[g,Math.floor(x.hold[g])];lose(x);x.hold.fill(0);x.paid.fill(0);for(const k of["jolly","vor","prise","chase","work","fight","lead","route"])delete x[k];
+ x.lead=null;x.route=null;x.hp=Math.max(30,Math.round(x.hp));x.crew=clamp(Math.round(p.crew*.3),4,KINDS[x.k][6]);x.knives=Math.round(x.crew*PKNIFE);(S.kapt??=[]).push({p:p.id,s:x,t,d:Math.floor(S.t)});p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)};return x.name}
+const kaptVoll=n=>{for(const[a,l]of[[n.hold,NG],[n.paid,NG],[n.arms,WPN.length]])while(a.length<l)a.push(0)};
+function kaptHeim(e,s,p,leute=0){S.kapt=S.kapt.filter(x=>x!==e);const n=e.s;kaptVoll(n);n.hp=Math.max(20,n.hp);if(!leute){leute=Math.max(0,Math.min(minK(n.k),s.crew-minK(s.k)));s.crew-=leute}n.crew=leute;n.knives=0;Object.assign(n,{lead:s.id,at:s.at,from:s.from,to:s.to,w:s.w,anchor:s.anchor||(s.at<0&&!s.w?here(s):null),dist:s.dist});
+ S.ships.push(n);prizeHeim(n,s,p.name);return n}
+const kaptTx=L=>L.length?` ${L.map(n=>`Die ${n.name} gehört wieder dir und ${n.lead?"fährt im Konvoi mit":n.at>=0?`liegt in ${T[n.at][0]}`:`fährt nach ${T[n.to][0]}`}.`).join(" ")}`:"";
+function kaptTag(){if(!S.kapt?.length)return;for(const e of[...S.kapt]){const p=S.pir.find(p=>p.id===e.p);if(p){if(S.t-(p.report?.d??-99)>=6)p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)};continue}
+  S.kapt=S.kapt.filter(x=>x!==e);const n=e.s,t=zuTief(n,e.t)?HOME:e.t;kaptVoll(n);Object.assign(n,{at:t,from:t,to:t,w:null,anchor:null,dist:0,lead:null,crew:0,knives:0});S.ships.push(n);finMsg(`Der Pirat ist fort. Fischer haben deine ${n.name} herrenlos gefunden und nach ${T[t][0]} geschleppt. Sie braucht neue Leute.`)}}
+function pirateLost(s,p,weg){if(p.war)warAdd(-4);p.hp=Math.max(20,(p.hp??70)-10-R()*20);let n=0;for(const m of members(s))n+=loot(m,.7);p.cool=S.t+5;if(p.guns<14){p.arms[1]++;p.guns++}
+ const gone=weg?[]:members(s).filter(m=>m.hp<=0);for(const m of members(s))m.hp=Math.max(m.hp,1);gone.forEach(m=>{say(`Die ${m.name} wurde von ${p.name} gekapert.`);kaptNimm(p,m)});
+ const r=weg?.includes(s)?`Niederlage gegen ${p.name}.`:gone.includes(s)?`Die ${s.name} wurde von ${p.name} gekapert. Besiegst du ihn, bekommst du sie zurück.`:`Niederlage gegen ${p.name}. Die ${s.name} ist schwer beschädigt${n?`, ${n} Fässer Ladung sind fort`:""}.`;say(r);return r}
 function fight(s,p,k=1){const a=fleetStr(s)*k,b=pstr(p),raw=winRaw(a,b),ch=raw,z=R(),win=z<raw;S.fights++;
  if(win){hurt(s,a,b,4,26,.2);if(z>=AUTOMAX||R()<slip(s,p)){p.hp=Math.max(15,(p.hp??70)-15-R()*20);p.cool=S.t+5;for(const m of members(s))m.hp=Math.max(5,m.hp);ev("entkommen");const x=`${p.name} ist geschlagen, aber schneller als du und entkommt.`+badLuck(s,ch);say(x);return x}const take=R()<.35,n=take?enterLoss(s,p.crew,PKNIFE):0,voll=fleetFull(),x=pirateWon(s,p,take)+(take&&!voll&&p.n>1?zugPrisen(s,Array.from({length:p.n-1},()=>({k:p.k,q:p.q,tr:p.tr,arms:p.arms.map(c=>Math.floor(c/p.n))})),p.name):"")+(n?` Beim Entern ${n===1?"fällt einer deiner Leute":`fallen ${n} deiner Leute`}.`:""),y=badLuck(s,ch);if(y)say(y.trim());return x+y}
  if(R()<escChance(eff(s),foeSpd(p))){hurt(s,a,b,14,24,.15);for(const m of members(s))m.hp=Math.max(5,m.hp);p.cool=S.t+3;ev("flucht");const x=`Die ${s.name} unterliegt ${p.name}, ist aber schneller und entkommt schwer beschädigt.`;say(x);return x}
@@ -1690,7 +1701,7 @@ function renewLoot(){
  // Ein abgelaufener Fund darf umziehen, aber auch dabei gilt der globale Cooldown.
  for(const l of expired)if(driftReady(l.rich))drift(l.rich)
 }
-function tick(){if(S.storms.length){for(const s of S.ships)if(s.route)umfahren(s);if(!FAMX)for(const r of S.riv)umfahren(r)}for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)};const day=Math.floor(S.t);finishWork();mauerDay();shadyDay();suitsDue();if(!FAMX)wrecks();shortCrew();forgeDay();if(day%7===0&&!FAMX)wRestock();rentMood();lastMood();yardWork();elections();elderDay();S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id&&!n.found));loansDue();capDay();
+function tick(){if(S.storms.length){for(const s of S.ships)if(s.route)umfahren(s);if(!FAMX)for(const r of S.riv)umfahren(r)}for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)};const day=Math.floor(S.t);kaptTag();finishWork();mauerDay();shadyDay();suitsDue();if(!FAMX)wrecks();shortCrew();forgeDay();if(day%7===0&&!FAMX)wRestock();rentMood();lastMood();yardWork();elections();elderDay();S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id&&!n.found));loansDue();capDay();
  if(!FAMX){renewLoot();taverns();if(driftReady(true)&&R()<.012)drift(true);if(driftReady(false)&&R()<.1)drift();S.wind+=(R()-.5)*.25;
  // Andere bauen auch Schiffe: das zieht Holz, Pech, Seile und Segeltuch aus den Städten
  if(R()<.15)useUp(Math.floor(R()*T.length),shipMat(pick([0,1,2])));S.ev=S.ev.filter(e=>e.end>S.t);
@@ -3027,7 +3038,8 @@ const ECHO={
  krieg:m=>{S.houses.forEach((h,i)=>{if(i!==m.x)mood(i,-5)});return"Die Handelshäuser haben nicht vergessen, dass du einmal Krieg erklärt hast. Man ist vorsichtig mit dir."},
  kriegsieg:m=>{T.forEach((_,t)=>fame(t,1));fear(3);return"In den Schenken singt man ein Lied über deinen Sieg im Handelskrieg."},
  klage:m=>{const t=m.t??HOME;fame(t,-2);return`Der Richter in ${T[t][0]} erinnert sich an dich. Man schaut dir auf die Finger.`}};
-function echoDay(){if(Math.floor(S.t)%10||!S.mem?.length||R()>.25)return;const old=S.mem.filter(m=>!m.done&&S.t-m.d>=360);if(!old.length)return;const m=pick(old);m.done=1;const x=ECHO[m.k]?.(m);if(x)finMsg("Aus alten Tagen: "+x)}
+// Nur ins Logbuch, kein Fenster, und höchstens zweimal im Jahr: Wer viel kapert, bekam sonst ständig Post von Witwen
+function echoDay(){if(Math.floor(S.t)%10||!S.mem?.length||S.t<(S.echoT||0)||R()>.25)return;const old=S.mem.filter(m=>!m.done&&S.t-m.d>=360);if(!old.length)return;const m=pick(old);m.done=1;const x=ECHO[m.k]?.(m);if(x){S.echoT=S.t+180;say("Aus alten Tagen: "+x)}}
 
 /* Familie: Heirat in ein Handelshaus (Rang 5, Sympathie 60 oder Bündnis), Kinder, mit 16 als Kapitän, mit 55 Übergabe an das älteste Kind. */
 const FAMN=[["Gesa","Telse","Wiebke","Alheid","Margret","Ilsabe"],["Hinrik","Claus","Detmar","Gerd","Lüder","Bernd"]],AGE0=28,WEDCOST=.02;

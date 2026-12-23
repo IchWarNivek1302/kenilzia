@@ -487,6 +487,17 @@ fresh();{S.rank=8;const s=S.ships[0];let mehr=0;for(let i=0;i<40;i++){S.ships=[s
 // Sichtweite der anderen: kürzer mit Piraterie und im Nebel, Piraten verraten niemanden
 fresh();{const s=S.ships[0],c=capOf(s);s.at=-1;s.w=null;s.anchor=[-9e3,-9e3];S.fog=[];S.pir=[{name:"X",x:-9e3,y:-9e3}];S.riv.forEach(r=>{r.at=0});assert.equal(seenBy(s),"");const r=S.riv[0];r.at=-1;r.w=null;r.anchor=[-9e3+KSICHT*.8,-9e3];if(c)c.sk[4]=1;assert(sehWer(s)&&seenBy(s));
  assert.equal(sichtAuf(s,100),100);if(c){c.sk[4]=5;assert.equal(sichtAuf(s,100),68);assert.equal(sehWer(s),"","guter Pirat bleibt ungesehen");c.sk[4]=1}S.fog=[{x:-9e3,y:-9e3,r:200}];assert.equal(sichtAuf(s,100),NEBELSICHT);ok("Sichtweite der anderen beim Hissen und Kapern")}
+// Gekaperte Schiffe: der Pirat behält sie, nach dem Sieg kommen sie zurück
+fresh();{const s=S.ships[0];S.rank=8;s.at=-1;s.w=null;s.to=-1;s.anchor=[T[9][1]+300,T[9][2]-60];s.crew=40;s.hp=100;const a=newShip(1,3);Object.assign(a,{at:-1,to:-1,w:null,anchor:[...s.anchor],lead:s.id,crew:10});a.hold[0]=30;S.ships.push(a);S.pir=[];spawnPirate();const p=S.pir[0];p.crew=30;const k0=pstr(p);
+ let r=CMD.gefechtEnde("pirat",s.id,p.id,"fled",[[s.id,80,40,0,s.name],[a.id,50,1,4,a.name]],[],s.id,null,[],[]);assert(r.includes("gekapert und segelt")&&!S.ships.includes(a)&&kaptOf(p).length===1&&pstr(p)>k0,"Pirat behält das Schiff und wird stärker: "+r);assert.equal(sum(a.hold),0);
+ S.t+=20;tick();assert(S.t-p.report.d<8&&kaptOf(p).length===1);S=JSON.parse(JSON.stringify(S));{const s=S.ships[0],p=S.pir.find(x=>kaptOf(x).length);s.at=-1;s.crew=40;r=pirateWon(s,p,false);const b=S.ships.find(x=>x.id===a.id);assert(b&&!S.kapt.length&&b.crew>=1&&r.includes("gehört wieder dir"),"zurück nach dem Sieg: "+r);
+  // Sieg im selben Gefecht: das Schiff bleibt deins und bekommt Leute
+  b.lead=s.id;b.prise=null;b.at=-1;b.w=null;b.anchor=[...here(s)];spawnPirate();const q=S.pir.at(-1);CMD.gefechtEnde("pirat",s.id,q.id,"won",[[s.id,80,40,0,s.name],[b.id,50,0,2,b.name]],[],s.id,null,[],[]);assert(S.ships.includes(b)&&!short(b)&&!S.kapt.length);
+  // Führungsschiff gekapert, Pirat verschwindet: Fischer bringen es heim
+  spawnPirate();const z=S.pir.at(-1);b.lead=s.id;CMD.gefechtEnde("pirat",s.id,z.id,"fled",[[s.id,40,2,4,s.name],[b.id,50,9,0,b.name]],[],b.id,null,[],[]);assert(!S.ships.includes(s)&&S.ships.includes(b)&&!b.lead);S.pir=[];kaptTag();assert(S.ships.some(x=>x.id===s.id&&x.at>=0)&&!S.kapt.length);
+  // Alles gekapert
+  const n=S.ships.length;spawnPirate();const y=S.pir.at(-1);for(const x of S.ships)x.lead=null;s.at=-1;s.w=null;s.anchor=[T[9][1]+300,T[9][2]-60];r=CMD.gefechtEnde("pirat",s.id,y.id,"lost",[[s.id,40,0,4,s.name]],[],null,null,[],[]);assert(S.ships.length===n-1&&kaptOf(y).length===1&&r.includes("Niederlage"),r)}
+ ok("Piraten behalten gekaperte Schiffe, bis du sie zurückholst")}
 // Alle Schiffe in der Stadt auf Mindestbesatzung
 fresh();{const t=S.ships[0].at,a=newShip(4,t),b=newShip(1,t),c=newShip(1,t===3?4:3);S.ships.push(a,b,c);for(const s of S.ships)s.crew=0;S.sail[t]=100;S.gold=1e5;const n=sum(minFehlt(t).map(minCrew)),g0=S.gold;assert.equal(minFehlt(t).length,3);assert.equal(hireMin(t),n);
  assert(!minFehlt(t).length&&a.crew===minCrew(a)&&c.crew===0&&g0-S.gold===n*handMoney()&&S.sail[t]===100-n);assert.equal(hireMin(t),0);b.crew=0;a.crew=0;S.sail[t]=minCrew(b);hireMin(t);assert(!short(b)&&short(a),"erst die kleinen Lücken");ok("Alle Schiffe auf Mindestbesatzung")}
@@ -715,7 +726,12 @@ run(assert,(...a)=>console.log("ok  "+a.join(" ")));
     boardIt(F,A[0]);for(const u of A.slice(1))boardIt(F,u);assert.equal(F.mel.a.length,n);for(let i=0;i<4000&&F.mel;i++){war.t+=.05;meleeStep(.05)};assert(!A[0].mel);won+=F.taken?1:0;dead+=n*crew-sum(A.map(u=>u.crew));assert(A.every(u=>u.crew>=0)&&F.crew<foe)}return[won,dead/40]};
   const[w5,d5]=go(5,20,20),[w1,d1]=go(1,30,20);assert(w5===40,"fünf gegen eins gewinnt immer");assert(d5>=3&&d5<12,"kostet trotzdem Leute: "+d5);assert(d1>d5,"allein kostet es mehr: "+d1+" / "+d5);assert(go(1,8,30)[0]===0,"acht gegen dreißig verliert");
   // Gegner entern auch und plündern, wer kappt, kommt los
-  const A=mk(1,1000,1000,0,6,{me:true}),P=mk(1,1100,1000,1,30,{pir:true});war={...war,units:[A,P],mel:[],t:0};boardIt(A,P);assert(A.mel.by===1);meleeLeave(A);assert(!A.mel&&!P.mel&&A.crew===5&&P.bcool>war.t);P.bcool=0;boardIt(A,P);for(let i=0;i<4000&&A.mel;i++){war.t+=.05;meleeStep(.05)};assert(A.lost&&A.gone);
+  const A=mk(1,1000,1000,0,6,{me:true}),P=mk(1,1100,1000,1,30,{pir:true});war={...war,units:[A,P],mel:[],t:0};boardIt(A,P);assert(A.mel.by===1);meleeLeave(A);assert(!A.mel&&!P.mel&&A.crew===5&&P.bcool>war.t);P.bcool=0;boardIt(A,P);for(let i=0;i<4000&&A.mel;i++){war.t+=.05;meleeStep(.05)};assert(A.lost&&!A.gone&&A.side===1&&A.crew>=2,"Piraten uebernehmen das Schiff");
+  // Zurückentern holt es wieder, zerschossen streicht es die Flagge und sinkt nicht
+  const H=mk(1,1000,1050,0,60,{me:true});war.units.push(H);A.bcool=0;boardIt(A,H);for(let i=0;i<4000&&H.mel;i++){war.t+=.05;meleeStep(.05)};assert(A.side===0&&!A.lost&&!A.taken&&alive(A)&&A.crew>0,"zurueckgeentert");
+  entfuehrt(A,[P]);for(let i=0;i<300&&!A.gone;i++)hit(A,{x:0,y:0,dmg:9,side:0,by:H});assert(A.gone&&!A.dead&&A.hp===15,"streicht die Flagge");
+  // Händler übernehmen kein Schiff
+  {const C=mk(1,1000,1000,0,2,{me:true}),D=mk(1,1100,1000,1,40);war={...war,units:[C,D],mel:[],t:0,kind:"handel"};boardIt(D,C);C.mel.by=1;for(let i=0;i<4000&&C.mel;i++){war.t+=.05;meleeStep(.05)};assert(C.lost?C.gone&&C.side===0:true);war.kind="pirat"}
   // Gegner zielen sichtbar: Wer weiterfährt, wird getroffen, wer bremst, weicht aus
   const shots=dodge=>{let h=0;for(let q=0;q<30;q++){const A=mk(1,1000,1000,0,20,{me:true}),P=mk(1,1000,1220,1,20);P.arms=WPN.map((_,i)=>i===1?10:0);A.v=60;P.v=0;war={...war,units:[A,P],balls:[],mel:[],t:0,first:null};tele(P,0,220,A);assert(P.tele&&!war.balls.length);const hp=A.hp;for(let i=0;i<50;i++){war.t+=.05;if(P.tele&&war.t>=P.tele.t){const w=P.tele;P.tele=null;fire(P,w.sd,w.d,w.aim)}if(dodge)A.v=Math.max(0,A.v-6);A.x+=A.v*.05;for(const b of war.balls){b.x+=b.vx*.05;b.y+=b.vy*.05;const lx=b.x-A.x,ly=b.y-A.y;if(!b.d&&(lx/A.len)**2+(ly/A.wid)**2<1){b.d=1;h++}}}}return h};
   const a=shots(false),b=shots(true);assert(a>b*1.5,"Ausweichen lohnt sich: "+a+" gegen "+b)}
@@ -1437,7 +1453,7 @@ new Function("assert",src+`
  // Gefürchtet
  S.fear=0;fear(150);assert.equal(S.fear,100);assert(fearOffice("mayor")&&fearOffice("elder"));assert(fearArm()<1);S.fear=10;assert.equal(fearArm(),1);assert(!fearOffice("elder"));
  // Erinnerungen kommen nach einem Jahr zurück
- S.mem=[];remember("blockade",HOME);S.mem[0].d=S.t-400;const g1=S.gold;for(let k=0;k<400&&!S.mem[0].done;k++){S.t+=1;echoDay()}assert(S.mem[0].done);assert(S.gold>g1);
+ S.mem=[];remember("blockade",HOME);S.mem[0].d=S.t-400;const g1=S.gold;for(let k=0;k<400&&!S.mem[0].done;k++){S.t+=1;echoDay()}assert(S.mem[0].done);assert(S.gold>g1);assert(!DONE.some(x=>x.startsWith("Aus alten Tagen")),"kein Fenster");
  // Familie
  S.rank=4;assert(/Rang 5/.test(wedWhy(2)));S.rank=5;S.houses[2].mood=90;S.gold+=1e6;assert(/Hochzeit/.test(wed(2)));assert(S.fam.spouse.h===2);mood(2,-200);assert(S.houses[2].mood>=40);assert(/Familie/.test(warWhy(2)));
  S.fam.next=0;for(let k=0;k<4000&&S.fam.kids.length<1;k++){S.t+=1;famDay()}assert(S.fam.kids.length>=1);

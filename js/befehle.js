@@ -86,29 +86,35 @@ const CMD={
  abgeben(jid,src){const j=S.jobs.find(x=>x.id===+jid);if(!j||j.type!=="lief")return false;const t=dest(j),x=src==="k"?S.kon[t]:byId(src);return abErg(t,j.g,()=>src==="all"?deliverTogether(j,t):x&&deliver(j,x),j)||false},
  give(t,g,n){return abErg(t,g,()=>give(t,g,n))},
  // Seegefecht zum Selbststeuern: läuft beim Kämpfer, hier nur das Ergebnis.
- // own: [[id, Rumpf, Mannschaft, 1 gesunken / 2 überwältigt, Name]], pir: [[id, Rumpf]], mehr: weitere geenterte Schiffe [{k,q,tr,arms}], lead: id des Schiffs, das zuletzt geführt hat, vor: Werte für den Vorstoß
- gefechtEnde(kind,sid,fid,res,own,pir,lead,vor,mehr){const s=byId(sid);if(!s)return"";
+ // own: [[id, Rumpf, Mannschaft, 1 gesunken / 2 überwältigt, aber wieder da / 4 gekapert, Name]], pir: [[id, Rumpf]], mehr: weitere geenterte Schiffe [{k,q,tr,arms}], lead: id des Schiffs, das zuletzt geführt hat, vor: Werte für den Vorstoß
+ gefechtEnde(kind,sid,fid,res,own,pir,lead,vor,mehr,frei){const s=byId(sid);if(!s)return"";
   const foe=kind==="pirat"?S.pir.find(p=>p.id===fid):kind==="nest"?S.nests.find(n=>n.id===fid):kind==="handel"?S.riv.find(x=>x.id===fid):kind==="stadt"?fid:vor?.foe;
   if(foe==null)return"Der Gegner ist nicht mehr da.";
   for(const[id,hp]of pir||[]){const p=S.pir.find(x=>x.id===id);if(p)p.hp=Math.max(15,hp)}
   for(const[id,hp,crew,dead]of own||[]){const x=byId(id);if(!x)continue;x.hp=Math.max(dead===1?0:1,hp);x.crew=Math.max(0,crew);x.knives=Math.min(x.knives||0,x.crew)}
   for(const[id,hp,,dead,name]of own||[]){const c=capOf(byId(id)||{});if(!c)continue;
-   const outcome=dead===1?"Schiff verloren":dead===2?"Überwältigt":res==="won"?"Sieg":res==="taken"?"Prise erobert":res==="fled"?"Rückzug":res==="lost"?"Niederlage":"Gegner entkommen";
+   const outcome=dead===1?"Schiff verloren":dead===2?"Überwältigt":dead===4?"Gekapert":res==="won"?"Sieg":res==="taken"?"Prise erobert":res==="fled"?"Rückzug":res==="lost"?"Niederlage":"Gegner entkommen";
    sailorTale(c,outcome+" · "+name+" · "+hp+" % Rumpf")}
   const take=res==="taken";let r;
+  // Früher gekaperte Schiffe, die in diesem Gefecht gesunken oder wieder deins sind
+  const heim=kind==="pirat"?(frei||[]).map(([id,tot,n])=>{const e=kaptOf(foe).find(e=>e.s.id===id);if(!e)return null;if(tot){S.kapt=S.kapt.filter(x=>x!==e);say(`Die ${e.s.name} ist gesunken.`);return null}return kaptHeim(e,s,foe,n)}).filter(Boolean):[];
   // Gesunkene eigene Schiffe gehen verloren. Ist das Flaggschiff gesunken, zählt das Schiff, das zuletzt geführt hat.
-  const sunk=(own||[]).filter(u=>u[3]===1).map(u=>byId(u[0])).filter(Boolean),L=lead!=null?byId(lead):null;
-  if(L&&sunk.includes(s)){for(const x of S.ships)if(x.lead===s.id&&x!==L)x.lead=L.id;L.lead=null}const sl=L&&sunk.includes(s)?L:s;
+  const sunk=(own||[]).filter(u=>u[3]===1).map(u=>byId(u[0])).filter(Boolean),gek=kind==="pirat"?(own||[]).filter(u=>u[3]===4).map(u=>byId(u[0])).filter(Boolean):[],weg=[...sunk,...gek],L=lead!=null?byId(lead):null;
+  if(L&&weg.includes(s)){for(const x of S.ships)if(x.lead===s.id&&x!==L)x.lead=L.id;L.lead=null}const sl=L&&weg.includes(s)?L:s;
+  // Zurückgewonnene bekommen Leute von den Schiffen, die genug haben
+  if(kind==="pirat")for(const u of own||[]){const x=u[3]===2&&byId(u[0]);if(!x)continue;for(const v of members(sl).filter(v=>v!==x&&!weg.includes(v)).sort((a,b)=>b.crew-a.crew)){const n=clamp(minCrew(x)-x.crew,0,Math.max(0,v.crew-minCrew(v)));v.crew-=n;x.crew+=n}}
   if(kind==="vorstoss")r=res==="won"||take?vorWon(sl,{...foe,bounty:Math.round(foe.bounty*vor.share)},vor.lostA,vor.fast):vorLost(sl);
   if(kind==="pirat"&&(res==="won"||take))ev("selbstsieg");
-  if(kind==="pirat")r=res==="won"||take?pirateWon(sl,foe,take):res==="lost"?pirateLost(sl,foe):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):(foe.cool=S.t+3,`Die ${sl.name} ist entkommen.`);
+  if(kind==="pirat")r=res==="won"||take?pirateWon(sl,foe,take):res==="lost"?pirateLost(sl,foe,weg):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):(foe.cool=S.t+3,`Die ${sl.name} ist entkommen.`);
   if(kind==="nest")r=res==="won"||take?nestWon(sl,foe):res==="lost"?nestLost(sl,foe):(foe.cool=S.t+3,`Die ${sl.name} zieht sich vor ${foe.name} zurück.`);
   if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),delete sl.vor,`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
   if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):rivalLost(sl,foe);
   // Mehrere Schiffe geentert: Jedes zählt, nicht nur das erste
   if(take&&mehr?.length&&r&&S.ships.includes(sl))r+=mehrPrisen(sl,mehr,kind==="handel"?`einem Händler von ${S.houses[foe.house||0]?.n}`:kind==="stadt"?`der Stadtwache von ${T[foe][0]}`:foe.name,kind==="handel"?{g:foe.g,n:foe.rest}:null);
   // Überwältigte Schiffe (2): geplündert, wenn die Piraten davonkommen
-  if(res==="fled"||res==="escaped"){const p=(own||[]).filter(u=>u[3]===2).map(u=>byId(u[0])).filter(Boolean),n=sum(p.map(x=>loot(x,.7)));if(n)r+=` Geplündert: ${n} Fässer von ${p.map(x=>"der "+x.name).join(" und ")}.`}
+  if(kind!=="pirat"&&(res==="fled"||res==="escaped")){const p=(own||[]).filter(u=>u[3]===2).map(u=>byId(u[0])).filter(Boolean),n=sum(p.map(x=>loot(x,.7)));if(n)r+=` Geplündert: ${n} Fässer von ${p.map(x=>"der "+x.name).join(" und ")}.`}
+  if(r)r+=kaptTx(heim);
+  if(r&&gek.length){const da=gek.filter(x=>S.ships.includes(x)&&S.pir.includes(foe)).map(x=>"die "+kaptNimm(foe,x));if(da.length)r+=` ${foe.name} hat ${da.join(" und ")} gekapert und segelt damit weiter. Besiegst du ihn, bekommst du ${da.length>1?"sie":"das Schiff"} zurück. Auf der Karte ist sein Gebiet rot eingekreist.`}
   if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>lose(x));if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
   if(r)say(r);for(const m of members(s))delete m.fight;if(foe&&typeof foe==="object")delete foe.fight;return r||""},
  // Begegnung auf See ohne Selbststeuern: typ "p" Pirat, "n" Versteck, "r" Händler; k: lenken und jagd (Kapitän entscheidet), auto, flee, yield, sink, leave
