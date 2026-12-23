@@ -2082,7 +2082,15 @@ function blockDay(){for(const p of S.pir)if(p.block!=null)for(let g=0;g<NG;g++)S
 // ---------- Ware abgeben: Schulden in Ware (Erbe), Spenden im Hungerwinter ----------
 // Nimmt aus Schiffen im Hafen, dann aus dem Kontor. Gibt die Zahl der abgegebenen Fass zurück.
 function give(t,g,n){let k=0;for(const x of[...S.ships.filter(s=>s.at===t&&!s.away),...(S.kon[t]?[S.kon[t]]:[])]){const m=Math.min(n-k,x.hold[g]);if(m<=0)continue;x.paid[g]-=x.paid[g]/x.hold[g]*m;x.hold[g]-=m;k+=m;if(k>=n)break}
- if(!k)return 0;ev("abgabe",t,g,k);if(g===0&&S.hunger?.ts.includes(t)){ev("hunger",t,0,k);ev("gespendet",t,0,k);merit(t,civicGain(t,k*.08/patronScale()))}return k}
+ if(!k)return 0;ev("abgabe",t,g,k);if(g===0&&S.hunger?.ts.includes(t)){ev("hunger",t,0,k);ev("gespendet",t,0,k);merit(t,civicGain(t,hungerRep(t,k)))}return k}
+/* Führt eine Abgabe aus (tu) und sagt, was sie gebracht hat: n Fass, rep/mer [[Stadt, plus, jetzt]] Ansehen und Verdienste,
+   job [Lohn, Rest, Auftrag], auf Karriereaufgaben [[Name, Ziel, Stand, von]], sp Spende im Hungerwinter. Nichts abgegeben: null */
+function abErg(t,g,tu,j){const h=haveAt(t,g),r=[...S.rep],m=[...S.merit],prog=()=>S.car?carIds().map(id=>[id,carProg(id)]):[],a=prog(),jt=j&&jobText(j),sp=!j&&g===0&&!!S.hunger?.ts.includes(t);
+ if(!tu())return null;const p=new Map(prog()),plus=(neu,alt)=>neu.map((v,i)=>[i,(v||0)-(alt[i]||0),v||0]).filter(x=>x[1]>.049);
+ return{t,g,n:h-haveAt(t,g),rep:plus(S.rep,r),mer:plus(S.merit,m),sp,left:civicLeft(t),job:j?[j.pay,S.jobs.includes(j)?j.n:0,jt]:null,
+  auf:a.flatMap(([id,L])=>L.map((x,i)=>[CARM[id].ti,x[2],p.get(id)?.[i]?.[0]??x[1],x[1],x[0]]).filter(x=>x[2]>x[4]).map(x=>x.slice(0,4)))}}
+// Was eine Getreidespende im Hungerwinter an Ansehen bringt
+const hungerRep=(t,n)=>Math.max(0,Math.min(civicLeft(t),100-S.rep[t],n*.08/patronScale()));
 const haveAt=(t,g)=>sum(S.ships.filter(s=>s.at===t&&!s.away).map(s=>s.hold[g]))+(S.kon[t]?.hold[g]||0);
 // ---------- Hungerwinter: drei Städte ohne Korn (S.hunger={ts,end}) ----------
 function hungerDay(){const h=S.hunger;if(!h)return;if(S.t>h.end){delete S.hunger;say("Der Hungerwinter ist vorbei.");return}for(const t of h.ts){S.stock[t][0]*=.85;S.pop[t]=Math.max(1500,S.pop[t]*.9995)}}

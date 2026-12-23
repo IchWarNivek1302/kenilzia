@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-95
+- Blinder Passagier: Wer an Bord bleibt, bringt dem Kapitän mit 20 % einen halben Stern, mit 40 % passiert nichts, mit 30 % wird etwas Geld oder 3 bis 5 Fass gestohlen, mit 10 % kostet es 5 Ansehen in der Heimatstadt und die Person ist fort. Das Fenster zeigt danach alle Folgen, beim Kapitän die Werte vorher und nachher.
+- Abgeben im Rathaus (Aufträge, Aufgaben, Spenden im Hungerwinter): Ein Fenster zeigt, was es gebracht hat, also Lohn, Ansehen, Verdienste und den Stand der Aufgabe. Beim Spenden steht das schon vorher am Knopf.
+- Konvoi im Hafen: nur noch eine kleine weiße Zahl mit dünnem grünem Rand über dem Schiff, ohne Kästchen.
+
 ## 23.12.2026 · kz-94
 - Route: „Zum Schluss auffüllen mit …“ je Halt. Füllt freien Platz mit einer Ware bis zu einem Höchstpreis, erst nach allen anderen Aufträgen, und legt sie im nächsten Kontor der Route ab.
 - Konvoi im Hafen: kleines Kästchen mit der Zahl über dem Schiff statt „+1“ am Namen.

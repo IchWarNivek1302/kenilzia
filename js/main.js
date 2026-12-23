@@ -176,7 +176,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.lettershow!=null)cmd("brief",[d.lettershow]);
  if(d.letter){const [i,leg]=d.letter.split(":").map(Number);cmd("letterAction",[i,leg,t],ok=>{if(ok){sfx("ach");toast("Übergabe bestätigt.")}else toast("Prüfe Waren und Standort.")})}
  if(d.trackjob)cmd("auftragZeigen",[+d.trackjob]);
- if(d.dl){const j=S.jobs.find(x=>x.id===+d.dl);cmd("abgeben",[+d.dl,d.src],ok=>{if(ok){sfx("ach");toast("Abgeliefert · "+jobText(j))}else toast("Abgabe nicht möglich. Prüfe Auftrag, Hafen und Warenmenge.");save();draw(true)})}
+ if(d.dl){cmd("abgeben",[+d.dl,d.src],r=>{if(r){sfx("ach");abFenster(r)}else toast("Abgabe nicht möglich. Prüfe Auftrag, Hafen und Warenmenge.");save();draw(true)})}
  if(d.dn)cmd("donate",[t,+d.dn],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}});if(d.lo){const v=d.lo==="x"?Math.round(+($("loanamt")?.value||0)/100)*100:+d.lo;if(v>0)cmd("borrow",[v],ok=>{if(ok)sfx("coin");else toast(`So viel leiht dir niemand. Höchstens ${f(loanMax())} Taler.`)});else toast(`So viel leiht dir niemand. Höchstens ${f(loanMax())} Taler.`)}if(d.rpay){const v=d.rpay==="x"?+($("loanamt")?.value||0):S.gold;cmd("repay",[v])}
  if(d.sel!=null){cur=+d.sel;mark=null;part="";centre(pos(ship()));return open(ship().at)}
  if(d.ko!=null&&+d.ko>=0){if(d.tab==="rathaus"&&cityOn!==+d.ko)enterTown(+d.ko);return open(+d.ko,d.tab||"kontor")}

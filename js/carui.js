@@ -138,15 +138,25 @@ function carTick(){
  if(c.intro&&carDlgFree()){delete c.intro;save();carStory(0,()=>carNews(true))}}
 $("car").onclick=()=>{const c=S.car;if(c&&(c.offer.length||c.news.length))return carNews();sheet&&mode==="book"&&tab==="karriere"?shut():book("karriere")};
 // Knöpfe im Blatt (main.js speichert und zeichnet danach)
+// Fenster nach jeder Abgabe im Rathaus: was sie gebracht hat (Ergebnis von abErg)
+function abFenster(r){const z=v=>(Math.round(v*10)/10).toLocaleString("de-DE"),li=(a,b,c="")=>`<li>${a} <b class="up">${b}</b>${c?`<small>${c}</small>`:""}</li>`,L=[],[pay,rest]=r.job||[];
+ if(r.job)L.push(rest?`<li>Teillieferung: noch <b>${f(rest)} ${G[r.g][0]}</b><small>Danach bekommst du ${f(pay)} Taler.</small></li>`:li("Lohn",`+${f(pay)} Taler`,`Liegt als Karte am Rand zum Abholen. Nach ${LOHNT} Tagen kommt er von allein.`));
+ for(const[t,d,v]of r.rep)L.push(li(`Ansehen in ${T[t][0]}`,"+"+z(d),`jetzt ${z(v)} von 100`));
+ for(const[t,d,v]of r.mer)L.push(li(`Verdienste in ${T[t][0]}`,"+"+z(d),v<MERIT?`jetzt ${z(v)}, für die Wahl zum Bürgermeister brauchst du ${MERIT}`:`jetzt ${z(v)}, genug für die Wahl zum Bürgermeister`));
+ for(const[ti,l,v,n]of r.auf)L.push(`<li>Aufgabe „${ti}“ <b class="up">${f(Math.min(v,n))}/${f(n)}</b><small>${l}</small></li>`);
+ if(r.sp&&!r.rep.length)L.push(`<li>Kein Ansehen mehr<small>${r.left<.05?`Durch Wohltaten gibt es je Stadt höchstens 10 Ansehen, die hast du in ${T[r.t][0]} schon.`:`Dein Ansehen in ${T[r.t][0]} ist schon ganz oben, oder die Menge war zu klein.`}</small></li>`);
+ const g=$("ask");if(g.open)return toast(`${r.n} ${G[r.g][0]} abgegeben.`);
+ g.innerHTML=`<h2>${r.job?rest?"Teil abgeliefert":"Auftrag erfüllt":r.sp?"Gespendet":"Abgegeben"}</h2><p>${ico(r.g)} <b>${f(r.n)} ${G[r.g][0]}</b> in ${T[r.t][0]}${r.sp?" gegen den Hungerwinter":""}</p><ul class="skd abf">${L.join("")||"<li>Dafür gab es nichts weiter.</li>"}</ul><div class="row"><button class="go" id="abok">Weiter</button></div>`;
+ $("abok").onclick=()=>g.close();g.showModal();$("abok").focus()}
 // Ware abgeben (Erbe) und Getreide spenden (Hungerwinter) im Rathaus
 function giveBox(t){const c=S.car,rows=[];if(c)for(const id of carIds())for(const g of CARM[id].go)if(g.k==="abgabe"&&g.t===t&&g.g!=null){const done=(c.c[carKey(g)]||0)-(c.act[id].b[carKey(g)]||0),left=Math.max(0,g.x-done),h=haveAt(t,g.g);if(left)rows.push(`<div class="kv"><span>${ico(g.g)} ${G[g.g][0]} abgeben<small>${CARM[id].ti}: noch ${left} · da ${h}</small></span><button data-give="${t}:${g.g}:${Math.min(left,h)}" ${h?"":"disabled"}>Abgeben</button></div>`)}
- if(S.hunger?.ts.includes(t)){const h=haveAt(t,0);rows.push(`<div class="kv"><span>${ico(0)} Getreide spenden<small>Hungerwinter: kein Geld, aber viel Ansehen und Verdienste. Da: ${h}</small></span><button class="go" data-give="${t}:0:${h}" ${h?"":"disabled"}>Spenden</button></div>`)}
+ if(S.hunger?.ts.includes(t)){const h=haveAt(t,0);rows.push(`<div class="kv"><span>${ico(0)} Getreide spenden<small>Hungerwinter: kein Geld, dafür Ansehen und Verdienste${h?`, für ${h} Fass je +${hungerRep(t,h).toLocaleString("de-DE",{maximumFractionDigits:1})}`:""}. ${civicLeft(t)<.05?"Mehr als 10 Ansehen durch Wohltaten gibt es je Stadt nicht, das hast du schon. ":""}Da: ${h}</small></span><button class="go" data-give="${t}:0:${h}" ${h?"":"disabled"}>Spenden</button></div>`)}
  return rows.length?`<h3>Ware abgeben</h3>${rows.join("")}`:""}
 // Der Verräter: Schenke fragt, Kontorbuch beschuldigt
 const traitAsk=t=>S.trait?`<h3>Der Verräter</h3><p>${S.trait.clues.length?`Bisher weißt du: ${S.trait.clues.join(" ")}`:"Hier wissen vielleicht Leute etwas."}</p><button class="wide" data-trq="${t}" ${traitWhy(t)?"disabled":""}>Nach dem Verräter fragen (${TRAITPAY} Taler)</button>${traitWhy(t)?`<small>${traitWhy(t)}</small>`:""}`:"";
 const traitList=()=>S.trait?`<h3>Der Verräter</h3><p>${S.trait.clues.length?S.trait.clues.join(" "):"Noch keine Hinweise. Frag in den Schenken."}</p>${S.caps.filter(c=>c.ship!=null).map(c=>`<div class="kv"><span>${c.name}<small>${capAge(c)} Jahre · ${CTR[c.tr][0]} · ${S.ships.find(v=>v.id===c.ship)?.name||""}</small></span><button class="danger" data-acc="${c.id}">Beschuldigen</button></div>`).join("")}`:"";
 $("body").addEventListener("click",e=>{const b=e.target.closest("[data-give],[data-trq],[data-acc]");if(!b||b.disabled)return;const d=b.dataset;
- if(d.give){const[t,g,n]=d.give.split(":").map(Number);cmd("give",[t,g,n],k=>{if(k){sfx("coin",.5);toast(`${k} ${G[g][0]} abgegeben.`)}})}
+ if(d.give){const[t,g,n]=d.give.split(":").map(Number);cmd("give",[t,g,n],r=>{if(r){sfx("coin",.5);abFenster(r)}})}
  if(d.trq)cmd("traitClue",[+d.trq],x=>{if(x){sfx("coin",.5);toast(x)}});
  if(d.acc){const c=S.caps.find(x=>x.id===+d.acc);return askBox(`Kapitän <b>${c?.name}</b> des Verrats beschuldigen? Ist er es nicht, verlässt er dich gekränkt.`,()=>cmd("accuse",[+d.acc],r=>{toast(r);save();draw(true)}),"Nein","Beschuldigen")}
  save();draw(true)});

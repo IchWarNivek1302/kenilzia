@@ -74,7 +74,8 @@ const CMD={
  verkaufen(id){const x=byId(id);return!!(x&&sellShip(x))},
  lernDas(id,t){const v=byId(id);return!!(v&&teachYard(v,t))},
  annehmen(oid,id){const o=S.offers.find(x=>x.id===+oid),s=byId(id);return o&&s?accept(o,s)||"":"Das Angebot gibt es nicht mehr."},
- abgeben(jid,src){const j=S.jobs.find(x=>x.id===+jid);if(!j)return false;if(src==="all")return!!deliverTogether(j,dest(j));const x=src==="k"?S.kon[dest(j)]:byId(src);return!!(x&&deliver(j,x))},
+ abgeben(jid,src){const j=S.jobs.find(x=>x.id===+jid);if(!j||j.type!=="lief")return false;const t=dest(j),x=src==="k"?S.kon[t]:byId(src);return abErg(t,j.g,()=>src==="all"?deliverTogether(j,t):x&&deliver(j,x),j)||false},
+ give(t,g,n){return abErg(t,g,()=>give(t,g,n))},
  // Seegefecht zum Selbststeuern: läuft beim Kämpfer, hier nur das Ergebnis.
  // own: [[id, Rumpf, Mannschaft, 1 gesunken / 2 überwältigt, Name]], pir: [[id, Rumpf]], lead: id des Schiffs, das zuletzt geführt hat, vor: Werte für den Vorstoß
  gefechtEnde(kind,sid,fid,res,own,pir,lead,vor){const s=byId(sid);if(!s)return"";
@@ -144,7 +145,7 @@ const CMD={
  ownFound,ownQuestSet,ownBau,ownTax,ownMore,vtTake,linieDo,stowDo,maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,
  xPost,xGuard,xAnswer,xAuto,xSkip,xSupply,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,found,buildTower,requestWall,feast,extraTax,kasSet,forge,paySuit,bribeJudge,
  lend,seize,defer,buildHouse,drink,buyTip,askLookouts,runElder,hireInf,buyShip,sponsorArc,arcAction,letterAction,donate,borrow,repay,
- carDark,carShelve,quickVoyage,carAcceptAll,give,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carKenner,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
+ carDark,carShelve,quickVoyage,carAcceptAll,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carKenner,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
  rmPruef,rmKauf,rmNimm,
  warStart,warPeace,wed,handOver,gift,allyHouse,makePeace,vote,swapAgenda,shadyNo,shadyTake,
 };

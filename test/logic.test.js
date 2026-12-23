@@ -568,6 +568,7 @@ ok("Deck mit Seiten")
  const s=S.ships[0];s.at=9;s.hold[15]=25;assert(give(9,15,20)===20&&s.hold[15]===5&&S.car.c["abgabe@9#15"]===20,"Ware abgegeben");
  const k0=!!S.kon[15];CARON.erbeAus();assert(S.kon[15]&&(sum(S.kon[15].hold)>0||S.gold>1e6),"Erbe: Kontor in Ribe");
  CARON.hunger();assert(S.hunger.ts.length===3,"Hungerwinter");s.at=2;s.hold[0]=40;const r0=S.rep[2];assert(give(2,0,30)===30&&S.rep[2]>r0&&S.rep[2]<=r0+2.4&&S.car.c.hunger===30&&S.car.c.gespendet===30,"Getreide gespendet: viel Ansehen");
+ {const m0=S.merit[2]||0,r1=S.rep[2],e=CMD.give(2,0,10);assert(e.n===10&&e.sp&&e.rep.length===1&&Math.abs(e.rep[0][1]-(S.rep[2]-r1))<1e-9&&Math.abs(e.mer[0][1]-((S.merit[2]||0)-m0))<1e-9,"Abgabe meldet Ansehen und Verdienste");assert(CMD.give(2,0,5)===null,"leer: nichts gemeldet")}
  S.stock[2][0]=0;trade(s,0,-10);assert(S.car.c.hunger===40,"verkaufen zählt auch");
  CARON.pest();s.at=-1;s.from=13;s.to=9;s.w=null;s.dist=0;let n=0;while(!move(s,.2)&&n++<5000);assert(s.pest>S.t,"Quarantäne");s.at=-1;s.from=9;s.to=11;s.w=null;s.dist=0;n=0;while(!move(s,.2)&&n++<5000);assert(S.car.c.pestbruch===1,"Quarantäne gebrochen");
  s.pest=S.t-1;pestDay();assert(S.car.c.quarantaene===1,"Quarantäne eingehalten");
@@ -1411,7 +1412,12 @@ new Function("assert",src+`
  S.linie={id:1,h:0,t:14,o:10,rid:S.riv.find(r=>r.house===0)?.id,goal:50,me:0,you:0,st:"neu",end:S.t+14};linieDo(1);S.linie.me=999;S.t+=91;linieDay();assert.equal(S.cust[14],1);assert(!S.linie&&!S.riv.some(r=>r.line));
  const g1=S.gold;custPay(14,{kon:1,at:14},1000);assert.equal(S.gold-g1,30);
  // Blinder Passagier: jede Wahl hat eine spätere Folge
- STOW.forEach((x,w)=>x[2].forEach((_,i)=>{S.stow.cur={w,s:S.ships[0].id,h:1};assert(stowDo(i));const d=S.stow.done.at(-1);S.t=d.due+1;const n=DONE.length;stowDay();assert(d.ok&&DONE.length===n+1&&!/undefined|NaN/.test(DONE.at(-1)))}));
+ // An Bord geblieben (kz-95): 20 % halber Stern, 40 % nichts, 30 % Diebstahl, 10 % Ansehen weg
+ {const s=S.ships[0],c=S.caps[0],h0=[...s.hold],p0=[...s.paid],sk=[...c.sk],alt=c.ship,g0=S.gold,r0=S.rep[HOME],Z=[0,0,0,0];c.ship=s.id;for(let i=0;i<2000;i++){c.sk.fill(2);s.hold.fill(0);s.paid.fill(0);s.hold[3]=20;s.paid[3]=200;S.gold=5000;S.rep[HOME]=30;const[t,e]=stowBord({w:1,s:s.id,h:1},0);assert(!/[{}]|undefined/.test(t));
+   if(e.k){Z[0]++;assert(c.sk[3]===2.5&&e.k.a[3]===2&&e.k.b[3]===2.5)}else assert(c.sk[3]===2);if(e.w){assert(e.w[0]===3&&e.w[1]>=3&&e.w[1]<=5&&s.hold[3]===20-e.w[1]&&Math.abs(s.paid[3]-10*s.hold[3])<1e-6)}else assert(s.hold[3]===20);
+   assert(S.gold===5000-(e.g||0)&&S.rep[HOME]===30-(e.u||0));if(e.w||e.g)Z[2]++;else if(e.weg)Z[3]++;else if(!e.k)Z[1]++}
+  [400,800,600,200].forEach((x,i)=>assert(Math.abs(Z[i]-x)<90,"Verteilung "+Z));s.hold=h0;s.paid=p0;c.sk=sk;c.ship=alt;S.gold=g0;S.rep[HOME]=r0}
+ STOW.forEach((x,w)=>x[2].forEach((_,i)=>{S.stow.cur={w,s:S.ships[0].id,h:1};const e=stowDo(i);assert(e.n&&e.t&&!/undefined|NaN|[{}]/.test(e.t+(e.x||"")));const d=S.stow.done.at(-1);assert(!!d.ok===!!e.weg);delete d.ok;S.t=d.due+1;const n=DONE.length;stowDay();assert(d.ok&&DONE.length===n+1&&!/undefined|NaN/.test(DONE.at(-1)))}));
  // Vorschlag nur auf Leicht
  T.forEach((_,i)=>see(i));assert.equal(routeTips(S.ships[0]).length,0);S.diff.handel=.7;const tips=routeTips(S.ships[0]);assert(tips.length&&tipStops(tips[0]).length===2);
  startRoute(S.ships[0],tipStops(tips[0]));assert(!S.ships[0].route||routeState(S.ships[0]).k);

@@ -18,8 +18,8 @@ function shipSvg(v,own,w,ri){const m=hModell(v),a=ri*Math.PI/4,[n,f]=shipView(a)
  const box=`x="${-w/2}" y="${-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"`;
  return`<g><ellipse cy="${-w*.05}" rx="${w*(eins?.4:.2+.2*Math.abs(co))}" ry="${w*.09}" fill="#08262f" opacity=".26"/><g${(eins?co<-.1:f)?' transform="scale(-1 1)"':""}><image href="${sailHref(p,sail)}" ${box}/></g></g>`}
 // Kleines Namensschild am Rumpf eigener Schiffe
-// Konvoi: Kästchen mit der Zahl der Schiffe über dem Mast, wie auf der Seekarte (badge in mapview.js)
-const kvZahl=(n,y)=>`<g class="kvz2" pointer-events="none"><rect x="-6" y="${y-6}" width="12" height="12" rx="3" fill="#10272d" stroke="#f0b429" stroke-width="1.2"/><text y="${y+3.4}" text-anchor="middle">${n}</text></g>`;
+// Konvoi: kleine Zahl der Schiffe über dem Mast
+const kvZahl=(n,y)=>`<g class="kvz2" pointer-events="none"><text y="${y+3.4}" text-anchor="middle">${n}</text></g>`;
 const shipTag=n=>{const k=n.length>16?n.slice(0,15)+"…":n,w=k.length*6.4+12;return`<g class="stag" pointer-events="none"><rect x="${-w/2}" y="-3" width="${w}" height="16" rx="3"/><text y="9" text-anchor="middle">${k}</text></g>`};
 
 // Fährt im Konvoi und liegt mit seinem Führungsschiff im selben Hafen

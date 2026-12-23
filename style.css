@@ -244,7 +244,7 @@ table.cg td{padding:4px;border-top:1px solid var(--line);white-space:nowrap}tabl
 #tsv .hit.hov:not([data-go=info]) .dreh image{filter:none}#tsv .hit.hov .dreh{filter:drop-shadow(0 0 3px #ffe08a) brightness(1.08)}#fleet svg.rmk2{position:absolute;left:3px;bottom:3px;width:13px;height:13px}
 .rfu{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 4px 4px;padding-top:8px;border-top:1px dashed #8a6a3c88}.rfu label{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#sheet #body .rfu select{width:auto;max-width:170px;min-height:36px}#sheet #body .rfu input{width:64px;min-height:36px;text-align:center}.rfu small{flex:1 0 100%;font-size:13px}
 #mbox{position:fixed;z-index:60;pointer-events:none;border:2px dashed #ffce65;background:#ffce6526;border-radius:3px}#mbox[hidden]{display:none}#wfleet button.grp{border-color:#ffe68b;background:#1f5a35ee}
-#tsv .kvz2 text{font:700 9.5px "Alegreya Sans",system-ui,sans-serif;fill:#fff}
+#tsv .kvz2 text{font:700 12px "Alegreya Sans",system-ui,sans-serif;fill:#fff;stroke:#2f8f4e;stroke-width:1.6px;stroke-linejoin:round;paint-order:stroke}
 #tsv .cship{transform-box:view-box}#tsv .stag rect{fill:#3b2414;fill-opacity:.82;stroke:#c39a5a;stroke-opacity:.7;stroke-width:.8}#tsv .stag text{font:600 12.5px "Alegreya Sans",system-ui,sans-serif;fill:#f3e2bd}
 .rweg{margin:0 0 6px}#body .rweg button{min-height:36px}
 .intown #dock{inset:auto auto 10px 8px;justify-items:start}
@@ -1020,6 +1020,7 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit #minibo
 
 /* Routen auf einen Blick, Entscheidungen */
 .rtl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;margin:6px 0;padding:8px 10px;border-left:5px solid #7a8b8e}#sheet #body .rt-gut{border-left:5px solid #3f8f4f}#sheet #body .rt-neu{border-left:5px solid #7a8b8e}#sheet #body .rt-warn{border-left:5px solid #c0392b}.knapp{color:#a8321f;font-weight:700}.rtl small{display:block}.rtl .rn{text-align:right}.rtl .rw{color:light-dark(#a02614,#ffb3a6)}
+.skk{display:grid;grid-template-columns:1fr auto 1fr;gap:6px 8px;align-items:center;margin:8px 0}.skk .face{width:50px;height:50px;justify-self:end}.skk>b{grid-column:2/4;line-height:1.2}.skk>b small{display:block;font-weight:400}.skk>i{font-style:normal;font-size:20px}.skv{display:grid;grid-template-columns:repeat(2,auto);gap:2px 8px;padding:6px 8px;border:1px solid #8a6a3c66;border-radius:6px;background:#fff6}.skv small{grid-column:1/-1;opacity:.8}.skv .neu{font-weight:700;color:#1d6b35}.skd{margin:6px 0;padding-left:18px}.abf{list-style:none;padding:0}.abf li{padding:6px 0;border-top:1px solid #8a6a3c44}.abf li b{float:right}.abf li small{display:block;opacity:.8}.skd .up{color:#1d6b35}.skd .dn{color:#a3201c}
 .lpb{display:grid;gap:8px;margin:10px 0}.lpb button{min-height:44px}
 
 /* Eigene Stadt */
