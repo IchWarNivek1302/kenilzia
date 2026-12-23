@@ -1568,7 +1568,9 @@ new Function("assert",src+`
   S.stock[5][1]=0;const kv=k.hold[1];for(let i=0;i<4000&&k.hold[1]===kv;i++){S.pir=[];S.storms=[];s.hp=100;s.crew=9;if(!s.route)break;S.stock[t][1]=0;advance(.25)}assert(k.hold[1]===kv+n&&!s.fuA,"aufgefüllte Ware landet im Kontor, unterwegs nicht verkauft");
   leer();s.route=null;s.at=t;s.work=null;S.stock[t][1]=50;s.hz=[];startRoute(s,[{t,items:[],rest:true,fu:{g:1,k:1}},{t:5,items:[w(12,{k:999})],rest:true}]);assert(!s.fuA&&hat(s.hz[0],"k",1,"preis")[4]===1,"zu teuer: bleibt leer");s.route=null}
  // Größere Lager (kz-94): alte Stände wachsen genau einmal mit, gleicher Preis und Wert je Stufe
- {const a=S.kon[t].cap;S.kon[t].cap=700;delete S.lag4;defaults();defaults();assert(S.kon[t].cap===2800&&storeCost(S.kon[t])===3000&&kontorMarket(newKontor(t))===KONTOR,"Lager vierfach");S.kon[t].cap=a}
+ {const a=S.kon[t].cap;S.kon[t].cap=700;delete S.lag4;defaults();defaults();assert(S.kon[t].cap===2800&&kontorMarket(newKontor(t))===KONTOR,"Lager vierfach");
+  for(const[alt,neu]of[[300,1200],[500,2800],[900,4400],[5100,20400]]){S.kon[t].cap=alt;delete S.lag4;defaults();assert.equal(S.kon[t].cap,neu)}
+  const K=S.kon[t]=newKontor(t),P=[];S.gold=1e6;while(K.cap<STOREMAX){P.push(storeCost(K));assert(storeUp(t))}assert.deepEqual(P,[2300,3800,5300,6800,8300,9800,11300,12800,14300,15800,17300,18800]);assert(K.cap===20400&&!storeUp(t));K.cap=a}
  // Zwei Schiffe, gleiche Route: Ändern trifft nur eins
  const v=newShip(0,t);v.crew=9;S.ships.push(v);const c=newCap(t);c.sk.fill(4);delete c.until;c.ship=v.id;S.caps.push(c);s.route=null;s.at=v.at=t;s.work=null;s.hp=100;const st=[{t,items:[w(3,{k:50,n:5})],rest:true},{t:5,items:[w(3,{v:0})],rest:true}];startRoute(s,st);startRoute(v,s.route.stops);assert(s.route&&v.route);const alt=JSON.stringify(v.route.stops);
  st[0].items[0].k=77;assert.equal(routeSave(s,st),"neu");assert(s.route.stops[0].items[0].k===77&&JSON.stringify(v.route.stops)===alt,"das andere Schiff behält seine Route");

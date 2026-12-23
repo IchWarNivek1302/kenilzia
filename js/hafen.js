@@ -18,7 +18,9 @@ function shipSvg(v,own,w,ri){const m=hModell(v),a=ri*Math.PI/4,[n,f]=shipView(a)
  const box=`x="${-w/2}" y="${-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"`;
  return`<g><ellipse cy="${-w*.05}" rx="${w*(eins?.4:.2+.2*Math.abs(co))}" ry="${w*.09}" fill="#08262f" opacity=".26"/><g${(eins?co<-.1:f)?' transform="scale(-1 1)"':""}><image href="${sailHref(p,sail)}" ${box}/></g></g>`}
 // Kleines Namensschild am Rumpf eigener Schiffe
-const shipTag=(n,mit=0)=>{const k=(n.length>16?n.slice(0,15)+"…":n)+(mit?" +"+mit:""),w=k.length*6.4+12;return`<g class="stag" pointer-events="none"><rect x="${-w/2}" y="-3" width="${w}" height="16" rx="3"/><text y="9" text-anchor="middle">${k}</text></g>`};
+// Konvoi: Kästchen mit der Zahl der Schiffe über dem Mast, wie auf der Seekarte (badge in mapview.js)
+const kvZahl=(n,y)=>`<g class="kvz2" pointer-events="none"><rect x="-6" y="${y-6}" width="12" height="12" rx="3" fill="#10272d" stroke="#f0b429" stroke-width="1.2"/><text y="${y+3.4}" text-anchor="middle">${n}</text></g>`;
+const shipTag=n=>{const k=n.length>16?n.slice(0,15)+"…":n,w=k.length*6.4+12;return`<g class="stag" pointer-events="none"><rect x="${-w/2}" y="-3" width="${w}" height="16" rx="3"/><text y="9" text-anchor="middle">${k}</text></g>`};
 
 // Fährt im Konvoi und liegt mit seinem Führungsschiff im selben Hafen
 const mitImHafen=v=>{const A=convLead(v);return A!==v&&!A.away&&A.at===v.at};
@@ -58,7 +60,7 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map,kv=new Map;let
  function vorab(p,hex){pic(p);if(!hex||warte.some(x=>x[0]===p&&x[1]===hex))return;warte.push([p,hex,0]);if(!vor)vor=setInterval(()=>{const x=warte.shift();if(!x){clearInterval(vor);vor=0;return}if(picOk(x[0]))sailHref(x[0],x[1]);else if(++x[2]<40)warte.push(x)},120)}
  // Inhalt nur neu schreiben, wenn sich am Schiff etwas geändert hat
  function inhalt(c){const v=c.v,own=c.own,g=grade(v),w=TW*(HGROSS[v.k??1]||.95+KINDS[v.k][1]/700),cap=own&&capOf(v),sig=[v.name,v.k,g,v.jolly,own&&shipCol(v),cap?.name,own&&!!convLead(v).route,own&&flock(v).map(x=>x.name)].join("|");if(sig===c.sig)return;c.sig=sig;c.w=w;c.bild=null;c.soll=null;c.dreh=hDreh(v);const hex=own&&!v.jolly?shipCol(v):null;if(!foreign(v.k)&&!hEins(v)&&!c.dreh)for(let n=0;n<5;n++)vorab("karte/schiffe/r/"+hModell(v)+"_"+n,hex);
-  const ro=own&&!!convLead(v).route,art=`<g class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}"><g class="bob"><g class="srumpf">${c.dreh?drehSvg(c.dreh,w,hex,u=>{if(c.sig===sig)c.el.querySelector(".dreh image")?.setAttribute("href",u)}):""}</g>${own?shipBanner(g,w*.24,-w*.86,w*.045):""}${ro?routeMark(w*.2,-w*.83,w*.028):""}</g></g>${own?shipTag(v.name,flock(v).length):""}`;
+  const ro=own&&!!convLead(v).route,art=`<g class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}"><g class="bob"><g class="srumpf">${c.dreh?drehSvg(c.dreh,w,hex,u=>{if(c.sig===sig)c.el.querySelector(".dreh image")?.setAttribute("href",u)}):""}</g>${own?shipBanner(g,w*.24,-w*.86,w*.045):""}${ro?routeMark(w*.2,-w*.83,w*.028):""}</g></g>${own?shipTag(v.name)+(flock(v).length?kvZahl(1+flock(v).length,-w*1.02):""):""}`;
   c.el.innerHTML=own?hitBox("ship",v.name,-w/2,-w,w,w,art,`data-id="${v.id}"`)+pin(0,-w*1.15,(cap?"🎖 ":"")+(flock(v).length?"Konvoi "+[v,...flock(v)].map(x=>x.name).join(", "):v.name+" · Güte "+g)+(cap?" · Kapitän "+cap.name:"")+(ro?" · fährt eine Route":""),"own"):art;REGUNG.neu()}
  // Abgleich mit dem Spielstand: Wer neu im Hafen ist, fährt ein, wer abgelegt hat, fährt hinaus
  function sync(){const t=cityOn;if(t<0)return;const kiste=tsv.querySelector("#cwasser");if(!kiste)return;const P=cityPlan(t),neu=ort!==t;if(neu){leer();ort=t}
