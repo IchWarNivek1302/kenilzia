@@ -48,7 +48,7 @@ function ownSync(){const L=S.own||[],sig=JSON.stringify(L.map(o=>[o.s,o.n,o.more
  L.forEach((o,i)=>{const s=SITES[o.s];T.push([o.n,s.x,s.y,[...s.make,...(o.more!=null?[o.more]:[])],s.need.filter(g=>g!==o.more),3000]);PORT.push(s.p);if(s.v.ice)ICY.push(T0+i)})}
 // Fehlende Plätze der neuen Städte in allen Listen je Stadt
 const OPAD={ban:()=>0,yard:()=>[],tow:()=>({lv:0,b:0,bl:0,at:[0,0,0,0,0,0,0,0]}),wide:()=>0,fest:()=>0,kon:()=>null,homes:()=>[0,0,0],found:()=>[],pop:()=>200,rep:()=>10,sail:()=>4,stock:()=>G.map(()=>0),merit:()=>0,jobsDone:()=>0,pawn:()=>null,fwork:()=>[],lots:()=>[],rentLv:()=>2,kas:()=>0,ktax:()=>1,kasX:()=>0,pb:()=>0,ylv:()=>1,residents:()=>0,
- known:()=>({d:-999,p:G.map(g=>g[1]),b:G.map(g=>g[1]),s:G.map(()=>0),u:-1,ud:0})};
+ phoch:()=>[],known:()=>({d:-999,p:G.map(g=>g[1]),b:G.map(g=>g[1]),s:G.map(()=>0),u:-1,ud:0})};
 function ownPad(F=S){for(const k in OPAD)if(Array.isArray(F[k]))for(let t=T0;t<T.length;t++)F[k][t]??=OPAD[k]()}
 function ownInit(){S.own??=[];S.mayDays??=0;ownSync();ownPad();for(const f of S.fams||[])if(f&&!f.lite)ownPad(f)}
 

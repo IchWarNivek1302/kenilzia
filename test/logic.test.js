@@ -718,7 +718,7 @@ ok("Älteste Aufgaben rücken nach, ausgeblendete bleiben aktiv und verborgen");
 }
 new Function("assert",src+`
  fresh();const s=S.ships[0];
- assert.equal(hullWear(s,100,false,0),1);
+ assert.equal(hullWear(s,100,false,0),2);
  assert(Math.abs(hullWear(s,1,true,0)-GEWITTER*(1.15-.15*sk(s,1)))<1e-8);
  assert.equal(hullWear(s,0,false,1),.25);
  s.hp=40.1;assert.equal(hullAlerts().length,0);
@@ -1518,7 +1518,7 @@ new Function("assert",src+`
  for(const[a,b]of[[11,9],[10,4],[13,7],[2,14],[11,6],[18,14],[23,15],[0,19]]){const q=way(a,b);for(const u of[.35,.5,.65]){const p=along(q,q.len*u);if(!openSea[(p.y/C|0)*NX+(p.x/C|0)])continue;n++;S.storms=[{x:p.x-Math.cos(S.wind)*STZUG*q.len*u/(SPEED*eff(s)),y:p.y-Math.sin(S.wind)*STZUG*q.len*u/(SPEED*eff(s)),r:110,end:S.t+60}];
   s.at=s.from=a;s.to=a;s.w=s.anchor=null;s.route=null;depart(s,b);const l0=stormLen(s,wayOf(s));assert(!s.w,"von Hand gefahren: gerader Kurs");s.at=s.from=a;s.to=a;s.route={stops:st,i:0,earn:0};depart(s,b);const l1=stormLen(s,wayOf(s));assert(l1<=l0&&s.to===b);const q1=wayOf(s);for(let d=0;d<q1.len;d+=15){const x=along(q1,d),z=[x.x,x.y];assert(isFree(z)||riverAt(z),"auf dem Wasser")}if(l0>=40&&l1<l0*.3)gut++}}
  assert(n>5&&gut>=n*.8,"Routen fahren herum: "+gut+" von "+n);
- assert(hullWear(s,1,true,0)>hullWear(s,1,false,0)*5&&Math.abs(hullWear({...s,id:-1},1,true,0)-.35)<.01);
+ assert(hullWear(s,1,true,0)>hullWear(s,1,false,0)*5&&Math.abs(hullWear({...s,id:-1},1,true,0)-.7)<.01);
  S.storms=[];const p={x:1200,y:900,n:1};s.at=-1;s.anchor=[1290,900];s.route=null;const v0=seeR(s)>90;S.fog=[{x:1200,y:900,r:150,end:S.t+3}];assert(verhuellt(1200,900)&&!sighted(p),"im Nebel verborgen");S.fog=[];assert(sighted(p)===v0||!v0);
  delete S.fog;defaults();assert(Array.isArray(S.fog),"alter Stand")}
 {// Route pausieren und weiterfahren
@@ -1547,3 +1547,27 @@ new Function("assert",src+`
  for(const k of BASE)for(const tr of["cap","hull","spd"])for(let q=6;q<=30;q+=3)assert(offerCost(t,{k,q,tr,f:1})<=buildCost(t,k)+diyCost(tr,q),KINDS[k][0]+" "+tr+q)}
 `)(assert);
 ok("Mieter nur mit Arbeit, Häuser schließen, Vorstadt, faire Werftangebote")
+new Function("assert",src+`
+{// Hafenzettel, 90-Tage-Höchstpreis und eigene Kopie der Route je Schiff (kz-91)
+ fresh();S.car=null;S.pir=[];const s=S.ships[0],t=s.at,w=(g,o)=>({g,a:"w",k:-1,v:-1,l:-1,n:-1,...o});S.gold=6e4;S.caps[0].sk.fill(4);S.caps[0].ship=s.id;const k=S.kon[t]??=newKontor(t);k.keep={};
+ const lauf=(items,o={})=>{s.route=null;s.work=null;s.at=t;s.to=-1;s.hp=100;s.hz=[];startRoute(s,[{t,items,rest:false,...o},{t:5,items:[w(12,{k:999})],rest:false}]);return s.hz[0]},leer=()=>{s.hold.fill(0);s.paid.fill(0);k.hold.fill(0);k.paid.fill(0);S.stock[t].fill(100)},hat=(z,m,g,c)=>z.w?.find(w=>w[0]===m&&w[1]===g&&w[2]===c);
+ leer();s.hold[3]=8;s.paid[3]=8;let g0=S.gold,z=lauf([w(3,{v:0})]);assert(z.t===t&&z.v[3][0]===8&&z.v[3][1]===S.gold-g0-(z.b||0)&&z.v[3][1]>0&&!z.w,"verkauft mit Erlös");
+ leer();s.hold[3]=8;s.paid[3]=8;z=lauf([w(3,{v:9999})]);assert(hat(z,"v",3,"preis")[4]===9999&&!z.v,"zahlt zu wenig");
+ leer();z=lauf([w(3,{v:0}),w(1,{k:999,n:1})]);assert(hat(z,"v",3,"leer"),"nichts an Bord");
+ leer();g0=S.gold;z=lauf([w(3,{k:999,n:5})]);assert(z.k[3][0]===5&&z.k[3][1]===S.gold-g0&&!z.w,"gekauft");
+ leer();z=lauf([w(3,{k:1,n:5})]);assert(hat(z,"k",3,"preis")[4]===1,"zu teuer");
+ leer();S.stock[t][3]=0;z=lauf([w(3,{k:999,n:5})]);assert(hat(z,"k",3,"aus"),"nichts im Angebot");
+ leer();S.gold=150;z=lauf([w(3,{k:999,n:5})]);assert(hat(z,"k",3,"geld"),"Kasse leer");S.gold=6e4;
+ leer();S.stock[t][3]=9999;z=lauf([w(3,{k:9999}),w(1,{k:9999,n:90})]);assert(z.k[3][0]>0&&!hat(z,"k",3,"platz")&&hat(z,"k",1,"platz"),"voll: nur melden, was nicht mitkam");
+ leer();k.hold[3]=4;k.paid[3]=8;z=lauf([w(3,{l:0,n:9})]);assert(z.h[3][0]===4&&hat(z,"h",3,"lager"),"Kontor hat zu wenig");
+ leer();s.hold[3]=6;s.paid[3]=6;z=lauf([w(3,{l:-2})]);assert(z.a[3][0]===6&&z.l[0]===Math.round(load(s)),"umgeladen");
+ for(let i=0;i<900;i++){S.pir=[];S.storms=[];s.hp=100;s.crew=9;if(!s.route)break;advance(.25)}assert(s.hz.length<=HZMAX&&s.hz.length>2,"Logbuch bleibt kurz");
+ // Zwei Schiffe, gleiche Route: Ändern trifft nur eins
+ const v=newShip(0,t);v.crew=9;S.ships.push(v);const c=newCap(t);c.sk.fill(4);delete c.until;c.ship=v.id;S.caps.push(c);s.route=null;s.at=v.at=t;s.work=null;s.hp=100;const st=[{t,items:[w(3,{k:50,n:5})],rest:true},{t:5,items:[w(3,{v:0})],rest:true}];startRoute(s,st);startRoute(v,s.route.stops);assert(s.route&&v.route);const alt=JSON.stringify(v.route.stops);
+ st[0].items[0].k=77;assert.equal(routeSave(s,st),"neu");assert(s.route.stops[0].items[0].k===77&&JSON.stringify(v.route.stops)===alt,"das andere Schiff behält seine Route");
+ // Höchstpreis: nur wo man Bescheid weiß, nach 90 Tagen vergessen
+ S.ships.forEach(x=>{x.at=t;x.route=null});S.inf=[];S.kon[7]=null;S.phoch=[];see(7);assert.equal(preisHoch(7,3),0,"ohne Informant nichts gemerkt");S.inf=[7];S.stock[7][3]=1;see(7);const h=S.known[7].p[3];S.stock[7][3]=500;see(7);assert(preisHoch(7,3)===h&&S.known[7].p[3]<h);
+ S.t+=60;assert.equal(preisHoch(7,3),h);S.t+=40;assert.equal(preisHoch(7,3),0,"nach 90 Tagen vorbei");
+ S=JSON.parse(JSON.stringify(S));delete S.phoch;defaults();assert(Array.isArray(S.phoch)&&S.phoch.length===T.length,"alter Stand")}
+`)(assert);
+ok("Hafenzettel mit Gründen, Höchstpreis in 90 Tagen, Routen bleiben je Schiff getrennt")

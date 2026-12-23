@@ -35,12 +35,12 @@ $("acts").onclick=e=>{const w=e.target.closest("[data-rwied]");if(w)return rWied
 // Feld geändert und gleich auf einen Knopf gedrückt: erst nach dem Klick neu zeichnen, sonst ist der Knopf mitten im Klick weg
 let druck=false,druckZ=null;addEventListener("pointerdown",e=>{druck=!!e.target.closest?.("#body button")},true);
 for(const n of["pointerup","pointercancel"])addEventListener(n,()=>{if(druck)setTimeout(()=>{druck=false;const f=druckZ;druckZ=null;f?.()},0)},true);
-$("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];if(d.vol){VOL[d.vol]=v/100;volSave();carUI("einstellung");if(d.vol==="fx")sfx("coin");return}if(el.id==="loanamt"||el.id==="guideSearch")return;if(d.mgs!=null){mGroupAct(d,el);return draw(true)}
+$("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];if(d.vol){VOL[d.vol]=v/100;volSave();carUI("einstellung");if(d.vol==="fx")sfx("coin");return}if(el.id==="loanamt"||el.id==="guideSearch"||el.id==="rsuch")return;if(d.mgs!=null){mGroupAct(d,el);return draw(true)}
  if(el.id==="tg")target=v;if(el.id==="sailsel")sailPick=v;if(el.id==="travelSpeed"){setTravelSpeed(v);carUI("einstellung");return}if(el.id==="deftempo"){last=v;carUI("einstellung");try{localStorage.setItem("bk-tempo",v)}catch{}}if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
  if(d.rfixt){cmd("werftStadt",[+d.rfixt,v],()=>{save();draw(true)});return}
  if(d.rfix){cmd("werftHalt",[+d.rfix,v],()=>{save();draw(true)});return}
  if(D&&d.ri){const[i,j,k]=d.ri.split(":"),o=D[i]?.items[j],z=el.value===""?null:Math.max(0,Math.floor(v||0));if(o){o[k]=(k==="n"||k==="m")&&!z?-1:z??0;if(k==="k")rMemSet("kauf",o.g,o.k);if(k==="v")rMemSet("verk",o.g,o.v)}}
- if(D&&d.radd!=null&&el.value!==""){D.forEach(x=>x.zu=true);D.push(rNeu(v,D))}
+ if(D&&d.radd!=null&&el.value!==""){D.forEach(x=>x.zu=true);D.push(rNeu(v,D));rFilt="all";rSuch=""}
  if(D&&d.rgw)D[d.rgw].gew=v;
  if(d.kbi||d.kbs&&el.value!==""){const[t,g]=d.kbi?d.kbi.split(":").map(Number):[+d.kbs,v];cmd("behalten",[t,g,d.kbi?v||0:20],()=>{save();draw(true)});return}
  if(D&&d.rfx!=null)D[d.rfx].fix=el.checked?FIXDEF:0;if(D&&d.rfp)D[d.rfp].fix=v;
@@ -77,7 +77,12 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.omore!=null)return cmd("ownMore",[t,+d.omore],e=>{toast(e||S.log[0][1]);save();draw(true)});
  if(d.oq!=null)return cmd("ownQuestSet",[+d.oq],()=>{toast(+d.oq?"Vorhaben angenommen. Die Bauorte stehen jetzt auf der Karte.":"Vorhaben abgelegt.");dirty=true;save();draw(true)});
  if(d.osee!=null){const s=SITES[+d.osee];if(cityOn>=0)leaveTown();shut();V.z=Math.max(V.z,.7);centre({x:s.x,y:s.y});dirty=true;return}
- if(d.rgo!=null){cur=+d.rgo;mode="ship";tab="route";return draw(true)}
+ // Route öffnen (Ändern: gleich im Editor), Halt antippen: Editor mit genau dieser Stadt offen
+ const rAuf=(s,i=-1)=>{const r=rDa(s);if(!r)return;const E=draft[s.id]=rNorm(rKop(s.rplan||r.stops)),j=s.rplan?E.findIndex(x=>x.t===r.stops[i]?.t):i;E.forEach((x,k)=>x.zu=k!==j);rEdit=s.id;rSuch="";rFilt=j>=0&&!E[j].items.length?"all":"set";draw(true);rZeig(j)};
+ if(d.rgo!=null||d.redx!=null){cur=+(d.rgo??d.redx);mode="ship";view=-1;tab="route";routeBack=null;if(d.redx!=null&&rDa(ship()))rAuf(ship());else draw(true);$("body").scrollTop=0;return limit()}
+ if(d.ralle!=null)return book("besitz");
+ if(d.rhalt!=null)return rAuf(s,+d.rhalt);
+ if(d.rsg!=null&&D){rSuch=d.rsg===""?"":G[+d.rsg][0];rSuchZu(rNorm(D));document.activeElement?.blur();return draw(true)}
  if(d.rtip!=null){const p=routeTips(s)[+d.rtip];if(p)draft[s.id]=tipStops(p);return draw(true)}
  if(d.gvi)return cmd("gvTip",[d.gvi],e=>{if(e)toast(e);else{sfx("coin",.6);toast(S.log[0][1])}save();draw(true)});
  if(d.bit!=null)return cmd("bitTake",[+d.bit],e=>{if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true)});
@@ -144,6 +149,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.act==="sailsel")return sailTo({t:sailPick});
  if(d.act==="schenke"){open(+d.to,"schenke");return}
  if(d.rwied!=null)return rWieder(+d.rwied);
+ if(d.act==="rstop"){if(duoS())rDuoAuf=s.id}
  if(d.act==="rstop")return cmd("routePause",[s.id],r=>{if(r)toast(s.at<0?`Route pausiert. Die ${s.name} läuft noch ${s.to>=0?T[s.to][0]:"ihr Ziel"} an und wartet dort.`:"Route pausiert.");save();draw(true)});
  if(d.act==="rback"){rEdit=-1;rOffen=null;delete draft[s.id];if(s.rplan)cmd("routeSichern",[s.id,null],()=>{save();draw(true)});return draw(true)}
  if(d.verw){const v=+d.verw;if(cityOn!==v)enterTown(v);open(v,"kontor");SUB.kontor="verw";return draw(true)}
@@ -174,29 +180,28 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.kb){const[t,g,n]=d.kb.split(":").map(Number);return cmd("behalten",[t,g,n],()=>{save();draw(true)})}
  if(d.rq){rQ=+d.rq;lss("kz-rschritt",rQ);return draw(true)}
  if(d.rkop&&D){const[i,a]=d.rkop.split(":"),n=rKopie(rNorm(D),+i,a==="v"),p=D[(+i+D.length-1)%D.length];toast(n?`${n} ${n>1?"Waren":"Ware"} wie in ${T[p.t][0]} eingestellt.`:"Nichts zu übernehmen.");return draw(true)}
- if(d.rav&&D){const[i,l]=d.rav.split(":");for(const g of l.split(",").map(Number))if(!D[i].items.some(o=>o.g===g))D[i].items.push({g,a:"w",k:-1,v:rMem("verk",g),l:-1,n:-1,m:-1,p:0});return draw(true)}
  if(d.rfl){rFilt=d.rfl;return draw(true)}
  if(D){rNorm(D);if(d.rx)D.splice(+d.rx,1);if(d.ra)D[+d.ra].load.push(-1);
-  if(d.rzu)D[d.rzu].zu=!D[d.rzu].zu;if(d.rall)D.forEach(x=>x.zu=d.rall==="1");
+  if(d.rzu){const x=D[d.rzu],zu=!x.zu;if(!rSuch)D.forEach(y=>y.zu=true);x.zu=zu;if(!zu&&!rSuch){if(!x.items.length)rFilt="all";setTimeout(()=>rZeig(+d.rzu))}}if(d.rall)D.forEach(x=>x.zu=d.rall==="1");
   if(d.ropt)D[d.ropt].opt=!D[d.ropt].opt;
   if(d.rsw){const[i,g]=d.rsw.split(":").map(Number);rSwitch(D,i,g)}if(d.rub)rUebrig(D[d.rub]);
   if(d.rnu){const[i,j,f,n]=d.rnu.split(":");rStell(D[i],+j,f,+n)}
   if(d.rdup){const i=+d.rdup,x=D[i];D.splice(i+1,0,{...rNeu(x.t,[x]),ab:false});x.zu=true}
   if(d.rsm){const[i,dir]=d.rsm.split(":").map(Number),k=i+dir;if(k>=0&&k<D.length)[D[i],D[k]]=[D[k],D[i]]}}
- // Route als Vorlage merken: ohne Rückfrage, der Name kommt aus den Städten
- if(d.rsave&&D){const l=rSaved(),st=rKop(D),sig=JSON.stringify(routeStops(st)),alt=l.find(x=>JSON.stringify(routeStops(x.stops))===sig);if(alt)return toast(`Schon gespeichert als „${alt.n}“.`);const n0=st.map(x=>T[x.t][0]).join(" – ").slice(0,40);let n=n0,k=2;while(l.some(x=>x.n===n))n=n0.slice(0,36)+" "+k++;
-  l.unshift({n,stops:st});lss("kz-routen",l.slice(0,20));toast(`Route „${n}“ gespeichert. Du findest sie unter „Gespeicherte Routen“.`);return draw(true)}
- if(d.rvon){const x=byId(+d.rvon),q=x&&rQuelle(x);if(q){draft[s.id]=rNorm(rKop(q));if(rDa(s))rEdit=s.id;toast(`Route der ${x.name} übernommen. ${rDa(s)?"Tippe unten auf „Änderung übernehmen“.":"Tippe unten auf „Route starten“."}`)}return draw(true)}
- if(d.rlad!=null){const x=rSaved()[+d.rlad];if(x){draft[s.id]=rNorm(rKop(x.stops));toast(`Route „${x.n}“ geladen.`)}return draw(true)}
- if(d.rnam!=null){const l=rSaved(),x=l[+d.rnam];if(x)nameBox("Name der Route",x.n,n=>{x.n=n;lss("kz-routen",l);draw(true)},40);return}
- if(d.rweg!=null){const l=rSaved(),x=l[+d.rweg];if(x)askBox(`Die gespeicherte Route <b>${x.n}</b> löschen?`,()=>{l.splice(+d.rweg,1);lss("kz-routen",l);draw(true)},"Nein","Löschen");return}
+ // Route als Vorlage merken. Gleicher Name: die alte Vorlage wird ersetzt
+ if(d.rsave!=null){const q=D||rDa(s)?.stops;if(!q)return;const st=JSON.parse(rSig(rNorm(rKop(q)))),l0=[...new Set(st.map(x=>T[x.t][0]))].join(" – ").slice(0,40);return nameBox("Name der Vorlage",l0,n=>{n=n.replace(/[<>&"]/g,"").trim();if(!n)return;const l=rSaved(),x=l.find(x=>x.n===n);if(!x&&l.length>=40)return toast("Du hast schon 40 Vorlagen. Lösch erst eine alte.");
+  if(x)x.stops=st;else l.unshift({n,stops:st});lss("kz-routen",l);openD.add("rvon");toast(x?`Vorlage „${n}“ ersetzt.`:`Vorlage „${n}“ gespeichert. Jedes Schiff kann sie nehmen.`);draw(true)},40)}
+ const rNimm=q=>{const E=draft[s.id]=rNorm(rKop(q));E.forEach(x=>x.zu=true);rSuch="";rFilt="set";openD.delete("rvon");if(rDa(s))rEdit=s.id;$("body").scrollTop=0};
+ if(d.rvon){const x=byId(+d.rvon),q=x&&rQuelle(x);if(q){rNimm(q);toast(`Route der ${x.name} kopiert. ${rDa(s)?"Pass sie an, gespeichert wird beim Rausgehen.":"Tippe unten auf „Route starten“."}`)}return draw(true)}
+ if(d.rlad!=null){const x=rSaved()[+d.rlad];if(x){rNimm(x.stops);toast(`Vorlage „${x.n}“ geladen. ${rDa(s)?"Pass sie an, gespeichert wird beim Rausgehen.":"Tippe unten auf „Route starten“."}`)}return draw(true)}
+ if(d.rnam!=null){const l=rSaved(),x=l[+d.rnam];if(x)nameBox("Name der Vorlage",x.n,n=>{x.n=n.replace(/[<>&"]/g,"").trim()||x.n;lss("kz-routen",l);draw(true)},40);return}
+ if(d.rweg!=null){const l=rSaved(),x=l[+d.rweg];if(x)askBox(`Die Vorlage <b>${x.n}</b> löschen?`,()=>{l.splice(+d.rweg,1);lss("kz-routen",l);draw(true)},"Nein","Löschen");return}
  if(d.konvoi)return konvoiBox(byId(+d.konvoi)||s);
  if(d.rm!=null){const da=r=>{if(r!=="ok"){if(r)toast(r);draw(true);return}if(d.rm==="kauf")sfx("coin",.5);else toast("Der Rat gilt ab dem nächsten Halt.");save();draw(true)};
   return d.rm==="kauf"?cmd("rmKauf",[s.id],da):cmd("rmNimm",[s.id,+d.rm],da)}
- if(d.act==="redit"){const r=s.route||s.oldRoute;if(r)draft[s.id]=rNorm(rKop(s.rplan||r.stops));rEdit=s.id;return draw(true)}
+ if(d.act==="redit")return rAuf(s);
+ if(d.act==="rfertig"){rEdit=-1;rSuch="";draw(true);$("body").scrollTop=0;return}
  if(d.act==="end")return askBox(`Die Route der <b>${s.name}</b> ganz löschen? Zum Anhalten reicht „Pausieren“.`,()=>cmd("routeAus",[s.id],()=>{delete draft[s.id];rEdit=-1;save();draw(true)}),"Nein","Löschen");
- // Laufende Route: im Lauf ändern, Gewinn und Runden bleiben
- if(d.act==="go"&&D&&s.route&&rEdit===s.id)return cmd("routeSichern",[s.id,routeStops(D)],x=>{if(x!=="neu")return toast("So kann das Schiff nicht fahren. Prüfe, ob alle Häfen tief genug sind und es überall etwas zu tun gibt.");rEdit=-1;rOffen=null;delete draft[s.id];save();toast("Route geändert.");draw(true)});
  if(d.act==="go"&&D)return cmd("routeStart",[s.id,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]}))],r=>{if(r!=="ok"){if(r)toast(r);return}rEdit=-1;rOffen=null;delete draft[s.id];save();shut();setSpeed(speed||last)});
  if(d.df){const[k,v]=d.df.split(":");cmd("schwierig",[k,+v]);carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
  if(d.act==="lay"){shut();layEdit(true);return}
@@ -255,10 +260,10 @@ for(const id of["fin","ask","dlg"]){const d=$(id);let on=false;const weg=e=>{con
  d.addEventListener("pointerdown",e=>{on=e.target===d&&weg(e)});
  d.addEventListener("click",e=>{if(!on||e.target!==d||!weg(e))return;on=false;if(id==="fin"&&$("sskip")||id==="dlg"&&$("no").hidden)return;d.close();save()})}
 $("mktbtn").onclick=()=>{sfx("page",.7);kDuoSet(!duoK());draw(true);limit()};
-$("routebtn").onclick=()=>{sfx("page",.7);if(wide()&&mode==="town"&&tab==="markt"){rDuo=!duoS();try{localStorage.setItem("kz-duo",rDuo?"1":"0")}catch{}draw(true);limit();if(rDuo)carUI("schiffblatt");return}if(mode==="ship"&&tab==="route"){const b=routeBack;routeBack=null;if(b?.view>=0){open(b.view,b.tab);return}tab="ladung"}
+$("routebtn").onclick=()=>{sfx("page",.7);if(wide()&&mode==="town"&&tab==="markt"){const du=duoS(),x=du||routeShip()||convLead(ship());rDuoAuf=du?-1:x.id;if(x.route){rDuo=!du;try{localStorage.setItem("kz-duo",rDuo?"1":"0")}catch{}}draw(true);limit();if(!du)carUI("schiffblatt");return}if(mode==="ship"&&tab==="route"){const b=routeBack;routeBack=null;if(b?.view>=0){open(b.view,b.tab);return}tab="ladung"}
  else{const s=routeShip();if(!s)return;const b={view:mode==="town"?view:-1,tab};cur=S.ships.indexOf(s);if(b.view>=0)part=pool(s,b.view)?.id||"s"+s.id;mode="ship";view=-1;tab="route";routeBack=b;carUI("schiffblatt")}
- const b=$("body");b.classList.remove("blatt");void b.offsetWidth;b.classList.add("blatt");draw(true);b.scrollTop=0;limit()};
-$("postbtn").onclick=()=>{postSide=!postSide;const b=$("body");b.classList.remove("blatt");void b.offsetWidth;b.classList.add("blatt");sfx("page",.7);draw(true);b.scrollTop=0};
+ draw(true);$("body").scrollTop=0;limit()};
+$("postbtn").onclick=()=>{postSide=!postSide;sfx("page",.7);draw(true);$("body").scrollTop=0};
 
 /* Begegnungen auf See: Piraten, Verstecke, Händler unter schwarzer Flagge */
 let encNow=null;

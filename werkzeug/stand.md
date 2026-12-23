@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-91
+- Routen: Flotte beginnt mit einer Übersicht (gleiche Strecke in einem Kasten, je Schiff „Ändern“). Im Reiter Route stehen die Halte oben, Antippen öffnet genau diese Stadt. Editor: alle Städte zugeklappt, Suchfeld mit Auswahl je Ware, eine Liste je Stadt in Marktreihenfolge (ohne „An Bord aus …“), dezente Preiszeile (Einkauf bis, zahlt jetzt, höchstens in 90 Tagen), speichert beim Rausgehen, Vorlagen für alle Schiffe. Route neben dem Markt geht nur noch bei fahrender Route von selbst auf.
+- Hafenzettel: Hält das gewählte Schiff auf seiner Route, steht 8 Sekunden links unten, was passiert ist und warum etwas nicht ging. Bei Pause bleibt er stehen. Alles auch im Logbuch (Reiter Route, letzte 8 Halte).
+- Preise ohne Informant bleiben 90 statt 60 Tage bekannt (`KNOWDAYS`).
+- Verschleiß auf See und im Gewitter doppelt (0,02 % und 0,7 % am Tag), Eis unverändert. Umblättern des Blatts ohne Animation.
+
 ## 23.12.2026 · kz-90
 - Orlog, Kriegsholk und Pirat drehen sich in 5°-Schritten. Damit sind alle zwölf eigenen Bauarten fertig. Piraten auf der Karte fahren das neue Piratenschiff mit dunklen Segeln, die vier Berüchtigten etwas größer. Noch gemalt: fremde Bauarten und Silberflotte.
 

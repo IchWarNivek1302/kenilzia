@@ -196,9 +196,14 @@ const WANTED=1.15,wanted=(t,g)=>{const u=urgent(t);return!!u&&u.g===g&&u.d>0};
 function quote(x,g,n){const t=x.at,st0=S.stock[t][g];let k=0,tot=0;
  if(n>0)for(;k<n&&st0-k>=1;k++){S.stock[t][g]=st0-k;tot+=Math.round(buyP(t,g)*capDeal(x))}else for(;k<-n&&k<x.hold[g];k++){S.stock[t][g]=st0+k;tot+=sellX(t,g,x)}
  S.stock[t][g]=st0;return[k,tot]}
-const see=t=>{const u=urgent(t);S.known[t]={d:Math.floor(S.t),p:G.map((_,g)=>sellP(t,g)),b:G.map((_,g)=>buyP(t,g)),s:S.stock[t].map(Math.round),u:u?.g??-1,ud:u?.d??0}};
+const see=t=>{const u=urgent(t);S.known[t]={d:Math.floor(S.t),p:G.map((_,g)=>sellP(t,g)),b:G.map((_,g)=>buyP(t,g)),s:S.stock[t].map(Math.round),u:u?.g??-1,ud:u?.d??0};hochMerk(t)};
+// Höchster bekannter Verkaufspreis je Stadt und Ware der letzten 90 Tage: S.phoch[t] = [[Abschnitt, [Preis je Ware]], …], ein Abschnitt sind HOCHT Tage.
+// Gemerkt wird nur, was du wirklich weißt: Schiff im Hafen, Kontor, Heimat oder Informant
+const HOCHT=10,HOCHN=9;
+function hochMerk(t){if(!S.inf||!S.kon||!infoLive(t))return;const n=Math.floor(S.t/HOCHT),H=(S.phoch??=[])[t]??=[];let h=H[0];if(h?.[0]!==n){h=[n,[]];H.unshift(h);while(H[H.length-1][0]<=n-HOCHN)H.pop()}S.known[t].p.forEach((v,g)=>{if(!(h[1][g]>=v))h[1][g]=v})}
+const preisHoch=(t,g)=>{const n=Math.floor(S.t/HOCHT);return Math.max(0,...(S.phoch?.[t]||[]).filter(h=>h[0]>n-HOCHN).map(h=>h[1][g]||0))};
 // Wissen über fremde Städte: live nur mit Informant, Kontor oder eigenem Schiff im Hafen. Sonst gilt der letzte Stand, nach KNOWDAYS Tagen ist er vergessen.
-const KNOWDAYS=60,infoLive=t=>t===HOME||S.inf.includes(t)||!!S.kon[t]||S.ships.some(s=>s.at===t&&!s.away),
+const KNOWDAYS=90,infoLive=t=>t===HOME||S.inf.includes(t)||!!S.kon[t]||S.ships.some(s=>s.at===t&&!s.away),
  knownOk=t=>!!S.known[t]&&(infoLive(t)||S.t-S.known[t].d<=KNOWDAYS),
  knownUrg=t=>infoLive(t)?urgent(t):knownOk(t)&&S.known[t].u>=0?{g:S.known[t].u,d:S.known[t].ud||1}:null;
 // Informanten: in Städten, in denen du schon warst, melden sie jeden Tag Preise und Lager. INFPAY Taler die Woche
@@ -1026,44 +1031,55 @@ function routeSave(s,stops,nurPlan){if(!stops){delete s.rplan;return"weg"}const 
 function routeNext(s){const r=s.route,n=r.stops.length;for(let k=1;k<=n;k++){const i=(r.i+k)%n;if(stopUseful(s,r.stops[i]))return i}return -1}
 // Nächster Halt in einer anderen Stadt: Nach dessen Preisen richtet sich das automatische Kaufen
 function routeZiel(s){const r=s.route,n=r.stops.length;for(let k=1;k<n;k++){const x=r.stops[(r.i+k)%n];if(x.t!==s.at&&stopUseful(s,x))return x.t}return s.at}
+// Hafenzettel s.hz, neueste zuerst: {d Zeit, t Stadt, v verkauft, k gekauft, a ins Kontor, h aus dem Kontor (je {Ware: [Menge, Taler]}), b Stammkunden-Zuschlag,
+// w Gründe [Art, Ware, Grund, Zahl, Zahl, Stadt], l [Ladung, Platz], s ausgelassene Städte, f Tage in der Werft}. Dieselbe Stadt gleich noch einmal zählt zum selben Zettel
+const HZMAX=8;
+function zettelZu(s,z,dep){const l=s.hz??=[],p=l[0];if(dep&&p?.t===z.t&&p.d===z.d){for(const m of["v","k","a","h"])for(const g in z[m]){const e=(p[m]??={})[g]??=[0,0];e[0]+=z[m][g][0];e[1]+=z[m][g][1]}p.w=[...(p.w||[]),...z.w];p.b=(p.b||0)+(z.b||0);p.l=z.l}else l.unshift(z);
+ const x=l[0];for(const m of["v","k","a","h"])if(x[m]&&!Object.keys(x[m]).length)delete x[m];if(!x.w?.length)delete x.w;if(!x.b)delete x.b;if(l.length>HZMAX)l.length=HZMAX}
 function doStopX(s,dep=0){const r=s.route,st=r.stops[r.i],t=s.at,k=S.kon[t],fl=members(s),earn0=r.earn,cash0=S.gold;
  for(const v of fl.slice(1))Object.assign(v,{at:t,from:t,to:t,w:null,anchor:null,dist:0});
+ // Hafenzettel: was an diesem Halt geschah und warum etwas nicht ging (Aufbau bei zettelZu)
+ const z={d:S.t,t,v:{},k:{},a:{},h:{},w:[]},zu=(m,g,n,x)=>{if(!n)return;const e=m[g]??=[0,0];e[0]+=n;e[1]+=x},nicht=(...a)=>z.w.push(a);
+ const tr=(v,g,n,ok)=>{const c0=v.paid[g],q=trade(v,g,n,ok);zu(n>0?z.k:z.v,g,q[0],Math.round(n>0?-q[1]:q[1]+c0-v.paid[g]));return q};
+ const um=(g,x)=>{const q=shift({conv:fl},k,g,x);zu(x>0?z.a:z.h,g,q,0);return q};
  for(const v of fl)if(short(v))hire(v,minCrew(v)-v.crew);
  routeEntry(s,S.gold-cash0,"Mannschaft");
  if(st.halt!=="werft"){if(!dep)ev("routenhalt",t);
   const nt=routeZiel(s),on=g=>sum(fl.map(v=>v.hold[g]));
   // Feste Menge im Kontor oder an Bord: abladen, was dafür zu viel an Bord ist
-  const halt=o=>{const n=Math.max(0,o.n),x=Math.min(on(o.g),o.a==="konx"?n-k.hold[o.g]:on(o.g)-n);if(x>0)shift({conv:fl},k,o.g,x)};
-  const mk={kv:{},un:{},nk:{}},ein=(g,x)=>{const q=shift({conv:fl},k,g,x);if(q<x)mk.kv[g]=Math.round(x-q)};
+  const halt=o=>{const n=Math.max(0,o.n),x=Math.min(on(o.g),o.a==="konx"?n-k.hold[o.g]:on(o.g)-n);if(x>0)um(o.g,x)};
+  const mk={kv:{},un:{},nk:{}},ein=(g,x)=>{const q=um(g,x);if(q<x){mk.kv[g]=Math.round(x-q);nicht("a",g,"voll",mk.kv[g])}};
   const gp=1+(st.gew||0)/100,sold=new Set(),bord=o=>Math.max(0,o.n);
   const wareA=o=>{const g=o.g;if(k&&o.l>=0){const x=Math.min(on(g),o.l-k.hold[g]);if(x>0)ein(g,x)}
-   if(o.v>=0){let left=Math.min(on(g)-bord(o),o.m>=0?o.m:Infinity);for(const v of fl){if(left<=0)break;if(!v.hold[g])continue;const c=v.paid[g]/v.hold[g],[q,w]=trade(v,g,-Math.min(left,v.hold[g]),p=>o.v>0?p>=o.v:p>=c*gp);left-=q;rWin(r,g,q,w);if(q)sold.add(g)}if(left>0&&!(k&&(o.l===-2||st.ab)))mk.un[g]=left}
+   if(o.v>=0){if(on(g)<1)nicht("v",g,"leer");let left=Math.min(on(g)-bord(o),o.m>=0?o.m:Infinity);for(const v of fl){if(left<=0)break;if(!v.hold[g])continue;const c=v.paid[g]/v.hold[g],[q,w]=tr(v,g,-Math.min(left,v.hold[g]),p=>o.v>0?p>=o.v:p>=c*gp);left-=q;rWin(r,g,q,w);if(q)sold.add(g)}if(left>0){if(!(k&&(o.l===-2||st.ab)))mk.un[g]=left;const v=fl.find(v=>v.hold[g]>0);if(v)nicht("v",g,o.v>0?"preis":"auto",sellP(t,g),o.v>0?o.v:Math.ceil(v.paid[g]/v.hold[g]*gp))}}
    if(k&&o.l===-2){const x=Math.min(on(g)-bord(o),o.v<0&&o.m>=0?o.m:Infinity);if(x>0)ein(g,x)}};
   const wareB=(o,ok)=>{const g=o.g,ziel=o.n>=0?o.n:o.k>=0||o.v<0&&o.l>=0?Infinity:0;
-   if(k&&(o.l>=0||o.l===-2&&o.n>=0)){const x=Math.min(ziel-on(g),Math.floor(k.hold[g]-Math.max(0,o.l,bleibt(k,g))));if(x>0)shift({conv:fl},k,g,-x)}
-   if(o.k>=0&&!sold.has(g)){const fehlt=k&&o.l>=0?Math.max(0,o.l-k.hold[g]):0;let left=ziel-on(g)+fehlt;for(const v of fl){if(left<=0)break;left-=trade(v,g,Math.min(left,fits(v,g)),ok)[0]}
+   if(k&&(o.l>=0||o.l===-2&&o.n>=0)){const da=Math.floor(k.hold[g]-Math.max(0,o.l,bleibt(k,g))),x=Math.min(ziel-on(g),da),q=x>0?um(g,-x):0;
+    if(o.k<0&&o.v<0&&ziel>on(g)){if(q<Math.max(0,da)){if(ziel<Infinity||!q)nicht("h",g,"platz")}else if(ziel<Infinity||!q)nicht("h",g,"lager",bleibt(k,g))}}
+   if(o.k>=0&&sold.has(g))nicht("k",g,"eben");if(o.k>=0&&!sold.has(g)){const fehlt=k&&o.l>=0?Math.max(0,o.l-k.hold[g]):0;let left=ziel-on(g)+fehlt;const vor=on(g);for(const v of fl){if(left<=0)break;left-=tr(v,g,Math.min(left,fits(v,g)),ok)[0]}
+    if(left>=1){const p=buyP(t,g);if(fl.every(v=>fits(v,g)<1)){if(ziel<Infinity||on(g)===vor)nicht("k",g,"platz")}else if(S.stock[t][g]<1)nicht("k",g,"aus");else if(S.gold-p<200)nicht("k",g,"geld");else nicht("k",g,o.k>0?"preis":"auto",p,o.k>0?o.k:Math.floor(S.known[nt].p[g]*.92),nt)}
     if(left>=1&&fl.every(v=>fits(v,g)<1)){if(ziel<Infinity)mk.nk[g]=[Math.round(left),"platz"]}else if(left>=1&&(ziel<Infinity||on(g)<1)){const p=buyP(t,g);mk.nk[g]=[left===Infinity?1:Math.round(left),S.stock[t][g]<1?"leer":S.gold-p<200?"geld":"teuer"]}
-    const x=Math.min(fehlt,on(g));if(x>0)shift({conv:fl},k,g,x)}};
+    const x=Math.min(fehlt,on(g));if(x>0)um(g,x)}};
   // 1. Verkaufen und abladen, in der Reihenfolge der Liste
   const g0=S.gold;
-  for(const o of st.items){if(o.a==="w")wareA(o);else if(o.a==="verk"){let left=o.n<0?Infinity:o.n;for(const v of fl){if(left<=0)break;if(!v.hold[o.g])continue;const c=v.paid[o.g]/v.hold[o.g],[q,w]=trade(v,o.g,-Math.min(left,v.hold[o.g]),p=>o.p>0?p>=o.p:p>=c);left-=q;rWin(r,o.g,q,w)}}
-   else if(o.a==="aus"&&k){const n=Math.min(o.n<0?Infinity:o.n,on(o.g));if(n>0)shift({conv:fl},k,o.g,n)}
+  for(const o of st.items){if(o.a==="w")wareA(o);else if(o.a==="verk"){let left=o.n<0?Infinity:o.n;for(const v of fl){if(left<=0)break;if(!v.hold[o.g])continue;const c=v.paid[o.g]/v.hold[o.g],[q,w]=tr(v,o.g,-Math.min(left,v.hold[o.g]),p=>o.p>0?p>=o.p:p>=c);left-=q;rWin(r,o.g,q,w)}}
+   else if(o.a==="aus"&&k){const n=Math.min(o.n<0?Infinity:o.n,on(o.g));if(n>0)um(o.g,n)}
    else if(RHALT(o.a)&&k)halt(o)}
-  if(st.rest){const named=new Set(st.items.map(o=>o.g));for(const v of fl)G.forEach((_,g)=>{if(!v.hold[g]||named.has(g))return;const c=v.paid[g]/v.hold[g];rWin(r,g,...trade(v,g,-v.hold[g],p=>p>=c*gp))})}
+  if(st.rest){const named=new Set(st.items.map(o=>o.g));for(const v of fl)G.forEach((_,g)=>{if(!v.hold[g]||named.has(g))return;const c=v.paid[g]/v.hold[g];rWin(r,g,...tr(v,g,-v.hold[g],p=>p>=c*gp));if(v.hold[g]&&!(st.ab&&k)&&!z.w.some(w=>w[1]===g))nicht("v",g,"auto",sellP(t,g),Math.ceil(c*gp))})}
   if(st.ab&&k)G.forEach((_,g)=>{const o=st.items.find(o=>o.g===g);if(o?.m>=0)return;const x=on(g)-(o?Math.max(0,o.n):0);if(x>0)ein(g,x)});
-  famPay(s,S.gold-g0);
+  {const g1=S.gold;famPay(s,S.gold-g0);z.b=Math.round(S.gold-g1)}
   // 2. Laden: aus dem Kontor oder vom Markt, bis die Menge an Bord ist
-  for(const o of st.items){if(o.a==="w"){wareB(o,p=>S.gold-p>=200&&(o.k>0?p<=o.k:nt===t||p<S.known[nt].p[o.g]*.92));continue}if(o.a==="konx"&&k){const n=Math.floor(k.hold[o.g]-Math.max(0,o.n,bleibt(k,o.g)));if(n>0)shift({conv:fl},k,o.g,-n);continue}
+  for(const o of st.items){if(o.a==="w"){wareB(o,p=>S.gold-p>=200&&(o.k>0?p<=o.k:nt===t||p<S.known[nt].p[o.g]*.92));continue}if(o.a==="konx"&&k){const n=Math.floor(k.hold[o.g]-Math.max(0,o.n,bleibt(k,o.g)));if(n>0)um(o.g,-n);continue}
    const want=(o.n<0?o.a==="bordx"?0:Infinity:o.n)-on(o.g);if(want<=0)continue;
-   if((o.a==="ein"||o.a==="bordx")&&k){const n=Math.min(want,Math.max(0,Math.floor(k.hold[o.g]-bleibt(k,o.g))));if(n>0)shift({conv:fl},k,o.g,-n)}
-   else if(o.a==="kauf"){let left=want;const ok=p=>S.gold-p>=200&&(o.p>0?p<=o.p:nt===t||p<S.known[nt].p[o.g]*.92);for(const v of fl){if(left<=0)break;left-=trade(v,o.g,Math.min(left,fits(v,o.g)),ok)[0]}}}
+   if((o.a==="ein"||o.a==="bordx")&&k){const n=Math.min(want,Math.max(0,Math.floor(k.hold[o.g]-bleibt(k,o.g))));if(n>0)um(o.g,-n)}
+   else if(o.a==="kauf"){let left=want;const ok=p=>S.gold-p>=200&&(o.p>0?p<=o.p:nt===t||p<S.known[nt].p[o.g]*.92);for(const v of fl){if(left<=0)break;left-=tr(v,o.g,Math.min(left,fits(v,o.g)),ok)[0]}}}
   rmMerk(r,r.i,{fr:Math.round(sum(fl.map(space))),...Object.fromEntries(Object.entries(mk).filter(([,o])=>Object.keys(o).length))});
   // Frisch gekaufte Ware füllt noch das Kontor auf
   if(k)for(const o of st.items)if(RHALT(o.a)&&st.items.some(q=>q.a==="kauf"&&q.g===o.g))halt(o)
  }
- routeEntry(s,r.earn-earn0);routeArrival(s);
+ routeEntry(s,r.earn-earn0);routeArrival(s);if(st.halt!=="werft"){if(banned(t))z.w=[["x",-1,"acht"]];z.l=[Math.round(sum(fl.map(load))),Math.round(sum(fl.map(room)))];zettelZu(s,z,dep)}
  const ni=routeNext(s);if(ni<0){s.oldRoute=r;s.route=null;say(`Die ${s.name} hält ihre Route in ${T[t][0]} an: An keinem Halt gibt es etwas zu tun.`);return}
- const wrap=ni<=r.i;r.i=ni;lapStep(s,wrap);const nt=r.stops[ni].t;
+ const wrap=ni<=r.i;if(s.hz?.[0]?.d===S.t){const x=[];for(let j=(r.i+1)%r.stops.length;j!==ni;j=(j+1)%r.stops.length){const y=r.stops[j];if((y.halt||"normal")==="normal"&&y.t!==t)x.push(y.t)}if(x.length)s.hz[0].s=[...new Set(x)]}r.i=ni;lapStep(s,wrap);const nt=r.stops[ni].t;
  if(st.halt==="werft"&&routeFix(s,nt,RWERFT))return;if(nt===t){if(dep<r.stops.length)doStopX(s,dep+1);else{s.oldRoute=r;s.route=null}return}
  const fx=r.stops.some(x=>x.fix!=null)?r.stops.some(x=>x.fix>0)?Math.max(0,...r.stops.filter(x=>x.t===t).map(x=>x.fix||0))||25:0:null;
  if(fx===0||!routeFix(s,nt,fx))depart(s,nt)}
@@ -1076,7 +1092,7 @@ const fixPerAt=(s,t)=>KINDS[s.k][3]/260*(has(t,1)?.7:1)*yardF(t);
 function fixPorts(s,stops=s.route.stops){const ts=[...new Set(stops.map(x=>x.t))];if(s.fixT>=0&&ts.includes(s.fixT))return[s.fixT];if(ts.includes(HOME))return[HOME];const k=ts.filter(t=>S.kon[t]);return k.length?k:ts}
 function routeFix(s,to,thr){const r=s.route,at=thr||fixAtOf(s);if(!r||!at||s.at<0)return false;const here=thr?true:fixPorts(s).includes(s.at),ms=members(s).filter(m=>m.hp<at&&(here||m.hp<25));if(!ms.length)return false;
  let most=0,cost=0;for(const m of ms){const h=m.hp,g0=S.gold;if(repair(m,100,true)){most=Math.max(most,repairDays(m,m.hp-h));cost+=g0-S.gold}}if(!most)return false;r.earn-=cost;routeEntry(s,-cost,"Reparatur");r.fixC=(r.fixC||0)+cost;
- const days=Math.max(1,most),end=Math.floor(S.t)+days;s.work={w:"f",to,b:Math.floor(S.t),end};ev("routenwerft",s.at);
+ const days=Math.max(1,most),end=Math.floor(S.t)+days;s.work={w:"f",to,b:Math.floor(S.t),end};ev("routenwerft",s.at);if(s.hz?.[0]?.d===S.t)s.hz[0].f=days;
  say(`Die ${s.name} geht in ${T[s.at][0]} für ${days} Tag${days>1?"e":""} in die Werft (${cost} Taler). Danach fährt sie ihre Route weiter.`);return true}
 // Runden zählen: nach so vielen Halten, wie die Route hat, ist eine Runde um. Gewinn je Runde für Anzeige und Aufgaben.
 function lapStep(s,wrap){const r=s.route;if(wrap===undefined){r.n=(r.n||0)+1;if(r.n<r.stops.length)return}else if(!wrap)return;r.n=0;{const n=routeFam(s,r)+1;s.rfam={k:famKey(r),n:Math.min(FAMMAX,n)};if(n===FAMMAX)say(`Die Route der ${s.name} ist eingespielt: Die Stammkunden zahlen jetzt ${FAMMAX} % mehr.`)}const lap=Math.round(r.earn-(r.lap0||0));r.lap0=r.earn;rmRunde(s,lap);r.laps=(r.laps||0)+1;r.last=lap;r.best=Math.max(r.best??-1e9,lap);
@@ -1313,7 +1329,7 @@ function expandGoods(){
   }
  })
 }
-function defaults(){S.nm=1;boxInit();ownInit();S.rankSince??=S.rank?Math.floor(S.t):0;expandGoods();cashBook(S);S.home??=CAREER_HOME;houseInit();S.laws??={};slotFix();S.inf??=[];S.been??=[...new Set([S.home,...S.ships.filter(s=>s.at>=0).map(s=>s.at),...S.kon.map((k,t)=>k?t:-1).filter(t=>t>=0)])];S.bit??=bitNew();HOME=S.home;S.tot??={};S.hon??={};S.chron??=[];S.yr??=yrNew();newMap();S.shady??={o:{},j:[],k:{}};S.car??=null;if(S.car)carFix();S.suits??=[];S.rentLv??=T.map(()=>2);S.orders??=[];if(S.tav&&!S.tav3){S.tav3=1;const n=S.tav.filter(c=>!c.pir).slice(0,3),p=S.tav.filter(c=>c.pir).slice(0,1);S.tav=[...n,...p]}S.drink??={};S.diff??={kampf:1,pir:1,kost:1};if(S.pop)S.hanse??=T.reduce((b,_,t)=>S.pop[t]>S.pop[b]?t:b,0);S.elder??={me:false,name:"Hinrik Westphal"};S.tipT??={};S.tipNest??=[];S.caps??=[];S.tav??=[];for(const c of[...S.caps,...S.tav])c.sk[5]??=capErk();if(!S.capInit){S.capInit=1;for(const v of S.ships){const c=newCap(v.at>=0?v.at:HOME);c.sk=c.sk.map(x=>Math.min(x,2.6));c.sk[3]=Math.max(c.sk[3],2.1);c.sk[4]=1.3;c.tr=0;delete c.until;c.ship=v.id;S.caps.push(c)}for(let k=0;k<10;k++)S.tav.push(newCap(Math.floor(R()*T.length)))}S.merit??=T.map(()=>0);S.mayor??=[];S.vote??={};S.jobsDone??=T.map(()=>0);linInit();S.skim??={};maInit();for(const a of S.yard||[])for(const o of a||[])o.q=Math.min(o.q,QMAX);for(const x of[...(S.riv||[]),...(S.pir||[])])if(x.q>QMAX)x.q=QMAX;for(const r of S.riv||[])r.spd=.9*npcSpdF(r);S.leg??={};S.fear??=0;S.mem??=[];S.fam??=null;S.war??=null;S.nests??=[];if(!S.gv){S.gv={act:[],done:{},fail:{},tip:{},off:{}};S.nests=S.nests.filter(n=>n.gv||n.name==="Nebelschlund"||nestWant());S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id))}for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}trafficInit();xinit();for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;delete S.ph;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));towFix();S.wide??=T.map(()=>0);S.cpos??={};S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);if(!S.pirNerf){S.pirNerf=1;for(const p of S.pir){p.hp=Math.round(55+R()*30);p.crew=Math.max(6,Math.round(p.crew*.6));p.arms=p.arms.map(n=>Math.floor(n*.6));p.guns=sum(p.arms)}}if(!S.wallInit){S.wallInit=1;T.forEach((x,t)=>{if(x[5]>=5500&&!S.found[t].includes(4))S.found[t].push(4)})}S.rigs??={};S.loot??=[];S.lootNext??=S.t+DRIFT_WAIT;
+function defaults(){S.nm=1;boxInit();ownInit();S.rankSince??=S.rank?Math.floor(S.t):0;expandGoods();cashBook(S);S.home??=CAREER_HOME;houseInit();S.laws??={};slotFix();S.inf??=[];S.phoch??=S.known.map(k=>k?.d>0&&k.p?[[Math.floor(k.d/HOCHT),[...k.p]]]:[]);S.been??=[...new Set([S.home,...S.ships.filter(s=>s.at>=0).map(s=>s.at),...S.kon.map((k,t)=>k?t:-1).filter(t=>t>=0)])];S.bit??=bitNew();HOME=S.home;S.tot??={};S.hon??={};S.chron??=[];S.yr??=yrNew();newMap();S.shady??={o:{},j:[],k:{}};S.car??=null;if(S.car)carFix();S.suits??=[];S.rentLv??=T.map(()=>2);S.orders??=[];if(S.tav&&!S.tav3){S.tav3=1;const n=S.tav.filter(c=>!c.pir).slice(0,3),p=S.tav.filter(c=>c.pir).slice(0,1);S.tav=[...n,...p]}S.drink??={};S.diff??={kampf:1,pir:1,kost:1};if(S.pop)S.hanse??=T.reduce((b,_,t)=>S.pop[t]>S.pop[b]?t:b,0);S.elder??={me:false,name:"Hinrik Westphal"};S.tipT??={};S.tipNest??=[];S.caps??=[];S.tav??=[];for(const c of[...S.caps,...S.tav])c.sk[5]??=capErk();if(!S.capInit){S.capInit=1;for(const v of S.ships){const c=newCap(v.at>=0?v.at:HOME);c.sk=c.sk.map(x=>Math.min(x,2.6));c.sk[3]=Math.max(c.sk[3],2.1);c.sk[4]=1.3;c.tr=0;delete c.until;c.ship=v.id;S.caps.push(c)}for(let k=0;k<10;k++)S.tav.push(newCap(Math.floor(R()*T.length)))}S.merit??=T.map(()=>0);S.mayor??=[];S.vote??={};S.jobsDone??=T.map(()=>0);linInit();S.skim??={};maInit();for(const a of S.yard||[])for(const o of a||[])o.q=Math.min(o.q,QMAX);for(const x of[...(S.riv||[]),...(S.pir||[])])if(x.q>QMAX)x.q=QMAX;for(const r of S.riv||[])r.spd=.9*npcSpdF(r);S.leg??={};S.fear??=0;S.mem??=[];S.fam??=null;S.war??=null;S.nests??=[];if(!S.gv){S.gv={act:[],done:{},fail:{},tip:{},off:{}};S.nests=S.nests.filter(n=>n.gv||n.name==="Nebelschlund"||nestWant());S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id))}for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}trafficInit();xinit();for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;delete S.ph;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));towFix();S.wide??=T.map(()=>0);S.cpos??={};S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);if(!S.pirNerf){S.pirNerf=1;for(const p of S.pir){p.hp=Math.round(55+R()*30);p.crew=Math.max(6,Math.round(p.crew*.6));p.arms=p.arms.map(n=>Math.floor(n*.6));p.guns=sum(p.arms)}}if(!S.wallInit){S.wallInit=1;T.forEach((x,t)=>{if(x[5]>=5500&&!S.found[t].includes(4))S.found[t].push(4)})}S.rigs??={};S.loot??=[];S.lootNext??=S.t+DRIFT_WAIT;
  // Alte Suchgebiete können Questfunde sein. Im Zweifel erhalten.
  for(const l of S.loot)if(!l.quest&&!l.annual){if(l.tip||l.cast||l.reimar)l.quest=true;else{l.end=S.t+360;l.annual=true}}
  S.storms??=[];S.fog??=[];S.pir??=[];S.offers??=[];S.jobs??=[];S.hist??=[];S.pawn??=T.map(()=>null);S.loans??=[];S.fwork??=T.map(()=>[]);S.lots??=T.map((_,t)=>{const a=[];HOUSE.forEach((_,i)=>{for(let k=0;k<S.homes[t][i];k++)a.push({w:"h",i})});S.kon[t]?.biz.forEach((n,g)=>{for(let k=0;k<n;k++)a.push({w:"b",i:g})});if(S.found[t].includes(3))a.push({w:"f",i:3});return a});popInit()}
@@ -1499,7 +1515,7 @@ function rival(r){
  else for(let n=0;n<20&&(to<0||zuTief(r,to));n++)to=richTown(a);
  depart(r,to);if(r.at>=0){r.dock=1;r.stay=S.t+1}}
 // Prozentpunkte pro Reisetag. Sturm ersetzt den normalen Verschleiß.
-const SEA_WEAR=.01,GEWITTER=.35;
+const SEA_WEAR=.02,GEWITTER=.7;
 function hullWear(s,d,storm,iceDistance){
  // Ohne Kampf nutzt sich ein Rumpf nur langsam ab, im Gewitter fünfmal so stark wie im früheren Sturm.
  return (storm ? GEWITTER*(1.15-.15*sk(s,1)):SEA_WEAR)*d+iceDistance*.25

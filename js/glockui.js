@@ -66,16 +66,25 @@ function bellQuiet(){const q=DONE.filter(x=>BELLQ.has(thema(x)));if(!q.length)re
 /* Karten am Rand (S.abh aus logic.js): geschafft mit Knopf „Belohnung abholen“, geplatzt mit Grund. Geplatzte gehen nach KARTZ Sekunden von allein.
    Antippen des Textes klappt auf, worum es ging (karteAuf), so lange bleibt auch eine geplatzte stehen. */
 const KARTZ=12,karteZeit=new Map(),karteFort=new Set();let karteLast=0,karteSpiel="",karteAuf=null;
-function kartenTick(now){if(now-karteLast<250)return;const dt=Math.min(1,(now-karteLast)/1000);karteLast=now;const box=$("karten"),A=(S.abh||[]).filter(o=>!karteFort.has(o.id)),zu=!!war||!A.length;box.hidden=zu;
- const sp=bellGame();if(sp!==karteSpiel){karteSpiel=sp;karteZeit.clear();karteFort.clear()}
- if(zu){if(!A.length)put(box,"");return}
+/* Hafenzettel am Rand: Hält das gewählte Schiff auf seiner Route, steht kurz da, was passiert ist. Neueste oben, höchstens zwei. Nach HZSEK Sekunden weg,
+   bei Pause und aufgeklappt läuft die Zeit nicht. Beim Wählen eines Schiffs kommt sein letzter Zettel noch einmal. Alles bleibt im Logbuch (Reiter Route) */
+const HZSEK=8,hzZeit=new Map();let hzSchiff=-1,hzAuf="";
+function hzKarten(dt){if(cur<0||cityOn>=0||sheet&&!wide()||war)return"";const L=convLead(ship()),l=L.hz||[],key=z=>L.id+":"+z.d;
+ if(hzSchiff!==L.id){hzSchiff=L.id;hzAuf="";l.forEach((z,i)=>hzZeit.set(key(z),i||S.t-z.d>30?HZSEK:0))}
+ const A=l.filter(z=>(hzZeit.get(key(z))??0)<HZSEK).slice(0,2);if(hzZeit.size>300)for(const k of hzZeit.keys())if(!l.some(z=>key(z)===k))hzZeit.delete(k);
+ for(const z of l)if(!hzZeit.has(key(z)))hzZeit.set(key(z),A.includes(z)?0:HZSEK);for(const z of A)if(speed&&!document.hidden&&hzAuf!==key(z))hzZeit.set(key(z),hzZeit.get(key(z))+dt);
+ return A.map(z=>{const k=key(z),auf=hzAuf===k;return`<div class="karte hz" data-k="${k}"><button class="kx" data-hzweg="${k}" aria-label="Schließen">×</button><button class="kinfo" data-hzauf="${k}" aria-expanded="${auf}">${hzBox(z,!auf)}</button>${auf?`<button class="wide" data-hzbuch>Zum Logbuch</button>`:""}</div>`}).join("")}
+function kartenTick(now){if(now-karteLast<250)return;const dt=Math.min(1,(now-karteLast)/1000);karteLast=now;const box=$("karten"),A=(S.abh||[]).filter(o=>!karteFort.has(o.id)),hz=hzKarten(dt),zu=!!war||!A.length&&!hz;box.hidden=zu;
+ const sp=bellGame();if(sp!==karteSpiel){karteSpiel=sp;karteZeit.clear();karteFort.clear();hzZeit.clear()}
+ if(zu){if(!A.length&&!hz)put(box,"");return}
  // Neueste zuerst, höchstens drei. Der Rest steckt in „Alle abholen“
  const L=[...A].reverse().slice(0,3),neu=L.filter(o=>!karteZeit.has(o.id));if(neu.length&&neu.some(o=>S.t-o.d<3))sfx(neu.some(o=>o.ok)?"mini":"horn",neu.some(o=>o.ok)?.7:.35);
  for(const o of L){const z=(karteZeit.get(o.id)??0)+(document.hidden||$("fin").open||$("dlg").open||karteAuf===o.id?0:dt);karteZeit.set(o.id,z);if(!o.ok&&z>KARTZ)karteZu(o.id)}
  const geld=A.filter(o=>o.ok),alle=geld.length>1?`<button class="kalle" data-lohn="all">Alle ${geld.length} abholen · ${f(sum(geld.map(o=>o.g)))} Taler</button>`:"";
- put(box,alle+L.filter(o=>!karteFort.has(o.id)).map(o=>`<div class="karte ${o.ok?"gut":"weg"}" data-k="k${o.id}">${o.ok?"":`<button class="kx" data-kweg="${o.id}" aria-label="Schließen">×</button>`}${o.x?`<button class="kinfo" data-kinfo="${o.id}" aria-expanded="${karteAuf===o.id}">`:`<div class="kinfo">`}<b>${o.ok?"✓":"⌛"} ${o.ti}</b><span>${o.tx}</span>${o.x?`<small>${karteAuf===o.id?"▴ Weniger":"▾ Worum ging es?"}</small></button>`:"</div>"}${o.x&&karteAuf===o.id?`<div class="kmehr">${dv(o.x).split("\n").map(x=>`<p>${x}</p>`).join("")}</div>`:""}${o.ok?`<button class="go" data-lohn="${o.id}">${o.g?`Belohnung abholen<strong>${f(o.g)} Taler</strong>`:"Schön"}</button>`:""}</div>`).join(""))}
+ put(box,hz+alle+L.filter(o=>!karteFort.has(o.id)).map(o=>`<div class="karte ${o.ok?"gut":"weg"}" data-k="k${o.id}">${o.ok?"":`<button class="kx" data-kweg="${o.id}" aria-label="Schließen">×</button>`}${o.x?`<button class="kinfo" data-kinfo="${o.id}" aria-expanded="${karteAuf===o.id}">`:`<div class="kinfo">`}<b>${o.ok?"✓":"⌛"} ${o.ti}</b><span>${o.tx}</span>${o.x?`<small>${karteAuf===o.id?"▴ Weniger":"▾ Worum ging es?"}</small></button>`:"</div>"}${o.x&&karteAuf===o.id?`<div class="kmehr">${dv(o.x).split("\n").map(x=>`<p>${x}</p>`).join("")}</div>`:""}${o.ok?`<button class="go" data-lohn="${o.id}">${o.g?`Belohnung abholen<strong>${f(o.g)} Taler</strong>`:"Schön"}</button>`:""}</div>`).join(""))}
 function karteZu(id){karteFort.add(id);cmd("karteWeg",[id],()=>save())}
-$("karten").onclick=e=>{const b=e.target.closest("[data-lohn],[data-kweg],[data-kinfo]");if(!b)return;if(b.dataset.kinfo){const i=+b.dataset.kinfo;karteAuf=karteAuf===i?null:i;sfx("page",.5);karteLast=0;return kartenTick(performance.now())}if(b.dataset.kweg){karteZu(+b.dataset.kweg);karteLast=0;return}
+$("karten").onclick=e=>{const b=e.target.closest("[data-lohn],[data-kweg],[data-kinfo],[data-hzweg],[data-hzauf],[data-hzbuch]");if(!b)return;{const h=b.dataset;if(h.hzweg||h.hzauf){if(h.hzweg)hzZeit.set(h.hzweg,HZSEK);else hzAuf=hzAuf===h.hzauf?"":h.hzauf;karteLast=0;return kartenTick(performance.now())}
+ if(h.hzbuch!=null){cur=S.ships.indexOf(convLead(ship()));mode="ship";view=-1;tab="route";sheet=true;routeBack=null;draw(true);limit();const e=[...document.querySelectorAll("#body h3")].find(x=>x.textContent==="Logbuch");$("body").scrollTop=0;e?.scrollIntoView();return}}if(b.dataset.kinfo){const i=+b.dataset.kinfo;karteAuf=karteAuf===i?null:i;sfx("page",.5);karteLast=0;return kartenTick(performance.now())}if(b.dataset.kweg){karteZu(+b.dataset.kweg);karteLast=0;return}
  const id=b.dataset.lohn,r=b.getBoundingClientRect(),von=[r.left+r.width/2,r.top+r.height/2],ids=(S.abh||[]).filter(o=>o.ok&&(id==="all"||o.id===+id)).map(o=>o.id);for(const i of ids)karteFort.add(i);
  cmd("lohnHolen",[id==="all"?id:+id],g=>{if(g>0){muenzen(von,g);sfx("sell");for(const ms of[110,230,360])setTimeout(()=>sfx("coin",.9),ms)}save();draw()});karteLast=0};
 // Münzen fliegen vom Knopf zur Kasse, darüber steigt der Betrag auf

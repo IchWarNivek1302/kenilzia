@@ -5,7 +5,7 @@ const open=(v,t)=>{if(v>=0&&t&&t!=="markt"&&cityOn!==v){enterTown(v);toast(`Du b
  if(v>=0){mode="town";view=v;tab=t||"markt"}else{mode="ship";view=-1;tab=t||"ladung"}carUI(v<0?"schiffblatt":cityOn===v?"gebaeude":"stadtblatt");
  draw(true);if(!was||v>=0)$("body").scrollTop=0;if(v>=0)near({x:T[v][1],y:T[v][2]-20});else limit()};
 const book=t=>{sfx("page",.6);mode="book";view=-1;tab=t||"lage";carUI("buch");carUI("buch."+tab);mark=null;sheet=true;tip(-1);draw(true);$("body").scrollTop=0;limit()};
-const shut=()=>{sheet=false;view=-1;draw(true);limit()};
+const shut=()=>{sheet=false;rDuoAuf=-1;view=-1;draw(true);limit()};
 // Segeln auf Befehl, auch aus einer Route heraus (die Route wartet dann); schnell = Zeitraffer
 // Nur zum Lesen: ein Knopf zum Schließen
 // Fenster schließen erst mit etwas Abstand: 19 px sind etwa 5 mm
