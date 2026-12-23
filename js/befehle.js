@@ -80,8 +80,8 @@ const CMD={
  abgeben(jid,src){const j=S.jobs.find(x=>x.id===+jid);if(!j||j.type!=="lief")return false;const t=dest(j),x=src==="k"?S.kon[t]:byId(src);return abErg(t,j.g,()=>src==="all"?deliverTogether(j,t):x&&deliver(j,x),j)||false},
  give(t,g,n){return abErg(t,g,()=>give(t,g,n))},
  // Seegefecht zum Selbststeuern: läuft beim Kämpfer, hier nur das Ergebnis.
- // own: [[id, Rumpf, Mannschaft, 1 gesunken / 2 überwältigt, Name]], pir: [[id, Rumpf]], lead: id des Schiffs, das zuletzt geführt hat, vor: Werte für den Vorstoß
- gefechtEnde(kind,sid,fid,res,own,pir,lead,vor){const s=byId(sid);if(!s)return"";
+ // own: [[id, Rumpf, Mannschaft, 1 gesunken / 2 überwältigt, Name]], pir: [[id, Rumpf]], mehr: weitere geenterte Schiffe [{k,q,tr,arms}], lead: id des Schiffs, das zuletzt geführt hat, vor: Werte für den Vorstoß
+ gefechtEnde(kind,sid,fid,res,own,pir,lead,vor,mehr){const s=byId(sid);if(!s)return"";
   const foe=kind==="pirat"?S.pir.find(p=>p.id===fid):kind==="nest"?S.nests.find(n=>n.id===fid):kind==="handel"?S.riv.find(x=>x.id===fid):kind==="stadt"?fid:vor?.foe;
   if(foe==null)return"Der Gegner ist nicht mehr da.";
   for(const[id,hp]of pir||[]){const p=S.pir.find(x=>x.id===id);if(p)p.hp=Math.max(15,hp)}
@@ -99,6 +99,8 @@ const CMD={
   if(kind==="nest")r=res==="won"||take?nestWon(sl,foe):res==="lost"?nestLost(sl,foe):(foe.cool=S.t+3,`Die ${sl.name} zieht sich vor ${foe.name} zurück.`);
   if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
   if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):rivalLost(sl,foe);
+  // Mehrere Schiffe geentert: Jedes zählt, nicht nur das erste
+  if(take&&mehr?.length&&r&&S.ships.includes(sl))r+=mehrPrisen(sl,mehr,kind==="handel"?`einem Händler von ${S.houses[foe.house||0]?.n}`:kind==="stadt"?`der Stadtwache von ${T[foe][0]}`:foe.name);
   // Überwältigte Schiffe (2): geplündert, wenn die Piraten davonkommen
   if(res==="fled"||res==="escaped"){const p=(own||[]).filter(u=>u[3]===2).map(u=>byId(u[0])).filter(Boolean),n=sum(p.map(x=>loot(x,.7)));if(n)r+=` Geplündert: ${n} Fässer von ${p.map(x=>"der "+x.name).join(" und ")}.`}
   if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>lose(x));if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}

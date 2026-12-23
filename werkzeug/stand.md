@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-125
+- Seegefecht: Wer mehrere Schiffe entert (Piratenverband, Begleitschiffe, Wachschiffe), bekommt jetzt jedes davon, nicht nur das erste (`mehrPrisen`). Ist die Flotte voll, steht das mit Zahl dabei. Vorstoß-Quest bleibt wie sie war.
+
 ## 23.12.2026 · kz-124
 - Schenke, Dunkle Ecke: Die Antwort der Seeleute auf die Piratenfrage bleibt unter dem Knopf stehen (vorher nur kurzer Hinweis), mit Datum für die nächste Frage. Ohne Schiff im Hafen steht der Grund dabei.
 
