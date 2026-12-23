@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-142
+- Piratenverstecke und Festungen sind nicht mehr von selbst markiert. Gerüchte in der Schenke (`buyTip` mit Kennung, `nestTip`) zeigen ein Suchgebiet: 700, 430, 270, 170, 100 (`NESTKREIS`), jeder Kreis liegt im vorigen und enthält das Versteck. Die Schenke hat je bekanntem Versteck einen Knopf. Gesehen wird es erst ab 75 (`NESTSEE`, vorher 170), das Bild auf der Karte ist halb so groß. Entdeckte bleiben markiert. Alte Spielstände: gekaufte Gerüchte zählen als drei, Festungen als eins.
+
 ## 23.12.2026 · kz-141
 - Angenommene Großvorhaben stehen jetzt in der Übersicht auf der Karte unter „Aufgaben“ (`gvRows`, aufklappbar mit allen Zielen, Lohn und Frist, ausblendbar) und im Reiter Karriere zwischen Geschichten und Aufgaben (`gvMinis`). Annehmen weiter hinter dem roten Band.
 

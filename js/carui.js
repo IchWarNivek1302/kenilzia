@@ -203,7 +203,7 @@ function zielRows(){const A=new Map();for(const[t,L]of zielMap())for(const o of 
  return[...A.values()].map(o=>{const b=o.k.startsWith("bit:")&&S.bit.act.find(x=>"bit:"+x.id===o.k);return zielZeile(o.k,o.ti,`${o.art}: ${[...o.ls].join(", ")}`,()=>b?`<p>„${b.tx}“</p><small>Lohn: ${bitPayText(b)} · bis ${dstr(b.due)}</small>`:"",o.ts,"Im Kontorbuch öffnen")}).join("")}
 // Angenommene Großvorhaben: in der Übersicht unter „Aufgaben“ und im Reiter Karriere, jeweils mit dem nächsten offenen Ziel
 const gvNext=a=>{const L=gvGoals(a),o=L.find(x=>x.h<x.x)||L[L.length-1];return[o.l,Math.min(o.h,o.x),o.x]};
-const gvLohn=a=>`<small>Lohn: ${gvPayText(gvDef(a.id))} · bis ${dstr(a.end)}</small>`;
+const gvLohn=a=>`${S.nests.filter(n=>n.gv===a.id).map(n=>`<p><small><b>${n.name}:</b> ${nestWo(n)}.</small></p>`).join("")}<small>Lohn: ${gvPayText(gvDef(a.id))} · bis ${dstr(a.end)}</small>`;
 function gvRows(){let weg=0;const o=[];for(const a of S.gv?.act||[]){const k="gv:"+a.id;if(zielWeg.includes(zielKey(k))){weg++;continue}const[l,h,x]=gvNext(a);
   o.push(zielZeile(k,gvTi(gvDef(a.id),a),`Großvorhaben: ${l} <strong>${f(h)}/${f(x)}</strong>`,()=>gvUl(a)+gvLohn(a),a.t!=null?[a.t]:[],"Im Kontorbuch öffnen"))}
  return o.join("")+(weg?`<button data-zielalle>Ausgeblendete zeigen (${weg})</button>`:"")}

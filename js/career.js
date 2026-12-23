@@ -208,7 +208,7 @@ const CAR=[
  {id:"F30w",kap:13,who:"tamm",opt:1,on:"wette",frist:40,lose:1,ti:"Die Wettfahrt",tx:`Wir wetten dreitausend Taler: Wer zuerst dreißig Fass Pelze aus Nowgorod in ${CAREER_CITY} verkauft, gewinnt. Unsere Schnigge ist schon unterwegs. Vierzig Tage, dann sind wir da.`,go:[cN("verkauf",10,14,30,`Pelze in ${CAREER_CITY} verkaufen`)],hi:"Nowgorod liegt ganz im Osten. Schnelles Schiff, leer hin, Wind beachten, im Winter wird es im Eis langsam. Kauf die Pelze in Nowgorod, nicht unterwegs teurer.",pay:{g:3000,r:[10,4]}},
  {id:"F30m",kap:13,who:"tamm",opt:1,on:"mono",ti:"Das Monopol",tx:"Köln lebt vom Wein. Wenn du fast allen Wein dort aufkaufst und hältst, bestimmst du den Preis. Zwanzig Tage lang. Die Leute werden dich hassen, aber du wirst reich.",go:[cH("mono",20,"Tage lang den Wein in Köln beherrschen")],hi:"Ein Tag zählt, wenn Kölns Weinlager unter einem Fünftel liegt und du mindestens 120 Fass hast (Schiffe und Kontore). Die Stadt füllt nach, also immer weiter aufkaufen, am besten mit Kontor und Verwalter. Jeder Tag kostet Ansehen in Köln. Danach teuer verkaufen.",pay:{g:6000}},
  {id:"F31",kap:14,who:"grote",ti:"Ein Mönch mit Kanonen",tx:"Ein Pirat in einer Kutte, betet vor jedem Entern. Der Graue Abt. Finde heraus, wo er sich verkriecht. In den Schenken hört man so etwas.",go:[cN("tipp1",null,null,1,"Ein Gerücht über ein Versteck kaufen")],hi:"Schenke → Gerüchte kaufen → Piratenversteck.",pay:{g:1000},need:()=>S.rank>=3},
- {id:"F32",kap:14,who:"grote",ti:"Spurensuche",tx:"Das Gerücht zeigt nur die Gegend. Fahr nah heran, ein Versteck sieht man erst aus der Nähe.",go:[cN("versteckgefunden",null,null,1,"Ein Versteck entdecken")],hi:"In die markierte Gegend fahren und langsam die Küste absuchen.",pay:{g:2000}},
+ {id:"F32",kap:14,who:"grote",ti:"Spurensuche",tx:"Das Gerücht zeigt nur die Gegend. Fahr nah heran, ein Versteck sieht man erst aus der Nähe.",go:[cN("versteckgefunden",null,null,1,"Ein Versteck entdecken")],hi:"Mehr Gerüchte aus anderen Schenken machen das Suchgebiet kleiner. Dann hinfahren und dicht an der Küste entlang suchen.",pay:{g:2000}},
  {id:"F33",kap:14,who:"grote",ti:"Geleitschutz",tx:"Die Kaufleute von Danzig trauen sich nicht mehr hinaus. Bring Ware im Geleit, damit sie sehen, dass es geht.",go:[cN("konvoi",null,null,1,"Einen Konvoi bilden"),cN("verkauf",11,null,100,"Fässer in Danzig verkaufen")],hi:"Zwei Schiffe im selben Hafen: im Schiffsblatt „Folgen“, dann zusammen nach Danzig.",town:11,pay:{g:3000,r:[11,5]}},
  {id:"F34",kap:14,who:"claus",ti:"Ein echtes Kriegsschiff",tx:"Eine Kogge mit Kanonen ist noch kein Kriegsschiff. Ich bau dir eine Orlogkogge um: dicker Rumpf, viele Waffenplätze.",go:[cH("orlog",1,"Orlogkogge in der Flotte")],hi:"Werft → bei einer Kogge „Umbau“ zur Orlogkogge (ab Kaufmann).",pay:{g:3000},pre:()=>CARHAT.orlog()>=1},
  {id:"F35",kap:14,who:"grote",ti:"Das erste Versteck",tx:"Heb ein Versteck aus. Irgendeins. Der Abt soll merken, dass jemand kommt.",go:[cN("versteck",null,null,1,"Ein Versteck ausheben")],hi:"Ein gefundenes Versteck mit vier bis fünf guten Schiffen im Konvoi angreifen. Vorher Kanonen und Siegchance lesen.",pay:{g:5000}},
@@ -355,8 +355,8 @@ const CARON={
  // Übungspirat: schwach, nah genug, mit Kopfgeld-Auftrag im Rathaus der Heimatstadt
  amber:()=>{const[cx,cy]=[T[8][1],T[8][2]];for(let k=0;k<80;k++){const a=R()*6.283,d=50+R()*110,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;S.loot.push({x,y,g:7,n:12+Math.floor(R()*10),quest:true,tip:tipAt(x,y)});return}},
  abt:()=>{CARON.pir();carDrill("Der Graue Abt",1.15,false)},
- schlund:()=>{let n=S.nests.find(x=>x.name==="Nebelschlund")||S.nests.find(x=>!x.found)||newNest();if(!n)return;n.name="Nebelschlund";n.arms=n.arms.map(a=>Math.ceil(a*1.1));n.guns=sum(n.arms);n.crew=Math.round(n.crew*1.1);n.loot+=5000;if(!S.tipNest.includes(n.id))S.tipNest.push(n.id)},
- verrat:()=>{for(const n of S.nests)if(!S.tipNest.includes(n.id))S.tipNest.push(n.id)},
+ schlund:()=>{let n=S.nests.find(x=>x.name==="Nebelschlund")||S.nests.find(x=>!x.found)||newNest();if(!n)return;n.name="Nebelschlund";n.arms=n.arms.map(a=>Math.ceil(a*1.1));n.guns=sum(n.arms);n.crew=Math.round(n.crew*1.1);n.loot+=5000;nestTip(n,4)},
+ verrat:()=>{for(const n of S.nests)nestTip(n,NESTKREIS.length)},
  okke:()=>carGuest(5,HOME,"okke",900),wessel:()=>carGuest(HOME,0,"wessel",600),klaas:()=>{CARON.pir();carDrill("Klaas Kielholer",.8,true)},
  remenloot:()=>carLoot(20,[13,6,25],3,false),reimar:()=>carLoot(3,[28,14,7],1,true),
  enthuellt:()=>{S.elderPlus=(S.elderPlus||0)+.2},erpresst:()=>{S.elderPlus=(S.elderPlus||0)+.1},proof0:()=>{S.car.proof=1},
@@ -895,5 +895,5 @@ function taleAct(id,i,opt=0){
 function rescueCamp(){
  const [x,y]=talePoint("E1"),arms=kit(34,12);
  const n={id:S.nid++,name:"Falkenschäre",x,y,found:true,guns:sum(arms),arms,crew:32,loot:7500,cool:0,rescue:true};
- n.hint=hintOf(n);S.nests.push(n);say("Auf der Falkenschäre halten die Entführer ihre Geisel fest.")
+ S.nests.push(n);say("Auf der Falkenschäre halten die Entführer ihre Geisel fest.")
 }

@@ -157,7 +157,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
   return askBox(d.lv?`${x.name} wirklich aus dem Konvoi lösen?`:`Konvoi der ${x.name} wirklich auflösen?`,()=>cmd(d.lv?"ausgliedern":"aufloesen",[x.id],()=>{save();draw(true)}),"Abbrechen",d.lv?"Ausgliedern":"Auflösen")
  }
  if(d.dr!=null){const why=drinkWhy(t,+d.dr);cmd("drink",[t,+d.dr],ok=>{if(ok){sfx("coin");toast(["Prost! Das Bier ist kühl.","Der Wein ist gut. Man grüßt dich freundlich.","Die ganze Schenke jubelt dir zu!"][+d.dr]);save();draw(true)}else toast(why||"Das geht gerade nicht.")})}
- if(d.tip!=null)cmd("buyTip",[t,+d.tip],r=>{if(/^Ein /.test(r)){sfx("coin");say(r)}toast(r);save();dirty=true});
+ if(d.tip!=null)cmd("buyTip",[t,+d.tip,d.tipn?+d.tipn:null],r=>{if(/^Ein /.test(r)){sfx("coin");say(r)}toast(r);save();dirty=true});
  if(d.el)cmd("runElder",[],ok=>{if(ok)sfx("coin");else toast("Das geht noch nicht.")});
  if(d.ch){const c=S.tav.find(x=>x.id===+d.ch),v=ohneCap(t);if(c)cmd("kapHeuern",[c.id,t,v?.id],ok=>{if(!ok)return;sfx("coin");{const l=CSAY.hire[c.tr]&&(c.pir?PSAY.hire:CSAY.hire[c.tr]);if(l)setTimeout(()=>toast(`${c.name}: „${l[Math.floor(Math.random()*l.length)]}“`),2500)}toast(`${c.name} ist angeheuert${v&&capOf(byId(v.id)||{})?.id===c.id?` und führt jetzt die ${v.name}`:` und wartet in ${T[t][0]}`}.`);save();draw(true)})}
  if(d.cs){const[a,b]=d.cs.split(":"),c=capById(a),v=byId(b);if(c&&v)cmd("kapSetzen",[c.id,v.id],ok=>toast(ok?`${c.name} führt jetzt die ${v.name}.`:capOf(byId(v.id)||{})?`Die ${v.name} hat schon einen Kapitän. Schick ihn erst an Land.`:`${c.name} kann hier nicht an Bord gehen.`))}
@@ -182,7 +182,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.gdel!=null){const g=games().find(x=>x.id===+d.gdel);if(g)askBox(`„${g.name}“ wirklich löschen? Das Spiel ist dann weg.`,()=>{gameDel(g.id);draw(true);toast("Spiel gelöscht.")});return}
  if(d.sv){const ok=saveSlot(+d.sv);if(ok)carUI("sichern");toast(ok?`Spielstand auf Platz ${d.sv} gesichert.`:"Sichern hat nicht geklappt.")}
  if(d.ld&&loadSlot(+d.ld)){if(cityOn>=0)leaveTown();toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
- if(d.hunt){const j=S.jobs.find(x=>x.id===+d.hunt),p=j&&(j.type==="jagd"?S.pir.find(x=>x.id===j.pid):S.nests.find(x=>x.id===j.nid)),h=j?.type==="jagd"&&p?recentReport(p):p?.found?p:p?.hint;if(!h)toast("Frag in der Schenke nach Sichtungen.");if(h){shut();centre({x:h.x,y:h.y});return}}
+ if(d.hunt){const j=S.jobs.find(x=>x.id===+d.hunt),p=j&&(j.type==="jagd"?S.pir.find(x=>x.id===j.pid):S.nests.find(x=>x.id===j.nid)),h=j?.type==="jagd"&&p?recentReport(p):p?.found?p:p?.tips?p.hint:null;if(!h)toast(j?.type==="nest"?"Noch keine Spur. Frag in den Schenken nach Piratenverstecken.":"Frag in der Schenke nach Sichtungen.");if(h){shut();centre({x:h.x,y:h.y});return}}
  if(d.teach){const v=byId(d.teach);if(v&&foreign(v.k))return askBox(`„Lern das, hier hast du mein Schiff.“ Die ${v.name} bleibt ${KINDS[v.k][12]} Tage in der Werft von ${T[t][0]}. Lohn für den Werftmeister: ${f(KINDS[v.k][13])} Taler.`,()=>cmd("lernDas",[v.id,t],ok=>{toast(ok?"Der Werftmeister macht sich an die Arbeit.":"Das geht gerade nicht.");save();draw(true)}),"Abbrechen","Lern das")}
  if(d.k)cmd("buyShip",[t,+d.k],n=>{if(n){sfx("build");toast(S.log[0][1])}else if(!yardFree(t))toast(`Alle Neubauplätze der Werft sind belegt. Der nächste wird am ${dstr(yardNext(t))} frei.`);save();draw(true)});
  if(d.ac)cmd("annehmen",[+d.ac,s.id],err=>{if(err)toast(err)});
