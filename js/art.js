@@ -426,6 +426,10 @@ function easedCourse(owner,angle,now,still){
  }
  hullTurns.set(owner,{a:angle,time:now});return angle
 }
+// Zeichen „fährt gerade eine Route“, gleiche Linie wie auf dem Lesezeichen. (x, y) Mitte, r Radius. Für SVG und Karte (Canvas)
+const ROUTEP="M7.500 19H15a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h7.500";let routeP2=null;
+const routeMark=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/16}) translate(-12 -12)"><circle cx="12" cy="12" r="15" fill="#1f5a35" stroke="#ffce65" stroke-width="2"/><path d="${ROUTEP}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="5" cy="19" r="2.600" fill="#ffce65"/><circle cx="19" cy="5" r="2.600" fill="#ffce65"/></g>`;
+function routeMarkC(c,x,y,r){routeP2??=new Path2D(ROUTEP);const p=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()};c.save();c.translate(x,y);c.scale(r/16,r/16);c.translate(-12,-12);c.setLineDash([]);c.fillStyle="#1f5a35";p(12,12,15);c.strokeStyle="#ffce65";c.lineWidth=2;c.stroke();c.strokeStyle="#fff";c.lineWidth=2.6;c.lineCap="round";c.stroke(routeP2);c.fillStyle="#ffce65";p(5,19,2.6);p(19,5,2.6);c.restore()}
 function shipBanner(g,x,y,w){
  const lv=shipTier(g);if(!lv)return "";
  return `<g transform="translate(${x} ${y}) scale(${w/20})"><path d="M0 0H20V25L10 19 0 25Z" fill="${lv===4?"#842923":"#154457"}" stroke="#ffce65" stroke-width="1.5"/>${Array.from({length:lv},(_,i)=>`<path d="M4 ${6+i*4}l6 -3 6 3" fill="none" stroke="#ffdf82" stroke-width="2"/>`).join("")}</g>`

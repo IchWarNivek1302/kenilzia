@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-92
+- Gelber Kasten beim Drüberfahren über Schiffe im Hafen behoben (Leuchten saß im Bild statt an der Gruppe). Zeichen „fährt eine Route“ (`routeMark`, `routeMarkC` in `art.js`) an Schiffen auf der Karte, im Hafen und in der Leiste. Beim Drüberfahren steht „Güte“ dabei. Text zu Jöns und seinen Zinsen klarer.
+
 ## 23.12.2026 · kz-91
 - Routen: Flotte beginnt mit einer Übersicht (gleiche Strecke in einem Kasten, je Schiff „Ändern“). Im Reiter Route stehen die Halte oben, Antippen öffnet genau diese Stadt. Editor: alle Städte zugeklappt, Suchfeld mit Auswahl je Ware, eine Liste je Stadt in Marktreihenfolge (ohne „An Bord aus …“), dezente Preiszeile (Einkauf bis, zahlt jetzt, höchstens in 90 Tagen), speichert beim Rausgehen, Vorlagen für alle Schiffe. Route neben dem Markt geht nur noch bei fahrender Route von selbst auf.
 - Hafenzettel: Hält das gewählte Schiff auf seiner Route, steht 8 Sekunden links unten, was passiert ist und warum etwas nicht ging. Bei Pause bleibt er stehen. Alles auch im Logbuch (Reiter Route, letzte 8 Halte).
