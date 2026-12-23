@@ -307,10 +307,11 @@ const NEUAN=/^Ein Großvorhaben wartet|^Ein versiegelter Brief ist eingetroffen/
 function showDone(){const alle=DONE.splice(0),neu=alle.filter(x=>NEUAN.test(x)),a=alle.filter(x=>!NEUAN.test(x)),P=l=>l.map(x=>`<p style="margin-top:8px">${x}</p>`).join("");sfx("build");$("fin").innerHTML=`${a.length?`<h2>${a.every(x=>/gescheitert|kündigt den Liefervertrag/.test(x))?"Nicht geschafft":"Fertig!"}</h2>${P(a)}`:""}${neu.length?`<h2${a.length?' style="margin-top:14px"':""}>Neue Angebote</h2>${P(neu)}<p style="margin-top:8px"><small>Alles freiwillig. Den Lohn gibt es erst, wenn du es geschafft hast.</small></p>`:""}<div class="row"><button class="go" id="finok">${!a.length?"Alles klar":a.some(x=>/gescheitert|kündigt den Liefervertrag/.test(x))?"Weiter":"Schön"}</button></div>`;$("fin").showModal();$("finok").onclick=()=>$("fin").close();$("finok").focus()}
 let t0=0,painted=0,lastRank=-1;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S.storms&&S.storms.length>(frame.st||0)){sfx("storm",.6);const st=S.storms[S.storms.length-1],v=S.ships.find(s=>s.at<0&&Math.hypot(here(s)[0]-st.x,here(s)[1]-st.y)<st.r+200);if(v)capToast(v,"storm")}frame.st=S.storms?.length||0;
- if(speed&&!mpGuest()&&(MP.on||!enc.length&&!war)&&!($("ask").open&&$("ask").querySelector(".hullAlert"))){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length;i++)w.push(...advanceAll(dt*speed/1.5/n));dirty=true;
+ if(speed&&!mpGuest()&&(MP.on||!enc.length&&!war)&&!($("ask").open&&$("ask").querySelector(".hullAlert"))){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length&&!FERTIG.length;i++)w.push(...advanceAll(dt*speed/1.5/n));dirty=true;
   if(w.length&&MP.on){mark=null;mpEvents(w)}else if(w.length){speed=.1;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
   if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();if(day>0&&day%7===0&&!MP.on)weekBackup();draw()}}
  if(DONE.length&&!war)bellQuiet();
+ if(FERTIG.length&&!war){const a=FERTIG.splice(0),halt=!MP.on&&speed>.1;if(halt){speed=.1;save();draw()}if(halt||cityOn<0)toast(a[0]+(a.length>1?` · ${a.length-1} mehr in der Glocke`:"")+(halt?" Zeitraffer aus.":""))}
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
  carTick();bellTick(now);kartenTick(now);yrPop();linPop();warnHull();
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("rang",.9);toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}

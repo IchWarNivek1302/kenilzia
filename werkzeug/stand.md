@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-117
+- Zeitraffer hält an (auf 1×), wenn die Werft ein Schiff fertig gebaut, repariert, umgebaut oder verbessert hat, mit kurzer Meldung. Werftpausen auf Routen halten nicht an.
+
 ## 23.12.2026 · kz-116
 - Großvorhaben haben im Kontorbuch ein eigenes rotes Band wie der Aushang am Markt, mit Zahl der annehmbaren. Klick rollt das Blatt aus. Glocke und „Ansehen“ führen direkt dorthin. Unter Lage stehen sie nicht mehr.
 

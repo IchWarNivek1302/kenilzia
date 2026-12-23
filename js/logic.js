@@ -136,6 +136,8 @@ const p2=n=>String(n).padStart(2,"0"),year=t=>1400+Math.floor((Math.floor(t)+60)
 const say=x=>{S.log.unshift([Math.floor(S.t),x]);S.log.length=Math.min(S.log.length,60);note(x)};
 // Fertig gebaut: kommt ins Logbuch und als Fenster auf den Schirm (DONE liest main.js)
 const DONE=[],finMsg=x=>{say(x);DONE.push(x)};
+// Was die Werft gerade fertig hat (Neubau, Reparatur, Umbau, Meisterwerk): Dafür hält main.js den Zeitraffer an. Werftpausen auf Routen (work.w "f") zählen nicht
+const FERTIG=[];
 // Karriere: Zähler für Missionen (nur mit S.car). Schlüssel: name, name@Stadt, name#Ware, name@Stadt#Ware
 
 let MGR=false;// handelt gerade der Verwalter eines Kontors?
@@ -425,7 +427,8 @@ function buyShip(t,k,q=0,tr="cap",cost){const K=KINDS[k];if(!K)return null;const
 const foreignBriefs=k=>foreign(k)?KINDS[k][15]||2:0;
 const newDays=(k,q=0)=>foreign(k)?KINDS[k][14]||2*newDays(KINDS[k][11],q):Math.round(15+shipPrice(k,q)/120),umbauDays=(s,k)=>Math.max(14,Math.round(10+umbauWage(s,k)/150)),refitDays=r=>14+r*6;
 const fleetFull=()=>S.ships.length+S.orders.length>=maxShips();
-function yardWork(){
+function yardWork(){const n0=DONE.length;yardFertig();FERTIG.push(...DONE.slice(n0))}
+function yardFertig(){
  for(const [k,p] of Object.entries(S.rigs||{})){
   if(foreign(+k)&&p.end<=S.t&&!p.told){p.told=true;finMsg(`Die Werft in ${T[p.t][0]} hat die Pläne für „${KINDS[k][0]}“ fertiggestellt. Neubau und normale Reparaturen sind nun in allen Werften möglich.`)}
  }

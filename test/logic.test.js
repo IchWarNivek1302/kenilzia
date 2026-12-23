@@ -1148,6 +1148,14 @@ new Function("assert",src+`
 `)(assert);
 ok("Händler im Hafen zählen nicht als eigene Ankunft, keine Pest und keine besuchten Städte");
 
+// Werft fertig: hält den Zeitraffer an, die Werftpause auf Route nicht
+new Function("assert",src+`
+ freshCareer();const s=S.ships[0];FERTIG.length=0;s.hp=50;s.work={w:"repair",b:S.t-2,end:S.t-1,points:30};yardWork();assert(FERTIG.length===1&&FERTIG[0].includes(s.name)&&s.hp===80,"Reparatur meldet sich");
+ FERTIG.length=0;s.work={w:"f",b:S.t-2,end:S.t-1,to:0};yardWork();assert(!FERTIG.length&&!s.work,"Werftpause auf Route bleibt still");
+ S.orders.push({s:newShip(1,S.home),t:S.home,b:0,end:S.t-1});yardWork();assert(FERTIG.length===1&&FERTIG[0].includes("vom Stapel"),"Neubau meldet sich");
+`)(assert);
+ok("Fertige Werftarbeit hält den Zeitraffer an, Werftpausen auf Routen nicht");
+
 // Höchstens drei Geschichten gleichzeitig
 new Function("assert",src+`
  freshCareer();S.rank=6;S.gold=2e6;S.season=0;const L=taleOffen();assert(L.length===TALEMAX&&Object.keys(TALES).filter(id=>id[0]==="S"&&taleAllowed(id)).length>TALEMAX,"nur drei warten");
