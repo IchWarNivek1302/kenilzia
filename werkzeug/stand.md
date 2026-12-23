@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-108
+- Alle übrigen Schiffe in 3D: Karacke, Ewer, Kaperjolle (mit Riemen und Schilden), Hulk, Orlog, Windläufer, Kriegsholk und das Piratenschiff (schwarze Flagge, geflickte Segel). Die Schiffe fremder Bauart bleiben gemalt, dafür gibt es keine Vorlagen aus mehreren Winkeln.
+- Als Nächstes: Anmeldung mit Name und Passwort.
+
 ## 23.12.2026 · kz-107
 - Ehrenaufgaben nimmt man jetzt an (Kontorbuch, Chronik), höchstens 3 zugleich, mit Fortschritt. Gezählt wird ab dem Annehmen, das Friedensjahr sind 360 Tage am Stück. Lohn etwa 3 % vom Vermögen. Was beim Annehmen schon erfüllt ist, bringt ein Fünftel.
 - Treibgut: Sichtweite viel kleiner (1 Stern direkt daneben, 5 Sterne ein Kreis von drei Schiffslängen), Funde liegen neben den Fahrbahnen, Gerüchte nennen kleinere Gebiete, Schätze 20 % weniger wert.
