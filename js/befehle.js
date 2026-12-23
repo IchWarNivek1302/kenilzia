@@ -73,7 +73,10 @@ const CMD={
  umbauen(id,k){const x=byId(id);return!!(x&&umbau(x,k))},
  ausbauen(id){const x=byId(id);return!!(x&&ausbau(x))},
  meisterwerk(id,i,r,j){const x=byId(id),r2=x&&upgradeShip(x,i,r,j);return r2?.text||""},
- ueberfall(id,t){const x=byId(id);return x&&canRaid(x,t)?assaultTown(x,t):""},
+ ueberfall(id,t){const x=byId(id);return x&&!raidWhy(x,t)?assaultTown(x,t):""},
+ // Vor der Stadt die Piratenflagge einholen und einlaufen. Man hat sie gesehen, das kostet 3 Ansehen
+ flaggeRein(id){const x=byId(id),t=x?.vor;if(!x?.jolly||t==null)return false;x.jolly=false;fame(t,-3);order(x,{t});return true},
+ ladungWeg(id){const x=byId(id);return x?ladVerkauf(x):0},
  verkaufen(id,ohne){const x=byId(id);return!!(x&&sellShip(x,!!ohne))},
  lernDas(id,t){const v=byId(id);return!!(v&&teachYard(v,t))},
  annehmen(oid,id){const o=S.offers.find(x=>x.id===+oid),s=byId(id);return o&&s?accept(o,s)||"":"Das Angebot gibt es nicht mehr."},
@@ -97,7 +100,7 @@ const CMD={
   if(kind==="pirat"&&(res==="won"||take))ev("selbstsieg");
   if(kind==="pirat")r=res==="won"||take?pirateWon(sl,foe,take):res==="lost"?pirateLost(sl,foe):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):(foe.cool=S.t+3,`Die ${sl.name} ist entkommen.`);
   if(kind==="nest")r=res==="won"||take?nestWon(sl,foe):res==="lost"?nestLost(sl,foe):(foe.cool=S.t+3,`Die ${sl.name} zieht sich vor ${foe.name} zurück.`);
-  if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
+  if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),delete sl.vor,`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
   if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):rivalLost(sl,foe);
   // Mehrere Schiffe geentert: Jedes zählt, nicht nur das erste
   if(take&&mehr?.length&&r&&S.ships.includes(sl))r+=mehrPrisen(sl,mehr,kind==="handel"?`einem Händler von ${S.houses[foe.house||0]?.n}`:kind==="stadt"?`der Stadtwache von ${T[foe][0]}`:foe.name);

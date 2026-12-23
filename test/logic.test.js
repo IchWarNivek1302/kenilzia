@@ -346,15 +346,15 @@ const old={v:2,loot:[],t:50,gold:900,nid:3,ships:[{id:1,name:"Möwe",k:0,cap:40,
 upgrade(JSON.parse(JSON.stringify(old)));assert.equal(S.v,3);assert.equal(S.ships[0].hold.length,NG);assert.equal(S.stock[0].length,NG);assert.deepEqual(S.ships[0].route.stops[0].load,[2]);for(let i=0;i<40;i++)advance(.25);
 ok("alter Spielstand (Version 2) lädt weiter");
 fresh();{const s=S.ships[0],c=capOf(s);assert.ok(c,"Startschiff hat Kapitän");assert.ok(sk(s,4)<3);assert.equal(hoist(Object.assign(s,{guns:1})),false);
- const p=newCap(s.at,true);S.tav.push(p);S.gold=99999;if(capOf(s))landCap(capOf(s));assert.ok(hireCap(p,s));assert.equal(capOf(s),p);assert.ok(sk(s,4)>=3);assert(/Hafen/.test(hoistWhy(s)),"im Hafen keine Piratenflagge");{const at0=s.at;S.pir=[];S.riv.forEach(r=>r.at=0);s.at=-1;s.w=null;for(const i of free.keys()){if(!free[i])continue;s.anchor=xy(i);if(!seenBy(s))break}assert.ok(hoist(s));assert(s.jollyEnd>S.t);S.t=s.jollyEnd;jollyDay();assert(!s.jolly&&hoistWhy(s),"nach einer Woche Ruhe");s.at=at0;s.anchor=null;s.jollyCool=0}s.jolly=false;
+ const p=newCap(s.at,true);S.tav.push(p);S.gold=99999;if(capOf(s))landCap(capOf(s));assert.ok(hireCap(p,s));assert.equal(capOf(s),p);assert.ok(sk(s,4)>=3);assert(/Hafen/.test(hoistWhy(s)),"im Hafen keine Piratenflagge");{const at0=s.at;S.pir=[];S.riv.forEach(r=>r.at=0);s.at=-1;s.w=null;for(const i of free.keys()){if(!free[i])continue;s.anchor=xy(i);if(!seenBy(s))break}assert.ok(hoist(s));S.t+=60;tick();assert(s.jolly,"Flagge bleibt oben, bis man sie einholt");assert(hoist(s)&&!s.jolly);s.at=at0;s.anchor=null}s.jolly=false;
  assert.ok(seeR(s)>=PIRSEE&&seeR(s)<=PIRSEE*1.56);const i=CSK.findIndex((_,k)=>stars(p,k)<5),st=stars(p,i);assert.ok(train(p,i,s.at));assert.equal(capOf(s),undefined);S.t+=21;capDay();assert.equal(stars(p,i),st+1);
  for(let k=0;k<400;k++)tick();assert.ok(S.loot.filter(l=>!l.rich).length<=2&&S.loot.filter(l=>l.rich).length<=1);assert.ok(S.tav.filter(c=>c.pir).length<=2)}
 ok("Kapitäne: anheuern, Piraterie ab 3 Sternen, Ausbildung, Sichtweite; Treibgut höchstens 2, ein Schatz");
 fresh();{const s=S.ships[0],t=s.at;S.gold=1e5;S.kon[t]=newKontor(t);S.kon[t].hold[5]=50;S.kon[t].hold[1]=50;const g0=S.gold;assert(forge(t,1,2),"Schmiede nimmt Auftrag");assert(S.kon[t].hold[5]===38&&S.gold<g0,"Eisen aus dem Kontor");
  S.t=S.kon[t].forge.end;tick();assert.equal(konArms(S.kon[t],1),2);const g1=S.gold;assert.equal(arm(s,1,1),1);assert(S.gold===g1&&konArms(S.kon[t],1)===1,"Waffe aus dem Kontor kostet nichts mehr")}
 ok("Waffenschmiede liefert ins Kontor");
-fresh();{const s=S.ships[0],t=s.at,r=S.riv[0];r.n=20;s.at=-1;s.w=null;s.anchor=[T[t][1]+40,T[t][2]];S.gold=5000;rivalWon(s,r,false);assert.equal(S.suits.length,1,"Hafenwache sieht das Kapern");const c=S.suits[0];assert(paySuit(c.id)&&!S.suits.length);
- rivalWon(s,S.riv[1],false);S.t=S.suits[0].due;suitsDue();assert(S.ban[nearest(s.anchor)]>S.t,"unbezahlte Klage ächtet")}
+fresh();{const s=S.ships[0],t=s.at,r=S.riv[0];r.n=20;s.at=-1;s.w=null;s.anchor=[T[t][1]+40,T[t][2]];S.gold=5000;assert(sehWer(s,r),"Hafenwache in Sichtweite");{const q=s.anchor;s.anchor=[-9e3,-9e3];assert.equal(sehWer(s,r),"","ausser Sichtweite kein Zeuge");s.anchor=q;let n=0;for(let i=0;i<600;i++)n+=!!witness(s,r);assert(n>160&&n<330,"nur ein Teil zeigt an: "+n)}let c0=0;while(!S.suits.length&&c0++<80)rivalWon(s,r,false);assert.equal(S.suits.length,1,"Klage nach dem Kapern");const c=S.suits[0];assert(paySuit(c.id)&&!S.suits.length);
+ c0=0;while(!S.suits.length&&c0++<80)rivalWon(s,S.riv[1],false);S.t=S.suits[0].due;suitsDue();assert(S.ban[nearest(s.anchor)]>S.t,"unbezahlte Klage ächtet")}
 ok("Kaperei vor Zeugen bringt Klagen");
 CARAUTO=true;freshCareer();{
  const s=S.ships[0];S.loot=[];S.t=S.lootNext;assert(drift());const l=S.loot[0];s.at=-1;s.w=null;s.to=-1;s.anchor=[l.x+22,l.y];advance(.05);
@@ -467,10 +467,20 @@ fresh();{const s=S.ships[0],t=s.at;S.gold=1000;const r0=S.rep[t];assert(drink(t,
  S.ships[0].at=-1;S.kon=S.kon.map(()=>null);assert(/Schiff/.test(drinkWhy(t,0)),"ohne Schiff oder Kontor: Grund");
  freshCareer();S.ships[0].at=HOME;carBegin("L57");const r1=S.rep[HOME];drink(HOME,0);assert(Math.abs(S.rep[HOME]-r1-.01)<1e-9,"Auch für Baurecht kein Sonderbonus");
  ok("Tresen: wenig Ansehen, Grund bei Ablehnung, Ausnahme Baurecht")}
-// Piratenflagge: kein Einlaufen, Türme feuern, Schiff bleibt draußen
-fresh();{const s=S.ships[0],to=s.at===9?8:9;order(s,{t:to});s.jolly=true;s.jollyEnd=S.t+99;const h0=s.hp,r0=S.rep[to];let n=0;while(moving(s)&&n++<5000)move(s,.05);
- assert(s.at<0&&s.anchor&&s.hp<h0&&S.rep[to]<r0,"unter Piratenflagge kein Einlaufen, Schaden, Ansehen sinkt");s.jolly=false;order(s,{t:to});n=0;while(moving(s)&&n++<5000)move(s,.05);assert(s.at===to,"ohne Flagge läuft es ein");
- ok("Piratenflagge: Hafen bleibt zu, Türme feuern")}
+// Piratenflagge: kein Einlaufen, das Schiff liegt vor der Stadt, dort Angriff möglich
+fresh();{const s=S.ships[0],to=s.at===9?8:9;order(s,{t:to});s.jolly=true;const h0=s.hp,r0=S.rep[to];let n=0;while(moving(s)&&n++<5000)move(s,.05);
+ assert(s.at<0&&s.anchor&&s.vor===to&&S.rep[to]===r0,"unter Piratenflagge kein Einlaufen, Schiff liegt davor");
+ s.guns=0;assert(raidWhy(s,to),"ohne Geschütze kein Angriff");s.arms=[0,0,2,0,0,0,0,0];s.guns=2;s.crew=20;assert.equal(raidWhy(s,to),"");assert(raidWhy(s,to===8?9:8),"nur die Stadt, vor der man liegt");
+ const g0=S.gold;S.kas[to]=5000;townWon(s,to);assert(S.gold-g0>=2e4&&S.gold-g0<=20*RAUBMANN,"reiche Beute, begrenzt durch die Leute: "+(S.gold-g0));assert(s.vor==null&&banned(to));s.vor=to;assert(raidWhy(s,to),"gleich danach nichts zu holen");
+ S.ban[to]=0;s.jolly=false;order(s,{t:to});n=0;while(moving(s)&&n++<5000)move(s,.05);assert(s.at===to,"ohne Flagge läuft es ein");
+ ok("Piratenflagge: bleibt oben, Stadt angreifen, reiche Beute")}
+// Unter der Flagge greift niemand von allein an; Ladung und Prise überall verkaufen; wenig Leute reichen
+fresh();{const s=S.ships[0],r=S.riv[0],t=s.at;s.jolly=true;s.arms=[0,2,0,0,0,0,0,0];s.guns=2;S.pir=[];const p=T[t];s.at=-1;s.w=null;s.to=-1;s.anchor=[p[1]+60,p[2]];r.at=-1;r.n=5;r.anchor=[p[1]+65,p[2]];assert(!advance(.05).some(e=>e.r),"kein Angriff ohne Befehl");
+ s.jolly=false;s.at=s.from=s.to=t;s.anchor=null;s.hold.fill(0);s.hold[3]=6;s.hold[0]=4;s.paid.fill(0);const w=ladWeg(s),g0=S.gold;assert(w>0);assert(Math.abs(ladVerkauf(s)-w)<=w*.05&&S.gold>g0&&load(s)===0,"ganze Ladung verkauft");
+ s.hold[3]=6;const m=ladWeg(s);S.ban[t]=S.t+50;const h=ladWeg(s),g1=S.gold;assert(h>0&&h<m,"Hehler zahlt weniger");assert.equal(ladVerkauf(s),h);assert(S.gold-g1===h&&load(s)===0,"auch geächtet wird man die Ladung los");
+ const z=newShip(1,t);z.crew=3;z.hold[3]=5;S.ships.push(z);assert.equal(sellWhy(z),"","Prise mit Ladung verkäuflich");const e=shipSale(z)+ladWert(z),g2=S.gold;assert(sellShip(z)&&Math.abs(S.gold-g2-e)<=1&&!S.ships.includes(z));
+ s.crew=minCrew(s);assert(minCrew(s)<KINDS[s.k][5]&&!short(s)&&!stuck(s)&&cond(s)>=.99,"wenige Leute reichen zum Auslaufen");
+ ok("Kein Angriff ohne Befehl, Ladung überall verkaufen, kleine Mindestmannschaft")}
 // Entscheidungen: zwei Wege, der andere fällt weg; Scheitern bei Griff in die Kasse; sofortiger Weg zahlt
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11&&m.id!=="F08"&&!m.branch)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;S.mayor.push(HOME);carFill();assert(c.offer.includes("F08"),"Die volle Kasse wird angeboten");
  assert(!c.offer.includes("F08a")&&!c.offer.includes("F08b"),"Wege werden nicht einzeln angeboten");carAccept("F08");carStep();assert(c.act.F08,"Entscheidung wartet");
@@ -1085,6 +1095,8 @@ new Function("assert",src+`
  S.orders=[];const a=S.ships[0],v=newShip(1,a.at);S.ships.push(v);v.lead=a.id;a.hp=60;v.hp=50;S.stock[a.at]=S.stock[a.at].map(x=>Math.max(x,500));
  const days=convDays(convFix(a));assert.equal(days,Math.ceil(90/FIXDAY));assert(repairConvoy(v));assert(a.work.end===v.work.end&&a.work.end-S.t===days);
  S.t=a.work.end;yardWork();assert(a.hp===100&&v.hp===100);
+ // Fehlt Holz auf dem Markt, holt es die Werft teurer von auswärts
+ {a.hp=40;v.hp=40;for(const x of[a,v,S.kon[a.at]].filter(Boolean))x.hold[1]=x.hold[5]=0;const c1=convCost(convFix(a));assert(convMat(convFix(a)).every(x=>!x.fern));S.stock[a.at][1]=S.stock[a.at][5]=0;const c2=convCost(convFix(a)),g0=S.gold;assert(c2>c1);assert.equal(convRepWhy(a),"");assert(repairConvoy(a));assert.equal(Math.round(g0-S.gold),c2);S.t=a.work.end;yardWork();assert(a.hp===100&&v.hp===100);S.stock[a.at][1]=S.stock[a.at][5]=500}
  // Reicher Kauffahrer: schwer bewacht, Truhe beim Entern
  const rich=newRival(0,a.at,true);assert(rich.rich&&rich.esc.filter(e=>!e.cargo).length>=3&&rstr(rich)>rstr(S.riv[0]));
  const g0=S.gold;a.at=-1;a.anchor=[T[a.from][1]+30,T[a.from][2]];rivalWon(a,rich,true);assert.equal(S.gold-g0,rich.chest);assert(!S.riv.includes(rich));

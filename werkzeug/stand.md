@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-128
+- Piratenflagge bleibt oben, bis man sie einholt (keine Woche, keine Ruhezeit mehr). Angegriffen wird nur noch, wen man antippt und angreift. Kein Hafen lässt das Schiff ein: Es liegt davor (`s.vor`), `stadtBox` fragt: angreifen, Flagge einholen und einlaufen (3 Ansehen), abwarten.
+- Städte überfallen bringt viel mehr: Stadtkasse, Geld der Kaufleute (`RAUBKOPF`, wächst in 360 Tagen nach) und 80 % der Speicher, begrenzt durch die Leute (`RAUBMANN`). Nach einem Überfall 90 Tage Pause je Stadt. Große Städte haben bis zu drei Wachschiffe (`guardN`). Drei Sterne Piraterie sind nicht mehr nötig, jeder Stern bringt 10 % mehr.
+- Klagen: Zeugen nur noch in Sichtweite (`KSICHT` 150 statt 270/290) und nur in 40 % der Fälle (`KLAGEP`). Vor dem Angriff steht da, ob jemand zusieht (`sehWer`).
+- Ladung verkaufen: Knopf „Ganze Ladung verkaufen“ in Schiffsblatt, Prise und Markt (`ladVerkauf`). Wer geächtet ist, bekommt beim Hehler 60 %. Schiffe lassen sich mit Ladung, als Mitfahrer im Konvoi und auch ohne Werft verkaufen.
+- Mindestmannschaft auf 40 % gesenkt (`MINQ`, `minK`), Kogge 4 statt 10. Routen füllen bei Bedarf bis zur alten Zahl auf, Prisen nehmen weniger Leute mit.
+- Ganzen Konvoi reparieren: großer Knopf in Werft und Schiffsblatt (`convBtn`), Dauer wie alle zusammen. Fehlendes Holz und Eisen holt die Werft zum doppelten Preis (`convMat`).
+
 ## 23.12.2026 · kz-127
 - Konvoi anklicken (Karte, Übersicht, Hafen, Stadt, Schiffsleiste) wählt immer das Führungsschiff (`waehle` in state.js). Einzelne Schiffe des Konvois gibt es weiter über den Anker in der Leiste und die Auswahl in Werft und Markt.
 
