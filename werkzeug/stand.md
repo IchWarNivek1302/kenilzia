@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-101
+- Schnigge als 3D-Schiff in Hafen und Seegefecht (Textur aus `werkzeug/schiffe3d/schnigge_textur.py`, rund 7.200 Dreiecke). `schiff3d.js` kann jetzt mehrere Bauarten: Maße in `ART`, Aufbauten in `baue(art)`, Freigabe in `DREIS`.
+- Der User will die Schiffe einzeln: eins live, dann auf sein Go warten. Offen: Holk, Kraweel, Karacke, Ewer, Kaperjolle, Hulk, Orlog, Windläufer, Kriegsholk, Pirat.
+
 ## 23.12.2026 · kz-100
 - Route neben dem Markt (PC): Minikarte und Seekarten-Knopf bleiben sichtbar, das Blatt lässt links Platz (erst unter 1020 px Breite weicht beides).
 - Routensuche: „auto“ eintippen, in der Liste wählen oder „Preis auto“ antippen zeigt nur Waren, deren „mindestens Taler“ auf auto steht (`rAuto`, `rAutoG`).

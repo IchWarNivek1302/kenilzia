@@ -14,7 +14,7 @@ const hModell=v=>v.jolly&&!foreign(v.k)?"pirat":MAPSHIP[v.k??1],hEins=v=>foreign
 const hDreh=v=>!foreign(v.k)&&DREH[hModell(v)]?hModell(v):null;
 function drehSvg(m,w,hex,fertig){const[px,py,l]=DREH[m],q=w*1.04/l;return`<g transform="translate(0 ${-w*.17})"><ellipse fill="#08262f" opacity=".3"/><g class="dreh"><svg x="${-px*q}" y="${-py*q}" width="${q}" height="${q}" viewBox="0 0 1 1"><image href="${drehUrl(m,hex,fertig)}" width="6" height="6"/></svg></g></g>`}
 // 3D-Schiff als kleine Leinwand in der Stadt. Safari setzt so etwas an die falsche Stelle, dort bleiben die 5°-Bilder
-const HDREI=/^((?!chrome|chromium|android|crios|fxios).)*safari/i.test(navigator.userAgent)?0:1,hDrei=v=>HDREI&&!foreign(v.k)&&dreiAn(hModell(v))?"schiffe/drei/"+hModell(v):null;
+const HDREI=/^((?!chrome|chromium|android|crios|fxios).)*safari/i.test(navigator.userAgent)?0:1,hDrei=v=>HDREI&&!foreign(v.k)&&dreiAn(hModell(v))?hModell(v):null;
 function dreiSvg(w){const q=w*1.04*SCHIFF3D.BILD;return`<foreignObject class="hdrei" x="${-q/2}" y="${-w*.17-q*(.5+SCHIFF3D.MITTE/SCHIFF3D.BILD)}" width="${q}" height="${q}"><canvas></canvas></foreignObject>`}
 function drehStell(b,n,w){const[sp,ze,f]=drehBild(n),d=b.querySelector(".dreh"),e=b.querySelector("ellipse"),a=n*Math.PI/36,x=Math.cos(a),y=Math.sin(a)/2;d.firstElementChild.setAttribute("viewBox",`${sp} ${ze} 1 1`);d.setAttribute("transform",f?"scale(-1 1)":"scale(1 1)");e.setAttribute("rx",w*.5*Math.hypot(x,y));e.setAttribute("ry",w*(.1+.05*Math.abs(y)));e.setAttribute("transform",`translate(${-w*.03} ${w*.03}) rotate(${Math.atan2(y,x)*180/Math.PI})`)}
 function shipSvg(v,own,w,ri){const m=hModell(v),a=ri*Math.PI/4,[n,f]=shipView(a),eins=hEins(v),co=Math.cos(a),p=foreign(v.k)?"schiffe/fremd/"+m:eins?"schiffe/seite/"+m:"karte/schiffe/r/"+m+"_"+n,sail=own&&!v.jolly&&!foreign(v.k)?shipCol(v):null;if(!picOk(p))return"";
@@ -54,10 +54,10 @@ const HAFEN=(()=>{const NS="http://www.w3.org/2000/svg",L=new Map,kv=new Map;let
  const dreiLos=()=>{if(!dLauf)dLauf=requestAnimationFrame(dreiBild)};
  function dreiBild(t){dLauf=0;if(cityOn<0)return;const A=[...L.values()].filter(c=>c.drei);if(!A.length)return;if(!document.hidden&&t-dVor>=38){dVor=t;const spar=calm.matches||dMs>14,a=performance.now();let n=0;for(const c of A)if(!spar||c.tx!=null||c.fa!=null||!c.d3n){dreiMal(c,t/1000);n++}if(n)dMs+=(performance.now()-a-dMs)*.08}dreiLos()}
  function dreiMal(c,t){const cv=c.el.querySelector(".hdrei canvas");if(!cv)return;const q=c.w*1.04*SCHIFF3D.BILD,n=clamp(Math.ceil(q*(tsv.getScreenCTM()?.a||1)*Math.min(2,devicePixelRatio||1)/64)*64,64,768);if(cv.width!==n)cv.width=cv.height=n;const x=cv.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,n,n);x.setTransform(n/q,0,0,n/q,0,0);
-  const faehrt=c.tx!=null,ok=SCHIFF3D.zeichne(x,pic(c.drei),c.m3??={},{a:c.a,wind:c.a+(faehrt?.3:.5),t,fahrt:faehrt?c.s/150:0,segel:faehrt?1:.8,hp:100,phase:c.k*2.3+(c.v.id||0)%7,ruhig:calm.matches,farbe:c.own?shipCol(c.v):null},q/2,q*(.5+SCHIFF3D.MITTE/SCHIFF3D.BILD),c.w*1.04);c.d3n=1;
+  const faehrt=c.tx!=null,ok=SCHIFF3D.zeichne(x,c.drei,c.m3??={},{a:c.a,wind:c.a+(faehrt?.3:.5),t,fahrt:faehrt?c.s/150:0,segel:faehrt?1:.8,hp:100,phase:c.k*2.3+(c.v.id||0)%7,ruhig:calm.matches,farbe:c.own?shipCol(c.v):null},q/2,q*(.5+SCHIFF3D.MITTE/SCHIFF3D.BILD),c.w*1.04);c.d3n=1;
   if(!ok){c.sig=null;inhalt(c);mal(c)}}
  // Textur noch nicht da: erst das 5°-Bild, dann umschalten
- const dreiDa=v=>{const p=hDrei(v);if(!p)return null;if(SCHIFF3D.bereit(pic(p)))return p;const i=pic(p);if(!i.complete&&!i.wartet){i.wartet=1;i.addEventListener("load",()=>sync(),{once:true})}return null};
+ const dreiDa=v=>{const p=hDrei(v);if(!p)return null;if(SCHIFF3D.bereit(p))return p;const i=pic("schiffe/drei/"+p);if(!i.complete&&!i.wartet){i.wartet=1;i.addEventListener("load",()=>sync(),{once:true})}return null};
  function mal(c){const o=c.el;o.style.transform=`translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px)`;o.style.opacity=c.o<1?c.o.toFixed(2):"";o.dataset.y=c.y;
   for(let n;(n=o.nextElementSibling)&&+n.dataset.y<c.y;)n.after(o);for(let n;(n=o.previousElementSibling)&&+n.dataset.y>c.y;)n.before(o);
   // Richtung erst wechseln, wenn der Kurs klar weiter ist, sonst zappelt das Bild an der Grenze
