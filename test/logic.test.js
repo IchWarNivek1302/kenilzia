@@ -1618,3 +1618,26 @@ new Function("assert",src+`
  assert(!runCmd("auslastung",[t,g,9])&&!runCmd("auslastung",[t,3,1])&&runCmd("auslastung",[t,g,3])&&k.last[g]===undefined)}
 `)(assert);
 ok("Hafenzettel mit Gründen, Höchstpreis in 90 Tagen, Routen bleiben je Schiff getrennt")
+// Konten: Regeln des Servers (werkzeug/konto.mjs), wie sie bei Cloudflare und im Testserver laufen
+import("../werkzeug/konto.mjs").then(async M=>{
+ const m=new Map(),st={get:async k=>structuredClone(m.get(k)),put:async(k,v)=>{m.set(k,structuredClone(v))},delete:async k=>m.delete(k),deleteAll:async()=>m.clear()};
+ let jetzt=1e12;const D=n=>new Uint8Array([n,10,n]),pw="a".repeat(64),pw2="b".repeat(64),q=async(o,d=new Uint8Array(0))=>{const p=M.lies(M.packe(o,d)),[a,x]=await M.konto(st,p.o,p.daten,jetzt);return{...a,x}};
+ assert(M.nameOk("Kapitän Blau-7")&&!M.nameOk("ab")&&!M.nameOk("ip:1.2.3.4")&&!M.nameOk("<b>x</b>")&&M.kontoName(" Anna  B ")==="anna b");
+ const N=await q({was:"neu",name:"Anna",pw});assert(N.ok&&N.zeichen.length===64&&/^(\w{4}-){3}\w{4}$/.test(N.code));assert.equal((await q({was:"neu",name:"anna",pw})).fehler,"vergeben");
+ const lager=JSON.stringify([...m]);assert(!lager.includes(pw)&&!lager.includes(N.zeichen)&&!lager.includes(N.code.replace(/-/g,"")),"weder Schlüssel noch Zeichen noch Notfall-Code im Klartext");
+ const P={zeichen:N.zeichen},A=await q({was:"an",pw}),H={zeichen:A.zeichen},id="0123456789ab",me=(gid,t,h="h"+t)=>({t,w:t*10,tx:"Stand "+t,name:"Mein Spiel",ger:gid,gid,h,z:1});assert(A.ok);
+ assert.equal((await q({was:"liste",zeichen:"x"})).fehler,"abgemeldet");
+ assert.equal((await q({was:"hoch",...P,id,nr:0,meta:me("PC",5)},D(1))).spiel.nr,1);assert.equal((await q({was:"hoch",...P,id,nr:0,meta:me("PC",5)},D(1))).spiel.nr,2,"Antwort verloren: kein zweites Spiel");
+ assert.deepEqual((await q({was:"hol",...H,id})).x,D(1),"Bytes unverändert, auch mit Zeilenumbruch darin");
+ assert.equal((await q({was:"hoch",...H,id,nr:2,meta:me("Handy",9)},D(2))).spiel.nr,3);
+ const X=await q({was:"hoch",...P,id,nr:2,meta:me("PC",7)},D(3));assert(X.fehler==="neuer"&&X.spiel.t===9&&X.spiel.von.PC==="h5","zwei Stände: erst fragen");assert.deepEqual((await q({was:"hol",...H,id})).x,D(2),"nichts überschrieben");
+ const Y=await q({was:"hoch",...P,id,alt:1,meta:me("PC",7)},D(3));assert(Y.ok&&Y.spiel.nr===3&&Y.spiel.alt[0].nr===-1);assert.deepEqual((await q({was:"hol",...P,id,alt:-1})).x,D(3),"der andere bleibt als älterer Stand");
+ for(let i=0;i<9;i++){jetzt+=M.HALBTAG+1;assert((await q({was:"hoch",...H,id,nr:3+i,meta:me("Handy",10+i)},D(10+i))).ok)}
+ const L=(await q({was:"liste",...H})).spiele[0];assert(L.alt.length===M.MAXALT&&L.alt[0].t===17&&[...m.keys()].filter(k=>k.startsWith("s:")).length===M.MAXALT+1,"höchstens fünf ältere, keine Reste");
+ for(let i=1;i<M.MAXSPIEL;i++)assert((await q({was:"hoch",...P,id:String(i).padStart(12,"0"),nr:0,meta:me("PC",1)},D(1))).ok);assert.equal((await q({was:"hoch",...P,id:"f".repeat(12),nr:0,meta:me("PC",1)},D(1))).fehler,"voll");
+ for(let i=0;i<8;i++)assert.equal((await q({was:"an",pw:pw2})).fehler,"falsch");assert.equal((await q({was:"an",pw})).fehler,"warten","nach acht Fehlern Pause");assert((await q({was:"liste",...P})).ok,"angemeldete Geräte laufen weiter");jetzt+=16*60e3;
+ const R=await q({was:"not",code:N.code.toLowerCase(),pw:pw2});assert(R.ok&&R.code!==N.code);assert.equal((await q({was:"liste",...P})).fehler,"abgemeldet");assert.equal((await q({was:"an",pw})).fehler,"falsch");assert.equal((await q({was:"not",code:N.code,pw})).fehler,"falsch","Notfall-Code gilt nur einmal");
+ const Z={zeichen:R.zeichen};assert.equal((await q({was:"weg",...Z,id})).spiele.length,M.MAXSPIEL-1);assert.equal((await q({was:"loeschen",...Z,pw})).fehler,"falsch");assert((await q({was:"loeschen",...Z,pw:pw2})).ok&&m.size===0,"Konto ganz weg");
+ const I=[];for(let i=0;i<10;i++)assert(M.neuErlaubt(I,jetzt));assert(!M.neuErlaubt(I,jetzt)&&M.neuErlaubt(I,jetzt+36e5+1));
+ ok("Konten: anmelden, sichern, zwei Geräte, ältere Stände, Notfall-Code, löschen")
+}).catch(e=>{console.error(e);process.exit(1)});

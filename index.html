@@ -41,7 +41,7 @@
  <button id="wauto" aria-pressed="false" title="Zwischen Auto und Manuell wechseln">Manuell</button>
 </div>
 <div id="warend" hidden></div></div>
-<dialog id="dlg"><h2 id="dlgh">Neu anfangen?</h2><p id="dlgw" style="margin-top:8px">Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?</p><div class="pick"><p><b>Deine Segel</b><br><small>Unter dieser Farbe fährt deine Flotte. Später lässt sie sich nicht mehr ändern.</small></p><div id="dlgsail"></div><p><b>Karriere</b><br><small>Mit 2.000 Talern, einer Geschichte und Leuten aus <span id="careerCity"></span>, die dir Schritt für Schritt alles zeigen.</small></p><div class="row"><button class="go" id="yescar">Karriere starten</button><button id="yeskenn">Ich kenne das Spiel</button></div><p><small>„Ich kenne das Spiel“ lässt alle Übungen weg. Es bleiben die echten Ziele, und du startest mit 3.000 Talern.</small></p><p><b>Freies Spiel</b><br><small>Ohne Aufgaben, mit dem Kontor deines Vaters. Wo liegt deine Heimat, und wie viel Startgeld?</small></p><label class="homepick">Heimatstadt <select id="homesel" aria-label="Heimatstadt"></select></label><div class="row"><button data-free="2000">2.000 (empfohlen)</button><button data-free="10000">10.000</button><button data-free="25000">25.000</button></div></div><div class="row"><button id="no">Abbrechen</button></div></dialog>
+<dialog id="dlg"><h2 id="dlgh">Neu anfangen?</h2><p id="dlgw" style="margin-top:8px">Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?</p><div class="pick"><div id="dlgkb" hidden><p><b>Schon ein Konto?</b><br><small>Dann melde dich an und spiel hier weiter.</small></p><div class="row"><button type="button" id="dlgkonto">Anmelden</button></div></div><p><b>Deine Segel</b><br><small>Unter dieser Farbe fährt deine Flotte. Später lässt sie sich nicht mehr ändern.</small></p><div id="dlgsail"></div><p><b>Karriere</b><br><small>Mit 2.000 Talern, einer Geschichte und Leuten aus <span id="careerCity"></span>, die dir Schritt für Schritt alles zeigen.</small></p><div class="row"><button class="go" id="yescar">Karriere starten</button><button id="yeskenn">Ich kenne das Spiel</button></div><p><small>„Ich kenne das Spiel“ lässt alle Übungen weg. Es bleiben die echten Ziele, und du startest mit 3.000 Talern.</small></p><p><b>Freies Spiel</b><br><small>Ohne Aufgaben, mit dem Kontor deines Vaters. Wo liegt deine Heimat, und wie viel Startgeld?</small></p><label class="homepick">Heimatstadt <select id="homesel" aria-label="Heimatstadt"></select></label><div class="row"><button data-free="2000">2.000 (empfohlen)</button><button data-free="10000">10.000</button><button data-free="25000">25.000</button></div></div><div class="row"><button id="no">Abbrechen</button></div></dialog>
 <dialog id="enc" aria-label="Piraten"></dialog>
 <dialog id="fin" aria-label="Fertig gebaut"></dialog>
 <dialog id="ask" aria-label="Frage"></dialog>
@@ -76,6 +76,7 @@
 <script src="js/carui.js"></script>
 <script src="js/glockui.js"></script>
 <script src="js/net.js"></script>
+<script src="js/konto.js"></script>
 <script src="js/main.js"></script>
 <script src="js/layout.js"></script>
 </body></html>

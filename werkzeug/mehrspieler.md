@@ -28,6 +28,8 @@ Einstellung in `werkzeug/cloudflare/wrangler.toml` (Name `kenilzia-mp`, Durable 
 4. Am Ende steht die Adresse da, etwa `https://kenilzia-mp.<name>.workers.dev`. Im Spiel als Vermittler: `wss://kenilzia-mp.<name>.workers.dev/mp` (oder Claude trägt sie fest ein).
 5. Eingetragen: `wss://kenilzia-mp.kevin-friebel.workers.dev/mp` steht fest als `MPRELAY` in js/net.js. Im Spiel unter „Technik“ lässt er sich überschreiben.
 
+**Neu veröffentlichen** (nötig nach jeder Änderung an `cloudflare-worker.js`, `konto.mjs` oder `wrangler.toml`, zuletzt mit kz-109 für die Konten): am PC den neuesten Stand holen (`git pull`), dann `cd werkzeug/cloudflare` und `npx wrangler deploy`. Prüfen: `https://kenilzia-mp.kevin-friebel.workers.dev/konto` im Browser öffnen, da steht „Konten bereit“. Raum-Verbindungen brechen dabei kurz ab, Konten und Spielstände bleiben. Die Abschnitte `[[migrations]]` nie ändern oder löschen, nur neue anhängen.
+
 Noch offen: Kurznachrichten und Zeichen auf der Karte, Aufgaben für zwei.
 
 ## Entscheidungen (21.12.2026)

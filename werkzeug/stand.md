@@ -1,9 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-109
+- Konto mit Name und Passwort (Einstellungen oben, auch im Fenster beim ersten Start): das laufende Einzelspiel wird von allein gesichert und geht auf jedem Gerät weiter. Ohne Netz normal weiter, später wird nachgeholt.
+- Wurde auf zwei Geräten gespielt, fragt das Spiel, welcher Stand gilt (Tag und Vermögen stehen dabei). Der andere bleibt unter „Ältere Stände“, bis zu fünf je Spiel, zwölf Spiele je Konto.
+- Passwort vergessen: einmaliger Notfall-Code statt E-Mail. Konto lässt sich ganz löschen.
+- Offen: Der Cloudflare-Server muss einmal neu veröffentlicht werden (mehrspieler.md, „Neu veröffentlichen“), vorher meldet die Anmeldung „Der Server antwortet gerade nicht“. Mehrspieler-Spiele liegen weiter nur beim Gastgeber.
+
 ## 23.12.2026 · kz-108
 - Alle übrigen Schiffe in 3D: Karacke, Ewer, Kaperjolle (mit Riemen und Schilden), Hulk, Orlog, Windläufer, Kriegsholk und das Piratenschiff (schwarze Flagge, geflickte Segel). Die Schiffe fremder Bauart bleiben gemalt, dafür gibt es keine Vorlagen aus mehreren Winkeln.
-- Als Nächstes: Anmeldung mit Name und Passwort.
 
 ## 23.12.2026 · kz-107
 - Ehrenaufgaben nimmt man jetzt an (Kontorbuch, Chronik), höchstens 3 zugleich, mit Fortschritt. Gezählt wird ab dem Annehmen, das Friedensjahr sind 360 Tage am Stück. Lohn etwa 3 % vom Vermögen. Was beim Annehmen schon erfüllt ist, bringt ein Fünftel.

@@ -11,6 +11,15 @@ function frame(text){const d=Buffer.from(text),n=d.length;let h;
  if(n<126)h=Buffer.from([0x81,n]);else if(n<65536){h=Buffer.alloc(4);h[0]=0x81;h[1]=126;h.writeUInt16BE(n,2)}else{h=Buffer.alloc(10);h[0]=0x81;h[1]=127;h.writeBigUInt64BE(BigInt(n),2)}
  return Buffer.concat([h,d])}
 
+// Konten unter /konto wie bei Cloudflare (Regeln in werkzeug/konto.mjs), hier nur zum Testen: nach dem Beenden sind sie weg
+const KONTEN=new Map(),KNEU=[];
+async function kontoFrage(q,r){const M=await import("./werkzeug/konto.mjs"),aus=(...x)=>{r.writeHead(200,{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"});r.end(Buffer.from(M.packe(...x)))};
+ if(q.method!=="POST"){r.writeHead(200,{"Content-Type":"text/plain; charset=utf-8"});return r.end("Konten bereit")}
+ const T=[];let n=0;for await(const c of q){n+=c.length;if(n>M.MAXBYTES+5000)return aus({fehler:"gross"});T.push(c)}
+ const a=M.lies(new Uint8Array(Buffer.concat(T)));if(!a)return aus({fehler:"was"});if(!M.nameOk(a.o.name))return aus({fehler:a.o.was==="neu"?"name":"falsch"});if(a.o.was==="neu"&&!M.neuErlaubt(KNEU))return aus({fehler:"vielneu"});
+ const k=M.kontoName(a.o.name);if(!KONTEN.has(k))KONTEN.set(k,{m:new Map(),kette:Promise.resolve()});const K=KONTEN.get(k),m=K.m,st={get:async x=>structuredClone(m.get(x)),put:async(x,v)=>{m.set(x,structuredClone(v))},delete:async x=>m.delete(x),deleteAll:async()=>m.clear()};
+ const lauf=K.kette.then(()=>M.konto(st,a.o,a.daten));K.kette=lauf.catch(()=>{});aus(...await lauf)}
+
 function attach(server){
  server.on("upgrade",(q,sock)=>{
   const u=new URL(q.url,"http://x");if(u.pathname!=="/mp"||!q.headers["sec-websocket-key"]){sock.destroy();return}
@@ -41,4 +50,4 @@ function attach(server){
    }});
   sock.on("close",bye);sock.on("error",bye);
  })}
-module.exports={attach,rooms};
+module.exports={attach,rooms,kontoFrage};
