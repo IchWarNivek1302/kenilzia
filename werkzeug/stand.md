@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-138
+- Pirat sein leichter: Andere sehen beim Hissen nur noch 90 weit (vorher 230), Häfen 120 (290), Piraten zählen gar nicht mehr. Zeugen beim Kapern nur noch bis 45 (150). Je Stern Piraterie 8 % weniger, im Nebel höchstens 60 (`sichtAuf`). Gemessen: Hissen geht auf 78 % statt 46 % des Meeres, Zeugen bei gut 40 % statt 91 % der Angriffe, davon klagen weiter 40 %.
+
 ## 23.12.2026 · kz-137
 - Kampfkraft bei Konvois: Im Konvoi-Fenster, in der aufgeklappten Liste der Schiffsleiste und unter „Ganzer Konvoi“ stehen je Schiff die Kanonen (`kraftRow`), dazu die Summe (`kvKraft`, mit dem Kampfstern des führenden Kapitäns). Im Fenster rechnet die Summe beim Anhaken mit.
 - Visitenkarte eigener Schiffe: neue Zeile Kampfkraft mit Waffen, Leuten und Zustand von jetzt.

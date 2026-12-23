@@ -814,16 +814,17 @@ function assault(t,p){const a=towerStr(t)*(.8+R()*.4),b=pstr(p),w=S.tow[t];
 
 /* Kapern: Piratenschiffe immer, Handelsschiffe anderer Häuser nur unter Piratenflagge */
 /* Piraterie: hissen nur mit Kapitän und nur ungesehen (weit weg von Häfen und fremden Schiffen). Die Flagge bleibt oben, bis man sie einholt.
-   SEEN: so weit weg müssen andere beim Hissen sein. KSICHT: so nah muss ein Zeuge beim Kapern sein, KLAGEP: so oft zeigt er dich an */
-const SEEN=230,KSICHT=150,KLAGEP=.4;
-function seenBy(s){const[x,y]=here(s);for(const t of T.keys())if(Math.hypot(T[t][1]-x,T[t][2]-y)<SEEN+60)return`die Leute von ${T[t][0]}`;
- const r=S.riv.find(r=>r.at<0&&Math.hypot(here(r)[0]-x,here(r)[1]-y)<SEEN);if(r)return`ein Händler von ${S.houses[r.house||0].n}`;const p=S.pir.find(p=>Math.hypot(p.x-x,p.y-y)<SEEN);if(p)return p.name;return""}
+   SEEN: so weit weg müssen andere beim Hissen sein (Häfen HAFENSICHT weiter, Piraten zählen nicht). KSICHT: so nah muss ein Zeuge beim Kapern sein, KLAGEP: so oft zeigt er dich an.
+   Je Stern Piraterie des Kapitäns sehen andere 8 % kürzer, im Nebel höchstens NEBELSICHT */
+const SEEN=90,HAFENSICHT=30,KSICHT=45,KLAGEP=.4,sichtAuf=(s,r)=>{const q=here(s),n=r*(1-.08*Math.max(0,sk(s,4)-1));return imNebel(...q)?Math.min(NEBELSICHT,n):n};
+function seenBy(s){const[x,y]=here(s),w=sichtAuf(s,SEEN);for(const t of T.keys())if(Math.hypot(T[t][1]-x,T[t][2]-y)<w+HAFENSICHT)return`die Leute von ${T[t][0]}`;
+ const r=S.riv.find(r=>r.at<0&&Math.hypot(here(r)[0]-x,here(r)[1]-y)<w);return r?`ein Händler von ${S.houses[r.house||0].n}`:""}
 function hoistWhy(s){if(s.jolly)return"";if(s.lead)return"Das macht das Führungsschiff des Konvois.";if(!capOf(s))return"Dafür braucht es einen Kapitän an Bord.";if(!s.guns&&!members(s).some(m=>m.guns))return"Dafür braucht es Waffen.";
  if(s.at>=0)return"Im Hafen sieht dich jeder. Erst raus aufs Meer.";const w=seenBy(s);if(w)return`Hier sieht dich ${w}. Erst verstecken, außer Sicht von Häfen und anderen Schiffen.`;return""}
 const hoist=s=>{if(s.jolly){s.jolly=false;return true}if(hoistWhy(s))return false;if(s.route){s.oldRoute=s.route;s.route=null}s.jolly=true;fear(1);ev("flagge");return true};
 /* Klagen: sieht jemand das Kapern, klagt der nächste Hafen. Teuer, außer mit gutem Ansehen oder geschmiertem Richter. */
 // Wer das Kapern sehen könnte: Händler oder Hafen in Sichtweite, "" wenn keiner
-function sehWer(s,r){const[x,y]=here(s);const o=S.riv.find(v=>v!==r&&v.at<0&&Math.hypot(here(v)[0]-x,here(v)[1]-y)<KSICHT);if(o)return`ein Händler von ${S.houses[o.house||0].n}`;if(nearPort(x,y,KSICHT))return"die Hafenwache";return""}
+function sehWer(s,r){const[x,y]=here(s),w=sichtAuf(s,KSICHT);const o=S.riv.find(v=>v!==r&&v.at<0&&Math.hypot(here(v)[0]-x,here(v)[1]-y)<w);if(o)return`ein Händler von ${S.houses[o.house||0].n}`;if(nearPort(x,y,w))return"die Hafenwache";return""}
 const witness=(s,r)=>R()<KLAGEP?sehWer(s,r):"";
 const suitF=t=>S.rep[t]>=60?.5:S.rep[t]>=35?.8:1;
 function sue(s,r,pz,goods){const who=witness(s,r);if(!who)return"";const t=nearest(here(s)),base=pz?Math.max(400,shipPrice(pz.k,pz.q)*.85-fixCost(pz)):300+goods*.6,amt=Math.round(base*suitF(t)/50)*50;
