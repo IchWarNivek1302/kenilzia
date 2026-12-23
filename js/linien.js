@@ -193,15 +193,18 @@ function stowFill(w){const P=STOW[w.w],A=P[4].map((_,i)=>i),z=L=>{for(let i=L.le
  w.x=Math.floor(R()*P[1].length);w.m=stowBetrag(1);w.a=z([-1,...z(A).slice(0,2)]);return w}
 const stowAnt=w=>w.a.map(i=>{const q=i<0?["bord","An Bord behalten"]:STOW[w.w][4][i],m=q[0]==="zahl"?w.m:0;return{art:q[0],l:q[1],m,ok:S.gold>=m}});
 // Ergebnis für das Fenster: {n Name, t was gleich passiert, x was daraus wird, d [[was, Änderung]], sp vielleicht später mehr, dazu e aus stowX}
-function stowDo(k){const w=S.stow?.cur,A=w?.a&&stowAnt(w)[k];if(!A||!A.ok)return"";const x=stowX(w),st=()=>[S.gold,S.houses[w.h]?.mood||0,S.jokers||0,...S.rep],a=st();let t="",r,sp;
+// Was sich für den Spieler geändert hat: Stand vorher (a) gegen nachher als [[Name, Unterschied], …]
+const stowStand=w=>[S.gold,S.houses[w.h]?.mood||0,S.jokers||0,...S.rep],stowDiff=(w,a,g=0)=>stowStand(w).map((v,i)=>[i?i===1?"Sympathie bei "+S.houses[w.h]?.n:i===2?"Meisterbriefe":"Ansehen in "+T[i-3][0]:"Taler",Math.round(v-a[i]+(i?0:g))]).filter(q=>q[1]);
+function stowDo(k){const w=S.stow?.cur,A=w?.a&&stowAnt(w)[k];if(!A||!A.ok)return"";const x=stowX(w),a=stowStand(w);let t="",r,sp;
  if(A.m)postGold("Geschenke",-A.m);
  if(A.art==="bord"){t=STOW[w.w][3][0];[r,sp]=stowBord(w,x)}else{let o=stowWahl(STOWK[A.art]);if(o[2]?.(x)===null)o=STOWK[A.art][0];r=o[1];sp=o[3]}
  if(w.w===1&&A.art!=="vater"&&!x.e.weg){t=(t+" {haus} sucht sie überall und ist sauer auf dich.").trim();x.haus(-10)}
- const b=st(),d=b.map((v,i)=>[i?i===1?"Sympathie bei "+S.houses[w.h]?.n:i===2?"Meisterbriefe":"Ansehen in "+T[i-3][0]:"Taler",Math.round(v-a[i]+(i?0:x.e.g||0))]).filter(q=>q[1]),X=S.stow;t=stowTx(w,t,x);r=stowTx(w,r,x);
+ const d=stowDiff(w,a,x.e.g||0),X=S.stow;t=stowTx(w,t,x);r=stowTx(w,r,x);
  X.done.push({w:w.w,h:w.h,s:w.s,...(w.n?{n:w.n}:{}),...(sp?{p:sp}:{ok:1}),due:S.t+(sp==="lehre"||sp==="bord"?90+R()*240:200+R()*700)});X.cur=null;X.nx=S.t+STOWT[0]+R()*(STOWT[1]-STOWT[0]);ev("passagier");say(`Der blinde Passagier: ${t} ${r}`);
  return{n:stowName(w),t,x:r,d,...(x.e.weg?{}:{sp:1}),...x.e}}
-function stowSpaet(w){const x=stowX(w),a=S.gold;let q;if(w.p==="lehre")q=stowLehre(w,x);else{const L=STOWS[w.p]||STOWS.dank;q={t:stowWahl(L)[1](x)??L[0][1](x)}}
- return{id:S.nid++,n:stowName(w),...q,t:stowTx(w,q.t,x),...(x.e.k?{k:x.e.k}:{})}}
+function stowSpaet(w){const x=stowX(w),a=stowStand(w);let q;if(w.p==="lehre")q=stowLehre(w,x);else{const L=STOWS[w.p]||STOWS.dank;q={t:stowWahl(L)[1](x)??L[0][1](x)}}
+ const d=stowDiff(w,a),h=S.houses[w.h],sy=(w.p==="haus"||d.some(z=>z[0].startsWith("Sympathie")))&&h?`Sympathie jetzt ${Math.round(h.mood)} von 100. ${h.ally?`Ihr seid verbündet, das gibt bessere Preise in ${T[h.t][0]}.`:h.feud?"Die Fehde läuft noch, Frieden kostet Sühne.":h.mood>=ALLYMOOD?`Das reicht für ein Bündnis: bessere Preise in ${T[h.t][0]} und eine Stimme mehr am Hansetag.`:`Ab ${ALLYMOOD} kannst du ein Bündnis schließen: bessere Preise in ${T[h.t][0]} und eine Stimme mehr am Hansetag.`} Zu finden im Kontorbuch unter Lage, Handelshäuser.`:"";
+ return{id:S.nid++,n:stowName(w),...q,...(d.length?{d}:{}),...(sy?{sy}:{}),t:stowTx(w,q.t,x),...(x.e.k?{k:x.e.k}:{})}}
 // Abstand zwischen zwei blinden Passagieren in Tagen
 const STOWT=[250,350];
 function stowDay(){const X=S.stow;for(const w of X.done)if(!w.ok&&S.t>=w.due){w.ok=1;const q=stowSpaet(w);(X.post??=[]).push(q);if(X.post.length>5)X.post.shift();say(`Der blinde Passagier von damals, ${q.n}, meldet sich: ${q.t}`);return}

@@ -1500,7 +1500,7 @@ new Function("assert",src+`
     if(w===1&&A[k].art==="vater")assert(S.stow.done[0].p==="haus"&&!e.d.some(q=>q[1]<0),"Katharina daheim: glücklich")}});
   assert.equal(arten.size,Object.keys(STOWK).length+1);
   for(let i=0;i<2000;i++){reset();const x=stowX({w:9,s:s.id,h:1,n:"Birte Tamm"}),[t]=stowBord({w:9,s:s.id,h:1,n:"Birte Tamm"},x),e=x.e;ok(stowTx({w:9,h:1,n:"Birte Tamm"},t,x));Z[e.k?0:e.w||e.g?2:e.weg?3:1]++}[0,1200,600,200].forEach((x,i)=>assert(Math.abs(Z[i]-x)<90,"Verteilung "+Z));
-  for(const p in STOWS)for(let i=0;i<60;i++){reset();const w={w:p==="haus"?1:4,s:s.id,h:1,n:"Joost Tamm",p,due:S.t};S.stow.done=[w];S.stow.post=[];stowDay();const q=S.stow.post[0];assert(w.ok&&q);ok(q.t);assert(stowPost(q.id)==="ok"&&!S.stow.post.length)}
+  for(const p in STOWS)for(let i=0;i<60;i++){reset();const w={w:p==="haus"?1:4,s:s.id,h:1,n:"Joost Tamm",p,due:S.t};S.houses[1].mood=0;S.stow.done=[w];S.stow.post=[];stowDay();const q=S.stow.post[0];assert(w.ok&&q);ok(q.t);if(p==="haus")assert(q.d[0][0].startsWith("Sympathie")&&q.d[0][1]>0&&q.sy.includes("Sympathie jetzt 45"),"zeigt, was es bringt");assert(stowPost(q.id)==="ok"&&!S.stow.post.length)}
   // Bezahltes wirkt erst Monate später, manchmal gar nicht
   {let gut=0,nix=0;for(const wi of Object.keys(STOWLEHR))for(let i=0;i<60;i++){reset();S.stow.post=[];S.stow.cur=stowFill({w:+wi,s:s.id,h:1,n:"Joost Tamm"});S.stow.cur.a=[-1,STOW[wi][4].findIndex(a=>a[0]==="zahl"),0];const v=S.stow.cur.m;stowDo(1);assert(S.gold===50000-v&&c.sk.every(x=>x===2),"sofort nur bezahlt");
     const w=S.stow.done[0];assert(w.p==="lehre"&&w.due-S.t>=90&&w.due-S.t<=330);w.due=S.t;const g=S.gold,ru=sum(S.rep),jo=S.jokers;stowDay();const q=S.stow.post[0];ok(q.t);

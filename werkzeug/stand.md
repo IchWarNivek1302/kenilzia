@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 23.12.2026 · kz-122
+- Blinder Passagier von damals meldet sich: Das Fenster zeigt jetzt, was es gebracht hat (Taler, Ansehen, Meisterbriefe, Sympathie, `stowDiff`), bei Sympathie auch den neuen Stand und wofür sie gut ist.
+
 ## 23.12.2026 · kz-121
 - Stadtmauer erweitern: kein Bürgerentscheid mehr, sondern Baumenü → Stadt → „Bauen“ (auch im Rathaus und unter Stadt). Sechs statt drei Erweiterungen (`WIDEMAX`), 40 bis 90 Tage, 150 bis 650 Ziegel und 40 bis 140 Holz. Die Maurer holen das Material täglich aus dem Kontor (`mauerDay`, `S.wbau`), fehlt etwas, ruht der Bau. In der Stadt wächst die neue Mauer sichtbar mit Gerüst.
 - Jede Erweiterung bringt ein ganzes Viertel mit Straßen, Bürgerhäusern und rund 20 Bauplätzen (`weitLots`, Nummern ab `WL0`). Wer schon erweitert hat, bekommt die Plätze beim Laden.
