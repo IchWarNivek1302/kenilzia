@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-151
+- Wappen auf der Karte: ein Drittel so groß, blasser und halb durchsichtig. In Listen und Fenstern wie gehabt.
+
 ## 24.12.2026 · kz-150
 - Kapitäne: höchstens zwei Lehren je Kapitän in 360 Tagen (`LEHRMAX`, `lehrAb`, `c.lehr`). In der Schenke steht, ab wann er wieder darf.
 - Wappen der Handelshäuser auf der Karte kleiner und direkt am Schiff.
