@@ -121,7 +121,7 @@ const CMD={
  begegnung(sid,typ,fid,k){const s=byId(sid),x=typ==="p"?S.pir.find(p=>p.id===fid):typ==="n"?S.nests.find(n=>n.id===fid):S.riv.find(r=>r.id===fid);
   if(s)for(const m of members(s))delete m.fight;if(x)delete x.fight;
   if(!s||!x)return"Der Gegner ist nicht mehr da.";if(k==="leave"){x.cool=S.t+3;return""}
-  return typ==="p"?(k==="lenken"?kapMacht(s,x):k==="jagd"?kapMacht(s,x,true):k==="auto"?fight(s,x):k==="flee"?flee(s,x):yieldTo(s,x)):typ==="n"?raid(s,x):board(s,x,k==="auto")},
+  return typ==="p"?(k==="lenken"?kapMacht(s,x):k==="jagd"?kapMacht(s,x,true):k==="auto"||k==="sink"?fight(s,x,1,k==="auto"?"entern":"sink"):k==="flee"?flee(s,x):yieldTo(s,x)):typ==="n"?raid(s,x):board(s,x,k==="auto")},
  // Verfolgung eines fremden Schiffs (k: "p" Pirat, "r" Händler)
  verfolgen(sid,k,fid){const s=byId(sid),o=k==="p"?S.pir.find(p=>p.id===fid):S.riv.find(r=>r.id===fid);if(!s||!o)return false;chase(s,k,o);return true},
  // Expedition: Schiffe, Halte, Art und Kasse

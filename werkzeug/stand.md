@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-148
+- Piraten im Schnellkampf: statt „Kämpfen“ jetzt „Entern (Schiff + Beute)“ und „Versenken (nur Beute)“ mit eigenen Chancen (`fight(s,p,k,art)`, Entern mit 85 % Stärke, `ENTERK`). „Kapitän machen lassen“ entert, wenn die Chance gut genug und die Flotte nicht voll ist.
+- Erbeutete Waffen werden nicht mehr verkauft: erst auf die Prise, dann auf den eigenen Konvoi, der Rest ins Kontor (Heimat, sonst das nächste). Verkauft wird nur ohne Kontor. Vom geenterten Schiff bleiben 70 statt 40 % der Waffen.
+- Flottenliste (Knopf „Flotte“): alle Schiffe nach Konvois geordnet, jeder Konvoi mit eigener Farbe, Ort und gemeinsamer Kampfkraft; je Schiff Zustand, Ladung, Tempo, Kampfkraft, Kapitän mit den besten Fähigkeiten, Güte. Am PC als breite Tabelle (`flListe`, `flZeile`). Routen und Kontore stehen in eigenen Reitern (`fSicht`).
+
+- Fehler behoben: Handelshäuser wuchsen jeden Tag um 0,22 % ohne Grenze (nach zwölf Jahren über 100 Mio). Jetzt laufen sie auf eine Obergrenze zu (`houseWachs`, `hausMax`: 400.000 je Jahr mal Rangfaktor `h.hf` mal Ruf, mindestens 40 % deines Vermögens). Schlechter Ruf (Gerüchte) senkt die Grenze. Ein fast pleites Haus erholt sich. Alte Stände werden einmal berichtigt (`S.hausneu`).
+
 ## 24.12.2026 · kz-147
 - Schenke, Gerüchte: Der Knopf Piratenversteck tat nichts, solange keine Aufgabe ein Versteck brauchte. Jetzt entsteht beim Fragen eins (`buyTip`, `nestNeuWhy`), ab Rang Kaufmann, ohne Aufgabe höchstens eins gleichzeitig. Geht es nicht, ist der Knopf grau und der Grund steht darunter. Die Antwort steht auch direkt unter den Knöpfen (`tipTx`).
 
