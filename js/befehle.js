@@ -88,7 +88,8 @@ const CMD={
  // Seegefecht zum Selbststeuern: läuft beim Kämpfer, hier nur das Ergebnis.
  // own: [[id, Rumpf, Mannschaft, 1 gesunken / 2 überwältigt, aber wieder da / 4 gekapert, Name]], pir: [[id, Rumpf]], mehr: weitere geenterte Schiffe [{k,q,tr,arms}], lead: id des Schiffs, das zuletzt geführt hat, vor: Werte für den Vorstoß
  gefechtEnde(kind,sid,fid,res,own,pir,lead,vor,mehr,frei,wehr){const s=byId(sid);if(!s)return"";
-  const foe=kind==="pirat"?S.pir.find(p=>p.id===fid):kind==="nest"?S.nests.find(n=>n.id===fid):kind==="handel"?S.riv.find(x=>x.id===fid):kind==="stadt"?fid:kind==="duell"?duellAn():vor?.foe;
+  const foe=kind==="pirat"?S.pir.find(p=>p.id===fid):kind==="wehr"?S.pir.find(p=>p.id===fid&&p.flot):kind==="nest"?S.nests.find(n=>n.id===fid):kind==="handel"?S.riv.find(x=>x.id===fid):kind==="stadt"?fid:kind==="duell"?duellAn():vor?.foe;
+  for(const[id]of own||[]){const x=byId(id);if(x)delete x.fight}
   if(foe==null){for(const m of members(s))delete m.fight;return"Der Gegner ist nicht mehr da."}
   for(const[id,hp]of pir||[]){const p=S.pir.find(x=>x.id===id);if(p)p.hp=Math.max(15,hp)}
   for(const[id,hp,crew,dead]of own||[]){const x=byId(id);if(!x)continue;x.hp=Math.max(dead===1?0:1,hp);x.crew=Math.max(0,crew);x.knives=Math.min(x.knives||0,x.crew)}
@@ -109,6 +110,8 @@ const CMD={
   if(kind==="nest")r=res==="won"||take?nestWon(sl,foe):res==="lost"?nestLost(sl,foe):(foe.cool=S.t+3,`Die ${sl.name} zieht sich vor ${foe.name} zurück.`);
   if(kind==="stadt"){const aus=turmTx(wehrSchaden(foe,wehr?.[0],wehr?.[1]));r=(res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),delete sl.vor,`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`))+aus}
   if(kind==="duell")r=duellEnde(sl,res);
+  // Verteidigung: erst die Schäden an Türmen und Stadtwache, dann der Ausgang
+  if(kind==="wehr"){const aus=turmTx(wehrSchaden(foe.flot.t,wehr?.[0],wehr?.[1]));r=flotKampf(sl,foe,res,vor?.weg||0,vor?.hp)+aus}
   // Versenkte und geenterte Begleiter sind weg, auch wenn der Rest des Zugs entkommt
   if(kind==="handel"&&vor?.esc?.length&&!(res==="won"||take)){foe.esc=(foe.esc||[]).filter((_,i)=>!vor.esc.includes(i));dunkelZahl(foe.house||0,vor.weg)}
   if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take,vor?.weg):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):res==="abbruch"?(foe.cool=S.t+4,`Die ${sl.name} lässt die Händler ziehen.`):rivalLost(sl,foe);
@@ -121,6 +124,7 @@ const CMD={
   if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>lose(x));if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
   if(r)say(r);for(const m of members(s))delete m.fight;if(foe&&typeof foe==="object")delete foe.fight;return r||""},
  // Duell und dunkler Auftrag (duell.js)
+ flotAuto(t){return flotAuto(+t)},
  duellJa(){return duellJa()},duellNein(){return duellNein()},duellFordern(h,n){return duellFordern(+h,+n)},duellAuto(id){const s=byId(id);return s?duellAuto(convLead(s)):""},dunkelJa(){return dunkelJa()},dunkelNein(){return dunkelNein()},
  // Begegnung auf See ohne Selbststeuern: typ "p" Pirat, "n" Versteck, "r" Händler; k: lenken und jagd (Kapitän entscheidet), auto, flee, yield, sink, leave
  begegnung(sid,typ,fid,k){const s=byId(sid),x=typ==="p"?S.pir.find(p=>p.id===fid):typ==="n"?S.nests.find(n=>n.id===fid):S.riv.find(r=>r.id===fid);
@@ -191,20 +195,21 @@ let CMDWATCH=null;
 // Wer ein Schiff zuletzt losgeschickt hat, dem gehört es auf der Karte (Farbe, Begegnungen gehen an ihn)
 const OWNCMD=new Set(["segeln","routeStart","routeWieder","verfolgen","anhalten"]);
 /* Mehrspieler: Welches Tempo gilt gerade? Es gibt eine Uhr für alle. Jeder wünscht ein Tempo, das kleinste gilt, und ein Wunsch bleibt, bis man ihn selbst ändert.
-   W=[[Spieler, {v Wunsch, t letzte Eingabe, since Beginn der Pause, follow folgt immer, wo er gerade etwas tut, woT zuletzt gemeldet, ruhe Vorrat in Sekunden, leer}], …]
+   W=[[Spieler, {v Wunsch, t letzte Eingabe, vt zuletzt selbst gewählt, since Beginn der Pause, follow Haken „Immer mitgehen“, wo er gerade etwas tut, woT zuletzt gemeldet, ruhe Vorrat in Sekunden, leer}], …]
+   Mit dem Haken „Immer mitgehen“ bestimmt man nicht mit: Der eigene Wunsch zählt nicht, und wer zu tun hat, bremst trotzdem niemanden. Nur Pause und Kampf gelten weiter. Haben ihn alle, gilt der zuletzt gewählte Wunsch.
    Wer 15 Sekunden nichts tut, folgt den anderen. Wer in einer Stadt oder einem Fenster zu tun hat, bremst alle auf 1×, solange sein Vorrat reicht (RUHE Sekunden, füllt sich halb so schnell
    wieder), danach geht es mit 5× weiter. Haben alle zu tun, gilt 1× ohne Verbrauch. kampf: Spieler in Begegnung oder Gefecht, höchstens 1×. sanft: gerade kam ein Schiff an, höchstens 5×.
    grund sagt, warum es nicht schneller geht: {art: wunsch, tut, noch, da oder kampf, pl, wo, s übrige Sekunden} */
 const RUHE=40,STILLE=15e3,tutWas=(w,now)=>w.wo!=null&&now-(w.woT||0)<2e4;
 function tempoGilt(W,now,{kampf=null,sanft=false}={}){const pz=W.find(([,w])=>w.v===0);if(pz)return{eff:0,grund:null,pause:{pl:pz[0],since:pz[1].since||now}};
- const wach=W.filter(([,w])=>!w.follow&&now-(w.t||0)<STILLE),Q=wach.length?wach:W,wer=Q.length?Q.reduce((a,b)=>b[1].v<a[1].v?b:a):[0,{v:.1}],aus=(eff,grund)=>({eff,grund,pause:null});
+ const frei=W.filter(([,w])=>!w.follow),wach=frei.filter(([,w])=>now-(w.t||0)<STILLE),Q=wach.length?wach:frei.length||!W.length?frei:[W.reduce((a,b)=>(b[1].vt||0)>(a[1].vt||0)?b:a)],wer=Q.length?Q.reduce((a,b)=>b[1].v<a[1].v?b:a):[0,{v:.1}],aus=(eff,grund)=>({eff,grund,pause:null});
  let eff=wer[1].v,g=W.some(([,w])=>w.v>eff)?{art:"wunsch",pl:wer[0]}:null;if(kampf!=null)return aus(Math.min(eff,.1),{art:"kampf",pl:kampf});
- const tun=W.filter(([,w])=>tutWas(w,now));if(eff<=.1||!tun.length&&!sanft)return aus(eff,g);
- const alle=tun.length===W.length,mit=alle?tun:tun.filter(([,w])=>!w.leer);
+ const tun=frei.filter(([,w])=>tutWas(w,now));if(eff<=.1||!tun.length&&!sanft)return aus(eff,g);
+ const alle=tun.length===frei.length,mit=alle?tun:tun.filter(([,w])=>!w.leer);
  if(mit.length){const[pl,w]=mit.reduce((a,b)=>(b[1].ruhe??RUHE)>(a[1].ruhe??RUHE)?b:a);return aus(.1,{art:"tut",pl,wo:w.wo,s:alle?null:Math.ceil(w.ruhe??RUHE)})}
  if(eff<=.5)return aus(eff,g);return aus(.5,tun.length?{art:"noch",pl:tun[0][0],wo:tun[0][1].wo}:{art:"da"})}
 // Vorrat nachführen: Wer bremst, verbraucht, sonst füllt er sich. Ist er leer, zählt er erst ab 15 Sekunden wieder, sonst ruckelt das Tempo
-function tempoRuhe(W,g,dt,now){for(const[,w]of W){const an=g?.art==="tut"&&g.s!=null&&tutWas(w,now)&&!w.leer;w.ruhe=clamp((w.ruhe??RUHE)+(an?-dt:dt/2),0,RUHE);if(!w.ruhe)w.leer=true;else if(w.ruhe>=15)delete w.leer}}
+function tempoRuhe(W,g,dt,now){for(const[,w]of W){const an=g?.art==="tut"&&g.s!=null&&tutWas(w,now)&&!w.leer&&!w.follow;w.ruhe=clamp((w.ruhe??RUHE)+(an?-dt:dt/2),0,RUHE);if(!w.ruhe)w.leer=true;else if(w.ruhe>=15)delete w.leer}}
 function runCmd(n,a,who=0){const c=CMD.hasOwnProperty(n)&&CMD[n];if(!c)return undefined;const r=c(...a.map(x=>x===null?undefined:x));if(OWNCMD.has(n)&&S.players){const s=byId(a[0]);if(s)for(const m of members(s))m.pl=who}return r}
 function cmd(n,a=[],done){if(NET&&!NET.host){NET.send(n,a,done);return undefined}
  const v=CMDWATCH?.vor(n),r=runCmd(n,a,0);CMDWATCH?.nach(v);NET?.did?.(n,a,r,0);done?.(r);return r}

@@ -144,7 +144,7 @@ function kTurm(c,u,K,now){const[spitze,,ru]=KBAU[u.bau],k=kMass(K),w=K.sn?"w_":"
  mal(u.bau);if(!K.stadt)pirFlagge(c,x,y-hoch+(u.bau==="p_s0"?14:4),28,calm.matches?0:war.t+x);
  if(u.hp<70)kRauch(c,x+6,y-hoch*.62,1-u.hp/100,1);if(u.burn>0||u.hp<35)picDraw(c,"schiffe/kampf/feuer",x+6,y-hoch*.45,34);
  // Name und Balken bleiben gleich groß, egal wie nah man dran ist
- const e=1/(war.cam?.[2]||1),h=clamp(u.hp,0,100)/100,by=y-hoch-(K.stadt?10*e:30+8*e),gew=sel()?.tgt===u,B=48*e;c.fillStyle="#0009";c.fillRect(x-B/2-e,by-e,B+2*e,6*e);c.fillStyle=h>.6?"#e8794a":h>.3?"#e0582f":"#d8382a";c.fillRect(x-B/2,by,B*h,4*e);
+ const e=1/(war.cam?.[2]||1),h=clamp(u.hp,0,100)/100,by=y-hoch-(K.stadt?10*e:30+8*e),gew=sel()?.tgt===u,B=48*e;c.fillStyle="#0009";c.fillRect(x-B/2-e,by-e,B+2*e,6*e);c.fillStyle=u.side?h>.6?"#e8794a":h>.3?"#e0582f":"#d8382a":h>.6?"#4cc26a":h>.3?"#f0b429":"#e0442f";c.fillRect(x-B/2,by,B*h,4*e);
  c.font=`${gew?"bold ":""}${12*e}px Alegreya Sans,sans-serif`;c.textAlign="center";c.lineJoin="round";c.lineWidth=3*e;c.strokeStyle="#1b0f08d0";c.fillStyle=gew?"#ffd98a":"#fff3d6";c.strokeText(u.name,x,by-4*e);c.fillText(u.name,x,by-4*e)}
 // Rauchsäule aus weichen Tupfen, zieht mit dem Wind. n: wie dicht, a: Deckkraft
 function kRauch(c,x,y,n,a=1){const t=calm.matches?1:war.t,g=warTupf("rauch",RAUCH),wx=Math.cos(S.wind);for(let i=0;i<7;i++){const q=(t*.21+i/7)%1,r=(9+q*26)*(.7+n*.5);c.globalAlpha=a*(1-q)*Math.min(1,q*6)*(.35+.5*n);c.drawImage(g,x+Math.sin(i*2.4+t*.5)*5+q*34*wx-r,y-q*78-r,r*2,r*2)}c.globalAlpha=1}

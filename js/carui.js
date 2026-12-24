@@ -240,27 +240,33 @@ function questDraw(){
   const step=j.bulk&&local>0&&local<j.n?"Teillieferung im Rathaus abgeben":local>=j.n?"Rathaus öffnen und abliefern":have>=j.n?`Roten Punkt von ${T[t][0]} wählen`:`Kaufe noch ${j.n-have} ${G[j.g][0]} im Markt`;
   return `<div class="questRow"><button data-delivery="${j.id}"><b>${jobText(j)}</b>${step} · ${due(j.due)}</button><button data-quest-hide="delivery" data-hidejob="${j.id}" aria-label="Lieferung ausblenden">×</button></div>`
  }).join("");
- const ziele=duellRows()+zielRows(),gross=gvRows(),story=storyRows(),leer=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
- box.hidden=leer&&!story&&!gross;
- if(box.hidden)return;
- for(const[a,b,x]of[["questToggle","questRows",leer],["storyToggle","storyRows",!story],["bigToggle","bigRows",!gross]])$(a).style.display=$(b).style.display=x?"none":"";
- put($("storyRows"),story);put($("bigRows"),gross);
- put($("questRows"),tasks+notes+deliveries+ids.slice(0,Math.max(0,CARSHOW-repairs.length-letters.length-jobs.length)).map(id=>{
+ const flot=flotRows(),ziele=flot+duellRows()+zielRows(),gross=gvRows(),story=storyRows(),leer=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
+ const nix=leer&&!story&&!gross,rows=nix?"":tasks+notes+deliveries+ids.slice(0,Math.max(0,CARSHOW-repairs.length-letters.length-jobs.length)).map(id=>{
   const [step,v,n]=carNext(id);
   const m=CARM[id],o=questOpen===id;
   return dv(`<div class="questRow${o?" auf":""}"><button data-qauf="${id}" aria-expanded="${o}"><b><i aria-hidden="true">${o?"▾":"▸"}</i> ${m.ti}</b><span>${step}${n>1?` <strong>${f(v)}/${f(n)}</strong>`:""}</span></button>${o?`<div class="qmehr"><ul class="cargoal">${carGoals(id)}</ul><p>${m.hi}</p>${m.choice?"":`<small>Lohn: ${carPayText(m)}${m.frist?` · bis ${dstr(S.car.act[id].t+frist(m.frist))}`:""}</small>`}<button data-quest="${id}">Ganze Aufgabe öffnen</button></div>`:""}<button data-quest-hide="${id}" aria-label="Aufgabe ausblenden: ${CARM[id].ti}" title="Ausblenden">×</button></div>`)
- }).join("")+(ids.length+repairs.length+letters.length+jobs.length<CARSHOW&&S.car&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':"")+ziele)
+ }).join("")+(ids.length+repairs.length+letters.length+jobs.length<CARSHOW&&S.car&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':"")+ziele;
+ qLasche(nix?null:rows+story+gross,!!(repairs.length||flot));
+ box.hidden=nix||!ladeAuf("q");
+ if(box.hidden)return;
+ // Am Handy zeigt die Lade immer nur einen Teil
+ if(HANDYQ.matches){const da={quest:!leer,story:!!story,big:!!gross},an=da[LADE.t]?LADE.t:QTEIL.find(n=>da[n]);for(const n of QTEIL)qAuf(n,n===an)}
+ for(const[a,b,x]of[["questToggle","questRows",leer],["storyToggle","storyRows",!story],["bigToggle","bigRows",!gross]])$(a).style.display=$(b).style.display=x?"none":"";
+ put($("storyRows"),story);put($("bigRows"),gross);
+ put($("questRows"),rows)
 }
-if(matchMedia("(max-width:799px), (pointer:coarse)").matches){$("questRows").hidden=true;$("questToggle").setAttribute("aria-expanded","false")}
-$("questToggle").onclick=()=>{
- if(war)return;
- const rows=$("questRows");
- rows.hidden=!rows.hidden;
- $("questToggle").setAttribute("aria-expanded",String(!rows.hidden))
-};
-// Geschichten und Großvorhaben einklappen, gemerkt in diesem Browser
-for(const[n,k]of[["story","kz-gesch"],["big","kz-gross"]]){const R=$(n+"Rows"),B=$(n+"Toggle"),zu=x=>{R.hidden=x;B.setAttribute("aria-expanded",String(!x))};let g=null;try{g=localStorage.getItem(k)}catch{}zu(g!=null?g==="0":$("questRows").hidden);
- B.onclick=()=>{if(war)return;const x=!R.hidden;zu(x);try{localStorage.setItem(k,x?"0":"1")}catch{}}}
+/* Die Liste hat drei Teile. Am PC klappt jeder für sich auf und zu (Geschichten und Großvorhaben gemerkt in kz-gesch, kz-gross).
+   Am Handy steckt sie in der Lade am linken Rand (LADE in state.js): zu bleibt nur die Lasche #qtab, auf sind die drei Überschriften Reiter */
+const QTEIL=["quest","story","big"],QMERK={story:"kz-gesch",big:"kz-gross"},qAuf=(n,an)=>{$(n+"Rows").hidden=!an;$(n+"Toggle").setAttribute("aria-expanded",String(an))};
+function qStand(){if(HANDYQ.matches)return;for(const n of QTEIL){let g=null;if(QMERK[n])try{g=localStorage.getItem(QMERK[n])}catch{}qAuf(n,g!=="0")}}
+for(const n of QTEIL)$(n+"Toggle").onclick=()=>{if(war)return;if(HANDYQ.matches){ladeSetz("t",n);return questDraw()}const an=$(n+"Rows").hidden;qAuf(n,an);if(QMERK[n])try{localStorage.setItem(QMERK[n],an?"1":"0")}catch{}};
+qStand();HANDYQ.addEventListener?.("change",()=>{qStand();questDraw();questPlatz()});
+// Lasche mit der Zahl der Einträge: golden, wenn seit dem letzten Hinschauen etwas dazukam, rot, wenn es eilt (Rumpf, Piratenflotte)
+let qSeen=null,qSpiel="";
+function qLasche(html,eilt){const b=$("qtab"),weg=!html||!!war||!HANDYQ.matches;if(b.hidden!==weg)b.hidden=weg;if(weg)return;
+ const an=ladeAuf("q"),k=[...html.matchAll(/class="questRow[^>]*><button data-[a-z]+="([^"]*)"/g)].map(m=>m[1]),sp=bellGame();if(sp!==qSpiel||an||!qSeen){qSpiel=sp;qSeen=new Set(k)}
+ put(b,`<i class="${eilt?"rot":k.some(x=>!qSeen.has(x))?"neu":""}">${k.length}</i><span>Aufgaben</span>`);b.setAttribute("aria-expanded",String(an));b.setAttribute("aria-label",`Aufgaben und Geschichten (${k.length}) ${an?"wegklappen":"aufklappen"}`)}
+$("qtab").onclick=()=>{if(war)return;ladeSetz("q",ladeAuf("q")?0:1);sfx("page",.4);questDraw();questPlatz()};
 $("storyRows").onclick=$("bigRows").onclick=e=>$("questRows").onclick(e);
 $("questRows").onclick=e=>{
  if(e.target.closest("[data-zielalle]")){const p=zielKey("");zielWeg=zielWeg.filter(x=>!x.startsWith(p));try{localStorage.setItem("kz-zielweg",JSON.stringify(zielWeg))}catch{}zielLast=-1e9;return questDraw()}
@@ -321,7 +327,7 @@ $("body").addEventListener("click",e=>{
  toast(carTracked().includes(id)?"In der Übersicht":"Aus der Übersicht entfernt · Aufgabe bleibt aktiv")})
 });
 // Die Übersicht ist frei skalierbar. In der Stadt steht oben die Stadtleiste.
-const questLayout=new ResizeObserver(()=>{
+function questPlatz(){
  const town=cityOn>=0,mini=$("minibox").getBoundingClientRect();
  const short=innerHeight<=500;
  const miniOn=$("mini").offsetWidth>0;
@@ -342,9 +348,11 @@ const questLayout=new ResizeObserver(()=>{
   box.style.left="";
   box.style.top=top+"px";
  }
- box.style.maxHeight=Math.max(96,end-parseFloat(box.style.top)-6)+"px"
-});
-for(const id of ["minibox","tbar","dock","quests","cv"])questLayout.observe($(id));
+ box.style.maxHeight=Math.max(96,end-parseFloat(box.style.top)-6)+"px";
+ $("qtab").style.top=box.style.top;document.body.style.setProperty("--purseR",Math.ceil($("purse").getBoundingClientRect().right)+"px")
+}
+const questLayout=new ResizeObserver(questPlatz);
+for(const id of ["minibox","tbar","dock","quests","cv","purse"])questLayout.observe($(id));
 
 // Eine Meldung pro Schadensphase, auch für alte Spielstände und freie Partien.
 function warnHull(){
@@ -356,7 +364,7 @@ function warnHull(){
  askBox(`<span class="hullAlert">Zeit für die Werft</span>${list}<br><br>${los.length?`Soll ${los.length>1?"jedes dieser Schiffe":"sie"} die nächste Werft anlaufen?`:"Im Hafen die Werft öffnen und den Rumpf reparieren."} Unter ${NOSAIL} % kann ein Schiff nicht mehr auslaufen.${ships.some(s=>convLead(s).route)?" Schiffe auf einer Route fahren weiter. Zum Reparieren von Hand zuerst die Route beenden.":""}`,()=>{
   if(los.length)cmd("zurWerft",[los.map(s=>s.id)],n=>{if(n?.length)toast(n.map(([a,t])=>`Die ${a} fährt zur Werft nach ${T[t][0]}.`).join(" "));save();draw(true)});
   cmd("rumpfZeigen",[ships.map(s=>s.id)],()=>questDraw());
-  $("questRows").hidden=false;$("questToggle").setAttribute("aria-expanded","true");
+  if(HANDYQ.matches)ladeSetz("t","quest");else qAuf("quest",true);
   save();questDraw()
  },"Später",los.length?"Zur Werft schicken":"Vormerken");
  for(const s of ships)gelesen("rumpf",s.id)

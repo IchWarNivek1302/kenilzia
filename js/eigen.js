@@ -95,5 +95,5 @@ function ownDay(){if(S.mayor?.length)S.mayDays=(S.mayDays||0)+1;
   for(const w of[...o.w])if(w.end<=S.t){o.w=o.w.filter(x=>x!==w);o.b.push(w.id);fame(t,3);ev("stadtbau",t);finMsg(`${bauOf(w.id)[1]} in ${T[t][0]} ist fertig. ${bauOf(w.id)[7]}`)}
   S.pop[t]=Math.max(120,S.pop[t]+ownGrow(t).d);if(o.tax!==2)fame(t,OTAX[o.tax][3]);
   if(sv(t,"flut")===1&&siteOf(t).v.flut&&season()>1&&R()<.0025){const h=S.kon[t]?.hold;S.pop[t]*=.88;for(let g=0;g<NG;g++){S.stock[t][g]*=.75;if(h){const n=Math.floor(h[g]*.25);if(n){S.kon[t].paid[g]*=1-n/h[g];h[g]-=n}}}finMsg(`Sturmflut in ${T[t][0]}! Das Wasser steht in den Gassen, ein Viertel der Vorräte ist verloren.`)}
-  if(!FAMX&&S.pir.length&&o.st>0&&R()<.0012*sv(t,"pir")*dif("pir"))assault(t,pick(S.pir));
+  if(!FAMX&&S.pir.length&&o.st>0&&S.t>(S.flot?.nx??1e9)-300&&R()<.0012*sv(t,"pir")*dif("pir"))flotNeu(t);
   const g=ownGoals(t);if(g.length&&g.every(x=>x[1]>=x[2])){const[p,j,r]=OSTAGE[o.st][8];o.st++;postGold("Stadtgründung",p);S.jokers=(S.jokers||0)+j;if(r)T.forEach((_,i)=>fame(i,r));ev("stadtstufe",t);finMsg(`${T[t][0]} ist jetzt ${["","ein Dorf","ein Marktflecken","eine Stadt","eine Hansestadt","die Perle der See"][o.st]}! Der Bund schickt ${f0(p)} Taler und ${j} Meisterbrief${j>1?"e":""}. Neue Bauplätze und Bauwerke sind frei.`)}}}

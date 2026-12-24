@@ -215,9 +215,10 @@ function moveCity(){
 }
 function camClamp(){
  if(cityOn<0)return;
- const k=CV.base*CV.z;
+ // Auf ganze Bildpunkte gerundet, sonst malt der Browser beim Schieben bei jedem Schritt alles neu
+ const k=CV.base*CV.z,d=globalThis.devicePixelRatio||1,r=v=>Math.round(v*d)/d;
  const[x0,y0,bw,bh]=cBox();CV.x=clamp(CV.x,x0,x0+bw-vbW());CV.y=clamp(CV.y,y0,y0+bh-vbH());
- tsv.style.transform="translate3d("+((x0-CV.x)*k)+"px,"+((y0-CV.y)*k)+"px,0) scale("+k+")"
+ tsv.style.transform="translate3d("+r((x0-CV.x)*k)+"px,"+r((y0-CV.y)*k)+"px,0) scale("+k+")"
 }
 // Ausschnitt der Zeichnung: nah nur das Stadtgebiet, in den beiden fernsten Zoomstufen (Stufe unter ZNAH) auch der Wald ringsum (CV.fern)
 const ZNAH=2,cBox=()=>{const P=cityPlan(cityOn);return CV.level<ZNAH&&CV.fern||[P.bx[0],P.by[0],P.bx[1]-P.bx[0],P.by[1]-P.by[0]]};
@@ -294,7 +295,7 @@ function cityAct(el,e){const go=el.dataset.go,t=cityOn;
  if(go==="info"){carUI("gebaeude");toast(el.dataset.say);return}
  if(bauWahl)return bauTipp(el);
  if(go==="lot"){buildAt=+el.dataset.lot;open(t,"bauen");return}
- if(go==="ship"){const v=byId(el.dataset.id);if(v&&(multiAn||e&&mehrTaste(e)))return mehrTog(S.ships.indexOf(v));if(v){mehrAus();waehle(S.ships.indexOf(v));part=pool(ship(),cityOn)?.id||"s"+ship().id}open(-1,"ladung");return}
+ if(go==="ship"){const v=byId(el.dataset.id);if(v&&(multiAn||e&&mehrTaste(e)))return mehrTog(S.ships.indexOf(v));if(!v)return open(-1,"ladung");const i=S.ships.indexOf(v),nur=nurWahl(i);mehrAus();waehle(i);part=pool(ship(),cityOn)?.id||"s"+ship().id;return nur?wahlSagt(v):open(-1,"ladung")}
  if(go==="stadt"||go==="bauen")buildAt=-1;if(el.dataset.say&&go==="bad")toast(el.dataset.say);open(t,go)}
 const cityTap=(el,e)=>cityAct(el,e);
 // Bauen: im Baumenü aussuchen (bauStart), Platz antippen (bauTipp), Auftrag geben (bauLos)

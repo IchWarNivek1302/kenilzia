@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","duell.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","duell.js","wehr.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -1872,7 +1872,7 @@ new Function("assert",src+`
  S.duell.nx=0;d=duellNeu(4,3,0);assert(CMD.duellNein()&&!S.duell.o&&S.duell.nx>S.t);S.duell.nx=0;d=duellNeu(0,3,0);S.t=d.end+1;duellDay();assert(!S.duell.o,"ohne Antwort zurückgezogen");
  S.duell.nx=0;CMD.duellFordern(0,2);d=S.duell.o;A.anchor=[d.x,d.y];A.crew=30;A.hp=100;F[1].lead=null;r=CMD.duellAuto(A.id);assert(/Duell/.test(r)&&!S.duell.o&&S.duell.w+S.duell.l===3,r);
  // Dunkler Auftrag: ab dem Achtfachen, jedes Schiff zählt samt Begleitern, danach lange Pause
- assert.equal(dunkelOpfer(),-1);S.houses[5].w=worth()*9;assert.equal(dunkelOpfer(),5);S.houses[5].ally=true;assert.equal(dunkelOpfer(),-1);S.houses[5].ally=false;
+ {const g=S.gold;S.gold+=1e4-worth();S.houses[5].w=worth()*20;assert.equal(dunkelOpfer(),-1,"unter 200.000 eigenem Vermögen kein dunkler Auftrag");S.houses[5].w=5e4;S.gold=Math.max(g,g+2.5e5-worth())}assert.equal(dunkelOpfer(),-1);S.houses[5].w=worth()*9;assert.equal(dunkelOpfer(),5);S.houses[5].ally=true;assert.equal(dunkelOpfer(),-1);S.houses[5].ally=false;
  S.t+=200;S.dunkel.nx=0;for(let i=0;i<400&&!S.dunkel.o;i++)dunkelDay();const z=S.dunkel.o;assert(z&&z.h===5&&z.n===5&&z.mal>=8&&dunkelText(z).includes(S.houses[5].n));assert(!dunkelAn()&&CMD.dunkelJa().includes("Abgemacht")&&dunkelAn()===z&&!CMD.dunkelNein());
  const R1=()=>{const v=newRival(5,0);v.at=-1;v.esc=[{k:1,q:0,tr:"cap",arms:NOARMS(),crew:9},{k:1,q:0,tr:"cap",arms:NOARMS(),crew:9}];S.riv.push(v);return v};
  let v=R1();g1=S.gold;CMD.gefechtEnde("handel",A.id,v.id,"abbruch",[[A.id,90,20,0,A.name]],[],A.id,{esc:[1],weg:1},[],[],null);assert(z.z===1&&v.esc.length===1&&S.gold===g1+z.geld,"versenkter Begleiter zählt und bleibt weg");
@@ -1889,10 +1889,39 @@ new Function("assert",src+`
 `)(assert);
 ok("Hafenzettel mit Gründen, Höchstpreis in 90 Tagen, Routen bleiben je Schiff getrennt")
 ok("Duell mit einem Handelshaus, dunkler Auftrag, Kampfmarken")
+// Piratenflotte vor der eigenen Stadt (wehr.js): Ansage, Fahrt, Sturm, Verteidigung, Ergebnis des Gefechts, zwei Familien, alte Stände
+new Function("assert",src+`
+{const vor=(o={})=>{fresh();S.t=900;S.rank=o.rang??5;S.gold=2e5;S.pir=[];const s=S.ships[0];Object.assign(s,{k:8,hp:100,crew:60,at:HOME,up:{arm:40}});s.arms=NOARMS();s.arms[1]=6;s.arms[2]=6;s.guns=12;refit(s);S.tow[HOME]={...S.tow[HOME],at:[...o.at||[1,1,0,0]],lv:2};S.stock[HOME]=S.stock[HOME].map(()=>100);S.flot=null;return s};
+ // Zu früh und zu klein: niemand kommt. Später schon, immer in eine Stadt, die einen angeht
+ vor();S.t=300;for(let i=0;i<400;i++){flotTag();S.t++;if(S.t>FLOTAB)break}assert(!flotAn(),"nicht vor Tag "+FLOTAB);vor({rang:2});for(let i=0;i<400;i++){flotTag();S.t++}assert(!flotAn(),"nicht unter Rang 3");
+ vor();let k=0;while(!flotAn()&&k++<900){flotTag();S.t++}const a=flotAn();assert(a&&a.flot.t===HOME&&sighted(a)&&a.n>=3,"Flotte kommt");
+ // Unterwegs zur rechten Zeit da, danach Sturm. Ein gewöhnlicher Pirat trifft unterwegs niemanden zufällig
+ const an=a.flot.an;for(let i=0;i<60&&!a.flot.bis;i++){S.t+=1;pirMove(a,1)}assert(a.flot.bis&&S.t<=an+2&&Math.hypot(a.x-xy(PORT[HOME])[0],a.y-xy(PORT[HOME])[1])<FLOTNAH*2.5,"ankert vor der Stadt");
+ let j=JSON.parse(JSON.stringify(S));upgrade(j);assert(flotAn()?.flot.t===HOME,"bleibt im Spielstand");
+ {const p=flotAn(),n=S.flot.n;S.t=p.flot.bis;S.ships[0].at=-1;flotTag();assert(!flotAn()&&S.flot.w+S.flot.l===1&&S.flot.nx>=S.t+FLOTPAUSE[0]-1&&S.flot.n===n,"Sturm vorbei")}
+ // Mit vier Bastionen hält die Stadt öfter als ohne Türme
+ const halt=at=>{let w=0;for(let i=0;i<60;i++){vor({at});S.tow[HOME].lv=sum(at);const p=flotNeu(HOME);p.flot.bis=S.t;flotSturm(p);w+=S.flot.w}return w};const mit=halt([3,3,3,3]),ohne=halt([0,0,0,0]);assert(mit>ohne+10,"Türme helfen: "+mit+" gegen "+ohne);
+ // Geplündert: Speicher, Kontor und Stadtkasse, der Anführer fährt mit der Beute weiter
+ {vor();S.kon[HOME]??=newKontor?.()??S.kon[HOME];const p=flotNeu(HOME);p.flot.bis=S.t;const K=S.kon[HOME];if(K){K.hold[1]=100;K.paid[1]=1000}flotRaub(p,HOME);assert(!p.flot&&S.pir.includes(p)&&p.n<=2&&S.stock[HOME][3]<60);if(K)assert(K.hold[1]<100&&K.paid[1]<1000&&K.hold[1]>60)}
+ // Selbst verteidigt: Dank des Rats, Ansehen, Kopfgeld. Verloren: der Rest stürmt sofort
+ {const s=vor(),p=flotNeu(HOME);assert(flotWhy(HOME).includes("erst am"));Object.assign(p.flot,{bis:S.t+4});p.w=null;assert.equal(flotWhy(HOME),"");assert.deepEqual(flotSchiffe(HOME),[s]);const g=S.gold;
+  assert.equal(CMD.gefechtEnde?.length>0,true);const r=flotKampf(s,p,"won",p.n,0);assert(r.includes("gerettet")&&S.gold>=g+p.bounty&&!flotAn()&&S.flot.w===1)}
+ {const s=vor({at:[0,0,0,0]}),p=flotNeu(HOME);Object.assign(p.flot,{bis:S.t+4});const n=p.n;const r=flotKampf(s,p,"lost",1,70);assert(r.includes("geschlagen")&&!flotAn()&&S.flot.w+S.flot.l===1);assert(n>=3)}
+ {vor();const p=flotNeu(HOME);p.flot.bis=S.t+4;const r=flotAuto(HOME);assert(typeof r==="string"&&!flotAn()&&S.fights===1)}
+ // Die Flotte zählt nicht bei den gewöhnlichen Piraten mit und ist kein Ziel für Suchaufträge; alte Stände ohne S.flot laden
+ {vor();const o=JSON.parse(JSON.stringify(S));delete o.flot;upgrade(o);flotTag();assert(S.flot&&S.flot.nx>=S.t)}
+ // Zwei Familien: beide sehen die Ansage, der Sieg gehört einem
+ {vor();S.famName="Erste";famAdd("Zweite",11);flotNeu(11);const p=flotAn();assert(flotMein(11)===2&&!flotMeine(11));let m=0;famEach(()=>{if(flotMeine(11))m++});assert(m===1||S.fams.length<2);assert([...FAMW].includes("flot"));flotRettung(p,S.ships[0]);sinkPirate(p);assert(S.flot.w===1)}}
+`)(assert);
+ok("Piratenflotte vor der eigenen Stadt: Ansage, Sturm, Verteidigung, zwei Familien");
 // Mehrspieler-Tempo: kleinster Wunsch, wer still ist folgt, wer zu tun hat bremst nur, solange sein Vorrat reicht
 new Function("assert",src+`
 {const n=1e6,W=(a,b)=>[[0,{v:5,t:n,...a}],[1,{v:5,t:n,...b}]],g=(w,o)=>{const r=tempoGilt(w,n,o);return r.eff+" "+(r.grund?.art||"")+(r.grund?.pl??"")};
- assert.equal(g(W()),"5 ");assert.equal(g(W({v:.1})),"0.1 wunsch0");assert.equal(g(W({v:.1,t:n-2e4})),"5 ");assert.equal(g(W({v:.1,follow:true})),"5 ");assert.equal(g(W({v:.1,t:0},{v:.5,t:0})),"0.1 wunsch0");
+ assert.equal(g(W()),"5 ");assert.equal(g(W({v:.1})),"0.1 wunsch0");assert.equal(g(W({v:.1,t:n-2e4})),"5 ");assert.equal(g(W({v:.1,follow:true})),"5 ");
+ // Haken „Immer mitgehen“: eigener Wunsch zählt nicht, Beschäftigung bremst nicht, Pause und Kampf gelten trotzdem. Haben ihn alle, zählt der zuletzt gewählte Wunsch
+ {const F={follow:true},b={wo:"in Danzig",woT:n};assert.equal(g(W({},{...F,v:.1,...b})),"5 ");assert.equal(g(W({v:.5},{...F})),"0.5 wunsch0");assert.equal(g(W({...b},{...F})),"0.1 tut0");assert.equal(tempoGilt(W({},{...F,v:0}),n).eff,0);assert.equal(g(W({},F),{kampf:1}),"0.1 kampf1");
+  assert.equal(g(W({...F,v:.1,vt:5},{...F,v:.5,vt:9})),"0.5 ");assert.equal(g(W({...F,v:.1,vt:9},{...F,v:.5,vt:5})),"0.1 wunsch0");assert.equal(g(W({...F,v:5,vt:9,...b},{...F,v:.5,vt:5,...b})),"5 ");
+  const w=W({...b,follow:true},{});for(let i=0;i<60;i++)tempoRuhe(w,{art:"tut",s:9},1,n);assert.equal(w[0][1].ruhe??RUHE,RUHE,"mit Haken bleibt der Vorrat")}assert.equal(g(W({v:.1,t:0},{v:.5,t:0})),"0.1 wunsch0");
  const p=tempoGilt(W({v:0,since:7}),n);assert(p.eff===0&&p.pause.pl===0&&p.pause.since===7);assert.equal(g(W(),{kampf:1}),"0.1 kampf1");assert.equal(g(W(),{sanft:true}),"0.5 da");
  const tu={wo:"in Danzig",woT:n};assert.equal(g(W({},tu)),"0.1 tut1");assert.equal(tempoGilt(W({},tu),n).grund.s,RUHE);assert.equal(tempoGilt(W(tu,tu),n).grund.s,null);assert.equal(g(W({},{...tu,leer:true})),"0.5 noch1");assert.equal(g(W({},{...tu,woT:n-3e4})),"5 ");assert.equal(g([[0,{v:5,t:n,...tu}]]),"0.1 tut0");
  // 40 Sekunden bremsen, dann läuft es weiter, bis der Vorrat wieder bei 15 ist

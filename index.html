@@ -12,9 +12,9 @@
 <div id="town" hidden><div id="baubar" hidden><span id="bauwas"></span><button id="bauegal" title="Ersten freien Platz nehmen">Platz egal</button><button id="bauweg">Abbrechen</button></div><svg id="tsv" role="group" aria-label="Stadt: Gebäude antippen, ziehen zum Umschauen"></svg>
 <div id="tbar">
 <div id="trow"><div><b id="tname"></b><small id="trep"></small><small id="tinfo"></small></div></div><div class="citytools"><button id="toffice">Kontor</button><button id="tbauen" title="Häuser, Betriebe und Stiftungen bauen">Bauen</button><button id="thouse" title="Eigene Gebäude ausblenden oder einblenden" aria-pressed="false">Ausblenden</button><button id="tedit" title="Gebäude, Bauplätze und Bäume verschieben" aria-pressed="false">Umbauen</button><button id="tundo" hidden>Zurück</button><button id="treset" hidden>Grundplan</button></div></div><button id="tleave" title="Zur Seekarte (Esc)" aria-label="Stadt verlassen und Seekarte öffnen"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#126076" stroke="#ffda83" stroke-width="2"/><path d="M3 16Q20 10 37 16M3 24Q20 30 37 24M20 2C7 8 7 32 20 38C33 32 33 8 20 2Z" fill="none" stroke="#a9e3dd"/><path d="M6 11L14 5 19 9 15 16 9 17ZM12 19L22 20 24 24 17 34 15 26ZM24 8L34 13 30 20 24 17Z" fill="#ffda83"/></svg>Seekarte</button></div>
-<div id="hud"><h1>Kenilzia</h1><button id="purse" title="Kontorbuch öffnen (B)"><b id="gold"></b><small id="netWeek"></small><small id="day"></small><small id="rank"></small><span id="kozei" role="img" hidden></span></button>
+<div id="hud"><h1>Kenilzia</h1><button id="purse" title="Kontorbuch öffnen"><b id="gold"></b><small id="netWeek"></small><small id="day"></small><small id="rank"></small><span id="kozei" role="img" hidden></span></button>
 <div id="wind" role="img" aria-label="Wind"><svg width="28" height="28" viewBox="-15 -15 30 30" aria-hidden="true"><g id="arrow"><path d="M-11 0H8M2-6 9 0 2 6" stroke="#f0b429" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
-<div id="rcol"><div id="speed" role="group" aria-label="Spieltempo"><button id="sp0" data-s="0" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.500v12H2zM8.500 1H12v12H8.500z" fill="currentColor"/></svg></button><button id="sp1" data-s="0.1">1×</button><button id="sp5" data-s="0.5">5×</button><button id="sp20" data-s="2">20×</button><button id="sp50" data-s="5">50×</button></div><button id="car" hidden aria-label="Aufgaben"></button><button id="bell" aria-label="Nachrichten" aria-expanded="false" aria-controls="bellbox"></button><div id="zoom"><button id="zi" aria-label="Näher heran">+</button><button id="zo" aria-label="Weiter weg">−</button></div></div></div>
+<div id="rcol"><div id="speed" role="group" aria-label="Spieltempo"><button id="sp0" data-s="0" aria-label="Pause, in der Pause weiter"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="zp" d="M2 1h3.500v12H2zM8.500 1H12v12H8.500z" fill="currentColor"/><path class="zw" d="M3 1 13 7 3 13z" fill="currentColor"/></svg></button><button id="sp1" data-s="0.1">1×</button><button id="sp5" data-s="0.5">5×</button><button id="sp20" data-s="2">20×</button><button id="sp50" data-s="5">50×</button></div><button id="car" hidden aria-label="Aufgaben"></button><button id="bell" aria-label="Nachrichten" aria-expanded="false" aria-controls="bellbox"></button><div id="zoom"><button id="zi" aria-label="Näher heran">+</button><button id="zo" aria-label="Weiter weg">−</button></div></div></div>
 <div id="minibox"><canvas id="mini" width="128" height="151" aria-label="Übersichtskarte: tippen springt hin, Schiff antippen wählt es, Rechtsklick oder lange drücken segelt hin"></canvas><div id="mzoom"><button id="mzi" aria-label="Übersicht näher">+</button><button id="mzo" aria-label="Übersicht weiter">−</button></div><div id="mgrip" title="Größe ziehen" aria-hidden="true"></div></div>
 <aside id="quests" hidden aria-label="Verfolgte Aufgaben">
 <button id="questToggle" aria-expanded="true" aria-controls="questRows">Aufgaben</button>
@@ -23,6 +23,7 @@
 <div id="storyRows"></div>
 <button id="bigToggle" aria-expanded="true" aria-controls="bigRows">Großvorhaben</button>
 <div id="bigRows"></div></aside>
+<button id="qtab" class="lasche" hidden aria-controls="quests"></button><button id="ftab" class="lasche" hidden aria-controls="karten"></button>
 
 <div id="bellbox" hidden role="dialog" aria-label="Nachrichten"></div>
 <div id="foe" hidden role="dialog" aria-label="Fremdes Schiff"></div><div id="toast" class="off" aria-live="polite"></div><div id="karten" hidden aria-live="polite"></div>
@@ -58,7 +59,7 @@
 <script src="js/eigen.js"></script>
 <script src="js/fahrt.js"></script>
 <script src="js/career.js"></script>
-<script src="js/duell.js"></script><script src="js/befehle.js"></script>
+<script src="js/duell.js"></script><script src="js/wehr.js"></script><script src="js/befehle.js"></script>
 <script src="js/stadtplan.js"></script>
 <script src="js/state.js"></script>
 <script src="js/icons.js"></script>
@@ -77,7 +78,7 @@
 <script src="js/schiff3d.js"></script>
 <script src="js/battle.js"></script>
 <script src="js/kueste.js"></script>
-<script src="js/carui.js"></script><script src="js/duellui.js"></script>
+<script src="js/carui.js"></script><script src="js/duellui.js"></script><script src="js/wehrui.js"></script>
 <script src="js/glockui.js"></script>
 <script src="js/net.js"></script>
 <script src="js/konto.js"></script>

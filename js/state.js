@@ -4,7 +4,18 @@ const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","Sept
 // mode: Blatt zeigt Stadt (view), Schiff oder Kontorbuch; part: Handelspartner im Markt ("s<id>", "k" oder "x<id>" zum Umladen)
 let cur=0,target=1,mode="town",tab="markt",q=5,speed=.1,last=.1,dirty=true,saved=null,down=false,draft={},day=-1,sheet=false,view=-1,mark=null,pv=null,part="",enc=[];
 // Gerät: Finger (Handy, Tablet) oder Maus. Texte mit {{Handy|PC}} wählen den passenden Teil
-const TOUCH=matchMedia("(pointer:coarse)").matches,dv=s=>String(s).replace(/\{\{([^|}]*)\|([^}]*)\}\}/g,(_,a,b)=>TOUCH?a:b);
+const TOUCH=matchMedia("(pointer:coarse)").matches,dv=s=>String(s).replace(/\{\{([^|}]*)\|([^}]*)\}\}/g,(_,a,b)=>TOUCH?a:b).replace(/\[taste:(\w+)\]/g,(_,k)=>tasteN(k));
+/* Tasten der Karte, umstellbar in den Einstellungen. Geändertes merkt sich der Browser in kz-tasten: {Aktion: [Code, Name]}. In Texten steht [taste:Aktion] */
+const TASTEN=[["tempo","Pause und zurück zum Tempo, im Mehrspieler auch Mitgehen","KeyB"],["pause","Pause und weiter","Space"],["t1","Tempo 1×","Digit1"],["t2","Tempo 5×","Digit2"],["t3","Tempo 50×","Digit3"],["raffer","Zeitraffer an und aus","F12"],["karte","Ganze See zeigen","KeyM"],["buch","Kontorbuch","KeyK"]];
+let TASTE={};try{TASTE=JSON.parse(localStorage.getItem("kz-tasten"))||{}}catch{}
+const tasteC=k=>TASTE[k]?.[0]||TASTEN.find(x=>x[0]===k)[2],tasteN=k=>TASTE[k]?.[1]||({Space:"Leertaste"})[tasteC(k)]||tasteC(k).replace(/^(Key|Digit)/,"");
+// Liegt die neue Taste schon auf einer anderen Aktion, tauschen die beiden
+function tasteSetz(k,c,n){const alt=[tasteC(k),tasteN(k)],b=TASTEN.find(x=>x[0]!==k&&tasteC(x[0])===c)?.[0];TASTE[k]=[c,n];if(b)TASTE[b]=alt;try{localStorage.setItem("kz-tasten",JSON.stringify(TASTE))}catch{}return b}
+// Handy: Aufgaben und Fahrten stecken in Laden am linken Rand. Zu bleibt nur eine schmale Lasche. Gemerkt je Gerät in kz-lade: {q: Aufgaben auf, f: Fahrten auf, t: gezeigter Teil der Aufgaben}
+const HANDYQ=matchMedia("(max-width:799px),(pointer:coarse)");
+let LADE={};try{LADE=JSON.parse(localStorage.getItem("kz-lade"))||{}}catch{}
+const ladeAuf=k=>!HANDYQ.matches||!!LADE[k];
+function ladeSetz(k,v){LADE[k]=v;try{localStorage.setItem("kz-lade",JSON.stringify(LADE))}catch{}}
 // cur = -1: kein Schiff gewählt (Esc). ship() liefert dann das zuletzt gewählte, damit Blätter und Märkte weiter etwas zum Zeigen haben
 let vorher=0;
 const ship=()=>S.ships[cur]||(cur<0?S.ships[vorher]||S.ships[0]:S.ships[cur=0]);

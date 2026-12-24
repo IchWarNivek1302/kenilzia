@@ -62,11 +62,12 @@ function duellDay(){const D=S.duell??=duellNeuS(),o=D.o;
 
 /* Der dunkle Auftrag: Ist ein Haus mindestens DUNKELMAL so reich wie du, taucht ein Fremder auf und zahlt für jedes versenkte oder gekaperte Schiff dieses Hauses.
    S.dunkel={nx,n,o}: n wie oft geschafft, o={id,h,n,z,geld,mal,wer,face,end,ja,bis}: n Schiffe gesamt, z schon erledigt, geld je Schiff, mal so viel reicher war es */
-const DUNKELMAL=8,DUNKELN=5,DUNKELZEIT=720,DUNKELWER=[["Der Mann mit dem breiten Hut",36],["Die Frau mit der Kapuze",44],["Der Alte mit der Augenklappe",31],["Die Gestalt im schwarzen Umhang",17]];
+const DUNKELMAL=8,DUNKELAB=2e5,DUNKELN=5,DUNKELZEIT=720,DUNKELWER=[["Der Mann mit dem breiten Hut",36],["Die Frau mit der Kapuze",44],["Der Alte mit der Augenklappe",31],["Die Gestalt im schwarzen Umhang",17]];
 const dunkelNeuS=()=>({nx:Math.floor(S.t)+30,n:0,o:null}),dunkelAn=()=>S.dunkel?.o?.ja?S.dunkel.o:null;
 // Wessen Schiffe gerade gejagt werden: auf der Karte rot umrandet
 const jagdHaus=h=>dunkelAn()?.h===h;
-const dunkelOpfer=()=>{const w=Math.max(1,worth());let b=-1;(S.houses||[]).forEach((h,i)=>{if(!h.ally&&S.fam?.spouse?.h!==i&&h.w>=w*DUNKELMAL&&(b<0||h.w>S.houses[b].w))b=i});return b};
+// Erst wer selbst DUNKELAB besitzt, wird gefragt: Bei 1.000 gegen 8.000 Taler lacht der Fremde nur
+const dunkelOpfer=()=>{const w=worth();let b=-1;if(w<DUNKELAB)return b;(S.houses||[]).forEach((h,i)=>{if(!h.ally&&S.fam?.spouse?.h!==i&&h.w>=w*DUNKELMAL&&(b<0||h.w>S.houses[b].w))b=i});return b};
 const dunkelText=o=>`„${S.houses[o.h].n} ${hvz(o.h,"hat","haben")} inzwischen ${o.mal}-mal so viel wie du. Findest du das gerecht? Ich auch nicht. Lass fünf Schiffe davon verschwinden, versenkt oder gekapert, ist mir gleich. Wir haben uns nie gesehen.“`;
 function dunkelJa(){const o=S.dunkel?.o;if(!o||o.ja)return"Der Fremde ist schon fort.";o.ja=1;o.bis=Math.floor(S.t)+frist(DUNKELZEIT);ev("schmutzig",HOME);return`Abgemacht. ${o.n} Schiffe von ${S.houses[o.h].n} bis zum ${dstr(o.bis)}. Auf der Karte sind sie jetzt rot umrandet.`}
 function dunkelNein(){const D=S.dunkel;if(!D?.o||D.o.ja)return false;D.o=null;D.nx=Math.floor(S.t)+300;return true}

@@ -1,6 +1,15 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-158
+- Handy: Fahrtberichte und Aufgaben sind jetzt zwei Schubladen am linken Rand. Zugeklappt sieht man nur einen schmalen Balken, aufgeklappt ein kleines, durchsichtiges Fenster mit kleinerer Schrift. Am PC bleibt alles, wie es war.
+- Handy: Ein Schiff oder einen Konvoi antippen wählt nur aus, noch einmal antippen öffnet das Fenster.
+- Kein Flackern mehr, wenn die Stadt weit herausgezoomt ist. Der Browser brauchte dafür mehr Bildspeicher, als ein Handy hat.
+- Tempo zu zweit: Haken „Immer mitgehen“ direkt in der Leiste und ein Knopf für annehmen, Pause und zurück zum Tempo (Taste B). Alle Tasten sind in den Einstellungen umstellbar, das Kontorbuch liegt jetzt auf K.
+- Neu: Deine Stadt wird angegriffen. Eine Piratenflotte kündigt sich an, segelt sichtbar heran und ankert vor deiner Heimat oder der Stadt, die du regierst. Du kannst sie abfangen, vor der Stadt zusammen mit den eigenen Türmen kämpfen oder Schiffe zu Hilfe rufen. Kommt keiner, entscheiden Türme und Stadtwache. Die große Armada (Großvorhaben) läuft jetzt genauso.
+- Der dunkle Auftrag gegen ein achtmal reicheres Haus kommt erst ab 200.000 eigenem Vermögen.
+- Im Duell-Fenster waren „Du“ und „Gegner“ weiß auf hellem Papier, jetzt lesbar.
+
 ## 24.12.2026 · kz-157
 - Quests aufgeräumt: 207 statt 244 Karriereaufgaben. Was sich wiederholte, ist weg oder zusammengelegt, 41 sind neu geschrieben (Duell mit den Tamms, Eisrunde, Geleit wieder trennen, Silberschiff mit Karte, Eldermann mit zwei echten Entscheidungen). Alte Spielstände laufen weiter, volle Kapitel schließen von selbst.
 - Neun Stadtgeschichten haben einen eigenen Mittelteil statt „Bau ein Haus“: Reisende, ein Pirat vor der Stadt oder eine Entscheidung mit Folgen.

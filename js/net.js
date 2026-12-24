@@ -56,16 +56,29 @@ function mpApply(d){for(const k in d){const v=d[k];
 // Tempo: Die Regeln stehen in befehle.js (tempoGilt). Der Gastgeber rechnet einmal in der Sekunde und nach jeder Änderung, alle bekommen das Ergebnis mit dem Grund
 const mpFollow=()=>{try{return localStorage.getItem("kz-mitgehen")==="1"}catch{return false}};
 let ruheT=0;
-function mpEff(){const now=Date.now(),W=[...MP.wish.entries()],k=S.ships.find(s=>s.fight)||famShips().find(s=>s.fight);tempoRuhe(W,MP.grund,Math.min(2,(now-ruheT)/1000),now);ruheT=now;
+function mpEff(){const now=Date.now(),ich=MP.wish.get(0);if(ich)ich.follow=mpFollow();const W=[...MP.wish.entries()],k=S.ships.find(s=>s.fight)||famShips().find(s=>s.fight);tempoRuhe(W,MP.grund,Math.min(2,(now-ruheT)/1000),now);ruheT=now;
  const r=tempoGilt(W,now,{kampf:enc.length||war?0:k?k.pl??0:null,sanft:now<MP.sanft});MP.pause=r.pause;MP.grund=r.grund;return r.eff}
 function mpTakt(){if(!MP.host)return;const e=mpEff();if(e!==speed||e!==MP.eff){speed=e;MP.eff=e;draw()}
- const w=[...MP.wish.entries()].map(([pl,x])=>({pl,v:x.v,follow:!!x.follow||Date.now()-(x.t||0)>=STILLE}));
+ const w=[...MP.wish.entries()].map(([pl,x])=>({pl,v:x.v,follow:!!x.follow}));
  mpSend({typ:"takt",eff:e,w,pause:MP.pause,g:MP.grund});mpBar()}
 // Eigener Tempowunsch (aus setSpeed in main.js). true heißt: erledigt, setSpeed macht nichts weiter
-function mpTempo(v){if(!MP.on)return false;const now=MP.act=Date.now();if(v)last=v;MP.los=now+50;mpTut(now+60);
- if(MP.host){MP.halt=false;const w=MP.wish.get(0)||{};MP.wish.set(0,{...w,v,t:now,since:v===0?now:0,follow:false});mpTakt()}
- else{mpSend({typ:"tempo",v});MP.wish.set(MP.pl,{v,t:Date.now()})}
+function mpTempo(v){if(!MP.on)return false;const now=MP.act=Date.now();
+ // Wer trotz Haken langsamer stellt, will wieder selbst bestimmen
+ if(v&&v<speed&&mpFollow()&&MP.wish.get(MP.pl)?.v!==0){mpImmer(false);toast("Der Haken „Immer mitgehen“ ist raus, du bestimmst wieder mit.")}
+ if(v)last=v;MP.los=now+50;mpTut(now+60);
+ if(MP.host){MP.halt=false;const w=MP.wish.get(0)||{};MP.wish.set(0,{...w,v,t:now,vt:now,since:v===0?now:0});mpTakt()}
+ else{mpSend({typ:"tempo",v,follow:mpFollow()});MP.wish.set(MP.pl,{...MP.wish.get(MP.pl),v,t:now})}
  mpBar();return true}
+// Haken „Immer mitgehen“ in der Leiste und im Mehrspieler-Fenster
+function mpImmer(an){try{localStorage.setItem("kz-mitgehen",an?"1":"0")}catch{}if(MP.host)mpTakt();else{mpSend({typ:"aktiv",follow:an});mpBar()}const c=$("mpfollow");if(c)c.checked=an}
+const mpOthers=()=>MP.host?[...MP.wish.entries()].filter(([pl])=>pl!==0).map(([pl,w])=>({pl,v:w.v,follow:w.follow})):(MP.others||[]).filter(w=>w.pl!==MP.pl);
+/* Der eine Tempo-Knopf (in #mpbar, Pause-Knopf in der Pause, Taste „tempo“, sonst B): Möchte ein Mitspieler schneller als ich, nimmt er den Wunsch an.
+   Sonst Pause, und in der Pause zurück zum letzten Tempo. Eine fremde Pause löst er erst nach einer Minute */
+function tempoAkt(){const g=MP.on?MP.grund:null,ich=MP.wish.get(MP.pl)?.v??speed,m=g?.art==="wunsch"&&g.pl===MP.pl?mpOthers().filter(w=>w.v>ich):[];
+ if(m.length)return{art:"an",v:Math.max(...m.map(w=>w.v)),von:m.map(w=>w.pl)};return speed?{art:"halt",v:0}:{art:"weiter",v:last||.1}}
+function tempoKnopf(){const a=tempoAkt(),z=MP.on&&a.art==="weiter"?MP.pause:null;if(!z||z.pl===MP.pl)return setSpeed(a.v);
+ if(Date.now()-z.since<=6e4)return toast(`${mpName(z.pl)} macht Pause. Nach einer Minute kannst du von hier aus weiterspielen.`);
+ mpSend({typ:"tempo",v:last||.1,lift:1,follow:mpFollow()});if(MP.host){MP.wish.set(z.pl,{...MP.wish.get(z.pl),v:.1});mpTakt()}}
 // Losgeschickt: fertig in der Stadt, die Welt läuft gleich wieder schnell. Ein Tippen lässt den eigenen Wunsch, wie er ist, Zeitraffer (doppelt getippt) hebt ihn
 function mpLos(v){MP.los=Date.now()+50;if(v>.1||MP.wish.get(MP.pl)?.v===0)mpTempo(v);else mpTut(Date.now()+60)}
 // Was tue ich gerade? Ein Fenster oder eine Stadt ist offen und dort kam in den letzten 15 Sekunden eine Eingabe, nach dem Schließen noch vier Sekunden
@@ -88,7 +101,7 @@ function mpEvents(w){mpPush();
    const who=pl===0?(S.players?.[0]?.name||"Gastgeber"):S.players?.[pl]?.name||"Mitspieler",tx=`${S.fams?`${who} hat eine Begegnung auf See`:`${e.p?"Piraten":e.n?"Ein Versteck":"Eine Prise"} bei der ${s.name} (${who})`}. So lange läuft alles mit 1×.`;mpSend({typ:"meld",text:tx});toast(tx);
    if(pl===0){enc.push(e);showEnc()}else mpSend({an:mpPeer(pl),typ:"enc",list:[{sid:s.id,typ:e.p?"p":e.n?"n":"r",fid:x.id,mine:!!e.mine}]})}
   // Ankunft: Gefragt ist nur, wem das Schiff gehört. Für alle läuft es drei Sekunden höchstens mit 5×, je Spieler einmal in zehn Sekunden
-  else{const w=MP.wish.get(pl),now=Date.now();if(w&&now-(w.daT||0)>1e4){w.daT=now;MP.sanft=now+3e3}if(pl===0)mpAnkunft(s);else mpSend({an:mpPeer(pl),typ:"ankunft",sid:s.id})}
+  else{const w=MP.wish.get(pl),now=Date.now();if(w&&!w.follow&&now-(w.daT||0)>1e4){w.daT=now;MP.sanft=now+3e3}if(pl===0)mpAnkunft(s);else mpSend({an:mpPeer(pl),typ:"ankunft",sid:s.id})}
   // Allein im Raum ist es wie im Einzelspiel: Passiert etwas, geht es mit 1× weiter
   if(MP.wish.size<2&&MP.wish.get(0)?.v>.1)MP.wish.get(0).v=.1}
  mpTakt()}
@@ -141,9 +154,9 @@ function mpHostMsg(o){const p=MP.peers.get(o.von);
  if(o.typ==="hab"){p.hab=o.n;return}
  // Auch wenn ein Befehl schiefgeht, bekommt der Gast eine Antwort, sonst wartet sein Knopf ewig
  if(o.typ==="cmd"){const n0=DONE.length;let r;try{r=mpRun(p.pl,()=>runCmd(o.n,o.a||[],p.pl))}catch(e){console.error(e)}const neu=DONE.splice(n0);mpPush();if(neu.length)mpSend({an:o.von,typ:"fertig",list:neu});mpSend({an:o.von,typ:"antw",k:o.k,r:r??null});save();draw();return}
- if(o.typ==="tempo"){const w=MP.wish.get(p.pl)||{};MP.wish.set(p.pl,{...w,v:o.v,t:Date.now(),since:o.v===0?Date.now():0,follow:false});if(o.lift&&MP.pause)MP.wish.set(MP.pause.pl,{...MP.wish.get(MP.pause.pl),v:.1,follow:true});mpTakt();return}
+ if(o.typ==="tempo"){const w=MP.wish.get(p.pl)||{};MP.wish.set(p.pl,{...w,v:o.v,t:Date.now(),vt:Date.now(),since:o.v===0?Date.now():0,follow:!!o.follow});if(o.lift&&MP.pause)MP.wish.set(MP.pause.pl,{...MP.wish.get(MP.pause.pl),v:.1});mpTakt();return}
  if(o.typ==="aktiv"){const w=MP.wish.get(p.pl);if(!w)return;const now=Date.now(),neu=(w.wo??null)!==(o.wo??null);if(o.wo||!("wo"in o))w.t=now;w.follow=!!o.follow;if("wo"in o){w.wo=o.wo;w.woT=now}if(neu)mpTakt();return}
- if(o.typ==="kampf"){mpRun(p.pl,()=>{const s=byId(o.sid);if(s)for(const m of members(s))m.fight=!!o.on});mpTakt();return}
+ if(o.typ==="kampf"){mpRun(p.pl,()=>{const s=byId(o.sid);for(const m of Array.isArray(o.ids)?o.ids.map(byId).filter(Boolean):s?members(s):[])m.fight=!!o.on});mpTakt();return}
  if(o.typ==="voll"){mpAs(p.pl,()=>{p.snap=mpKopie(S);mpSend({an:o.von,typ:"stand",d:S,full:1})});return}}
 
 // Gemalt wird höchstens einmal je Bild, egal wie viele Nachrichten kommen. Sonst staut sich auf einem langsamen Handy alles auf
@@ -151,8 +164,8 @@ let mpMalt=0;const mpMal=()=>{mpMalt||=requestAnimationFrame(()=>{mpMalt=0;if(MP
 function mpGuestMsg(o){
  if(o.typ==="willkommen"){MP.pl=o.pl;MP.mode=o.mode||"koop";MP.hostId=o.von;S=o.s;ownSync();
   // Wieder da nach einem Abriss: Stadt und Blätter bleiben offen. Offene Antworten kommen nicht mehr, ein laufendes Gefecht meldet sich neu an
-  if(MP.dabei){MP.ab=0;for(const k of[...MP.wait.keys()])if(typeof k==="string")MP.wait.delete(k);enc=[];mpApply({});if(war&&!war.over)mpSend({typ:"kampf",sid:war.units?.find(u=>u.me)?.ref?.id,on:true});MP.wo=null;mpSend({typ:"tempo",v:MP.wish.get(MP.pl)?.v||.1});toast("Die Verbindung ist wieder da.");draw(true);mpBar();return}
-  MP.dabei=true;try{localStorage.setItem("kz-mp-raum",MP.room)}catch{}resetDesk();enc=[];draft={};part="";const mine=S.ships.findIndex(s=>mpOwner(s)===MP.pl);cur=Math.max(0,mine);
+  if(MP.dabei){MP.ab=0;for(const k of[...MP.wait.keys()])if(typeof k==="string")MP.wait.delete(k);enc=[];mpApply({});if(war&&!war.over)mpSend({typ:"kampf",sid:war.units?.find(u=>u.me)?.ref?.id,on:true,...(war.kind==="wehr"?{ids:war.units.filter(u=>!u.side&&!u.ally&&u.ref).map(u=>u.ref.id)}:{})});MP.wo=null;mpSend({typ:"tempo",v:MP.wish.get(MP.pl)?.v||.1,follow:mpFollow()});toast("Die Verbindung ist wieder da.");draw(true);mpBar();return}
+  MP.dabei=true;mpSend({typ:"aktiv",follow:mpFollow()});try{localStorage.setItem("kz-mp-raum",MP.room)}catch{}resetDesk();enc=[];draft={};part="";const mine=S.ships.findIndex(s=>mpOwner(s)===MP.pl);cur=Math.max(0,mine);
   if(cityOn>=0)leaveTown();shut();centre(pos(ship()));mpStatus("");$("mpd")?.open&&$("mpd").close();{const gc=S.players?.[MP.pl]?.col;toast(`Du spielst mit ${S.players?.[0]?.name||"dem Gastgeber"}.${gc!=null&&gc!==MP.col?` ${SEGEL[MP.col]?.[0]||"Deine Farbe"} war schon vergeben, deine Segel sind ${SEGEL[gc][0]}.`:""}`)}sfx("bell",.5);draw(true);mpBar();return}
  if(o.typ==="stand"){if(o.n%4===0)mpSend({typ:"hab",n:o.n});if(MP.hold)return;if(o.full){S=o.d;mpApply({})}else mpApply(o.d);mpMal();return}
  if(o.typ==="antw"){const f=MP.wait.get("k"+o.k);MP.wait.delete("k"+o.k);f?.(o.r??undefined);return}
@@ -167,7 +180,8 @@ function mpGuestMsg(o){
 // Gast: Befehl an den Gastgeber, Antwort kommt mit fertig(ergebnis)
 function mpCmd(n,a,done){const k=++MP.k;if(done)MP.wait.set("k"+k,done);mpSend({typ:"cmd",n,a,k})}
 // Gast im Gefecht: Stand anhalten, damit die Schiffe im Gefecht dieselben bleiben; danach alles neu holen
-function mpWar(on,s){if(!mpGuest()){if(MP.on&&s)for(const m of members(s))m.fight=on;return}MP.hold=on;mpSend({typ:"kampf",sid:s?.id,on});if(!on)mpSend({typ:"voll"})}
+// L: alle Schiffe, die mitkämpfen, wenn es nicht nur der Konvoi ist (Verteidigung der Stadt)
+function mpWar(on,s,L){if(!mpGuest()){if(MP.on&&s)for(const m of L||members(s))m.fight=on;return}MP.hold=on;mpSend({typ:"kampf",sid:s?.id,on,...(L?{ids:L.map(x=>x.id)}:{})});if(!on)mpSend({typ:"voll"})}
 
 function mpOpen(host,url,room,name,home,col=0){
  if(!url)return mpStatus("Keine Vermittler-Adresse. Spiel über „npm start“ öffnen oder die Cloudflare-Adresse eintragen.");
@@ -185,18 +199,19 @@ function mpLeitung(){let ws;try{ws=new WebSocket(MP.url+(MP.url.includes("?")?"&
 // Ende: der Gastgeber sichert sein Mehrspieler-Spiel (MP.key, Liste in state.js), dann laden beide ihr Einzelspiel neu
 function mpClose(){if(!MP.on)return;clearTimeout(MP.uhr);mpSend({typ:"ende"});const ws=MP.ws;MP.ws=null;if(MP.host){kampfFrei();save()}MP.on=false;NET=null;try{ws?.close()}catch{}mpBar();setTimeout(()=>location.reload(),2500)}
 
-// Leiste unter dem Tempo: was der andere möchte, Pause, Mitgehen
+// Leiste oben: welches Tempo warum gilt, Haken „Immer mitgehen“, der eine Tempo-Knopf und das Mehrspieler-Fenster
 function mpBar(){let b=$("mpbar");if(!MP.on){if(b)b.hidden=true;return}
- if(!b){b=document.createElement("div");b.id="mpbar";$("rcol").after(b);b.onclick=e=>{const x=e.target.closest("[data-mpv]");if(x){const v=+x.dataset.mpv;if(x.dataset.lift){mpSend({typ:"tempo",v:last||.1,lift:1});if(MP.host){MP.wish.set(MP.pause.pl,{...MP.wish.get(MP.pause.pl),v:.1,follow:true});mpTakt()}}else setSpeed(v)}if(e.target.closest("[data-mpx]"))mpBox()}}
+ if(!b){b=document.createElement("div");b.id="mpbar";$("rcol").after(b);b.onclick=e=>{if(e.target.closest("[data-mpk]"))tempoKnopf();else if(e.target.closest("[data-mpi]")){sfx("click",.4);mpImmer(!mpFollow())}else if(e.target.closest("[data-mpx]"))mpBox()}}
  b.hidden=false;const nm=v=>v===0?"Pause":v===.1?"1×":v===.5?"5×":v===2?"20×":v===5?"50×":v+"×";
- const others=MP.host?[...MP.wish.entries()].filter(([pl])=>pl!==0).map(([pl,w])=>({pl,v:w.v})):(MP.others||[]).filter(w=>w.pl!==MP.pl);
+ const others=mpOthers(),akt=tempoAkt(),mit=mpFollow(),tN=TOUCH?"":`<kbd>${tasteN("tempo")}</kbd>`;
  // Der eigene Wunsch bekommt einen goldenen Rand auf den Tempoknöpfen, wenn gerade etwas anderes gilt
- const mine=MP.wish.get(MP.pl)?.v??speed,g=MP.grund,ich=g?.pl===MP.pl,wer=g&&(ich?"du bist":mpName(g.pl)+" ist"),ask=g?.art==="wunsch"&&ich?others.filter(w=>w.v>mine):[];
+ const mine=MP.wish.get(MP.pl)?.v??speed,g=MP.grund,ich=g?.pl===MP.pl,wer=g&&(ich?"du bist":mpName(g.pl)+" ist"),geht=others.filter(w=>w.follow);
  for(const x of $("speed").querySelectorAll("button"))x.classList.toggle("wunsch",+x.dataset.s===mine&&mine!==speed);
- const pz=MP.pause,pzOther=pz&&pz.pl!==MP.pl,long=pz&&Date.now()-pz.since>60000,tx=pz?pzOther?`Pause von ${mpName(pz.pl)}`:"Du machst Pause":nm(speed)+(!g?others.length?` mit ${others.map(w=>mpName(w.pl)).join(", ")}`:`, allein in Raum ${MP.room}`
+ const pz=MP.pause,pzOther=pz&&pz.pl!==MP.pl,tx=pz?pzOther?`Pause von ${mpName(pz.pl)}`:"Du machst Pause":akt.art==="an"?`${akt.von.map(mpName).join(" und ")} ${akt.von.length>1?"möchten":"möchte"} ${nm(akt.v)}`:nm(speed)+(!g?others.length?geht.length===others.length&&!mit?`, ${geht.map(w=>mpName(w.pl)).join(" und ")} ${geht.length>1?"gehen":"geht"} mit`:` mit ${others.map(w=>mpName(w.pl)).join(", ")}`:`, allein in Raum ${MP.room}`
   :g.art==="kampf"?ich?": deine Begegnung":`: Begegnung bei ${mpName(g.pl)}`:g.art==="tut"?`: ${g.s==null&&others.length?"ihr habt beide zu tun":`${wer} ${g.wo}${g.s!=null?` (${g.s} s)`:""}`}`:g.art==="noch"?`: ${wer} noch ${g.wo.replace(/^noch /,"")}`:g.art==="da"?": ein Schiff ist da":ich?"":`: Wunsch von ${mpName(g.pl)}`);
  if(MP.ab||MP.still){b.innerHTML=`<span class="mpdot" style="background:#d8382a"></span><b>${MP.ab?"Verbindung weg, ich verbinde neu …":"Der Gastgeber antwortet gerade nicht."}</b> <button data-mpx aria-label="Mehrspieler">☰</button>`;return}
- put(b,`<span class="mpdot" style="background:${plCol(MP.pl)}"></span><b>${ask.length?`${ask.map(w=>mpName(w.pl)).join(" und ")} ${ask.length>1?"möchten":"möchte"} ${nm(Math.max(...ask.map(w=>w.v)))}`:tx}</b>${pzOther&&long?` <button data-mpv="0" data-lift="1">Weiter</button>`:""}${ask.length?`<button data-mpv="${Math.max(...ask.map(w=>w.v))}">Mitgehen</button>`:""}<button data-mpx aria-label="Mehrspieler">☰</button>`)}
+ const kn=akt.art==="an"?`✓ ${nm(akt.v)}`:akt.art==="halt"?"❚❚":`▶ ${nm(akt.v)}`,was=akt.art==="an"?`Wunsch annehmen: ${nm(akt.v)}`:akt.art==="halt"?"Pause":"Weiter mit "+nm(akt.v);
+ put(b,`<span class="mpdot" style="background:${plCol(MP.pl)}"></span><b>${tx}</b><button class="mpi" data-mpi role="checkbox" aria-checked="${mit}" title="Solange der Haken drin ist, gilt für dich immer das Tempo der anderen, auch wenn du gerade etwas tust"><i aria-hidden="true">${mit?"✓":""}</i>Immer mitgehen</button><button class="mpk${akt.art==="an"?" an":""}" data-mpk aria-label="${was}" title="${was}">${kn}${tN}</button><button data-mpx aria-label="Mehrspieler" title="Mehrspieler">☰</button>`)}
 
 // Spielerzeichen auf der Karte (mapview.js ruft das für eigene Schiffe auf)
 function mpMark(cx,v,p){if(!MP.on||v.pl==null||!S.players)return;const c=plCol(v.pl);cx.save();cx.fillStyle=c;cx.strokeStyle="#0008";cx.lineWidth=3;cx.font="bold 13px sans-serif";cx.textAlign="center";
@@ -219,7 +234,7 @@ function mpBox(){let d=$("mpd");if(!d){d=document.createElement("dialog");d.id="
  const mpGames=games().filter(g=>g.art!=="allein");
  d.innerHTML=MP.on?`<h2>Mehrspieler</h2><p>Raum <b class="mpcode">${MP.room}</b> · ${MP.host?"Du bist Gastgeber.":"Du bist Gast."}</p><p>${[...(MP.host?MP.peers.values():[])].map(p=>p.name).join(", ")||""}</p>
 ${famPactHtml()}
-  <label class="ph" style="display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="mpfollow" ${mpFollow()?"checked":""}> Mitspieler darf mich beschleunigen</label>
+  <label class="ph" style="display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" id="mpfollow" ${mpFollow()?"checked":""}> <span>Immer mitgehen<small>Es gilt das Tempo der anderen, auch wenn du gerade etwas tust. Pause machen kannst du trotzdem.</small></span></label>
   <p id="mpst"></p><div class="row"><button class="danger" id="mpend">Mehrspieler beenden</button><button id="mpok">Schließen</button></div>`
  :`<h2>Mehrspieler</h2><p>Zu zweit in derselben Welt. Einer ist Gastgeber und rechnet die Welt, der andere tritt mit dem Raum-Code bei.</p>
   <label class="ph">Dein Name <input id="mpname" maxlength="24" value="${nm}" style="width:100%"></label>
@@ -235,7 +250,7 @@ ${famPactHtml()}
   <label class="homepick">Deine Heimat <select id="mphome">${homes}</select></label><div class="row"><button class="go" id="mpjoin">Beitreten</button><button id="mpok">Abbrechen</button></div><p id="mpst"></p>`;
  if(!d.open)d.showModal();
  $("mpok").onclick=()=>d.close();
- if(MP.on){d.querySelectorAll("[data-pakt]").forEach(x=>x.onclick=()=>{const[f,act]=x.dataset.pakt.split(":");const go=()=>cmd("pakt",[+f,act],r=>{toast(r);save();draw(true);mpBox()});act==="krieg"?askBox("Wirklich Krieg erklären? Dann dürft ihr euch unter Piratenflagge überfallen.",go):go()});$("mpfollow").onchange=e=>{try{localStorage.setItem("kz-mitgehen",e.target.checked?"1":"0")}catch{}mpSend({typ:"aktiv",follow:e.target.checked})};$("mpend").onclick=()=>{d.close();if(MP.host)toast("Mehrspieler beendet. Das Spiel liegt unter „Letztes fortsetzen“.");mpClose()};return}
+ if(MP.on){d.querySelectorAll("[data-pakt]").forEach(x=>x.onclick=()=>{const[f,act]=x.dataset.pakt.split(":");const go=()=>cmd("pakt",[+f,act],r=>{toast(r);save();draw(true);mpBox()});act==="krieg"?askBox("Wirklich Krieg erklären? Dann dürft ihr euch unter Piratenflagge überfallen.",go):go()});$("mpfollow").onchange=e=>mpImmer(e.target.checked);$("mpend").onclick=()=>{d.close();if(MP.host)toast("Mehrspieler beendet. Das Spiel liegt unter „Letztes fortsetzen“.");mpClose()};return}
  const who=()=>reinName($("mpname").value)||"Spieler",url=()=>$("mpurl").value.trim(),col=()=>{const v=+(d.querySelector("[name=mpcol]:checked")?.value||0);try{localStorage.setItem("kz-mp-col",v)}catch{}return v};
  // Jedes Mehrspieler-Spiel behält seinen Raum-Code, dann muss ihn der Mitspieler nur einmal eintippen
  const host=(prep,mode,g)=>{const code=g.code||=mpCode();gamesSet();MP.on=true;MP.host=true;MP.key=g.key;prep();MP.mode=mode??S.fmode??"koop";if(MP.mode==="zwei")famInit();mpOpen(true,url(),code,who(),undefined,col());save();draw(true);

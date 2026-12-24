@@ -51,7 +51,7 @@ Auf Android in Chrome die Spielseite öffnen, dann im Menü (drei Punkte) „App
 - Roten Punkt einer Stadt antippen: das gewählte Schiff segelt hin. Lange drücken (Maus: Rechtsklick): hinsegeln im Zeitraffer.
 - Aufs Meer tippen: ein fahrendes Schiff fährt sofort dorthin. Schiffe antippen wählt sie aus, auch die kleinen neben der Stadt. Fremde Schiffe antippen zeigt Ladung und Stärke.
 - Übersichtskarte oben links: Schiff antippen wählt es, antippen segelt hin, lange drücken im Zeitraffer, ziehen verschiebt, Rad zoomt. Mit dem Griff am Rand lässt sie sich größer ziehen. Taste M zeigt die ganze Karte.
-- Geldanzeige oben links (Taste B): Kontorbuch mit Lage, Besitz, Aufträgen, Chronik und Einstellungen
+- Geldanzeige oben links (Taste K): Kontorbuch mit Lage, Besitz, Aufträgen, Chronik und Einstellungen
 - Tempo: Knöpfe am Rand oder Tasten 1, 2, 3 (1×, 5×, 50×), F12 schaltet 50× an und aus, Leertaste für Pause, Esc schließt
 - Markt: Kaufen und Verkaufen geht sofort, solange ein eigenes Schiff im Hafen liegt oder ein Kontor da ist. Zurückgeben geht zum selben Preis, solange du mit demselben Schiff in der Stadt handelst. Dringend gesuchte Ware bringt mehr.
 - Seegefecht: ⟲ ⟳ halten zum Steuern (Tasten A/D oder Pfeile), Feuer links oder rechts (Q/E, Leertaste beide Seiten), F entern, W/S Segel
