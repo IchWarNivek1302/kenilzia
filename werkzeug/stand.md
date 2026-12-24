@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-149
+- Sabotage in der Dunklen Ecke jeder Schenke (`SAB`, `sabStart`, `sabDay`, `sabBox`): Speicher anzünden (−8 bis 13 %), Werft lahmlegen (Neubauten weg, 120 Tage kein Schiff), Kapitän bestechen (bringt sein Schiff). Preis nach Hausvermögen, Chance mit Heimatstadt und Piraterie-Sternen, danach 60 Tage Wache und 20 Tage Pause. Auffliegen: Klage, Ruf, Sympathie −35. Schaden senkt `h.hf` für immer, gekaperte Schiffe auch ein wenig.
+- Obergrenze der Handelshäuser: das stärkste bis zum Zehnfachen deines Vermögens (`HAUSX`). Karriere F105 verlangt jetzt nur noch, reicher als jedes Haus zu sein.
+- Jedes Handelshaus hat ein Wappen (`HWAPPEN`, `hausSvg`, `hausBild`): an seinen Schiffen auf der Seekarte, im Schiffsfenster, in der Rangliste, bei den Häusern und bei der Sabotage. Abschaltbar unter Karte.
+- Flottenliste: Zeilen viel flacher, am PC mit Spaltenköpfen.
+
 ## 24.12.2026 · kz-148
 - Piraten im Schnellkampf: statt „Kämpfen“ jetzt „Entern (Schiff + Beute)“ und „Versenken (nur Beute)“ mit eigenen Chancen (`fight(s,p,k,art)`, Entern mit 85 % Stärke, `ENTERK`). „Kapitän machen lassen“ entert, wenn die Chance gut genug und die Flotte nicht voll ist.
 - Erbeutete Waffen werden nicht mehr verkauft: erst auf die Prise, dann auf den eigenen Konvoi, der Rest ins Kontor (Heimat, sonst das nächste). Verkauft wird nur ohne Kontor. Vom geenterten Schiff bleiben 70 statt 40 % der Waffen.

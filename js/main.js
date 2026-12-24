@@ -94,7 +94,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  // Route öffnen (Ändern: gleich im Editor), Halt antippen: Editor mit genau dieser Stadt offen
  const rAuf=(s,i=-1)=>{const r=rDa(s);if(!r)return;const E=draft[s.id]=rNorm(rKop(s.rplan||r.stops)),j=s.rplan?E.findIndex(x=>x.t===r.stops[i]?.t):i;E.forEach((x,k)=>x.zu=k!==j);rEdit=s.id;rSuch="";rFilt=j>=0&&!E[j].items.length?"all":"set";draw(true);rZeig(j)};
  if(d.rgo!=null||d.redx!=null){cur=+(d.rgo??d.redx);mode="ship";view=-1;tab="route";routeBack=null;if(d.redx!=null&&rDa(ship()))rAuf(ship());else draw(true);$("body").scrollTop=0;return limit()}
- if(d.ralle!=null){fSicht="routen";return book("besitz")}if(d.fsi){fSicht=d.fsi;sfx("page",.4);draw(true);$("body").scrollTop=0;return}
+ if(d.ralle!=null){fSicht="routen";return book("besitz")}if(d.sabh){sabH=+d.sabh;sfx("click",.4);return draw(true)}if(d.saba)return cmd("sabStart",[t,sabH,+d.saba],r=>{toast(r);if(/^Abgemacht/.test(r))sfx("coin",.5);save();draw(true)});if(d.fsi){fSicht=d.fsi;sfx("page",.4);draw(true);$("body").scrollTop=0;return}
  if(d.rhalt!=null)return rAuf(s,+d.rhalt);
  if(d.rsg!=null&&D){rSuch=d.rsg===""?"":d.rsg==="auto"?"auto":G[+d.rsg][0];rSuchZu(rNorm(D));document.activeElement?.blur();return draw(true)}
  if(d.rtip!=null){const p=routeTips(s)[+d.rtip];if(p)draft[s.id]=tipStops(p);return draw(true)}

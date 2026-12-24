@@ -167,7 +167,7 @@ const CMD={
  lend,seize,defer,buildHouse,drink,buyTip,askLookouts,runElder,hireInf,buyShip,sponsorArc,arcAction,letterAction,donate,borrow,repay,
  carDark,carShelve,quickVoyage,carAcceptAll,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carKenner,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
  rmPruef,rmKauf,rmNimm,
- warStart,warPeace,wed,handOver,gift,allyHouse,makePeace,vote,swapAgenda,shadyNo,shadyTake,
+ warStart,warPeace,wed,handOver,gift,allyHouse,makePeace,vote,swapAgenda,shadyNo,shadyTake,sabStart,
 };
 
 // Verbindung zum Mitspieler, gesetzt von der Mehrspieler-Oberfläche. Ohne NET wird alles hier ausgeführt.

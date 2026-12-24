@@ -460,6 +460,9 @@ function rareDeck(k){
 }
 
 // Schwarze Flagge mit Totenkopf, weht über jedem Piraten auf der Karte und im Gefecht. x, y: Fuß der Stange, h: Höhe, t: Sekunden
+// Wappen eines Handelshauses: als SVG für Listen, als Bild für die Karte
+const hausSvg=(i,w=20)=>{const X=HWAPPEN[i];return X?`<svg class="hwap" viewBox="0 0 40 46" width="${w}" height="${Math.round(w*1.15)}" aria-hidden="true"><path d="${HSCHILD}" fill="${X[0]}"/><path d="${X[2]}" fill="${X[1]}" fill-rule="evenodd"/><path d="${HSCHILD}" fill="none" stroke="#241509" stroke-width="3"/></svg>`:""};
+const HWBILD=[];function hausBild(i){if(HWBILD[i])return HWBILD[i];const X=HWAPPEN[i];if(!X)return null;const c=document.createElement("canvas"),g=c.getContext("2d"),s=new Path2D(HSCHILD);c.width=80;c.height=92;g.scale(2,2);g.fillStyle=X[0];g.fill(s);g.fillStyle=X[1];g.fill(new Path2D(X[2]),"evenodd");g.lineJoin="round";g.strokeStyle="#241509";g.lineWidth=3;g.stroke(s);return HWBILD[i]=c}
 function pirFlagge(c,x,y,h,t=0){const b=h*.95,q=h*.62,w=u=>Math.sin(t*4-u*4.2)*h*.06*u;c.save();c.translate(x,y);c.lineCap="round";c.lineJoin="round";
  c.strokeStyle="#2b1a0e";c.lineWidth=h*.09;c.beginPath();c.moveTo(0,0);c.lineTo(0,-h*1.06);c.stroke();
  c.beginPath();c.moveTo(0,-h);for(let i=1;i<=6;i++)c.lineTo(b*i/6,-h+w(i/6));for(let i=6;i>=0;i--)c.lineTo(b*i/6,-h+q+w(i/6));c.closePath();c.fillStyle="#141417";c.fill();c.strokeStyle="#e9e2d0";c.lineWidth=h*.035;c.stroke();
