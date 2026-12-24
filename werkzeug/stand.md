@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-147
+- Schenke, Gerüchte: Der Knopf Piratenversteck tat nichts, solange keine Aufgabe ein Versteck brauchte. Jetzt entsteht beim Fragen eins (`buyTip`, `nestNeuWhy`), ab Rang Kaufmann, ohne Aufgabe höchstens eins gleichzeitig. Geht es nicht, ist der Knopf grau und der Grund steht darunter. Die Antwort steht auch direkt unter den Knöpfen (`tipTx`).
+
+- Ware, die nichts gekostet hat (Treibgut, Beute), zeigt im Markt und in der Ladung den Durchschnitt 0 statt eines leeren Feldes.
+
 ## 24.12.2026 · kz-146
 - Kontorbuch, Flotte: Die Liste war zerrissen, weil der Güte-Knopf (`gradeTag` mit `src`) in der Schiffszeile steckte, die selbst ein Knopf ist. Neue Zeile `flZeile`: ein Schiff je Zeile, Güte als Plakette. Regel: nie ein Knopf in einem Knopf.
 

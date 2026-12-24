@@ -672,7 +672,7 @@ const TIPCOST=[60,120];
 function buyTip(t,k,id){if(!atTown(t))return"Gerüchte hörst du nur vor Ort: mit einem Schiff im Hafen oder einem Kontor in der Stadt.";if(S.gold<TIPCOST[k])return"Dafür fehlt das Geld.";if((S.tipT[t]||0)>S.t)return`Hier weiß gerade keiner etwas Neues. Frag ab dem ${dstr(S.tipT[t])} wieder.`;
  if(k===0){let l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l));if(!l){drift(false,!!S.car?.act.L44&&(S.car.c.tipp0||0)<=(S.car.act.L44.b.tipp0||0));l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l))}if(!l)return"Keiner hat etwas treiben sehen.";
   postGold("Hinweise",-(TIPCOST[0]));S.tipT[t]=S.t+7;ev("tipp0",t);l.tip=l.quest?tipAt(l.x,l.y):tipGeruecht(l.x,l.y);const bei=o=>T[nearest([o.x,o.y])][0];return l.tip.b?`Ein alter Fischer flüstert: „Da treibt etwas, entweder bei ${bei(l.tip)} oder bei ${bei(l.tip.b)}. Mehr weiß ich nicht.“ Beide Gegenden sind auf der Karte markiert, nur in einer liegt etwas.`:`Ein alter Fischer flüstert: „Irgendwo bei ${bei(l.tip)} treibt etwas.“ Auf der Karte ist die Gegend markiert.`}
- const L=nestFrei(),n=id!=null?L.find(n=>n.id===id):L.find(n=>!n.tips)||L[0];if(!n)return"Von Verstecken weiß hier keiner etwas Neues.";
+ const L=nestFrei(),n=id!=null?L.find(n=>n.id===id):L.find(n=>!n.tips)||(nestNeuWhy()?null:newNest())||L[0];if(!n)return nestNeuWhy()||"Von Verstecken weiß hier keiner etwas Neues.";
  postGold("Hinweise",-(TIPCOST[1]));S.tipT[t]=S.t+7;ev("tipp1",t);nestTip(n);const o=T[n.hint.t][0];return n.tips===1?`Ein Matrose mit einer Narbe raunt: „${n.name}? Irgendwo in der Gegend von ${o}, mehr weiß ich nicht.“ Auf der Karte ist ein riesiges Suchgebiet. Frag in anderen Schenken weiter.`:n.tips<NESTKREIS.length?`Ein Fischer hat Rauch gesehen: „${n.name}? Eher bei ${o}.“ Das Suchgebiet auf der Karte ist jetzt kleiner.`:`Ein alter Lotse zeichnet mit Bier auf den Tisch: „${n.name}. Genau da, an der Küste.“ Mehr weiß keiner. Fahr hin und such das Ufer ab.`}
 // Griff in die Stadtkasse, höchstens einmal im Monat
 const skimSum=t=>Math.floor(Math.min(S.pop[t]*.3,kasOf(t)*.3)/50)*50;
@@ -1023,13 +1023,16 @@ const hintOf=p=>({x:p.x+(R()-.5)*220,y:p.y+(R()-.5)*220,t:nearest([p.x,p.y]),d:M
    Selbst sieht man es erst ab NESTSEE, also direkt davor */
 const NESTKREIS=[700,430,270,170,100],NESTSEE=75;
 const nestFrei=()=>S.nests.filter(n=>!n.found&&(n.tips||0)<NESTKREIS.length);
+// Wer nach einem Versteck fragt, bekommt auch eins: gibt es kein unbekanntes, entsteht es mit dem ersten Gerücht. Ohne Aufgabe höchstens eins, mit Aufgabe eins mehr
+function nestNeuWhy(){if(S.nests.some(n=>!n.found&&!n.tips))return"";if(S.rank<3)return`Über Piratenverstecke reden sie erst mit dir, wenn du ${RANKS[3][0]} bist.`;const L=S.nests.filter(n=>!n.gv&&!n.ma);if(L.length<1+nestWant())return"";
+ return`Mehr weiß gerade keiner. Heb erst ${L.length>1?"die Verstecke":"das Versteck"} ${L.map(n=>n.name).join(" und ")} aus.`}
 function nestTip(n,bis=(n.tips||0)+1){const alt=n.tips&&n.hint?.r?n.hint:null;n.tips=Math.min(NESTKREIS.length,Math.max(n.tips||0,bis));const r=NESTKREIS[n.tips-1];if(!alt||alt.r>r){let x=n.x,y=n.y;
   for(let i=0;i<60;i++){const a=R()*6.283,d=Math.sqrt(R())*r*.8,X=n.x+Math.cos(a)*d,Y=n.y+Math.sin(a)*d;if(X<0||Y<0||X>W||Y>H||alt&&Math.hypot(X-alt.x,Y-alt.y)>alt.r-r)continue;x=X;y=Y;break}
   n.hint={x,y,r,t:nearest([x,y]),d:Math.floor(S.t)}}if(!S.tipNest.includes(n.id))S.tipNest.push(n.id);return n}
 const nestWo=n=>n.found?"Gefunden, auf der Karte markiert":!n.tips?"Keine Spur. Frag in den Schenken nach Piratenverstecken":n.tips<NESTKREIS.length?"Suchgebiet rot auf der Karte. Mehr Gerüchte aus den Schenken machen es kleiner":"Suchgebiet rot auf der Karte. Jetzt die Küste absuchen, sehen kannst du es erst direkt davor";
 // Piraten siehst du nur in der Nähe deiner Schiffe und Kontore
 const sighted=p=>!verhuellt(p.x,p.y)&&S.ships.some(s=>{const q=here(s);return Math.hypot(q[0]-p.x,q[1]-p.y)<seeR(s)})||kontors().some(k=>Math.hypot(T[k.at][1]-p.x,T[k.at][2]-p.y)<300);
-// Verstecke entstehen nur, wenn eine laufende Aufgabe eins verlangt (Karriere, Bitten, Geschichten, ab Rang Kaufmann); Großvorhaben legen eigene Festungen an
+// Von selbst entstehen Verstecke nur, wenn eine laufende Aufgabe eins verlangt (Karriere, Bitten, Geschichten, ab Rang Kaufmann); Großvorhaben legen eigene Festungen an
 const NESTK=["tipp1","versteckgefunden","versteck","schatznest"];
 function nestWant(){if(S.rank<3)return 0;const c=S.car;if(c?.act&&typeof CARM!=="undefined"&&Object.keys(c.act).some(id=>CARM[id]?.go?.some(o=>NESTK.includes(o.k))))return 1;
  if(S.bit?.act?.some(b=>b.go.some(o=>NESTK.includes(o.k))))return 1;if(c?.tales?.runs&&typeof taleStep!=="undefined"&&Object.entries(c.tales.runs).some(([id,r])=>NESTK.includes(taleStep(id,r)?.key)))return 1;return 0}

@@ -157,7 +157,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
   return askBox(d.lv?`${x.name} wirklich aus dem Konvoi lösen?`:`Konvoi der ${x.name} wirklich auflösen?`,()=>cmd(d.lv?"ausgliedern":"aufloesen",[x.id],()=>{save();draw(true)}),"Abbrechen",d.lv?"Ausgliedern":"Auflösen")
  }
  if(d.dr!=null){const why=drinkWhy(t,+d.dr);cmd("drink",[t,+d.dr],ok=>{if(ok){sfx("coin");toast(["Prost! Das Bier ist kühl.","Der Wein ist gut. Man grüßt dich freundlich.","Die ganze Schenke jubelt dir zu!"][+d.dr]);save();draw(true)}else toast(why||"Das geht gerade nicht.")})}
- if(d.tip!=null)cmd("buyTip",[t,+d.tip,d.tipn?+d.tipn:null],r=>{if(/^Ein /.test(r)){sfx("coin");say(r)}toast(r);save();dirty=true});
+ if(d.tip!=null)cmd("buyTip",[t,+d.tip,d.tipn?+d.tipn:null],r=>{if(/^Ein /.test(r)){sfx("coin");say(r)}tipTx={t,x:r};toast(r);save();draw(true)});
  if(d.el)cmd("runElder",[],ok=>{if(ok)sfx("coin");else toast("Das geht noch nicht.")});
  if(d.ch){const c=S.tav.find(x=>x.id===+d.ch),v=ohneCap(t);if(c)cmd("kapHeuern",[c.id,t,v?.id],ok=>{if(!ok)return;sfx("coin");{const l=CSAY.hire[c.tr]&&(c.pir?PSAY.hire:CSAY.hire[c.tr]);if(l)setTimeout(()=>toast(`${c.name}: „${l[Math.floor(Math.random()*l.length)]}“`),2500)}toast(`${c.name} ist angeheuert${v&&capOf(byId(v.id)||{})?.id===c.id?` und führt jetzt die ${v.name}`:` und wartet in ${T[t][0]}`}.`);save();draw(true)})}
  if(d.cs){const[a,b]=d.cs.split(":"),c=capById(a),v=byId(b);if(c&&v)cmd("kapSetzen",[c.id,v.id],ok=>toast(ok?`${c.name} führt jetzt die ${v.name}.`:capOf(byId(v.id)||{})?`Die ${v.name} hat schon einen Kapitän. Schick ihn erst an Land.`:`${c.name} kann hier nicht an Bord gehen.`))}
