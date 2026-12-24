@@ -3,7 +3,9 @@
 // Liest world.js, welt.js, logic.js und career.js wie der Test, ohne Browser.
 const fs=require("fs"),path=require("path");
 const J=path.join(__dirname,"../js");
-const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","duell.js","wehr.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(J,f),"utf8")).join("\n");
+// Dieselbe Dateiliste wie im Test, damit hier keine neue Regeldatei fehlt
+const DATEIEN=JSON.parse(/\["wasser\.js"[^\]]*\]/.exec(fs.readFileSync(path.join(__dirname,"../test/logic.test.js"),"utf8"))[0]);
+const src=DATEIEN.map(f=>fs.readFileSync(path.join(J,f),"utf8")).join("\n");
 const W=[100000,1000000,5000000];
 const X=new Function("VW",src+`
  fresh();S.car=carNew();

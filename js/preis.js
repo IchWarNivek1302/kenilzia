@@ -17,7 +17,9 @@ const hausJe=(L,s=new Set())=>L.filter(e=>!s.has(e.g)&&s.add(e.g));
 function hausGes(L){const m={};for(const e of L)m[e.t]=(m[e.t]||0)+e.x;return Object.entries(m).map(([t,x])=>[+t,x]).sort((a,b)=>b[1]-a[1])}
 // Taugt das Haus gerade für einen Preiskampf? Das Buch muss schon genug erzählen (PREISFASS)
 const preisBuch=i=>{const L=hausEin(i);return hausJe(L).length>=PREISN&&sum(L.map(e=>e.n))>=PREISFASS};
-const preisGeht=i=>{const h=S.houses[i];return!!h&&h.w>=PREISAB&&h.w>worth()*PREISMAL&&S.rank>=2&&!h.ally&&S.fam?.spouse?.h!==i&&!((S.preis?.aus?.[i]||0)>S.t)&&preisBuch(i)};
+// Verlangt die Karriere, die Tamms zu überholen (F21, F29), reden ihre Schreiber schon, sobald sie reicher sind als du
+const preisMal=i=>i===3&&(S.car?.act?.F21||S.car?.act?.F29)?1:PREISMAL,malSo=o=>o.mal>1?`${o.mal}-mal so viel wie du`:"mehr als du";
+const preisGeht=i=>{const h=S.houses[i];return!!h&&h.w>=PREISAB&&h.w>worth()*preisMal(i)&&S.rank>=2&&!h.ally&&S.fam?.spouse?.h!==i&&!((S.preis?.aus?.[i]||0)>S.t)&&preisBuch(i)};
 const preisOpfer=()=>S.houses.map((h,i)=>[h.w,i]).sort((a,b)=>b[0]-a[0]).find(([,i])=>preisGeht(i))?.[1]??-1;
 // In welcher Schenke die Schreiber sitzen: Nummer des Hauses oder -1
 const preisHier=t=>{const o=S.preis?.o;return o?!o.ja&&S.houses[o.h].t===t?o.h:-1:S.houses.findIndex((h,i)=>h.t===t&&preisGeht(i))};
@@ -44,14 +46,14 @@ function preisWeg(o,l){const H=S.houses[o.h],weg=Math.round(H.w*.08),k=l.t*100+l
  if(n)finMsg(`${H.n} ${hvz(o.h,"gibt","geben")} auf: ${G[l.g][0]} nach ${T[l.t][0]} lohnt sich nicht mehr. Das kostet ${hvz(o.h,"das Haus","sie")} ${f0(weg)} Taler, und der Markt gehört zwei Jahre lang dir. Noch ${n} von ${o.L.length} Märkten.${kap?` Aber ${hvz(o.h,"das Haus wehrt","sie wehren")} sich: Ein Kaperfahrer jagt jetzt deine Schiffe.`:""}`)}
 // Zwei Schiffe eines ruinierten Hauses gehen billig in die Werft seiner Heimatstadt
 function hausAusverkauf(i,m=2){const h=S.houses[i],L=S.riv.filter(r=>(r.house||0)===i&&!r.legend&&!r.fight).slice(0,m);for(const r of L){sinkRival(r);(S.yard[h.t]??=[]).push({id:S.nid++,k:r.k??1,q:Math.min(QMAX,Math.max(0,r.q||0)),tr:r.tr||"cap",f:.7})}return L.length}
-// Alle Märkte verloren: Danach ist das Haus ärmer als du und kommt nie wieder so weit nach oben
-function preisSieg(o){const P=S.preis,H=S.houses[o.h],weg=Math.round(H.w-Math.min(H.w*.4,worth()*.8)),d=Math.floor(S.t);H.w-=weg;o.x+=weg;hausWeh(H,.35);P.o=null;P.n++;P.aus[o.h]=d+1080;P.nx=d+120;const lohn=Math.round(clamp(o.w0*.04,30000,400000)/1000)*1000,t=o.ges.map(x=>x[0]).find(t=>!S.cust[t]&&!isOwn(t)&&t!==HOME),n=hausAusverkauf(o.h);
+// Alle Märkte verloren: Danach hat das Haus nicht mal mehr halb so viel wie du und kommt nie wieder so weit nach oben
+function preisSieg(o){const P=S.preis,H=S.houses[o.h],weg=Math.round(H.w-Math.min(H.w*.4,worth()*.45)),d=Math.floor(S.t);H.w-=weg;o.x+=weg;hausWeh(H,.35);P.o=null;P.n++;P.aus[o.h]=d+1080;P.nx=d+120;const lohn=Math.round(clamp(o.w0*.04,30000,400000)/1000)*1000,t=o.ges.map(x=>x[0]).find(t=>!S.cust[t]&&!isOwn(t)&&t!==HOME),n=hausAusverkauf(o.h);
  postGold("Aufträge",lohn,`Preiskampf gegen ${H.n}`);S.jokers=(S.jokers||0)+2;if(t!=null)S.cust[t]=1;fame(HOME,5);T.forEach((_,i)=>fame(i,1));ev("preissieg",H.t);
  finMsg(`${H.n} ${hvz(o.h,"ist","sind")} am Ende! Die Gläubiger stehen vor der Tür, in deinem Preiskampf ${hvz(o.h,"hat das Haus","haben sie")} ${f0(o.x)} Taler verloren. Die alten Kunden kaufen jetzt bei dir: ${f0(lohn)} Taler Handgeld und 2 Meisterbriefe.${t!=null?` ${T[t][0]} ist ab heute dein Stammkunde und zahlt für immer ${CUSTP*100} % mehr.`:""}${n?` ${n===1?"Eins der Schiffe steht":n+" der Schiffe stehen"} günstig in der Werft von ${T[H.t][0]}.`:""}`)}
 function preisDay(){const P=S.preis??=preisNeuS(),o=P.o,d=Math.floor(S.t);
  if(!o){if(S.t<P.nx||R()>1/12)return;const h=preisOpfer();if(h<0)return;const H=S.houses[h],mal=Math.floor(H.w/Math.max(1,worth()));P.o={id:S.nid++,h,ja:0,end:d+frist(180),mal};
-  say(`${H.n} ${hvz(h,"hat","haben")} inzwischen ${mal}-mal so viel wie du. In der Schenke von ${T[H.t][0]} sitzen die Schreiber des Hauses, und die wissen, womit ${/^Haus/.test(H.n)?"es sein":hvz(h,"sie ihr","sie ihr")} Geld ${hvz(h,"verdient","verdienen")}.`);return}
- const H=S.houses[o.h];if(!o.ja){if(S.t>o.end||H.ally||H.w<worth()*2){P.o=null;P.nx=d+240}return}
+  say(`${H.n} ${hvz(h,"hat","haben")} inzwischen ${malSo(P.o)}. In der Schenke von ${T[H.t][0]} sitzen die Schreiber des Hauses, und die wissen, womit ${/^Haus/.test(H.n)?"es sein":hvz(h,"sie ihr","sie ihr")} Geld ${hvz(h,"verdient","verdienen")}.`);return}
+ const H=S.houses[o.h];if(!o.ja){if(S.t>o.end||H.ally||H.w<worth()*Math.min(2,preisMal(o.h))){P.o=null;P.nx=d+240}return}
  for(const l of o.L)if(!preisFertig(l)&&preisDabei(l)&&preisUnten(l)){const weg=Math.round(H.w*.0008);H.w-=weg;o.x+=weg;if(++l.z>=PREISTAGE)preisWeg(o,l)}
  const n=o.L.filter(preisFertig).length;if(n===o.L.length)return preisSieg(o);
  if(S.t>o.end||H.ally){P.o=null;P.nx=d+240;P.aus[o.h]=d+360;finMsg(`Der Preiskampf gegen ${H.n} ist vorbei. ${n?`${n} von ${o.L.length} Märkten hast du ${hvz(o.h,"dem Haus","ihnen")} abgenommen, das hat ${f0(o.x)} Taler gekostet.`:"Die Liste der Schreiber stimmt nicht mehr."}`)}}

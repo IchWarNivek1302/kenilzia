@@ -3,7 +3,9 @@
 // Rechnet mit dem frischen Spielstart und den echten Preisfunktionen; Preise sinken beim Verkauf mit.
 const fs=require("fs"),path=require("path");
 let seed=7;Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","linien.js","eigen.js","fahrt.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+// Dieselbe Dateiliste wie im Test, damit hier keine neue Regeldatei fehlt
+const DATEIEN=JSON.parse(/\["wasser\.js"[^\]]*\]/.exec(fs.readFileSync(path.join(__dirname,"../test/logic.test.js"),"utf8"))[0]);
+const src=DATEIEN.map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 new Function(src+`
 fresh();
 const sell=(t,g,n)=>{const s0=S.stock[t][g];let m=0;for(let i=0;i<n;i++){m+=sellP(t,g);S.stock[t][g]++}S.stock[t][g]=s0;return m/Math.max(1,n)};

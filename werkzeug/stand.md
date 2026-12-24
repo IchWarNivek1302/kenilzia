@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-164
+- Balancing, gemessen mit künstlichen Spielern über je 16 Jahre: Wer mit festen Routen spielt, wächst durch. 1403 sind es 120.000 bis 270.000 Taler, 1407 rund 1 Mio, 1415 zwischen 1,2 und 4,5 Mio.
+- Handelshäuser: Das stärkste kommt weiter bis zum Zehnfachen deines Vermögens, dahinter fällt es jetzt schneller ab (6, 3, 1,5, 0,8 und 0,5). Vorher waren ab 1411 alle sechs reicher als selbst ein guter Spieler, und man blieb für immer Letzter. In alten Ständen schrumpfen die Häuser langsam auf die neuen Grenzen.
+- Karriere „Die Herausforderung“ und „Doppelt so reich“ waren spät im Spiel nicht zu schaffen, weil die Tamms davonzogen. Jetzt reden ihre Schreiber für den Preiskampf schon, sobald sie reicher sind als du, und ein ruiniertes Haus hat nicht mal mehr halb so viel wie du. Der Hinweis steht in der Aufgabe.
+- Piraten: Seit sie gern Händler überfallen, waren sie danach zehn Tage lang satt und ließen auch dich in Ruhe, du hattest nur halb so oft Besuch wie früher. Jetzt achten sie nach ein bis drei Tagen wieder auf deine Schiffe.
+- Verwalter: Der vorgeschlagene Preis richtet sich nach dem, was in der Stadt üblich ist. Vorher stand überall 115 % vom Grundpreis, damit verkaufte er in der Stadt, die die Ware herstellt, praktisch nie, und Käse, Kleidung oder Leinen kaufte er nie ein. Eigene Preise bleiben, wie sie sind.
+- Die Rechenwerkzeuge `werkzeug/oekonomie.js` und `werkzeug/aufgaben.js` laufen wieder und nehmen ihre Dateiliste jetzt aus dem Test.
+
 ## 24.12.2026 · kz-163
 - Expeditionen einmal komplett durchgespielt, vom ersten Taler bis zur Heimkehr mit erbeutetem Schiff, und dabei aufgeräumt:
 - Fehler weg: Beim fremden Kauffahrer gab es ein Fenster ohne Ausweg, wenn alle Häfen bekannt und die Reisekasse klein war. Jetzt kann man immer winken und weitersegeln. Entschied der Kapitän, blieb der ganze Spieltag stehen, auch das ist weg.

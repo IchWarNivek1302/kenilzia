@@ -78,7 +78,7 @@ const SPRUCH={
 function leuteSpruch(t,k){const r=S.rep[t];const pick3=a=>a[Math.floor(Math.random()*a.length)];
  if(banned(t))return pick3(SPRUCH.acht);
  const need=T[t][4].filter(g=>S.stock[t][g]<baseT(t,g)*.35);
- if(need.length&&Math.random()<.35){const g=pick3(need);return pick3([`${G[g][0]} ist kaum noch zu kriegen.`,`Weißt du, wo man noch ${G[g][0]} bekommt?`,`Kein ${G[g][0]} weit und breit. Bring welches mit!`].slice(0,2))}
+ if(need.length&&Math.random()<.35){const g=pick3(need);return pick3([`${G[g][0]} ist kaum noch zu kriegen.`,`Weißt du, wo man noch ${G[g][0]} bekommt?`])}
  if(mayor(t)&&Math.random()<.6)return pick3(SPRUCH.chef);
  if(k==="matrose"&&Math.random()<.3)return pick3(["Hast du Platz auf deinem Schiff? Ich kann anpacken.","Drei Wochen Nebel. Und dann der Zwieback!"]);
  return pick3(r<0?SPRUCH.schlecht:r<5?SPRUCH.fremd:r<15?SPRUCH.kennt:r<50?SPRUCH.gut:SPRUCH.lieb)}

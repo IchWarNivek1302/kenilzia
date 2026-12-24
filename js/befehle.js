@@ -164,15 +164,20 @@ const CMD={
  miete(t,v){if(!S.homes[t])return false;S.rentLv[t]=v;return true},
  merken(g){S.favs??=[];S.favs=S.favs.includes(g)?S.favs.filter(i=>i!==g):[...S.favs,g];return true},
  verwalter(t,g,i,v){const k=S.kon[t];if(!k?.mgr?.[g])return false;const m=k.mgr[g];m[i]=v;
-  if(i===0){if(v&&!m[1]){m[1]=Math.round(G[g][1]*(v===1?1.05:.8));m[2]=v===1?0:40}if(v===3){m[1]=Math.round(G[g][1]*.85);m[2]=70;m[3]=Math.round(G[g][1]*1.15);m[4]=50}}return true},
+  if(i===0){if(v&&!m[1]){m[1]=vwVor(t,g)[v===1?1:0];m[2]=v===1?0:40}if(v===3){m[1]=Math.round(G[g][1]*.85);m[2]=70;m[3]=Math.round(G[g][1]*1.15);m[4]=50}}return true},
  // Fester Bestand: So viel bleibt immer im Kontor (0 = nichts festgelegt)
  behalten(t,g,n){const k=S.kon[t];if(!k||!(g>=0&&g<NG))return false;k.keep??={};n=Math.floor(+n||0);if(n>0)k.keep[g]=Math.min(n,9999);else delete k.keep[g];return true},
  // Verwalter: Kaufen und Verkaufen je Ware einzeln an oder aus. Zeile: [Art, Preis, Menge, Verkaufspreis, Rest], bei Art 1 stehen Verkaufspreis und Rest vorn.
  // Ausgeschaltetes merkt sich die Zeile (Verkauf in 3 und 4, Kauf in 5 und 6)
  zutatAuto(t,g){const k=S.kon[t];if(!k||!NEED[g])return false;k.zaus??={};if(k.zaus[g])delete k.zaus[g];else k.zaus[g]=1;return true},
- verwalterArt(t,g,b,s){const m=S.kon[t]?.mgr?.[g];if(!m)return false;const base=G[g][1],a=m[0],
-  buy=a===2||a===3?[m[1],m[2]]:[m[5]||Math.max(1,Math.round(base*.85)),m[6]||40],sell=a===1?[m[1],m[2]]:[m[3]||Math.round(base*1.15),m[4]||0];
-  const n=b&&s?[3,...buy,...sell]:b?[2,...buy,...sell]:s?[1,...sell,...sell,...buy]:[0,0,0,...sell,...buy];m.length=0;m.push(...n);return true},
+ // vwVor schlägt Preise vor. Gemerkt wird nur, was der Spieler wirklich eingestellt hat (0 = noch nie, alte Vorgaben zählen nicht)
+ verwalterArt(t,g,b,s){const m=S.kon[t]?.mgr?.[g];if(!m)return false;const base=G[g][1],a=m[0],V=vwVor(t,g),
+  mb=a===2||a===3?[m[1],m[2]]:m[5]&&m[5]!==Math.max(1,Math.round(base*.85))?[m[5],m[6]||40]:[0,0],
+  ms=a===1?[m[1],m[2]]:a===3||m[3]&&m[3]!==Math.round(base*1.15)?[m[3],m[4]||0]:[0,0],
+  buy=mb[0]?[...mb]:[V[0],40],sell=ms[0]?[...ms]:[V[1],0];
+  // Beides zugleich lohnt nur mit Abstand. Angepasst wird nur ein Vorschlag, nie ein Preis des Spielers
+  if(b&&s&&sell[0]<buy[0]*1.15){if(!ms[0])sell[0]=Math.max(Math.round(base*1.15),Math.ceil(buy[0]*1.15));else if(!mb[0])buy[0]=Math.max(1,Math.min(Math.round(base*.85),Math.floor(sell[0]/1.15)))}
+  const n=b&&s?[3,...buy,...sell]:b?[2,...buy,...ms]:s?[1,...sell,...sell,...mb]:[0,0,0,...ms,...mb];m.length=0;m.push(...n);return true},
  brief(i){if(S.letters?.[i])delete S.letters[i].hidden;return true},
  lohnHolen(id){return lohnHolen(id)},
  honaNimm(id){return honaNimm(id)},honaWeg(id){return honaWeg(id)},
