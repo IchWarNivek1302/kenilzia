@@ -40,7 +40,7 @@ const repWord=r=>r<5?"unbekannt":r<15?"bekannt":r<30?"geachtet":r<50?"angesehen"
 const kindOf=s=>KINDS[s.k][0];
 // Kurze Meldung: klein und durchscheinend oben zwischen Geld und Tempo (Wunsch 12/2026), nie als großes Feld über der Karte. Ist dort zu wenig Platz (Blatt offen am Handy), über die ganze Breite darunter, damit sie nur zwei Zeilen braucht und den Titel frei lässt
 let toastT;function toastPos(){const e=$("toast"),H=e.offsetParent?.getBoundingClientRect(),a=$("purse").getBoundingClientRect(),b=$("speed").getBoundingClientRect();if(!H)return;
- const m=$("mpbar"),u=m&&!m.hidden?m.getBoundingClientRect():null;const l=a.width&&a.top<90?a.right-H.left+6:8,r=b.width&&b.top<90?H.right-b.left+6:8,free=H.width-l-r>=200;
+ const u=["koebar","mpbar"].map($).filter(m=>m&&!m.hidden).map(m=>m.getBoundingClientRect())[0];const l=a.width&&a.top<90?a.right-H.left+6:8,r=b.width&&b.top<90?H.right-b.left+6:8,free=H.width-l-r>=200;
  e.style.left=(free?l:8)+"px";e.style.right=(free?r:8)+"px";e.style.top=(u?.width?u.bottom-H.top+4:free&&a.width?a.top-H.top:Math.max(a.bottom-H.top+4,8))+"px"}
 const toast=x=>{const e=$("toast");e.innerHTML="";const i=document.createElement("span");i.textContent=x;e.append(i);toastPos();e.classList.remove("off");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add("off"),Math.min(6000,2600+String(x).length*25))};
 

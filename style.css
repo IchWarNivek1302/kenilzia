@@ -1471,3 +1471,12 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 .tkt{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}.tkt span{display:grid;justify-items:center;align-content:end}.tkt svg{width:28px;height:70px}.tkt small{line-height:1.15}
 .tkh{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;border-top:1px solid #0001;padding:4px 0}.tkh small{display:block}.tkh button{padding:4px 8px;min-height:40px}
 @media(max-width:420px){.tkh{grid-template-columns:1fr 1fr 1fr}.tkh>div{grid-column:1/-1}}
+/* Der Köder: Leiste über der Karte, Auswahl im Hafen */
+#koebar{position:absolute;top:calc(env(safe-area-inset-top) + var(--koeT,8px));left:50%;transform:translateX(-50%);z-index:6;width:min(350px,calc(100vw - 190px));padding:6px 8px;border-radius:10px;background:#0c414ce6;color:#fff;font-size:13px;line-height:1.25}
+#koebar p{margin:0}#koebar .gut{color:#8be5ae}#koebar .weh{color:#ffb3a3}#koebar>i{display:block;height:6px;margin:5px 0;border-radius:3px;background:linear-gradient(90deg,#f0b429 calc(var(--p)*100%),#ffffff2e 0)}
+#koebar>div{display:flex;gap:5px;align-items:center}#koebar>div span{flex:1;min-width:0;text-align:center}#koebar small{display:block;color:#cfe6e4}#koebar button{min-width:38px;min-height:36px;padding:0 6px;font-size:18px;flex:none;color:#2a1a0e}
+@media(max-width:799px),(pointer:coarse){#koebar{left:calc(var(--purseR,104px) + 6px);right:calc(50px + env(safe-area-inset-right));transform:none;width:auto;max-width:300px;margin:0 auto;font-size:12px;padding:5px 6px}}
+.gew{display:grid;gap:6px;margin:4px 0 8px}.gew button{min-height:44px;text-align:left}.gew button b,.gew button small{display:block}.gew button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #f0b429}
+.gab{display:flex;gap:8px;align-items:center;margin:4px 0 8px}.gab button{min-width:48px;min-height:44px;font-size:20px}.gab p{flex:1;margin:0;text-align:center}.gab small{display:block}
+.koew~h4{margin:10px 0 2px;font-size:15px}.koew~.ph{margin:4px 0}
+.gebild:focus{outline:none}.gebild .qpic{margin:0 0 6px;border-radius:8px;height:auto;aspect-ratio:3/2;max-height:clamp(84px,17dvh,150px)!important;object-fit:cover}

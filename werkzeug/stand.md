@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-161
+- Neu: Geleit für einen Schatz. Ab Rang Händler bittet dich ab und zu ein Handelshaus, das Schiff mit seinem Geld zu begleiten. Es fährt auf der Karte neben deinem her. Unterwegs kommt nachts jemand längsseits und bietet das Doppelte, wenn du wegschaust. Du kannst ablehnen, zum Schein annehmen und die Bande mit geladenen Kanonen erwarten, oder wegschauen. Beim Überfall kämpfst du neben dem Schatzschiff, das nach links flieht. Jede Antwort hat Folgen, die erst Monate später kommen: ein geschenktes Schiff, ein verratenes Versteck, Erpressung, die Rache der Bande oder gar nichts.
+- Neu: Der Köder. Ab Rang Kaufmann sucht der Rat jemanden für eine Falle. Ein voller Frachter fährt allein voraus, deine Kriegsschiffe folgen mit dem Abstand, den du oben in der kleinen Leiste einstellst. Zu nah, und keiner beißt an. Zu weit weg, und der Frachter ist ausgeraubt, bevor Hilfe da ist. Nebel hilft dir. Im Auftrag steht, wie schreckhaft die Bande ist und wie schnell sie umlädt, daraus ergibt sich der beste Abstand.
+- Beide Male zählt es, mehr Kanonen mitzunehmen: Die Gegner richten sich nur zum Teil nach deinem Verband.
+- Beim Treffen mit Piraten steht jetzt auch, wie oft der Gegner im schnellen Kampf entkommt und wie oft du verlierst. Vorher stand dort nur „leicht · Sieg etwa 33 %“, und keiner wusste, warum.
+
 ## 24.12.2026 · kz-160
 - Neu im Mehrspieler: Aufgaben für euch beide, als zwei Familien und im Koop. Gemeinsam: Eine Stadt hungert, keiner darf mehr als 70 % allein liefern, am Ende werden beide belohnt. Wettlauf: Wer eine Bestellung zuerst voll im Rathaus abgibt, gewinnt. Wettstreit (nur zwei Familien): Wer macht in der Zeit mehr Gewinn mit einer Ware.
 - Die Stadt liegt für beide etwa gleich weit weg, die Menge richtet sich nach dem Ärmeren. Gelieferte Fässer sind sofort bezahlt, verlieren kostet also nichts. Ist einer nicht da, ruht die Frist. Der Punktestand bleibt stehen.

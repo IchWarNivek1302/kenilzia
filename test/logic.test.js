@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","duell.js","preis.js","zwei.js","wehr.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","duell.js","preis.js","zwei.js","geleit.js","wehr.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -1981,6 +1981,36 @@ new Function("assert",src+`
  assert(FAMW.has("zwei"));S=JSON.parse(JSON.stringify(S));delete S.zwei;defaults();assert(S.zwei.o===null);NET=null}
 `)(assert);
 ok("Aufgaben für zwei: gemeinsam gegen den Hunger, Wettlauf, Wettstreit am Markt, ruht ohne Mitspieler");
+// Geleit für einen Schatz und der Köder (geleit.js)
+new Function("assert",src+`
+{const krieg=t=>{const s=newShip(8,t);s.arms=NOARMS();s.arms[1]=6;s.arms[2]=2;s.guns=8;s.crew=55;S.ships.push(s);return s},ruhe=()=>{fresh(10);S.t=700;S.gold=6e4;S.rank=4;S.pir=[];S.nests=[];S.calm=1e9;S.storms=[];S.houses.forEach(h=>{h.w=2e5;h.mood=0})};
+ const lauf=(fertig,n=900)=>{for(let i=0;i<n&&!fertig();i++){S.storms=[];S.pir=S.pir.filter(p=>p.tru||p.koe);const w=advance(.1).find(o=>o.p);if(w)return w}};
+ const ende=(s,p,res,vor=null)=>runCmd("gefechtEnde",["pirat",s.id,p.id,res,[[s.id,90,50,0,s.name]],[],s.id,vor,[],[],null]);
+ const auf=k=>{S.truhe=truNeuS();const o=truheNeu(4);assert(o&&gelFrei(o.a)&&gelFrei(o.b)&&way(o.a,o.b).len>=420);if(k){runCmd("truheJa",[]);S.ships.forEach(s=>s.at=o.a)}return o};
+ ruhe();truheDay();assert(S.truhe&&!S.truhe.o&&S.truhe.nx>S.t);S.truhe.nx=0;for(let i=0;i<300;i++)truheDay();assert(!S.truhe.o,"ohne Kriegsschiff fragt keiner");const s=krieg(10);for(let i=0;i<900&&!S.truhe.o;i++)truheDay();assert(S.truhe.o&&!S.truhe.o.ja);assert(runCmd("truheNein",[])&&!S.truhe.o);
+ let o=auf();s.at=o.b;assert(runCmd("truheLos",[s.id]).includes("niemand"));runCmd("truheJa",[]);assert(truheAn()===o&&goalWhy().get(o.a).some(x=>x.k==="gel:"+o.id));assert(truheWhy(s).includes(T[o.a][0]));s.at=o.a;const leer=S.ships[0];leer.at=o.a;assert(truheWhy(leer).includes("Waffen"));
+ runCmd("truheLos",[s.id]);assert(o.st===1&&s.to===o.b&&s.at<0&&truheSchiff()===s);lauf(()=>o.st===2);assert(o.st===2&&o.wer&&s.at<0,"der Fremde kommt unterwegs");
+ // Ablehnen: Überfall, abgewehrt, Aufschlag bei der Ankunft, später der Dank
+ runCmd("truheWahl",["treu"]);assert(o.st===3);o.an=S.t;let e=lauf(()=>false,60);assert(e&&e.s===s&&e.p.tru===o.id&&o.st===4,"der Überfall kommt");assert(ende(s,e.p,"won",{tru:0}).includes("heil geblieben")&&o.st===5&&!S.pir.length);
+ let g0=S.gold;const m0=S.houses[4].mood;lauf(()=>!S.truhe.o);assert(S.truhe.n===1&&S.gold>g0+o.lohn&&S.houses[4].mood>m0&&S.truhe.fo.length===1&&S.truhe.fo[0].k==="dank");
+ S.nests=[{id:9,name:"Krähennest",x:900,y:900,found:false,crew:30,arms:NOARMS(),loot:100,cool:0}];const n0=S.ships.length;let schiff=0,nest=0,geld=0;for(let i=0;i<60;i++){S.rank=10;const n=S.ships.length,g=S.gold;S.nests[0].found=false;truheFolge({...S.truhe.fo[0]});if(S.ships.length>n){schiff++;assert(S.ships.at(-1).at===o.b);S.ships.pop()}else if(S.nests[0].found)nest++;else if(S.gold>g)geld++}assert(schiff&&nest&&geld&&schiff+nest+geld===60,"drei Arten Dank");
+ S.t=S.truhe.fo[0].d;truheDay();assert(!S.truhe.fo.length,"einmal und nicht öfter");S.nests=[];
+ // Wegschauen: sofort das Doppelte, der Schatz ist weg, später kommt es heraus oder nicht
+ ruhe();const k=krieg(10);o=auf(1);runCmd("truheLos",[k.id]);lauf(()=>o.st===2);g0=S.gold;const w0=S.houses[4].w;runCmd("truheWahl",["weg"]);assert(S.gold===g0+2*o.lohn&&S.houses[4].w<w0-o.w+1&&!S.truhe.o&&S.truhe.v===1&&S.truhe.fo[0].k==="verrat");
+ let erp=0,auff=0,still=0;for(let i=0;i<80;i++){S.houses[4].mood=20;S.truhe.e=null;truheFolge({...S.truhe.fo[0]});if(S.truhe.e)erp++;else if(S.houses[4].mood<0)auff++;else still++}assert(erp&&auff&&still);S.truhe.e={h:4,geld:900,end:S.t+20,nm:"Trine"};S.gold=5000;assert(runCmd("truheErp",[1])&&S.gold===4100&&!S.truhe.e);S.truhe.e={h:4,geld:9e6,end:S.t+20,nm:"Trine"};assert(truheErp(1).includes("fehlen")&&S.truhe.e);S.t=S.truhe.e.end+1;S.truhe.fo=[];truheDay();assert(!S.truhe.e,"keine Antwort zählt als Nein");
+ // Zum Schein annehmen: Anzahlung, schwächere Angreifer. Geht das Schatzschiff im Gefecht verloren, ist alles umsonst
+ ruhe();const q=krieg(10);o=auf(1);runCmd("truheLos",[q.id]);lauf(()=>o.st===2);g0=S.gold;runCmd("truheWahl",["falle"]);assert(S.gold===g0+o.lohn);e=lauf(()=>false,60);assert(e&&pstr(e.p)<fleetStr(q)*.85);assert(ende(q,e.p,"won",{tru:1}).includes("Schatz fort")&&!S.truhe.o&&S.houses[4].mood<0);
+ o=auf(1);runCmd("truheLos",[q.id]);assert(q.to===o.b);lauf(()=>o.st===2);runCmd("truheWahl",["treu"]);o.an=S.t;e=lauf(()=>false,60);assert(ende(q,e.p,"fled",{tru:0}).includes("Schatz fort")&&!S.truhe.o&&!S.pir.some(p=>p.tru));
+ o=auf(1);S.t=o.bis+1;truheDay();assert(!S.truhe.o,"Frist");S=JSON.parse(JSON.stringify(S));delete S.truhe;delete S.koeder;defaults();geleitDay();assert(S.truhe&&S.koeder);
+ // Der Köder
+ const falle=(scheu,zeit)=>{ruhe();const E=krieg(10);S.koeder=koeNeuS();const o=koederNeu();assert(o&&o.a===10&&way(o.a,o.b).len>=430);const F=newShip(2,10);S.ships.push(F);assert(koederFWhy(F));runCmd("koederJa",[]);assert(koederFWhy(F).includes("Ladung"));F.hold[6]=90;F.paid[6]=2000;F.crew=20;assert.equal(koederFWhy(F),"");assert.equal(koederEWhy(E),"");assert(koederEWhy(F).includes("Kanonen"));Object.assign(o,{scheu,zeit});return[o,F,E]};
+ {const[o,F,E]=falle(100,2.6);assert(runCmd("koederLos",[F.id,F.id,150]).includes("zwei Schiffe"));runCmd("koederLos",[F.id,E.id,150]);assert(o.st===2&&F.at<0&&E.at===10&&E.folg===F.id);lauf(()=>E.at<0,60);assert(E.at<0,"das Geleit folgt");runCmd("koederWeit",[130]);
+  S=JSON.parse(JSON.stringify(S));defaults();const K=S.koeder.o,f=byId(F.id),x=byId(E.id);let e=lauf(()=>K.st===3);assert(K.st===3&&Math.abs(K.ist-130)<30&&S.pir.some(p=>p.koe===K.id),"er beißt an, Abstand "+K.ist);e=lauf(()=>false,60);assert(e&&e.s===x&&K.st===4,"das Geleit ist rechtzeitig da");const g=S.gold;assert(ende(x,e.p,"won").includes("zugeschnappt"));assert(S.gold>=g+K.geld&&!S.koeder.o&&S.koeder.n===1&&!f.kod&&!x.folg)}
+ {const[o,F,E]=falle(170,2);runCmd("koederLos",[F.id,E.id,60]);const b=o.b;lauf(()=>o.st===1);assert(o.st===1&&o.a===b&&F.at===b&&!F.kod&&!E.folg&&!S.pir.length,"zu nah: er beißt nicht an");lauf(()=>E.at===b);assert.equal(E.at,b)}
+ {const[o,F,E]=falle(90,.4);runCmd("koederLos",[F.id,E.id,300]);const n=load(F);lauf(()=>!S.koeder.o);assert(S.koeder.l===1&&load(F)<n*.5&&!S.pir.some(p=>p.koe),"zu weit: der Frachter ist ausgeraubt")}
+ {const[o,F,E]=falle(100,2);runCmd("koederLos",[F.id,E.id,120]);lauf(()=>E.at<0,60);order(F,{t:13});lauf(()=>o.st===1,20);assert(o.st===1&&!F.kod&&!E.folg,"anderer Kurs hebt die Falle auf");S.t=o.bis+1;koederDay();assert(!S.koeder.o)}}
+`)(assert);
+ok("Geleit für einen Schatz: Überfall, Verrat, Falle, spätere Folgen. Der Köder: zu nah, zu weit, genau richtig");
 // Konten: Regeln des Servers (werkzeug/konto.mjs), wie sie bei Cloudflare und im Testserver laufen
 import("../werkzeug/konto.mjs").then(async M=>{
  const m=new Map(),st={get:async k=>structuredClone(m.get(k)),put:async(k,v)=>{m.set(k,structuredClone(v))},delete:async k=>m.delete(k),deleteAll:async()=>m.clear()};

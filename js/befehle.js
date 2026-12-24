@@ -119,6 +119,7 @@ const CMD={
   if(take&&mehr?.length&&r&&S.ships.includes(sl))r+=mehrPrisen(sl,mehr,kind==="handel"?`einem Händler von ${S.houses[foe.house||0]?.n}`:kind==="stadt"?`der Stadtwache von ${T[foe][0]}`:kind==="duell"?S.houses[foe.h].n:foe.name,kind==="handel"?{g:foe.g,n:foe.rest}:null);
   // Überwältigte Schiffe (2): geplündert, wenn die Piraten davonkommen
   if(kind!=="pirat"&&kind!=="duell"&&(res==="fled"||res==="escaped")){const p=(own||[]).filter(u=>u[3]===2).map(u=>byId(u[0])).filter(Boolean),n=sum(p.map(x=>loot(x,.7)));if(n)r+=` Geplündert: ${n} Fässer von ${p.map(x=>"der "+x.name).join(" und ")}.`}
+  if(kind==="pirat"&&r&&(foe.tru||foe.koe))r+=geleitNach(foe,!S.pir.includes(foe)||res==="escaped"||!!vor?.frei,vor?.tru);
   if(r)r+=kaptTx(heim);
   if(r&&gek.length){const da=gek.filter(x=>S.ships.includes(x)&&S.pir.includes(foe)).map(x=>"die "+kaptNimm(foe,x));if(da.length)r+=` ${foe.name} hat ${da.join(" und ")} gekapert und segelt damit weiter. Besiegst du ihn, bekommst du ${da.length>1?"sie":"das Schiff"} zurück. Auf der Karte ist sein Gebiet rot eingekreist.`}
   if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>lose(x));if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
@@ -126,11 +127,15 @@ const CMD={
  // Duell und dunkler Auftrag (duell.js)
  flotAuto(t){return flotAuto(+t)},
  duellJa(){return duellJa()},duellNein(){return duellNein()},duellFordern(h,n){return duellFordern(+h,+n)},duellAuto(id){const s=byId(id);return s?duellAuto(convLead(s)):""},dunkelJa(){return dunkelJa()},dunkelNein(){return dunkelNein()},preisSpion(t){return preisSpion(+t)},preisNein(){return preisNein()},zweiGeben(g,n){return zwGeben(+g,+n,CMDPL)},
+ // Geleit für einen Schatz und der Köder (geleit.js)
+ truheJa(){return truheJa()},truheNein(){return truheNein()},truheLos(id){return truheLos(+id)},truheWahl(k){return truheWahl(String(k))},truheErp(k){return truheErp(+k)},koederJa(){return koederJa()},koederNein(){return koederNein()},koederLos(f,e,d){return koederLos(+f,+e,+d)},koederWeit(d){return koederWeit(+d)},koederStopp(){return koederStopp()},
  // Begegnung auf See ohne Selbststeuern: typ "p" Pirat, "n" Versteck, "r" Händler; k: lenken und jagd (Kapitän entscheidet), auto, flee, yield, sink, leave
  begegnung(sid,typ,fid,k){const s=byId(sid),x=typ==="p"?S.pir.find(p=>p.id===fid):typ==="n"?S.nests.find(n=>n.id===fid):S.riv.find(r=>r.id===fid);
   if(s)for(const m of members(s))delete m.fight;if(x)delete x.fight;
   if(!s||!x)return"Der Gegner ist nicht mehr da.";if(k==="leave"){x.cool=S.t+3;return""}
-  return typ==="p"?(k==="lenken"?kapMacht(s,x):k==="jagd"?kapMacht(s,x,true):k==="auto"||k==="sink"?fight(s,x,1,k==="auto"?"entern":"sink"):k==="flee"?flee(s,x):yieldTo(s,x)):typ==="n"?raid(s,x):board(s,x,k==="auto")},
+  const r=typ==="p"?(k==="lenken"?kapMacht(s,x):k==="jagd"?kapMacht(s,x,true):k==="auto"||k==="sink"?fight(s,x,1,k==="auto"?"entern":"sink"):k==="flee"?flee(s,x):yieldTo(s,x)):typ==="n"?raid(s,x):board(s,x,k==="auto");
+  // Gehört der Pirat zu einem Geleit oder zur Falle, hat der Ausgang dort Folgen
+  if(typ!=="p"||!r||!(x.tru||x.koe))return r;const g=geleitNach(x,!S.pir.includes(x)||/geschlagen, aber schneller/.test(r),0);if(g)say(g.trim());return r+g},
  // Verfolgung eines fremden Schiffs (k: "p" Pirat, "r" Händler)
  verfolgen(sid,k,fid){const s=byId(sid),o=k==="p"?S.pir.find(p=>p.id===fid):S.riv.find(r=>r.id===fid);if(!s||!o)return false;chase(s,k,o);return true},
  // Expedition: Schiffe, Halte, Art und Kasse
