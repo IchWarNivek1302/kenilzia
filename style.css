@@ -1417,3 +1417,8 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 .dur{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}.dur li{display:grid;grid-template-columns:86px 1fr;gap:8px;line-height:1.3}
 .duv{display:grid;gap:6px;margin:8px 0}.duv>div{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;padding:4px 8px;border:1px solid #8a6a3c55;border-radius:8px}.duv svg{width:52px;height:46px}.duv small{display:block}.duv .guns svg{width:auto;height:auto}
 #ask:has(.duk){max-height:88dvh;overflow:auto}
+/* Seite der Stadt: drei Karten Leute, Miete, Schutz */
+.tk h3{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tk h3 b{margin-left:auto;font-size:16px}.tk p{margin:4px 0}.tk h4{margin:8px 0 0}.tk .popz{grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) minmax(74px,auto)}.tk summary{min-height:36px;padding:4px 0}.tk .chips.risk button{min-height:50px;padding:6px 10px;line-height:1.2}.tkf{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.tkf span{display:inline-flex;align-items:center;gap:3px}
+.tkt{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}.tkt span{display:grid;justify-items:center;align-content:end}.tkt svg{width:28px;height:70px}.tkt small{line-height:1.15}
+.tkh{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;border-top:1px solid #0001;padding:4px 0}.tkh small{display:block}.tkh button{padding:4px 8px;min-height:40px}
+@media(max-width:420px){.tkh{grid-template-columns:1fr 1fr 1fr}.tkh>div{grid-column:1/-1}}

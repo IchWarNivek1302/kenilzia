@@ -141,7 +141,6 @@ ok("Sechs Szenen im Vorspann");
  upgrade(o);assert.equal(G.length,37);assert.equal(BULK.length,NG);
  for(const row of [...S.stock,s.hold,s.paid,k.hold,k.paid,k.biz,k.mgr,...S.known.flatMap(v=>[v.p,v.b,v.s])])assert.equal(row.length,NG);
  assert.equal(s.hold[3],4);assert.equal(s.paid[3],64);assert(Number.isFinite(worth()));
- assert.equal(CARM.L58k.go.length,3);
  ok("Alte Lager, Preise und Schiffe um sieben Waren erweitern");
  for(const [t,g,inputs] of [[12,31,[30]],[14,32,[31]],[11,34,[33]],[1,36,[35,1]]]){
   const store=newKontor(t);store.biz[g]=1;store.zaus={[g]:1};assert(canBiz(t,g));assert(plantStatus(store,g).includes("fehlt"));
@@ -427,7 +426,7 @@ CARAUTO=true;freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&
  carAcceptAll();assert.deepEqual(carMain(),["L01","L02","L05"]);assert.equal(c.offer.length,0);
  carUI("ziehen");assert.deepEqual(carStep(),["L01"]);assert(c.done.L01&&S.gold===2000&&lohnHolen("all")===20&&S.gold===2020&&c.news.length===1,"L01 fertig, Lohn gezahlt, Meldung für das !");
  assert.deepEqual(c.offer,["L06"],"die nächste Pflichtaufgabe wird nur angeboten");assert.deepEqual(carMain(),["L02","L05"]);
- carUI("weltkarte");assert(carStep().includes("L04")&&carMain().length===2&&c.offer.length===1,"Vertiefung zählt nebenbei, ohne Platz");
+ carUI("buch.besitz");assert(carStep().includes("L12")&&carMain().length===2&&c.offer.length===1,"Vertiefung zählt nebenbei, ohne Platz");
  const s=S.ships[0];trade(s,3,5);carGo("L13");assert.deepEqual(carMain(),["L13"]);assert.deepEqual(c.offer,["L13b","L17"]);carAcceptAll();c.c.aushang=0;
  assert.equal(carStep().length,0,"Kauf vor Aufgabenbeginn zählt nicht");trade(s,3,10);assert(carStep().includes("L13"),"zehn Salz in der Karrierestadt erfüllen L13");
  assert(!carShelve("L01")&&!carShelve("L05"),"Fertiges und Feste lassen sich nicht ablegen");
@@ -440,7 +439,7 @@ CARAUTO=true;freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&
  S.t=200;S.rank=3;S.pir=[];for(let k=0;k<310;k++)advance(.5);assert(!S.car.pir&&S.pir.length<=3&&S.pir.every(p=>p.shy)&&S.nests.length===0,"in der Karriere vor Kapitel 6 nur vorsichtige Piraten");
  CARON.pir();assert(S.car.pir>=200);S.rank=3;for(let k=0;k<1200&&!S.pir.length;k++)advance(.5);assert(S.pir.length>0,"ab der Übungsaufgabe kommen Piraten");
  S.car={v:1,act:{L01:{b:{},t:0}},done:{},shelf:[],c:{},pop:[{start:1,add:["L01"]}],kap:{}};defaults();assert(S.car.v===2&&S.car.intro&&!S.car.pop&&Array.isArray(S.car.offer)&&Array.isArray(S.car.news),"alter Karriere-Stand wird angepasst");
- fresh();S.t=400;S.rank=2;const g0=S.gold,r0=S.rep[10];assert(carJoin()>=24&&S.car.done.L01<0&&S.car.done.L24<0&&S.car.kap[1]&&S.car.kap[2],"zuschalten hakt Kapitel 1 und 2 ab");
+ fresh();S.t=400;S.rank=2;const g0=S.gold,r0=S.rep[10];assert(carJoin()>=20&&S.car.done.L01<0&&S.car.done.L23<0&&S.car.kap[1]&&S.car.kap[2],"zuschalten hakt Kapitel 1 und 2 ab");
  assert(S.gold===g0&&S.rep[10]>r0&&S.car.done.L25<0&&S.car.pir===90,"abgehakt ohne Taler, mit halbem Ansehen, Piraten bleiben");
  fresh();assert.equal(S.car,null,"freies Spiel ohne Karriere");trade(S.ships[0],3,5)}
 ok("Karriere: Angebote annehmen, drei Plätze, Vertiefungen nebenbei, Mappe, Ablehnen, Zuschalten, Lohn-Schiff, Piraten erst ab Kapitel 6");
@@ -456,7 +455,7 @@ ok("Karriere: Angebote annehmen, drei Plätze, Vertiefungen nebenbei, Mappe, Abl
  ok("Preis hängt nur am Lager: 3×10 = 30×1, wenig Lager = teurer und mehr Erlös")}
 // Kapitel 7: Pfandhaus, Badehaus, Miete zählen, Schuldenfrei erst nach Leihen
 freshCareer();{const c=S.car;for(const m of CAR)if(m.kap<7)c.done[m.id]=1;c.act={};c.offer=[];carFill();assert(c.offer[0]==="L57","Kapitel 7 beginnt mit Baurecht");
- const L=["L64","L65","L67"];c.offer=[];for(const id of L)carBegin(id);S.gold=5000;borrow(1000);assert(carMet("L64"),"Leihen zählt");repay(1000);assert(S.debt===0&&carMet("L65"),"Schuldenfrei zählt");
+ const L=["L64","L67"];c.offer=[];for(const id of L)carBegin(id);S.gold=5000;borrow(1000);assert(carProg("L64")[0][0]===1&&!carMet("L64"),"Leihen zählt");repay(1000);assert(S.debt===0&&carMet("L64"),"Schuldenfrei zählt");
  S.kon[HOME]=S.kon[HOME]||newKontor(HOME);S.ships[0].at=HOME;rumor(HOME);assert(carMet("L67"),"Gerücht zählt");
  carBegin("L61");S.homes[HOME][0]=1;S.rentLv[HOME]=1;for(let d=0;d<7;d++)rentMood();assert(carMet("L61"),"Sieben Tage niedrige Miete");
  ok("Karriere Kapitel 7: Pfandhaus, Badehaus und Miete zählen")}
@@ -478,7 +477,7 @@ freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=10)c
  ok("Karriere Kapitel 11: Bürgermeister, Fest, Erweitern, Bürgerhäuser")}
 // Kapitel 12: Bernstein kaufen zählt, Treibgut vor Memel erscheint
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;const l0=S.loot.length;carFill();assert(c.offer[0]==="F11","Kapitel 12 beginnt mit Bernstein");
- assert(c.act.F17&&S.loot.length===l0+1&&S.loot.at(-1).g===7,"Bernstein-Treibgut vor Memel");carBegin("F11");const s=S.ships[0];s.at=9;S.gold=1e5;S.stock[9][7]=200;trade(s,7,30);assert(carMet("F11"),"30 Bernstein in Königsberg");
+ assert(c.act.F17&&S.loot.length===l0+1&&S.loot.at(-1).g===7,"Bernstein-Treibgut vor Memel");carBegin("F11");const s=S.ships[0];s.at=9;S.gold=1e5;S.stock[9][7]=200;trade(s,7,30);assert(carProg("F11")[0][0]===30&&!carMet("F11"),"30 Bernstein in Königsberg");s.at=22;trade(s,7,-30);assert(carMet("F11"),"und in London verkauft");
  ok("Karriere Kapitel 12: Bernsteinküste")}
 // Kapitel 13: Haus gegen Haus
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=12)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;S.houses[3].w=1e9;carFill();assert(c.offer[0]==="F21","Kapitel 13 beginnt mit der Herausforderung");
@@ -541,7 +540,7 @@ fresh();{S.rank=8;S.hbuild=[];S.gold=5e6;const t=HOME,Z=[0,0,0],V=[0,0,0];let kl
   if(S.suits.length){kl++;assert(m.includes("verklagt")&&S.suits[0].grund&&S.suits[0].t===H.t);S.gold=5e6;assert(paySuit(S.suits[0].id))}}
  assert(Z.every((z,a)=>z>8&&z<V[a]-3),"Erfolge "+Z);assert(kl>15&&kl<70,"Klagen "+kl);S.sab={};S.houses[0].ally=true;assert(/Verbündete/.test(sabWhy(t,0,0)));S.houses[0].ally=false;S.gold=1;assert(/fehlen/.test(sabWhy(t,0,0)));assert.equal(HWAPPEN.length,HOUSES.length);ok("Sabotage: Speicher, Werft, Kapitän "+Z+", Klagen "+kl)}
 // Ohne Versteck in der Welt: Fragen in der Schenke bringt eins, höchstens eins ohne Aufgabe
-fresh();{S.nests=[];S.tipNest=[];S.tipT={};S.gold=1e4;const t=S.ships[0].at;S.rank=2;assert(buyTip(t,1).includes("erst")&&S.gold===1e4&&!S.nests.length);S.rank=4;const r=buyTip(t,1);assert(r.startsWith("Ein ")&&S.nests.length===1&&S.nests[0].tips===1&&S.gold<1e4,r);
+fresh();{S.nests=[];S.tipNest=[];S.tipT={};S.gold=1e4;const t=S.ships[0].at;S.rank=1;assert(buyTip(t,1).includes("erst")&&S.gold===1e4&&!S.nests.length);S.rank=4;const r=buyTip(t,1);assert(r.startsWith("Ein ")&&S.nests.length===1&&S.nests[0].tips===1&&S.gold<1e4,r);
  for(let i=0;i<9;i++){S.tipT={};buyTip(t,1)}assert.equal(S.nests.length,1);assert.equal(S.nests[0].tips,5);const g=S.gold;S.tipT={};assert(buyTip(t,1).includes(S.nests[0].name)&&S.gold===g);S.nests=[];assert.equal(nestNeuWhy(),"");ok("Schenke kennt immer ein Piratenversteck, wenn man fragt")}
 // Verstecke: erst Gerüchte mit immer kleinerem Suchgebiet, sichtbar erst direkt davor
 fresh();{S.rank=4;S.nests=[];S.tipNest=[];for(let i=0;i<40;i++){S.nests=S.nests.slice(0,3);newNest()}const n=S.nests[0],t=S.ships[0].at;S.gold=1e4;assert(!n.tips&&!n.hint&&nestWo(n).includes("Keine Spur"));let alt=null;
@@ -550,6 +549,14 @@ fresh();{S.rank=4;S.nests=[];S.tipNest=[];for(let i=0;i<40;i++){S.nests=S.nests.
  const s=S.ships[0];S.pir=[];Object.assign(s,{at:-1,w:null,to:-1,anchor:[n.x+120,n.y]});advance(.01);assert(!n.found,"aus 120 noch nicht zu sehen");s.anchor=[n.x+60,n.y];advance(.01);assert(n.found);
  // alter Spielstand
  S.nests=S.nests.slice(1,3);for(const x of S.nests){delete x.tips;x.hint={x:x.x,y:x.y,t:0,d:1}}S.tipNest=S.nests.slice(0,1).map(x=>x.id);defaults();assert(S.nests.every((x,i)=>x.tips===(i?0:3)&&!!x.hint===!i));ok("Verstecke: Gerüchte grenzen ein, sichtbar erst direkt davor")}
+// Räuberlager für den Anfang: ab Händler, klein, danach Ruhe; zählen nicht als Versteck
+fresh();{S.nests=[];S.tipNest=[];S.tipT={};S.gold=1e4;S.rank=2;S.car=null;const s=S.ships[0],t=s.at;s.arms=NOARMS();s.arms[1]=2;s.guns=2;s.crew=12;const r=buyTip(t,1),n=S.nests[0];
+ assert(r.includes("Schanze")&&S.nests.length===1&&n.lager&&n.tips===LAGERTIP&&n.hint.r<=NESTKREIS[2]&&nestNeuWhy().includes(n.name),r);for(let i=0;i<30;i++){S.nests=[];const l=newLager();assert(l&&pstr(l)>=LAGERK[0]*.6&&pstr(l)<=LAGERK[1]*1.25&&hafenWeit(l.x,l.y)>=120,"klein "+pstr(l))}
+ S.nests=[n];n.found=true;const g=S.gold,j=S.jokers||0,v=S.bounty||0;const ev0=()=>S.tot?.versteck||0,vor=ev0();assert(nestWon(s,n).includes("Räuberlager")&&!S.nests.length&&S.gold>g&&(S.jokers||0)===j&&ev0()===vor&&S.lagT>S.t);
+ assert(nestNeuWhy().includes("ruhig"));S.lagT=0;assert.equal(nestNeuWhy(),"");S.rank=3;S.nests=[];newLager();assert.equal(nestNeuWhy(),"");buyTip(t,1);S.tipT={};
+ // Aufgabe und Bitte sorgen selbst für ein Lager
+ S.nests=[];S.rank=2;S.car=carNew();carBegin("P03");assert(S.nests.length===1&&S.nests[0].lager&&S.nests[0].tips>=LAGERTIP);S.nests=[];tick();assert(S.nests.some(n=>n.lager&&n.tips),"neues Lager am nächsten Tag");ev("lager");assert(carMet("P03"));
+ const i=BIT.findIndex(b=>b[0]==="Das Nest vor der Tür"),m=BIT[i][3](t);assert(m.on==="lager"&&m.go[0].k==="lager");S.rank=3;assert.equal(BIT[i][3](t).go[0].k,"versteck");ok("Räuberlager: ab Händler, klein, eigene Aufgabe, danach Ruhe")}
 // Alle Schiffe in der Stadt auf Mindestbesatzung
 fresh();{const t=S.ships[0].at,a=newShip(4,t),b=newShip(1,t),c=newShip(1,t===3?4:3);S.ships.push(a,b,c);for(const s of S.ships)s.crew=0;S.sail[t]=100;S.gold=1e5;const n=sum(minFehlt(t).map(minCrew)),g0=S.gold;assert.equal(minFehlt(t).length,3);assert.equal(hireMin(t),n);
  assert(!minFehlt(t).length&&a.crew===minCrew(a)&&c.crew===0&&g0-S.gold===n*handMoney()&&S.sail[t]===100-n);assert.equal(hireMin(t),0);b.crew=0;a.crew=0;S.sail[t]=minCrew(b);hireMin(t);assert(!short(b)&&short(a),"erst die kleinen Lücken");ok("Alle Schiffe auf Mindestbesatzung")}
@@ -668,7 +675,7 @@ ok("Kapitäns-Regel, Raubzug, Geleitschutz, Armada")
  assert(esc>20,"schnelles schwaches Schiff entkommt manchmal: "+esc)}
 ok("Kampfkraft-Stufen, Schnellkampf mit Pech und Flucht")
 // Quests: Wettfahrt, Monopol, Spekulant, Schiffbrüchige, Blockade, Informanten
-{freshCareer();S.gold=50000;for(const id of["L30i","F30w","F30m","F48s","F48t","F86w","F95b"])assert(CARM[id],"Aufgabe "+id);
+{freshCareer();S.gold=50000;for(const id of["L30i","F30w","F30m","F48s","F86w","F95b"])assert(CARM[id],"Aufgabe "+id);
  S.inf=[10,13,14];assert(CARHAT.inf()===3,"drei Informanten");
  CARON.mono();const m=S.mono;S.kon[21]=newKontor(21);S.kon[21].hold[13]=150;S.stock[21][13]=0;const r0=S.rep[21];for(let i=0;i<3;i++){S.stock[21][13]=0;monoDay()}assert(m.d===3&&CARHAT.mono()===3&&S.rep[21]<r0,"Monopol zählt Tage und kostet Ansehen");S.stock[21][13]=999;monoDay();assert(m.d===0&&CARHAT.mono()===3,"Monopol gebrochen, Bestwert bleibt");
  CARON.wrack();const l=S.loot.find(x=>x.cast);assert(l&&l.tip,"Schiffbrüchige mit Suchgebiet");const s=S.ships[0];s.at=-1;s.anchor=[l.x,l.y];s.w=null;s.to=-1;const c0=S.car.c.gerettet||0;salvage(s);assert(s.cast===14&&(S.car.c.gerettet||0)===c0+1,"gefunden");
@@ -677,11 +684,36 @@ ok("Kampfkraft-Stufen, Schnellkampf mit Pech und Flucht")
  pirateWon(s,p,false);assert(S.car.c["blockade@11"]===1,"Blockade gebrochen zählt");
  S.car.act.F30w={b:{},t:S.t-50};const g0=S.gold;carStep();assert(S.car.done.F30w<0&&S.gold===g0-3000,"Wettfahrt verloren kostet die Wette")}
 ok("Quests Wettfahrt, Monopol, Spekulant, Schiffbrüchige, Blockade")
+// Zusammengelegte und umgebaute Aufgaben (kz-157)
+{freshCareer();const c=S.car,neu=()=>{c.act={};c.offer=[]};c.dark=1;c.askd=1;for(const m of CAR)if(m.kap<=10)c.done[m.id]=1;neu();S.rank=7;S.mayor=[HOME];S.gold=1e6;S.kas[HOME]=1e6;S.rep[HOME]=80;S.ships[0].at=HOME;
+ // Türme: Es zählt, was du selbst in Auftrag gibst, auch Ausbau und Ruine
+ carBegin("F02");carBegin("F75");const w=S.tow[HOME];w.at=[1,0,2,0];w.b=0;w.r={1:1};for(const k of[0,1,2]){assert(buildTower(HOME,k));for(let i=0;w.b&&i<200;i++)advance(.5);assert.equal(carProg("F75")[0][0],k+1,"Turmstufe "+k)}assert(carMet("F02")&&carMet("F75"));
+ w.b=Math.floor(S.t)+1;w.bk=3;for(let i=0;w.b&&i<9;i++)advance(.5);assert.equal(w.at[3],1);assert.equal(carProg("F75")[0][0],3,"fremder Bau zählt nicht");w.at=[3,3,3,3];neu();carBegin("F02");assert(carMet("F02"),"alles steht schon");
+ // Je Stadt höchstens 30 Tage, die zwei besten Städte
+ neu();c.c["niedrigtag@2"]=50;carBegin("F78");assert.equal(carProg("F78")[0][0],30);ev("niedrigtag",7,null,12);assert.equal(carProg("F78")[0][0],42);ev("niedrigtag",9,null,30);assert(carMet("F78"));
+ c.c["winter@3"]=500;carBegin("F84");assert.equal(carProg("F84")[0][0],0,"zählt erst ab jetzt");ev("winter",3,0,300);ev("winter",10,0,300);assert.equal(carProg("F84")[0][0],100);ev("winter",5,0,60);ev("winter",0,0,99);assert.equal(carProg("F84")[0][0],199);assert([0,3,5].every(t=>goalWhy().get(t)?.some(x=>x.k==="car:F84")));
+ // Duell mit den Tamms: Forderung kommt mit der Aufgabe, nach einer Absage nach einem Monat wieder
+ neu();S.duell=null;S.ships[0].arms[1]=4;S.ships[0].guns=4;S.t=1000.5;S.pir=[];carBegin("F28a");assert.equal(S.duell.o.h,3);const x=S.duell.o.geld;assert(x>0&&x<=S.gold);carTag();assert(duellNein());carTag();assert(!S.duell.o);S.t+=29;carTag();assert(!S.duell.o);S.t+=2;carTag();assert.equal(S.duell.o.h,3);duellJa();S.duell.o.end=S.t+99;duellFertig(0,S.ships[0]);assert(!carMet("F28a"));S.t+=31;carTag();duellJa();duellFertig(1,S.ships[0]);assert(carMet("F28a"));
+ // Der große Coup: nur das Silberschiff, nur geentert
+ neu();c.done.F113b=1;carBegin("F114");let r=S.riv.find(q=>q.id===c.silber);assert(r&&r.silver&&r.chest>=2e4);ev("kapern");assert(!carMet("F114"),"irgendein Händler reicht nicht");S.riv=S.riv.filter(q=>q!==r);carTag();assert(!S.riv.some(q=>q.silver),"Mette hört sich erst um");S.t+=26;carTag();r=S.riv.find(q=>q.id===c.silber);assert(r,"das nächste");rivalWon(S.ships[0],r,true);assert(carMet("F114"));
+ // Beschlüsse gelten als Gesetz; der zweite kommt nach einem Vierteljahr
+ neu();c.done.F97=c.done.F97c=0;delete c.done.F97;delete c.done.F97c;S.elder={me:1};carBegin("F97");const rk=S.rep[14];carChoose("F97",1);assert(lawOn("zoll")&&c.done.F97a<0);carStep();lohnHolen("all");assert(S.rep[14]<rk);assert(!CARM.F97c.need());S.t+=95;assert(CARM.F97c.need());carBegin("F97c");carChoose("F97c",0);assert(lawOn("korn")&&c.done.F97e<0);
+ // Kein Versteck mehr; Turmstufe 5 nur in eigenen Städten
+ neu();S.nests=[];carBegin("F100");assert(S.nests.length>=2&&S.nests.every(n=>n.tips));ev("versteck");assert(!carMet("F100"));S.nests=[];assert(carMet("F100"));S.tow[2].lv=5;w.lv=2;assert.equal(CARHAT.towmax(),2);
+ // Reine Weste: nur mit Klage oder Ächtung, der Aushang verschwindet, wenn nichts mehr offen ist
+ neu();S.suits=[];S.ban=T.map(()=>0);assert(!CARM.L77.need());S.ban[4]=S.t+50;assert(CARM.L77.need());c.done.L77=0;delete c.done.L77;c.post={L77:{t:4}};S.ban[4]=0;carFill();assert(!c.post.L77);
+ // Alter Stand: Aufgaben, die es nicht mehr gibt, fallen weg, fertige Kapitel werden abgeschlossen
+ neu();for(const m of CAR)if(m.kap===12)c.done[m.id]=1;delete c.kap[12];c.act={F12:{b:{},t:0}};c.offer=["F23"];c.shelf=["F09"];c.post={L42:{t:1}};c.tracked=["F12"];carFix();assert(!c.act.F12&&!c.offer.length&&!c.shelf.length&&!c.post.L42&&c.tracked[0]===null&&c.kap[12],"alter Karriere-Stand");
+ assert(CAR.every(m=>m.go.every(g=>!g.h||CARHAT[g.h])),"jeder Zustand ist bekannt");assert(CAR.every(m=>!m.on||CARON[m.on])&&CAR.every(m=>!m.endf||CARON[m.endf]));}
+ok("Umgebaute Aufgaben: Türme, Tamm-Duell, Silberschiff, Beschlüsse, je Stadt gezählt, alte Stände")
+// Bitten: eine Baustelle mit wechselndem Bau
+{fresh();S.car=null;const seen=new Set();for(let i=0;i<400;i++){const b=bitMake(HOME);assert(b&&b.go.length&&b.pay>=0&&b.ti&&b.who&&b.tx);if(BAUST.some(x=>x[0]===b.ti))seen.add(b.ti)}assert(seen.size>=4,"wechselnde Baustellen: "+[...seen]);assert.equal(BIT.length,24)}
+ok("Bitten: Baustelle der Stadt wechselt")
 // Aushänge: Vertiefungen vor Ort abholen, höchstens drei laufen, höchstens drei Aushänge
 {CARAUTO=false;freshCareer();const c=S.car;for(let k=1;k<=6;k++)c.kap[k]=1;for(const m of CAR)if(!m.opt&&m.kap<=6)c.done[m.id]=1;carFill();
  const ps=Object.keys(c.post);assert(ps.length===CARPOST,"drei Aushänge");assert(carSide().every(id=>CARM[id].kap===1),"keine späten Vertiefungen ohne Abholen");
  const id=ps[0],q=c.post[id];assert(carPostWhy(id,q.t===3?2:3),"anderswo nicht abholbar");S.ships[0].at=q.t;assert(carPick(id,q.t)&&c.act[id]&&!c.post[id],"vor Ort angenommen");
- for(const x in c.act)if(CARM[x].opt)delete c.act[x];c.act.L42={b:{},t:0};c.act.L47={b:{},t:0};c.act.L48={b:{},t:0};carFill();const id2=Object.keys(c.post)[0];S.ships[0].at=c.post[id2].t;assert(/schon 3 Vertiefungen/.test(carPostWhy(id2,c.post[id2].t)),"höchstens drei Vertiefungen");CARAUTO=true}
+ for(const x in c.act)if(CARM[x].opt)delete c.act[x];c.act.L39={b:{},t:0};c.act.L47={b:{},t:0};c.act.L48={b:{},t:0};carFill();const id2=Object.keys(c.post)[0];S.ships[0].at=c.post[id2].t;assert(/schon 3 Vertiefungen/.test(carPostWhy(id2,c.post[id2].t)),"höchstens drei Vertiefungen");CARAUTO=true}
 ok("Aushänge vor Ort, begrenzt")
 // Deck: Waffen abwechselnd links und rechts, tauschen, Breitseite je Seite
 {fresh();const s=S.ships[0];assert(renameShip(s,"  Seewolf <b> ")===""&&s.name==="Seewolf b","Spitzname gesäubert");assert(renameShip(s,"x")!=="","zu kurz");s.up={...(s.up||{}),arm:20};s.arms=WPN.map(()=>0);s.arms[1]=2;s.arms[3]=1;s.deck=[1,1,3];deckOf(s);assert(s.deck.length===slotMax(s)&&s.deck[0]===1&&s.deck[1]===1&&s.deck[2]===3,"Reihenfolge links, rechts, links");
@@ -838,21 +870,21 @@ new Function("assert",src+`
  fresh();assert.deepStrictEqual(carTracked(),[]);
  S.car=carNew();
  const zeigt=(...x)=>assert.deepStrictEqual(carTracked(),x);
- for(const id of ["L04","L01","L02","L05","L06","L13"])carBegin(id);
+ for(const id of ["L12","L01","L02","L05","L06","L13"])carBegin(id);
  zeigt("L01","L02","L05","L06","L13");
  delete S.car.tracked;zeigt("L01","L02","L05","L06","L13");
- assert(carPin("L01"));zeigt("L04","L02","L05","L06","L13");
+ assert(carPin("L01"));zeigt("L12","L02","L05","L06","L13");
  assert(S.car.act.L01);
  S.car=JSON.parse(JSON.stringify(S.car));
- carBegin("L09");zeigt("L04","L02","L05","L06","L13");
+ carBegin("L09");zeigt("L12","L02","L05","L06","L13");
  carUI("zoomrein");assert.match(carNext("L02")[0],/oben rechts auf −/);
  ev("kauf",10,3,4);assert.deepStrictEqual(carNext("L13").slice(1),[4,10]);
- carFinish("L02");zeigt("L04","L09","L05","L06","L13");
- assert(carPin("L01"));zeigt("L04","L09","L05","L06","L01");
- assert(carPin("L01"));zeigt("L04","L09","L05","L06","L13");
+ carFinish("L02");zeigt("L12","L09","L05","L06","L13");
+ assert(carPin("L01"));zeigt("L12","L09","L05","L06","L01");
+ assert(carPin("L01"));zeigt("L12","L09","L05","L06","L13");
  for(let i=Object.keys(S.car.act).length;i>0&&carTracked().length;i--)carPin(carTracked()[0]);
  zeigt();carBegin("L07");zeigt("L07");
- carPin("L04");zeigt("L07","L04");
+ carPin("L12");zeigt("L07","L12");
 `)(assert);
 ok("Älteste Aufgaben rücken nach, ausgeblendete bleiben aktiv und verborgen");
 {
@@ -924,9 +956,15 @@ ok("36 Geschichten, Ketten, Teilabgabe, Ereignisse und Laden");
 new Function("assert",src+`
  fresh();assert.equal(CITY_ARCS.length,T.length);
  const s=S.ships[0];for(let t=0;t<T.length;t++){
-  s.at=t;const a=CITY_ARCS[t];assert(T[t][4].includes(a[5]),a[0]);assert(canBiz(t,a[6]),a[0]);
+  s.at=t;S.pir=[];s.hold.fill(0);const a=CITY_ARCS[t];assert(T[t][4].includes(a[5]),a[0]);assert(canBiz(t,a[6]),a[0]);
   const k=S.kon[t]=newKontor(t);arcAction(t);s.hold[a[5]]=cityArc(t).goal;
   arcAction(t);assert.equal(cityArc(t).i,1);
+  // Eigener zweiter Teil: Reisender, Gefecht oder Entscheidung; danach mit altem Stand (ohne v) noch einmal der Wohnraum
+  const m=cityArc(t).m;if(m){const sp=JSON.stringify(S.arcs[t]);sponsorArc(t,1);assert(!S.arcs[t].publicBeds,"kein Gemeindehaus nötig");arcAction(t);assert.equal(cityArc(t).i,1,"erst erledigen");
+   if(m.gast!=null){const o=S.offers.find(o=>o.arc===t);assert(o&&o.t===m.gast&&o.to===t);assert(goalWhy().get(m.gast).some(x=>x.k==="arc:"+t));s.at=m.gast;S.jobs=[];assert(!accept(o,s));arcTag(t);assert(!S.offers.some(o=>o.arc===t),"nur einer");s.at=t;done(S.jobs.find(j=>j.arc===t));arcAction(t)}
+   else if(m.kampf){const q=S.pir.find(p=>p.arc===t);assert(q&&q.name===m.kampf&&q.report);const xy0=[q.x,q.y];pirMove(q,5);assert.deepEqual([q.x,q.y],xy0,"bleibt liegen");pirateWon(s,q,false);assert(!S.pir.includes(q));arcAction(t)}
+   else{S.gold=1e5;const k=m.wahl.findIndex(w=>w[2].leicht);arcWahl(t,Math.max(0,k));if(k>=0)assert(cityArc(t).goal<=Math.max(3,Math.round(bizOut(a[6])*4)))}
+   assert.equal(cityArc(t).i,2,a[0]);S.arcs[t]=JSON.parse(sp);delete S.arcs[t].v;assert(!cityArc(t).m,"alter Stand behält den Wohnraum")}
   S.homes[t]=[0,1,0];S.stock[t]=G.map((_,g)=>baseT(t,g));const before=S.pop[t];
   settleHomes(t);assert(S.pop[t]>before);assert(neighborhood(t).use[0][1]>0);
   arcAction(t);assert.equal(cityArc(t).i,2);
@@ -953,7 +991,7 @@ new Function("assert",src+`
  freshCareer();S.gold=1e6;
  for(let t=0;t<T.length;t++){
   S.ships[0].at=t;const {g,goal}=cityArc(t);S.ships[0].hold[g]=goal;
-  arcAction(t);arcAction(t);sponsorArc(t,1);settleHomes(t);arcAction(t);assert.equal(cityArc(t).i,2);
+  arcAction(t);arcAction(t);delete S.arcs[t].v;sponsorArc(t,1);settleHomes(t);arcAction(t);assert.equal(cityArc(t).i,2);
   assert(!S.kon[t]);sponsorArc(t,2);
   const gold=S.gold;sponsorArc(t,2);assert.equal(S.gold,gold);
   for(let d=0;d<25;d++){S.stock[t]=G.map(()=>200);guildDay(t)}
@@ -1430,17 +1468,18 @@ new Function("assert",src+`
 `)(assert);
 ok("Neue Ränge 8 bis 10 mit Meisterbriefen, Rangsold, Sundzoll, Ehren und Werftstufe 4 und 5");
 new Function("assert",src+`
- fresh();S.pir=[];assert.equal(MA.length,15);assert.equal(MA.filter(m=>m.x).length,7);
+ fresh();S.pir=[];assert.equal(MA.length,14);assert.equal(MA.filter(m=>m.x).length,7);
  assert(MA.every(m=>m.j===1||m.j===2));
- S.gold=5e5;assert(/1\\.000\\.000/.test(maWhy(maDef("M11"))));
- S.gold=3e6;S.hanse=S.hanse??HOME;const hs=S.hanse;S.ships[0].at=hs;assert.equal(maWhy(maDef("M11")),"");
+ S.gold=5e5;assert(/1\\.000\\.000/.test(maWhy(maDef("M10"))));
+ S.gold=3e6;S.hanse=S.hanse??HOME;const hs=S.hanse;S.ships[0].at=hs;assert.equal(maWhy(maDef("M10")),"");
  assert(/Logbuch/.test(maWhy(maDef("M1"))),"Übersee braucht Logbuch");
- const pre=maPre("M11");assert.deepEqual(maPre("M11"),pre,"Aushang bleibt gleich");
- assert.equal(maTake("M11"),"");assert.equal(maTake("M13"),"");assert(/Höchstens 2/.test(maTake("M15")));
- const a=S.ma.act[0];assert.deepEqual(a.ts,pre.ts);assert.equal(a.pay,lohn(MAG,4));
- for(const t of a.ts)ev("verkauf",t,0,400);const j=S.jokers||0,g=S.gold;maDay();
- assert.equal(S.ma.act.length,1);assert.equal(S.jokers,j+1);assert.equal(S.gold-g,a.pay);assert.equal(S.ma.n.M11,1);
- assert(/Wieder ab/.test(maWhy(maDef("M11"))));S.t+=MAWAIT;assert.equal(maWhy(maDef("M11")),"");assert.equal(maPre("M11").k,1.15,"15 % schwerer");
+ const pre=maPre("M10");assert.deepEqual(maPre("M10"),pre,"Aushang bleibt gleich");
+ assert.equal(maTake("M10"),"");assert.equal(maTake("M13"),"");assert(/Höchstens 2/.test(maTake("M15")));
+ const a=S.ma.act[0];assert.deepEqual(a.t,pre.t);assert.equal(a.pay,lohn(MAG,4));
+ a.c.ok=1;const j=S.jokers||0,g=S.gold;maDay();
+ assert.equal(S.ma.act.length,1);assert.equal(S.jokers,j+1);assert.equal(S.gold-g,a.pay);assert.equal(S.ma.n.M10,1);
+ assert(/Wieder ab/.test(maWhy(maDef("M10"))));S.t+=MAWAIT;assert.equal(maWhy(maDef("M10")),"");assert.equal(maPre("M10").k,1.15,"15 % schwerer");
+ {const b0=S.ma.act.length,g1=S.gold,j1=S.jokers;S.ma.act.push({id:"M11",n:0,k:1,c:{},ts:[1,2,3],start:S.t,end:S.t+99,pay:777});S.ma.pre.M11={id:"M11"};ev("verkauf",1,0,5);maDay();assert.equal(S.ma.act.length,b0,"weggefallener Auftrag");assert.equal(S.gold,g1+777);assert.equal(S.jokers,j1+1);assert(!S.ma.pre.M11)}
  // Messe: Gewinn auf einer Messe zählt
  const b=S.ma.act[0];ev("messegewinn",3,1,100000);ev("messegewinn",4,1,100000);assert(!maMet(b));ev("messegewinn",3,1,60000);assert(maMet(b));maDay();assert.equal(S.ma.act.length,0);
  // Scheitern: kein Lohn, 60 Tage Pause

@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-157
+- Quests aufgeräumt: 207 statt 244 Karriereaufgaben. Was sich wiederholte, ist weg oder zusammengelegt, 41 sind neu geschrieben (Duell mit den Tamms, Eisrunde, Geleit wieder trennen, Silberschiff mit Karte, Eldermann mit zwei echten Entscheidungen). Alte Spielstände laufen weiter, volle Kapitel schließen von selbst.
+- Neun Stadtgeschichten haben einen eigenen Mittelteil statt „Bau ein Haus“: Reisende, ein Pirat vor der Stadt oder eine Entscheidung mit Folgen.
+- Bitten der Städte: 24 statt 37, „Baustelle der Stadt“ wechselt durch sieben Baustellen.
+- Neu: Räuberlager für den Anfang. Ab Händler erzählen die Schenken von zwei Booten und einer Schanze, mit zwei bewaffneten Schiffen zu schaffen. Eigene kleine Bucht im Gefecht, dazu eine Aufgabe in Kapitel 8 und eine Bitte.
+- Die lange Seite „Einwohner, Mieten und Wehranlagen“ heißt jetzt „Leute, Miete und Schutz“ und besteht aus drei kurzen Karten, Erklärungen hinter dem kleinen i.
+- Behoben: Bei Kopfgeld stand im Mehrspieler eine falsche Frist. Das Aufgabenbuch (`werkzeug/aufgaben.js`) lief nicht mehr.
+
 ## 24.12.2026 · kz-156
 - Stadtmauer: Die Stadt baut. Die Stadtkasse zahlt den Lohn und kauft Ziegel und Holz jeden Tag am Markt. Als Bürgermeister gibst du den Auftrag, ohne Amt baut der Rat, sobald du den Lohn spendest. Geld, Ziegel und Holz kann man spenden und bekommt dafür Ansehen. Die erste Mauer wächst sichtbar um die Altstadt, bei Mangel wird langsamer gebaut, und ruht der Bau, steht der Grund dabei.
 - Mehrspieler-Tempo: Kommt ein Schiff an, wird nur noch gefragt, wem es gehört. Der eigene Tempowunsch bleibt stehen, bis man ihn selbst ändert. Wer handelt oder ein Fenster offen hat, bremst alle auf 1×, aber höchstens 40 Sekunden am Stück, dann geht es mit 5× weiter. Oben steht immer, warum es gerade nicht schneller geht. Ist man gerade in einer anderen Stadt, meldet sich das Schiff mit einer Karte am Rand.

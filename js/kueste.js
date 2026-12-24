@@ -6,13 +6,14 @@ const KOBEN=112,KUESTE=560,NESTM=AW/2,NESTB=620;
 const kZufall=n=>{let s=(Math.abs(Math.round(n))*7919+17)%2147483647||1;return()=>(s=s*16807%2147483647)/2147483647},kBerg=u=>Math.exp(-u*u),kWeich=t=>(t=clamp(t,0,1),t*t*(3-2*t));
 /* Bauwerke, die schießen: Höhe der Spitze und der Rohre über dem Fuß in Bildpunkten (Bilder 320 × 540 aus werkzeug/mauer.py), Ruine */
 const KBAU={t0:[248,205,"r0"],t1:[385,225,"r0"],t2:[343,243,"r0"],t3:[410,250,"r0"],p_t0:[248,205,"p_r0"],p_t2:[343,243,"p_r0"],p_h0:[295,183,"p_b0"],p_s0:[250,40,"p_b0"]};
-// Plätze der vier Bauten im Versteck: seitlich der Mitte, Abstand zum Ufer, Bild, Name. Zweite Liste: Festungen
+// Plätze der Bauten im Versteck: seitlich der Mitte, Abstand zum Ufer, Bild, Name. Zweite Liste: Festungen, dritte: kleine Räuberlager
 const NESTPL=[[[-NESTB,52,"p_t0","Klippenturm"],[-245,84,"p_s0","Strandschanze"],[262,78,"p_h0","Ausguck"],[NESTB,54,"p_s0","Klippenschanze"]],
- [[-NESTB,52,"p_t2","Klippenturm"],[-281,80,"p_t2","Westturm"],[281,80,"p_t2","Ostturm"],[NESTB,52,"p_t2","Klippenturm"]]];
-const nestBurg=foe=>!!foe.gv||!!foe.ma;
+ [[-NESTB,52,"p_t2","Klippenturm"],[-281,80,"p_t2","Westturm"],[281,80,"p_t2","Ostturm"],[NESTB,52,"p_t2","Klippenturm"]],
+ [[-150,82,"p_s0","Schanze"]]];
+const nestBurg=foe=>!!foe.gv||!!foe.ma,nestBreit=foe=>foe.lager?430:NESTB;
 // Uferlinie vor dem Versteck: in der Mitte tritt der Strand zurück, an beiden Seiten schiebt sich eine Landzunge vor
-function nestBucht(foe){const q=kZufall(foe.x*7+foe.y*3+1),l=185+q()*50,r=185+q()*50,p1=q()*6,p2=q()*6;
- return x=>{const u=x-NESTM;return l*kBerg((u+NESTB)/190)+r*kBerg((u-NESTB)/190)-80*kBerg(u/380)+(12*Math.sin(x*.0107+p1)+7*Math.sin(x*.029+p2))*(1-.6*kBerg(u/500))}}
+function nestBucht(foe){const q=kZufall(foe.x*7+foe.y*3+1),h=foe.lager?95:185,l=h+q()*50,r=h+q()*50,p1=q()*6,p2=q()*6,B=nestBreit(foe);
+ return x=>{const u=x-NESTM;return l*kBerg((u+B)/190)+r*kBerg((u-B)/190)-(foe.lager?45:80)*kBerg(u/(foe.lager?270:380))+(12*Math.sin(x*.0107+p1)+7*Math.sin(x*.029+p2))*(1-.6*kBerg(u/500))}}
 // Küste neben der Stadt: am Kai gerade, links und rechts davon Buchten und je eine Landzunge
 const kaiVon=P=>{const L=[];for(let i=P.i0;i<P.i1;i++)if(P.g[i]?.[P.Q]?.k==="kai")L.push(i);return[sWelt(P,L[0]-.5,P.WT-.5)[0],sWelt(P,L.at(-1)+.5,P.WT-.5)[0]]};
 function stadtBucht(t){const q=kZufall(t*37+11),[a,b]=kaiVon(cityPlan(t)),S2=[0,1].map(()=>[q()*6,q()*6,430+q()*420,80+q()*110,170+q()*90]);
@@ -93,32 +94,32 @@ function paintStadt(c,box,now){const K=war.kueste,[ox,oy]=K.o;let da=false;for(l
  for(const o of K.strand)if(kDa(o,box))kDing(c,o,K.sn)}
 
 /* Das Piratenversteck: Felswände hinten, Höhle, Hütten, Feuer und Beute am Strand, Stege, ein Wrack im seichten Wasser */
-function kueste(foe){const r=kZufall(foe.x*3+foe.y),cold=foe.y<950,sn=cold?[10,11,0,1,2,3].includes(month()):season()===3,burg=nestBurg(foe),L=[],wahl=a=>a[Math.floor(r()*a.length)],M=NESTM,y0=ufer(M);
+function kueste(foe){const r=kZufall(foe.x*3+foe.y),cold=foe.y<950,sn=cold?[10,11,0,1,2,3].includes(month()):season()===3,burg=nestBurg(foe),klein=!!foe.lager,B=nestBreit(foe),L=[],wahl=a=>a[Math.floor(r()*a.length)],M=NESTM,y0=ufer(M);
  // Bild mit Winterfassung wie in der Stadt; y ist die Standlinie, w die Breite
  const bild=p=>{if(p.startsWith("baum/"))return baumBild(p.slice(5),sn);if(!sn)return"stadt/"+p;if(p.startsWith("stein/"))return"stadt/"+p.replace("/","/w_");if(p==="land/fels")return"stadt/land/fels_w";return"stadt/"+(W3.has(p)?"w/"+p:WINTER[p]||p)};
  const add=(p,x,y,w,o)=>L.push({p:bild(p),x,y,w,...o}),fels=(x,y,w,o)=>add("land/fels",x,y,w,{flip:r()<.5,schatten:0,...o}),holz=cold?["fichte","kiefer","tanne_k"]:["kiefer","fichte","eiche","buche"];
- const K={sn,L,burg,stege:[],boot:[],feuer:[],sand:x=>(26+7*Math.sin(x*.0091)+5*Math.sin(x*.031))+(burg?120:150)*kBerg((x-M)/(burg?330:390))};
+ const K={sn,L,burg,stege:[],boot:[],feuer:[],sand:x=>(26+7*Math.sin(x*.0091)+5*Math.sin(x*.031))+(burg?120:klein?105:150)*kBerg((x-M)/(burg?330:klein?270:390))};
  // Landzungen: Felsen am Rücken und an der Spitze, ein paar davor im Wasser
- for(const s of[-1,1]){const X=M+s*NESTB;for(let i=0;i<26;i++){const u=(r()+r()-1)*200,x=X+u,h=ufer(x)-22-r()*150;if(Math.abs(u)<62&&h>ufer(X)-125&&h<ufer(X)-10)continue;fels(x,h,62+r()*82)}
+ for(const s of[-1,1]){const X=M+s*B;for(let i=0;i<(klein?15:26);i++){const u=(r()+r()-1)*200,x=X+u,h=ufer(x)-22-r()*150;if(Math.abs(u)<62&&h>ufer(X)-125&&h<ufer(X)-10)continue;fels(x,h,62+r()*82)}
   for(let i=0;i<9;i++){const x=X+(r()-.5)*380;add("land/fels",x,ufer(x)+4+r()*34,30+r()*44,{nass:1,flip:r()<.5})}
   for(let i=0;i<16;i++){const x=X+(r()-.5)*330;add("baum/"+wahl(holz),x,ufer(x)-95-r()*120,48+r()*22)}}
- // Felswand hinter dem Strand
- for(let z=0;z<4;z++)for(let x=M-520+z*34;x<M+520;x+=74+r()*30){const h=y0-(burg?330:262)-z*34+90*(1-kBerg((x-M)/360))+r()*18;fels(x+r()*30,h,120+r()*95);if(r()<.4)add("baum/"+wahl(holz),x+r()*70,h-14-r()*14,50+r()*20)}
+ // Felswand hinter dem Strand, beim kleinen Lager nur eine Reihe Brocken im Wald
+ for(let z=0;z<(klein?1:4);z++)for(let x=M-(klein?300:520)+z*34;x<M+(klein?300:520);x+=74+r()*30){const h=y0-(burg?330:262)-z*34+90*(1-kBerg((x-M)/360))+r()*18;fels(x+r()*30,h,120+r()*95);if(r()<.4)add("baum/"+wahl(holz),x+r()*70,h-14-r()*14,50+r()*20)}
  if(burg){// Mauer als Winkel vom West- zum Ostturm, Tor in der Mitte, dahinter der Bergfried
   const ty=ufer(M-281)-80+8;for(let i=0;i<4;i++)for(const s of[-1,1])L.push({p:bild("stein/p_o0"),x:M+s*(281-34-i*62.5),y:ty-17-i*31.2,w:80,mauer:1,flip:s>0});
   L.push({p:bild("stein/p_torn"),x:M,y:ty-132,w:0,k:.56,turm:[149,430]});for(const[d,h]of[[-132,262],[132,262]])L.push({p:bild("stein/p_t2"),x:M+d,y:ty-h+60,w:0,k:.5,turm:[99,488]})}
- else add("werk/mine",M+8,y0-196,158,{schatten:0});
+ else if(!klein)add("werk/mine",M+8,y0-196,158,{schatten:0});
  // Hütten im Halbkreis, Lagerfeuer, Beute
  const H=["haus/kate","haus/fischer","werk/boettcher","werk/hering","haus/kate","werk/kuerschner","werk/pech"];
- for(const[i,[d,h]]of(burg?[[-205,236],[-70,292],[78,290],[212,238]]:[[-398,150],[-268,196],[-142,226],[158,228],[292,190],[408,146]]).entries())add(H[(i+Math.floor(r()*2))%H.length],M+d+r()*16,y0-h+r()*8,98+r()*14);
- for(const[p,d,h,w]of[["bau/faesser",-62,118,40],["bau/karren",70,150,40],["gasse/netze",-372,92,46],["gasse/saecke",148,104,30],["land/holz",338,112,56],["bau/faesser",206,62,34],["gasse/anker",-120,44,32],["bau/faesser",410,58,36]])add(p,M+d,ufer(M+d)-(burg?h*.62:h),w);
- for(const[d,h]of burg?[[-20,62],[196,40]]:[[-14,92],[-326,60],[356,66]])K.feuer.push([M+d,ufer(M+d)-h]);
- for(const d of burg?[-118,132]:[-128,118])K.stege.push(M+d);
- for(const[d,h]of[[-186,-10],[-86,30],[182,26],[330,-8]])K.boot.push([M+d,ufer(M+d)+h,h<0]);
- K.wrack=[M+(r()<.5?-410:430),0];K.wrack[1]=ufer(K.wrack[0])+58;
+ for(const[i,[d,h]]of(burg?[[-205,236],[-70,292],[78,290],[212,238]]:klein?[[-30,176],[104,150],[222,118]]:[[-398,150],[-268,196],[-142,226],[158,228],[292,190],[408,146]]).entries())add(H[(i+Math.floor(r()*2))%H.length],M+d+r()*16,y0-h+r()*8,98+r()*14);
+ for(const[p,d,h,w]of klein?[["bau/faesser",30,96,38],["gasse/netze",150,64,46],["gasse/saecke",-46,70,30],["land/holz",-262,84,52]]:[["bau/faesser",-62,118,40],["bau/karren",70,150,40],["gasse/netze",-372,92,46],["gasse/saecke",148,104,30],["land/holz",338,112,56],["bau/faesser",206,62,34],["gasse/anker",-120,44,32],["bau/faesser",410,58,36]])add(p,M+d,ufer(M+d)-(burg?h*.62:h),w);
+ for(const[d,h]of burg?[[-20,62],[196,40]]:klein?[[84,78]]:[[-14,92],[-326,60],[356,66]])K.feuer.push([M+d,ufer(M+d)-h]);
+ for(const d of burg?[-118,132]:klein?[34]:[-128,118])K.stege.push(M+d);
+ for(const[d,h]of klein?[[-84,-10],[78,28],[196,-6]]:[[-186,-10],[-86,30],[182,26],[330,-8]])K.boot.push([M+d,ufer(M+d)+h,h<0]);
+ K.wrack=[M+(r()<.5?-1:1)*(klein?330:420),0];K.wrack[1]=ufer(K.wrack[0])+58;
  // Ufer links und rechts und Wald dahinter
- L.push(...kStrand(r,-280,AW+280,x=>Math.abs(x-M)<NESTB+170,cold,sn));
- for(let i=0;i<330;i++){const x=-260+r()*(AW+520),d=Math.abs(x-M),y=d<560?-420+r()*(y0-40-260+90*(1-kBerg((x-M)/360))+420):-420+r()*(ufer(x)-90+420);if(y<ufer(x)-80)add("baum/"+wahl(d<560?holz:[...holz,cold?"birke":"linde","busch"]),x,y,48+r()*26)}
+ L.push(...kStrand(r,-280,AW+280,x=>Math.abs(x-M)<B+(klein?110:170),cold,sn));
+ for(let i=0;i<330;i++){const x=-260+r()*(AW+520),d=Math.abs(x-M),y=d<(klein?330:560)?-420+r()*(y0-40-(klein?165:260)+90*(1-kBerg((x-M)/360))+420):-420+r()*(ufer(x)-90+420);if(y<ufer(x)-80)add("baum/"+wahl(d<(klein?330:560)?holz:[...holz,cold?"birke":"linde","busch"]),x,y,48+r()*26)}
  L.sort((p,q)=>p.y-q.y);return K}
 function kMuster(c,p,farbe,k,s=1){if(!picOk(p))return farbe;if(!wpat[k]){wpat[k]=c.createPattern(pic(p),"repeat");wpat[k].setTransform(new DOMMatrix([s,0,0,s,0,0]))}return wpat[k]}
 function paintKueste(c,box,now){const K=war.kueste;if(K?.stadt)return paintStadt(c,box,now);if(!K)return;let tief=-1e9;for(let x=box[0]-60;x<=box[2]+60;x+=60)tief=Math.max(tief,ufer(x));if(box[1]>tief+90)return;

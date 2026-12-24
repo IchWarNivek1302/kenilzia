@@ -411,8 +411,8 @@ function useStuff(s,need){for(const[g,,,z]of refitMat(s,need))S.stock[s.at][g]=M
 // Meisterbrief: Joker für schwere Aufträge, schützt bei einem Fehlschlag vor dem Güteverlust
 function upgradeShip(s,i,r,joker=false){const F=REFIT[i],fee=refitFee(s,i)+refitKauf(s,REFIT[i][2]);const max=guteMax(s),zu=refitPlus(s,i,r,max);if(!zu||foreign(s.k)&&F[1]==="arm"&&slotMax(s)>=slotTop(s.k)||s.at<0||s.work||s.route||s.lead||flock(s).length||refitLeer(s,F[2]).length||S.gold<fee||(joker&&!S.jokers))return null;useStuff(s,F[2]);postGold("Werft",-fee);
  const end=Math.floor(S.t)+refitDays(r,s.at);s.work={w:"r",i,r,j:joker,b:Math.floor(S.t),end,max:grade(s)+zu>GUETEFLAG?max:Math.min(max,GUETEFLAG)};const x=`Der Meister beginnt mit ${F[0]} an der ${s.name}. Fertig am ${dstr(end)}, bis dahin bleibt das Schiff in der Werft.`;say(x);return{start:true,text:x}}
-function refitRoll(s,i,r,joker,max){const F=REFIT[i],Rk=RISK[r];s.up??={};const tr=F[1],step=refitStep(s,tr);s.mastery??={};s.mastery[tr]=step-1;if(joker&&!S.jokers)joker=false;const g0=grade(s);ev("meisterwerk",null,i);if(joker)ev("brief");
- if(R()<Rk[1]){s.mastery[tr]=step;const g=refitPlus(s,i,r,max);s.up[tr]=(s.up[tr]||0)+g;refit(s);const x=`Meisterwerk! ${F[0]} an der ${s.name} ist gelungen: Güte ${g0} → ${grade(s)}.`;finMsg(x);return{ok:true,text:x}}
+function refitRoll(s,i,r,joker,max){const F=REFIT[i],Rk=RISK[r];s.up??={};const tr=F[1],step=refitStep(s,tr);s.mastery??={};s.mastery[tr]=step-1;if(joker&&!S.jokers)joker=false;const g0=grade(s);ev("werkversuch",null,i);if(joker)ev("brief");
+ if(R()<Rk[1]){ev("meisterwerk",null,i);s.mastery[tr]=step;const g=refitPlus(s,i,r,max);s.up[tr]=(s.up[tr]||0)+g;refit(s);const x=`Meisterwerk! ${F[0]} an der ${s.name} ist gelungen: Güte ${g0} → ${grade(s)}.`;finMsg(x);return{ok:true,text:x}}
  let x;if(!Rk[3])x=`${F[0]} ist misslungen. Die Waren sind verbraucht, das Schiff bleibt, wie es war.`;
  else if(joker){S.jokers--;x=`${F[0]} ist misslungen, aber der Meisterbrief bewahrt die ${s.name} vor Schaden.`}
  else{s.up[tr]=(s.up[tr]||0)-Rk[3];if(plus(s)<=-50)s.up[tr]+=-50-plus(s);x=`${F[0]} ist misslungen. Die ${s.name} verliert an Güte: ${g0} → ${grade(s)}.`}
@@ -688,8 +688,8 @@ const TIPCOST=[60,120];
 function buyTip(t,k,id){if(!atTown(t))return"Gerüchte hörst du nur vor Ort: mit einem Schiff im Hafen oder einem Kontor in der Stadt.";if(S.gold<TIPCOST[k])return"Dafür fehlt das Geld.";if((S.tipT[t]||0)>S.t)return`Hier weiß gerade keiner etwas Neues. Frag ab dem ${dstr(S.tipT[t])} wieder.`;
  if(k===0){let l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l));if(!l){drift(false,!!S.car?.act.L44&&(S.car.c.tipp0||0)<=(S.car.act.L44.b.tipp0||0));l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l))}if(!l)return"Keiner hat etwas treiben sehen.";
   postGold("Hinweise",-(TIPCOST[0]));S.tipT[t]=S.t+7;ev("tipp0",t);l.tip=l.quest?tipAt(l.x,l.y):tipGeruecht(l.x,l.y);const bei=o=>T[nearest([o.x,o.y])][0];return l.tip.b?`Ein alter Fischer flüstert: „Da treibt etwas, entweder bei ${bei(l.tip)} oder bei ${bei(l.tip.b)}. Mehr weiß ich nicht.“ Beide Gegenden sind auf der Karte markiert, nur in einer liegt etwas.`:`Ein alter Fischer flüstert: „Irgendwo bei ${bei(l.tip)} treibt etwas.“ Auf der Karte ist die Gegend markiert.`}
- const L=nestFrei(),n=id!=null?L.find(n=>n.id===id):L.find(n=>!n.tips)||(nestNeuWhy()?null:newNest())||L[0];if(!n)return nestNeuWhy()||"Von Verstecken weiß hier keiner etwas Neues.";
- postGold("Hinweise",-(TIPCOST[1]));S.tipT[t]=S.t+7;ev("tipp1",t);nestTip(n);const o=T[n.hint.t][0];return n.tips===1?`Ein Matrose mit einer Narbe raunt: „${n.name}? Irgendwo in der Gegend von ${o}, mehr weiß ich nicht.“ Auf der Karte ist ein riesiges Suchgebiet. Frag in anderen Schenken weiter.`:n.tips<NESTKREIS.length?`Ein Fischer hat Rauch gesehen: „${n.name}? Eher bei ${o}.“ Das Suchgebiet auf der Karte ist jetzt kleiner.`:`Ein alter Lotse zeichnet mit Bier auf den Tisch: „${n.name}. Genau da, an der Küste.“ Mehr weiß keiner. Fahr hin und such das Ufer ab.`}
+ const L=nestFrei(),n=id!=null?L.find(n=>n.id===id):L.find(n=>!n.tips)||(nestNeuWhy()?null:S.rank<3?newLager(t):newNest())||L[0];if(!n)return nestNeuWhy()||"Von Verstecken weiß hier keiner etwas Neues.";
+ postGold("Hinweise",-(TIPCOST[1]));S.tipT[t]=S.t+7;ev("tipp1",t);const neu=!n.tips;nestTip(n,n.lager?Math.max(LAGERTIP,n.tips+1):n.tips+1);const o=T[n.hint.t][0];return n.lager&&neu?`Ein Fischer hat Rauch gesehen: „Zwei Boote, eine Schanze aus Treibholz. ${n.name} nennen sie es, irgendwo bei ${o}.“ Die Gegend steht auf der Karte.`:n.tips===1?`Ein Matrose mit einer Narbe raunt: „${n.name}? Irgendwo in der Gegend von ${o}, mehr weiß ich nicht.“ Auf der Karte ist ein riesiges Suchgebiet. Frag in anderen Schenken weiter.`:n.tips<NESTKREIS.length?`Ein Fischer hat Rauch gesehen: „${n.name}? Eher bei ${o}.“ Das Suchgebiet auf der Karte ist jetzt kleiner.`:`Ein alter Lotse zeichnet mit Bier auf den Tisch: „${n.name}. Genau da, an der Küste.“ Mehr weiß keiner. Fahr hin und such das Ufer ab.`}
 // Griff in die Stadtkasse, höchstens einmal im Monat
 const skimSum=t=>Math.floor(Math.min(S.pop[t]*.3,kasOf(t)*.3)/50)*50;
 /* Stadtkasse (S.kas je Stadt): Kopfsteuer rein, Wache und Türme raus. Mauer, Türme, Erweiterung und Fest bezahlt die Stadt.
@@ -813,8 +813,8 @@ function towFix(){let alt=false;S.tow.forEach((w,t)=>{if(w.at?.length===4)return
  if(alt)S.log?.unshift([S.t,"Die Städte haben ihre Wehranlagen neu geordnet: Statt acht kleiner Türme stehen jetzt höchstens vier starke an den Ecken."])}
 const turmHp=(w,k)=>{const d=w.d?.[k];return d?Math.min(1,d[0]+(S.t-d[1])*HEILT):1},towStr=n=>{const l=towLv(n);return Math.round(l<5?TOWER[l][1]+(TOWER[l+1][1]-TOWER[l][1])*(n-TPTS[l])/(TPTS[l+1]-TPTS[l]):200+(n-11)*25)};
 const towerStr=t=>{const w=S.tow[t],n=towPts(w);return n?Math.round(towStr(n)*sum(w.at.map((x,k)=>x*turmHp(w,k)))/n*(kasLeer(t)?.6:1)):0};
-function buildTower(t,k){const w=S.tow[t];k??=w.at.indexOf(Math.min(...w.at));if(!mayor(t)||w.b||!(w.at[k]<3))return false;const q=TSTAGE[w.at[k]+1],neu=w.r?.[k]!=null;if(!kasPay(t,q[1]))return false;w.b=Math.floor(S.t)+TOWERDAYS*(neu?2:1);w.bk=k;say(`In ${T[t][0]} beginnt der Bau: ${TOWN[k]}, ${neu?"Wiederaufbau aus der Ruine":q[0]}. Fertig am ${dstr(w.b)}.`);return true}
-function towerDone(t){const w=S.tow[t],k=w.bk??w.at.indexOf(Math.min(...w.at));w.at[k]=Math.min(3,w.at[k]+1);w.b=0;delete w.bk;delete w.r?.[k];delete w.d?.[k];towNeu(w);return`${T[t][0]}: ${TOWN[k]} ist jetzt ${TSTAGE[w.at[k]][0]} (Stufe ${w.at[k]} von 3).`}
+function buildTower(t,k){const w=S.tow[t];k??=w.at.indexOf(Math.min(...w.at));if(!mayor(t)||w.b||!(w.at[k]<3))return false;const q=TSTAGE[w.at[k]+1],neu=w.r?.[k]!=null;if(!kasPay(t,q[1]))return false;w.b=Math.floor(S.t)+TOWERDAYS*(neu?2:1);w.bk=k;w.by=S.fi||0;say(`In ${T[t][0]} beginnt der Bau: ${TOWN[k]}, ${neu?"Wiederaufbau aus der Ruine":q[0]}. Fertig am ${dstr(w.b)}.`);return true}
+function towerDone(t){const w=S.tow[t],k=w.bk??w.at.indexOf(Math.min(...w.at));w.at[k]=Math.min(3,w.at[k]+1);w.b=0;delete w.bk;delete w.by;delete w.r?.[k];delete w.d?.[k];towNeu(w);return`${T[t][0]}: ${TOWN[k]} ist jetzt ${TSTAGE[w.at[k]][0]} (Stufe ${w.at[k]} von 3).`}
 // Ein Turm fällt: zurück bleibt eine Ruine, auch ein laufender Ausbau ist hin
 function turmFaellt(t,k){const w=S.tow[t];if(!w.at[k])return false;w.at[k]=0;(w.r??={})[k]=Math.floor(S.t);delete w.d?.[k];if(w.bk===k){w.b=0;delete w.bk}towNeu(w);return true}
 // Folgen eines Gefechts vor der Stadt: L=[[Platz, Rest in Prozent]], weg = gesunkene Wachschiffe. Gibt die gefallenen Türme zurück
@@ -913,7 +913,7 @@ const beuteLad=(L,g,n)=>{let k=0;for(const x of L){const m=Math.min(fits(x,g),n-
 const escStr=e=>(armPow(e)+e.crew)*Math.sqrt(npcTough(e)),rstr=r=>escStr(r)+sum((r.esc||[]).map(escStr));
 // Händler werfen manchmal Ladung über Bord, um schneller zu sein: sie treibt als Treibgut
 function jettison(r,x,y){if(!(r.n>1))return 0;const m=Math.ceil(r.n/2);r.n-=m;addDrift({x,y,g:r.g,n:m,dropped:true});return m}
-function rivalWon(s,r,take,weg){dunkelZahl(r.house||0,weg??1+(r.esc?.length||0));const wr=warOn(r.house||0);if(!wr)T.forEach((_,i)=>fame(i,-.5));fear(wr?2:4);remember(take?"kapern":"versenkt",nearest(here(s)),r.house||0);if(wr){warAdd(take?4:3);S.houses[r.house||0].w=Math.round(S.houses[r.house||0].w*.97)}ev("kapern");ev("hausbeute",r.house||0);gvRival(r,take);if(S.shady){const h=r.house||0;S.shady.k[h]=(S.shady.k[h]||0)+1}learn(s,4,.3);learn(s,2,.1);let p=null;if(take)p=prize(s,r);if(!take)r.n=Math.floor((r.n||0)*.6);const g=r.g,into=p||s,n=Math.min(r.n||0,fits(into,g));if(n>0)into.hold[g]+=n;r.rest=Math.max(0,(r.n||0)-n);let extra=0;for(let i=0;i<(take?3:1);i++){const h=Math.floor(R()*NG),m=Math.min(fits(into,h),Math.round(60/G[h][1]*(1+R()*3)));if(m>0){into.hold[h]+=m;extra+=m}}
+function rivalWon(s,r,take,weg){dunkelZahl(r.house||0,weg??1+(r.esc?.length||0));const wr=warOn(r.house||0);if(!wr)T.forEach((_,i)=>fame(i,-.5));fear(wr?2:4);remember(take?"kapern":"versenkt",nearest(here(s)),r.house||0);if(wr){warAdd(take?4:3);S.houses[r.house||0].w=Math.round(S.houses[r.house||0].w*.97)}ev("kapern");if(take&&S.car?.act?.F114&&r.id===S.car.silber){ev("silberschiff");delete r.silver}gvRival(r,take);if(S.shady){const h=r.house||0;S.shady.k[h]=(S.shady.k[h]||0)+1}learn(s,4,.3);learn(s,2,.1);let p=null;if(take)p=prize(s,r);if(!take)r.n=Math.floor((r.n||0)*.6);const g=r.g,into=p||s,n=Math.min(r.n||0,fits(into,g));if(n>0)into.hold[g]+=n;r.rest=Math.max(0,(r.n||0)-n);let extra=0;for(let i=0;i<(take?3:1);i++){const h=Math.floor(R()*NG),m=Math.min(fits(into,h),Math.round(60/G[h][1]*(1+R()*3)));if(m>0){into.hold[h]+=m;extra+=m}}
  const h=S.houses[r.house||0];h.w=Math.round(h.w*.96);hausWeh(h,.97);mood(r.house||0,-15);const t=nearest(here(s));if(!wr){fame(t,-6);T.forEach((_,i)=>fame(i,-1));if(S.rep[t]<5)S.ban[t]=Math.max(S.ban[t],S.t+60)}S.raids=(S.raids||0)+1;
  if(r.legend&&(p||!take)&&S.leg)S.leg.end=p?"taken":"sunk";const chest=take?r.chest||0:0;if(chest)postGold("Beute",chest);if(p||!take)sinkRival(r);else{r.n=0;r.chest=0;r.cool=S.t+4}
  if(p)prizeHeim(p,s,`einem Händler von ${h.n}`);
@@ -977,7 +977,7 @@ const orderReward=o=>o.bulk?o.pay:o.ware!=null?o.ware+scaledReward(o.pay-o.ware)
 const LIEFGAP=30,liefWait=()=>S.liefT==null?0:Math.max(0,Math.ceil(S.liefT+LIEFGAP-S.t));
 function newOffer(t){const o=newOffer0(t);if(o&&(t===S.hanse||S.elder?.me)){const x=(t===S.hanse?1.5:1)*(S.elder?.me?1.2:1);if(o.ware!=null)o.ware=Math.round(o.ware*x/10)*10;o.pay=Math.round(o.pay*x/10)*10;if(t===S.hanse)o.hanse=true}return o}
 function newOffer0(t){const r=R(),id=S.nid++;
- if(r<.12&&S.nests.length){const n=pick(S.nests);if(!S.offers.some(o=>o.nid===n.id)&&!S.jobs.some(o=>o.nid===n.id))return{id,type:"nest",t,nid:n.id,name:n.name,pay:Math.round((1500+n.guns*150)/100)*100,rep:8,due:S.t+frist(150),end:S.t+frist(30)}}
+ if(r<.12&&S.nests.length){const n=pick(S.nests);if(!S.offers.some(o=>o.nid===n.id)&&!S.jobs.some(o=>o.nid===n.id))return{id,type:"nest",t,nid:n.id,name:n.name,...(n.lager?{lager:1}:{}),pay:n.lager?Math.round((400+n.guns*80)/50)*50:Math.round((1500+n.guns*150)/100)*100,rep:n.lager?0:8,due:S.t+frist(150),end:S.t+frist(30)}}
  if(r<.3&&S.pir.length){const p=pick(S.pir);if(!S.offers.some(o=>o.pid===p.id)&&!S.jobs.some(o=>o.pid===p.id))return{id,type:"jagd",t,pid:p.id,name:p.name,pay:Math.round((500+p.guns*160+p.crew*20)/50)*50,due:S.t+frist(90),end:S.t+frist(25)}}
  // Lieferauftrag: für die eigene Stadt oder ausgeschrieben für eine andere
  if(r<.65){const to=R()<.6?pick(T.map((_,i)=>i).filter(i=>i!==t)):t,g=pick(T[to][4]),n=clamp(Math.round(G[g][2]*popK(to)*(.25+R()*.35)/5)*5,10,120),d=to===t?0:eta(t,to,1),eil=R()<.2;
@@ -1002,7 +1002,7 @@ function accept(o,sel){if(S.jobs.length>=4)return"Du hast schon vier offene Auft
  if((o.type==="brief"||o.type==="gast")&&!ship)return"Dafür muss ein Schiff von dir im Hafen liegen.";
  S.offers=S.offers.filter(x=>x!==o);if(o.type==="lief"&&!o.bulk)S.liefT=Math.floor(S.t);S.jobs.push({...o,pay:orderReward(o),ship:ship?.id});ev("annahme",o.t);ev("annahme."+o.type,o.t);say(`Auftrag angenommen: ${jobText(o)}.`);return null}
 const dest=j=>j.type==="lief"?j.to??j.t:j.type==="jagd"||j.type==="nest"?-1:j.to;
-const jobText=o=>o.type==="nest"?`Hebe das Versteck ${o.name} aus`:o.type==="lief"?`${o.bulk?"Großauftrag · noch ":""}${o.n} ${G[o.g][0]} nach ${T[dest(o)][0]}`:o.type==="jagd"?`Kopfgeld auf ${o.name}`:o.type==="brief"?`Brief nach ${T[o.to][0]}`:`Reisende nach ${T[o.to][0]}`;
+const jobText=o=>o.type==="nest"?`Hebe das ${o.lager?"Räuberlager":"Versteck"} ${o.name} aus`:o.type==="lief"?`${o.bulk?"Großauftrag · noch ":""}${o.n} ${G[o.g][0]} nach ${T[dest(o)][0]}`:o.type==="jagd"?`Kopfgeld auf ${o.name}`:o.type==="brief"?`Brief nach ${T[o.to][0]}`:`Reisende nach ${T[o.to][0]}`;
 // Lieferung aus einem Schiff oder Kontor in der Auftragsstadt
 function deliver(j,x){if(j.bulk)return deliverTogether(j,x.at,x);if(j.type!=="lief"||x.at!==dest(j)||x.hold[j.g]<j.n)return false;const c=x.paid[j.g]/x.hold[j.g]*j.n;x.hold[j.g]-=j.n;x.paid[j.g]-=c;S.stock[dest(j)][j.g]+=j.n;done(j);return true}
 /* Karten am Rand (S.abh, Anzeige in glockui.js): geschafft (ok 1, der Lohn g wartet aufs Abholen) oder geplatzt (ok 0).
@@ -1021,7 +1021,7 @@ const lohnOffen=()=>sum((S.abh||[]).map(o=>o.g));
 function lohnTag(day){for(const o of[...S.abh||[]])if(day-o.d>=LOHNT)o.ok?lohnHolen(o.id):karteWeg(o.id)}
 // Mit einem Schiff gehen auch die Briefe und Gäste an Bord verloren
 function jobsWeg(s){for(const j of S.jobs.filter(j=>j.ship===s.id)){const x=`${jobText(j)}. Die ${s.name} ist nicht mehr da.`;say("Auftrag geplatzt: "+x);karte(0,"Auftrag geplatzt",x,0,"",jobInfo(j))}S.jobs=S.jobs.filter(j=>j.ship!==s.id)}
-function done(j){S.jobs=S.jobs.filter(x=>x!==j);ev("auftrag",j.t);if(j.t===S.hanse||j.hanse)ev("auftrag.hanse");if(j.car)ev("auftrag."+j.car,j.t);ev("auftrag."+j.type,j.t);if(j.type==="brief"||j.type==="gast")ev("auftrag.post",j.t);if(j.type==="nest"||j.type==="jagd"||j.eil||j.pay>=2000)award("für einen schweren Auftrag");karte(1,"Auftrag erfüllt",jobText(j),+j.pay,"Aufträge",jobInfo(j,1));S.turn+=j.pay;fame(j.t,6);merit(j.t,5);S.jobsDone[j.t]=(S.jobsDone[j.t]||0)+1;if(dest(j)>=0&&dest(j)!==j.t)fame(dest(j),4);say(`Auftrag erfüllt: ${jobText(j)}. Lohn ${j.pay} Taler.`)}
+function done(j){S.jobs=S.jobs.filter(x=>x!==j);ev("auftrag",j.t);if(j.t===S.hanse||j.hanse)ev("auftrag.hanse");if(j.car)ev("auftrag."+j.car,j.t);if(j.arc!=null&&S.arcs?.[j.arc]?.i===1)S.arcs[j.arc].n=1;ev("auftrag."+j.type,j.t);if(j.type==="brief"||j.type==="gast")ev("auftrag.post",j.t);if(j.type==="nest"&&!j.lager||j.type==="jagd"||j.eil||j.pay>=2000)award("für einen schweren Auftrag");karte(1,"Auftrag erfüllt",jobText(j),+j.pay,"Aufträge",jobInfo(j,1));S.turn+=j.pay;fame(j.t,6);merit(j.t,5);S.jobsDone[j.t]=(S.jobsDone[j.t]||0)+1;if(dest(j)>=0&&dest(j)!==j.t)fame(dest(j),4);say(`Auftrag erfüllt: ${jobText(j)}. Lohn ${j.pay} Taler.`)}
 function donate(t,x){
  if(!Number.isSafeInteger(x)||x<=0||S.gold<x)return false;
  const gain=civicGain(t,giftPoints(t,x));if(gain>0)S.civic[t].next=S.t+90;
@@ -1077,7 +1077,9 @@ const hintOf=p=>({x:p.x+(R()-.5)*220,y:p.y+(R()-.5)*220,t:nearest([p.x,p.y]),d:M
 const NESTKREIS=[700,430,270,170,100],NESTSEE=75;
 const nestFrei=()=>S.nests.filter(n=>!n.found&&(n.tips||0)<NESTKREIS.length);
 // Wer nach einem Versteck fragt, bekommt auch eins: gibt es kein unbekanntes, entsteht es mit dem ersten Gerücht. Ohne Aufgabe höchstens eins, mit Aufgabe eins mehr
-function nestNeuWhy(){if(S.nests.some(n=>!n.found&&!n.tips))return"";if(S.rank<3)return`Über Piratenverstecke reden sie erst mit dir, wenn du ${RANKS[3][0]} bist.`;const L=S.nests.filter(n=>!n.gv&&!n.ma);if(L.length<1+nestWant())return"";
+function nestNeuWhy(){if(S.nests.some(n=>!n.found&&!n.tips))return"";if(S.rank<2)return`Über Räuberlager reden sie erst mit dir, wenn du ${RANKS[2][0]} bist.`;
+ if(S.rank<3){const l=S.nests.find(n=>n.lager);return l?`Mehr weiß gerade keiner. Heb erst das Räuberlager ${l.name} aus.`:(S.lagT||0)>S.t?`An der Küste ist es gerade ruhig. Frag ab dem ${dstr(S.lagT)} wieder.`:""}
+ const L=S.nests.filter(n=>!n.gv&&!n.ma&&!n.lager);if(L.length<1+nestWant())return"";
  return`Mehr weiß gerade keiner. Heb erst ${L.length>1?"die Verstecke":"das Versteck"} ${L.map(n=>n.name).join(" und ")} aus.`}
 function nestTip(n,bis=(n.tips||0)+1){const alt=n.tips&&n.hint?.r?n.hint:null;n.tips=Math.min(NESTKREIS.length,Math.max(n.tips||0,bis));const r=NESTKREIS[n.tips-1];if(!alt||alt.r>r){let x=n.x,y=n.y;
   for(let i=0;i<60;i++){const a=R()*6.283,d=Math.sqrt(R())*r*.8,X=n.x+Math.cos(a)*d,Y=n.y+Math.sin(a)*d;if(X<0||Y<0||X>W||Y>H||alt&&Math.hypot(X-alt.x,Y-alt.y)>alt.r-r)continue;x=X;y=Y;break}
@@ -1096,6 +1098,16 @@ const coast=(x,y)=>[[50,0],[-50,0],[0,50],[0,-50],[36,36],[-36,36],[36,-36],[-36
 function newNest(lo=4.6,span=.8){for(let k=0;k<3000;k++){const i=Math.floor(R()*free.length),[x,y]=xy(i);if(!free[i]||!coast(x,y)||!imRand(x,y)||PORT.some(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)<230)||safe(x,y)||S.nests.some(n=>Math.hypot(n.x-x,n.y-y)<600))continue;
  const aim=bestShip(12)*(lo+R()*span)/.85*dif("kampf"),{arms,guns,crew}=gang(aim,Math.max(2,Math.ceil(aim/120)),60,.6);
  const n={id:S.nid++,name:NESTN.find(m=>!S.nests.some(o=>o.name===m))||"Piratenversteck",x,y,found:false,guns,arms,crew:Math.max(10,crew),loot:Math.round((2500+S.rank*1200+R()*1500)*(lo>3?2:1)/100)*100,cool:0,tips:0};S.nests.push(n);return n}}
+/* Kleine Räuberlager für den Anfang (ab Händler): eine Schanze und zwei Boote. Ihre Kampfkraft liegt zwischen LAGERK[0] und LAGERK[1], etwa zwei Drittel von deinem besten Schiff:
+   Zwei Schniggen mit Waffen schaffen das, ein Holk allein nur jedes zweite Mal. Sie liegen nicht weit von der Stadt nah.
+   Danach ist LAGERPAUSE Tage Ruhe. LAGERTIP: schon das erste Gerücht zeigt eine kleine Gegend */
+const LAGERN=["Krähenwinkel","Möwenloch","Strandgutkuhle","Aalbucht","Lumpenhafen","Dünenloch"],LAGERPAUSE=60,LAGERTIP=3,LAGERK=[24,60];
+function newLager(nah=HOME){const[cx,cy]=[T[nah][1],T[nah][2]];for(let k=0;k<4000;k++){const i=Math.floor(R()*free.length),[x,y]=xy(i);if(!free[i]||!coast(x,y)||!imRand(x,y)||Math.hypot(x-cx,y-cy)>(k<2500?800:9e9)||hafenWeit(x,y)<120||safe(x,y)||S.nests.some(n=>Math.hypot(n.x-x,n.y-y)<300))continue;
+ const aim=clamp(bestShip(12)*(.5+R()*.25)/.85,...LAGERK)*dif("kampf"),{arms,guns,crew}=gang(aim,2,14,.5);
+ const n={id:S.nid++,name:LAGERN.filter(m=>!S.nests.some(o=>o.name===m))[Math.floor(R()*3)]||"Räuberlager",lager:1,x,y,found:false,guns,arms,crew:Math.max(12,crew),loot:Math.round((1400+S.rank*350+R()*900)/100)*100,cool:0,tips:0};S.nests.push(n);return n}}
+// Eine Aufgabe schickt dich zu einem Räuberlager: gibt es keins, entsteht eins, und die Gegend steht gleich auf der Karte
+function lagerAuf(t=HOME){const n=S.nests.find(n=>n.lager)||newLager(t);if(n&&!n.found)nestTip(n,Math.max(LAGERTIP,n.tips||0));return n}
+const lagerSoll=()=>!S.nests.some(n=>n.lager)&&(S.bit?.act?.some(b=>b.go.some(o=>o.k==="lager"&&o.c<o.x))||typeof CARM!=="undefined"&&Object.keys(S.car?.act||{}).some(id=>CARM[id]?.go?.some(o=>o.k==="lager")&&!carMet(id)));
 // Freie Wasserzellen einmal sammeln, daraus wählen Piraten ihren Startplatz
 let seaCells=null;
 // Stärke des besten eigenen Schiffs, heil gerechnet: daran messen sich Piraten und Verstecke
@@ -1117,15 +1129,16 @@ function pirWeg(){const N=PORT.length,own=S.ships.filter(s=>!s.away&&!s.lead).ma
  const Z=reizL(),fett=S.riv.filter(r=>r.at<0&&r.from!==r.to&&(Z[r.house||0]||0)>.3);
  for(let k=0;k<60;k++){const o=own.length&&R()<.55?pick(own):-1,f=o<0&&fett.length&&R()<.7?fett.reduce((x,r)=>(Z[r.house||0]||0)*R()>x[1]?[r,(Z[r.house||0]||0)*R()]:x,[fett[0],0])[0]:null,a=f?f.from:o>=0?o:Math.floor(R()*N),b=f?f.to:Math.floor(R()*N);if(a===b)continue;const w=way(a,b);if(!w?.len)continue;const q=along(w,R()*w.len),x=q.x+(R()-.5)*60,y=q.y+(R()-.5)*60;
   if(isFree([x,y])&&!nearPort(x,y,PIRWEIT)&&!safe(x,y))return[x,y]}return null}
-function spawnPirate(){const home=pick(S.nests);seaCells??=[...free.keys()].filter(i=>free[i]);for(let k=0;k<1200;k++){const i=seaCells[Math.floor(R()*seaCells.length)],[x,y]=home&&k<300?[home.x+(R()-.5)*300,home.y+(R()-.5)*300]:k<900&&pirWeg()||xy(i);if(!isFree([x,y])||nearPort(x,y,PIRWEIT)||safe(x,y)||k<900&&S.ships.some(s=>s.at<0&&Math.hypot(here(s)[0]-x,here(s)[1]-y)<200))continue;
+// still: ohne Warnung der Seeleute (Gegner einer Aufgabe bekommen gleich danach einen eigenen Namen)
+function spawnPirate(still){const home=pick(S.nests);seaCells??=[...free.keys()].filter(i=>free[i]);for(let k=0;k<1200;k++){const i=seaCells[Math.floor(R()*seaCells.length)],[x,y]=home&&k<300?[home.x+(R()-.5)*300,home.y+(R()-.5)*300]:k<900&&pirWeg()||xy(i);if(!isFree([x,y])||nearPort(x,y,PIRWEIT)||safe(x,y)||k<900&&S.ships.some(s=>s.at<0&&Math.hypot(here(s)[0]-x,here(s)[1]-y)<200))continue;
  // Piraten sind etwa so stark wie dein bestes Schiff, mal etwas schwächer, mal stärker
  const n=S.rank>=5&&R()<.15?3:R()<Math.min(.5,.15+S.rank*.05)?2:1,aim=bestShip(8)*(.5+Math.min(.2,S.rank*.04)+R()*.4)*(1+.45*(n-1))*dif("kampf"),hull=pick(aim/n>70?[8,8,3,6]:aim/n>30?[1,6,6,8]:[0,1,6,6]),{arms,guns,crew}=gang(aim,n,Math.round(KINDS[hull][6]*1.2));
  const p={n,id:S.nid++,name:PIRN.find(n=>!S.pir.some(q=>q.name===n))||"Namenloser Freibeuter",x,y,w:null,dist:0,guns,arms,crew,hp:Math.round(45+R()*20),cool:0,k:hull,q:R()<.45?-Math.round(45*R()):rollQ(),tr:rollTr(),bounty:Math.round((150+armPow({arms})*15+crew*12)/10)*10};if(fineOk(1/150)){makeFine(p,40+Math.round(R()*30));p.arms=p.arms.map(x=>Math.round(x*1.3));p.guns=sum(p.arms);p.bounty=Math.round(p.bounty*2/10)*10}p.hint=hintOf(p);
- S.pir.push(p);say(`Seeleute warnen: ${p.name} kapert Schiffe auf See${n>1?`, im Verband mit ${n} Schiffen`:""}.`);return p}}
+ S.pir.push(p);if(!still)say(`Seeleute warnen: ${p.name} kapert Schiffe auf See${n>1?`, im Verband mit ${n} Schiffen`:""}.`);return p}}
 // Piraten denken mit: Sie jagen nur fern der Häfen, lassen starke Schiffe ziehen, bevorzugen volle Laderäume und
 // laufen angeschlagen ins Versteck zum Reparieren. Ganz heil sind sie nie.
 const nearPort=(x,y,r)=>PORT.some(o=>Math.hypot(xy(o)[0]-x,xy(o)[1]-y)<r);
-function pirMove(p,d){p.hp??=70;if(p.block!=null){p.hp=Math.min(90,p.hp+.3*d);return}const nest=S.nests.length?S.nests.reduce((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)<Math.hypot(b.x-p.x,b.y-p.y)?a:b):null;
+function pirMove(p,d){p.hp??=70;if(p.arc!=null){p.hp=Math.min(60,p.hp+.3*d);return}if(p.block!=null){p.hp=Math.min(90,p.hp+.3*d);return}const nest=S.nests.length?S.nests.reduce((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)<Math.hypot(b.x-p.x,b.y-p.y)?a:b):null;
  if(p.hp<45)p.mend=1;if(p.mend&&nest){const l=Math.hypot(nest.x-p.x,nest.y-p.y);if(l<90||p.goHome&&p.w&&p.dist>=p.w.len){p.hp=Math.min(pirHeil(p),p.hp+4*d);if(p.hp>=pirHeil(p)-1)p.mend=0;return}
   if(!p.w||!p.goHome||p.dist>=p.w.len){const a=nearFree([p.x,p.y]),b=nearFree([nest.x,nest.y]);if(a!=null&&b!=null){p.w=find(a,b,[p.x,p.y],xy(b));p.dist=0;p.goHome=1}}
   if(p.w){p.dist+=SPEED*.32*npcSpdF(p)*d;const q=along(p.w,p.dist);p.x=q.x;p.y=q.y;p.ang=q.ang}return}
@@ -1149,7 +1162,7 @@ const members=s=>[s,...flock(s)];
 const hurt=(s,a,b,base,spread,crew)=>{for(const m of members(s)){m.hp=Math.round(m.hp-(base+spread*R()*b/(a+b))/tough(m));m.crew=Math.max(0,m.crew-Math.ceil(m.crew*crew*R()));loseArm(m)}};
 // Schwer beschädigt geht ab und zu eine Waffe verloren
 function loseArm(m){if(!(m.guns>0)||m.hp>=35||R()>(35-m.hp)/70)return;const i=pick(m.arms.map((n,i)=>n>0?i:-1).filter(i=>i>=0));m.arms[i]--;m.guns=sum(m.arms);say(`Auf der ${m.name} geht eine ${WPN[i][0]} über Bord.`)}
-function pirateWon(s,p,take){gvPir(p);maPir(p);if(p.block!=null){ev("blockade",p.block);say(`Die Blockade vor ${T[p.block][0]} ist gebrochen! Die Stadt atmet auf.`);fame(p.block,8)}const pz=take?prize(s,p):null;if(p.legend&&S.leg)S.leg.end=pz?"taken":"sunk";if(p.war)warAdd(5);fear(1);ev("sieg");if(p.name==="Der Graue Abt")ev("abt");if(pz)ev("prise");for(const m of members(s))m.hp=Math.max(5,m.hp);postGold("Kopfgeld",+(p.bounty));if(p.raub)postGold("Beute",p.raub);S.bounty+=p.bounty;S.wins++;const wo=pz?[pz,s]:[s],bt=pirBeute(s,p,pz),g=Math.floor(R()*NG),n=beuteLad(wo,g,Math.round(80/G[g][1]*(1+R()*2)*(take?2:1)));if(pz)prizeHeim(pz,s,p.name);
+function pirateWon(s,p,take){gvPir(p);maPir(p);arcSieg(p);if(p.block!=null){ev("blockade",p.block);say(`Die Blockade vor ${T[p.block][0]} ist gebrochen! Die Stadt atmet auf.`);fame(p.block,8)}const pz=take?prize(s,p):null;if(p.legend&&S.leg)S.leg.end=pz?"taken":"sunk";if(p.war)warAdd(5);fear(1);ev("sieg");if(p.name==="Der Graue Abt")ev("abt");if(pz)ev("prise");for(const m of members(s))m.hp=Math.max(5,m.hp);postGold("Kopfgeld",+(p.bounty));if(p.raub)postGold("Beute",p.raub);S.bounty+=p.bounty;S.wins++;const wo=pz?[pz,s]:[s],bt=pirBeute(s,p,pz),g=Math.floor(R()*NG),n=beuteLad(wo,g,Math.round(80/G[g][1]*(1+R()*2)*(take?2:1)));if(pz)prizeHeim(pz,s,p.name);
  learn(s,2,.25);const t=nearest(here(s));fame(t,4);fame(HOME,2);const zur=kaptTx(kaptOf(p).map(e=>kaptHeim(e,s,p)));sinkPirate(p);const r=`Sieg! ${pz?`Die ${s.name} entert ${p.name}. Das Schiff gehört jetzt dir: die ${pz.name} (${label(pz)}), schwer beschädigt. ${prizeTx(pz).slice(0,-1)}`:take?`Die ${s.name} entert ${p.name}, aber deine Flotte ist voll (${S.ships.length+S.orders.length} von ${maxShips()}), ihr versenkt es`:`Die ${s.name} versenkt ${p.name}`}. Kopfgeld ${f0(p.bounty)} Taler${p.raub?`, dazu ${f0(p.raub)} Taler geraubtes Stadtgeld`:""}${n>0?`, erbeutet: ${n} ${G[g][0]}`:""}.${bt}${zur} Dein Ansehen in ${T[t][0]} steigt.`;say(r);return r}
 /* Gekaperte eigene Schiffe: S.kapt = [{p Pirat, s das Schiff, t nächste Stadt, d Tag}]. Der Pirat fährt mit ihnen weiter, sie kämpfen gegen dich.
    Wer ihn besiegt, bekommt sie zurück (kaptHeim). Verschwindet der Pirat anders, bringen Fischer sie in den Hafen (kaptTag) */
@@ -1174,10 +1187,10 @@ function fight(s,p,k=1,art){const a=fleetStr(s)*k*(art==="entern"?ENTERK:1),b=ps
 function flee(s,p){if(R()<fleeChance(s,p)){p.cool=S.t+3;ev("flucht");const r=`Die ${s.name} entkommt ${p.name}.`;say(r);return r}return"Flucht misslungen. "+fight(s,p,.8)}
 function yieldTo(s,p){p.cool=S.t+6;let n=0;for(const m of members(s))n+=loot(m,.5);let r;if(n)r=`${p.name} plündert die ${s.name}: ${n} Fässer Ladung sind weg.`;else{const x=Math.min(800,Math.floor(S.gold*.1));postGold("Piraten",-(x));r=`${p.name} findet keine Ladung und erpresst ${x} Taler.`}say(r);return r}
 // Versteck ausheben: stärker bewacht als ein Schiff, aber reiche Beute
-function nestWon(s,n){if(n.rescue)ev("befreit");ev("versteck");if(n.gv){const a=S.gv?.act.find(a=>a.id===n.gv);if(a)gvHit(a,"festung");ev("festung")}if(n.ma)maNest(n);if(n.name==="Nebelschlund")ev("nebelschlund");for(const m of members(s))m.hp=Math.max(5,m.hp);postGold("Kopfgeld",+(n.loot));S.bounty+=n.loot;S.wins++;S.nests=S.nests.filter(o=>o!==n);award("für das ausgehobene Versteck");
- const t=nearest([n.x,n.y]);fame(t,8);fame(HOME,5);T.forEach((_,i)=>fame(i,1));S.offers=S.offers.filter(o=>o.nid!==n.id);const j=S.jobs.find(o=>o.nid===n.id);if(j)done(j);
- const r=`${n.gv?"Die Festung":"Das Versteck"} ${n.name} ist ausgehoben! Die ${s.name} bringt ${f0(n.loot)} Taler Beute heim. Von hier läuft kein Pirat mehr aus.`;say(r);return r}
-function nestLost(s,n){for(const m of members(s))loot(m,.5);n.cool=S.t+6;n.crew+=4;const gone=members(s).filter(m=>m.hp<=0);for(const m of members(s))m.hp=Math.max(m.hp,1);gone.forEach(m=>{say(`Die ${m.name} ist vor ${n.name} gesunken.`);lose(m)});
+function nestWon(s,n){if(n.rescue)ev("befreit");if(n.lager){ev("lager");S.lagT=S.t+LAGERPAUSE}else ev("versteck");if(n.gv){const a=S.gv?.act.find(a=>a.id===n.gv);if(a)gvHit(a,"festung");ev("festung")}if(n.ma)maNest(n);if(n.name==="Nebelschlund")ev("nebelschlund");for(const m of members(s))m.hp=Math.max(5,m.hp);postGold("Kopfgeld",+(n.loot));S.bounty+=n.loot;S.wins++;S.nests=S.nests.filter(o=>o!==n);if(!n.lager)award("für das ausgehobene Versteck");
+ const t=nearest([n.x,n.y]);fame(t,n.lager?4:8);fame(HOME,n.lager?2:5);if(!n.lager)T.forEach((_,i)=>fame(i,1));S.offers=S.offers.filter(o=>o.nid!==n.id);const j=S.jobs.find(o=>o.nid===n.id);if(j)done(j);
+ const r=`${n.gv?"Die Festung":n.lager?"Das Räuberlager":"Das Versteck"} ${n.name} ist ausgehoben! Die ${s.name} bringt ${f0(n.loot)} Taler Beute heim.${n.lager?" An der Küste kehrt Ruhe ein.":" Von hier läuft kein Pirat mehr aus."}`;say(r);return r}
+function nestLost(s,n){for(const m of members(s))loot(m,.5);n.cool=S.t+6;n.crew+=n.lager?1:4;const gone=members(s).filter(m=>m.hp<=0);for(const m of members(s))m.hp=Math.max(m.hp,1);gone.forEach(m=>{say(`Die ${m.name} ist vor ${n.name} gesunken.`);lose(m)});
  const r=gone.includes(s)?`Die ${s.name} ist vor ${n.name} gesunken.`:`Angriff auf ${n.name} abgeschlagen. Die ${s.name} zieht sich schwer beschädigt zurück.`;say(r);return r}
 function raid(s,n){const a=fleetStr(s),b=pstr(n),raw=winRaw(a,b,NESTX),z=R();S.fights++;if(z<Math.min(raw,AUTOMAX)){hurt(s,a,b,8,30,.25);return nestWon(s,n)}
  // Haushoch überlegen und doch kein Glück: Der Sturm bleibt stecken, mehr nicht
@@ -1850,12 +1863,12 @@ function tick(){if(S.storms.length){for(const s of S.ships)if(s.route)umfahren(s
  // Städte
  T.forEach((_,t)=>{if(!FAMX){G.forEach((_,g)=>{const s=S.stock[t][g];S.stock[t][g]=Math.max(0,s+(natural(t,g)-s)*.08+(R()-.5)*.02*baseT(t,g))});
   for(const e of S.ev)if(e.t===t){const ratio=S.stock[t][e.g]/baseT(t,e.g);e.signal=e.k<1?ratio<(e.signal?.55:.5):ratio>(e.signal?1.22:1.3)}}
-  settleHomes(t);if(S.arcs?.[t]?.guild)guildDay(t);if(!FAMX){if(!isOwn(t))popDay(t);S.sail[t]=Math.min(30,S.sail[t]+(has(t,1)?.9:.4))}fame(t,S.rep[t]>0?-.004:0)});
+  settleHomes(t);if(S.arcs?.[t]){arcTag(t);if(S.arcs[t].guild)guildDay(t)}if(!FAMX){if(!isOwn(t))popDay(t);S.sail[t]=Math.min(30,S.sail[t]+(has(t,1)?.9:.4))}fame(t,S.rep[t]>0?-.004:0)});
  for(const k of kontors()){work(k);see(k.at)}if(!S.kon[HOME])see(HOME);if(S.inf.some(t=>t===HOME||S.kon[t]))S.inf=S.inf.filter(t=>t!==HOME&&!S.kon[t]);for(const t of S.inf)see(t);
  if(!FAMX&&(day%30===0||S.yard.some(a=>!a.length)))T.forEach((_,t)=>{if(day%30===0||!S.yard[t].length)stockYard(t)});
  // Türme: fertig werden, Bürgermeister der anderen Städte bauen im Spätspiel
  if(!FAMX)kasDay();
- if(!FAMX)T.forEach((_,t)=>{const w=S.tow[t];if(w.b&&day>=w.b){(mayor(t)?finMsg:say)(towerDone(t))}
+ if(!FAMX)T.forEach((_,t)=>{const w=S.tow[t];if(w.b&&day>=w.b){const by=w.by;(mayor(t)?finMsg:say)(towerDone(t));if(by!=null)famDo(by,()=>ev("turmbau",t))}
   if(!mayor(t)&&!w.b&&!otherMayor(t)&&R()<.004){const k=towNext(t);if(k!=null&&kasPay(t,TSTAGE[w.at[k]+1][1])){w.b=day+AITOWER;w.bk=k}}
   if((S.fest[t]||0)>S.t&&!isOwn(t))S.pop[t]=Math.min(25000,S.pop[t]*1.001)});
  if(!FAMX&&S.t>540&&S.pir.length&&R()<.012){const p=pick(S.pir),t=nearest([p.x,p.y]);if(Math.hypot(T[t][1]-p.x,T[t][2]-p.y)<700)assault(t,p)}
@@ -1871,11 +1884,11 @@ function tick(){if(S.storms.length){for(const s of S.ships)if(s.route)umfahren(s
  const p0=pirOn();
  // Vorher kreuzen schon bis zu drei vorsichtige Piraten: die ersten 30 Tage greifen sie nicht an, danach nur jedes zweite Mal
  if(!p0&&!FAMX&&S.t>20&&S.pir.length<3&&R()<.03){const p=spawnPirate();if(p)p.shy=S.t+30}
- if(p0&&!FAMX){if(S.nests.filter(n=>!n.gv).length<nestWant()&&R()<.05)newNest();
+ if(p0&&!FAMX){if(S.nests.filter(n=>!n.gv&&!n.lager).length<nestWant()&&R()<.05)newNest();
   const most=Math.min(3,1+Math.floor((S.t-p0)/360)+Math.floor(S.rank/4));if(S.pir.length<most&&S.t>=(S.calm||0)&&R()<.015*dif("pir")*(lawOn("flotte")?.5:1))spawnPirate()}
  if(!FAMX&&day%30===0)for(const h of S.houses)if(houseRep(h)<50)h.rep=Math.min(50,houseRep(h)+1);// Ruf erholt sich von Gerüchten
  if(!FAMX)houseWachs();
- S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();boxDay(day);checkRank();yearDay();honDay();bitDay();linDay();ownDay();gvDay();maDay();if(!FAMX){legendDay();houseUpDay()}warDay();echoDay();famDay();if(S.fear)S.fear=Math.max(0,S.fear-.03);unsealLetters(S);taleDay();if(!FAMX)fairDay();monoDay();blockDay();if(!FAMX)hungerDay();pestDay();houseDay();if(!FAMX){htagDay();trafficDay()}xDay();xPostDay()}
+ S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();boxDay(day);checkRank();yearDay();honDay();bitDay();linDay();ownDay();gvDay();maDay();if(lagerSoll())lagerAuf();if(!FAMX){legendDay();houseUpDay()}warDay();echoDay();famDay();if(S.fear)S.fear=Math.max(0,S.fear-.03);unsealLetters(S);taleDay();if(!FAMX)fairDay();monoDay();blockDay();if(!FAMX)hungerDay();pestDay();houseDay();if(!FAMX){htagDay();trafficDay()}xDay();xPostDay()}
 // Zeit vorrücken; liefert Meldungen, auf die der Spieler reagieren muss: {s} wartet auf Befehl, {s,p} Piratenbegegnung
 function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
  for(const s of[...S.ships])if(moving(s)&&!s.fight&&!(s.lead&&S.ships.some(x=>x.id===s.lead))){const end=move(s,d),got=end&&s.at<0&&salvage(s);if(!end)continue;if(s.at<0){if(s.chase)continue;findLogbook(s);if(!got)say(s.vor!=null?`Die ${s.name} liegt unter schwarzer Flagge vor ${T[s.vor][0]}.`:`Die ${s.name} liegt auf See vor Anker.`);out.push({s});continue}
@@ -1894,7 +1907,7 @@ function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
    if(!p.ware||p.ware[1]*G[p.ware[0]][1]<r.n*G[r.g][1])p.ware=[r.g,r.n];r.n=0;p.cool=S.t+10;h.w=Math.round(h.w*.985);h.ueb=[...(h.ueb||[]).filter(d=>d>S.t-360),Math.floor(S.t)];if(R()<.08+(r.dmg||0)*.005){sinkRival(r);if(R()<.5)say(`${p.name} hat ein Schiff von ${h.n} versenkt.`)}else{hurtRival(r,20+R()*40);if(R()<.4)say(`${p.name} hat ein Schiff von ${h.n} geplündert.`)}break}}}}}
   if(p.cool>S.t)continue;for(const s of S.ships){if(s.at>=0||s.lead||s.fight||s.prise?.f||!S.pir.includes(p))continue;const q=here(s);if(Math.hypot(q[0]-p.x,q[1]-p.y)<30){const val=sum(members(s).map(m=>sum(m.hold.map((h,g)=>h*G[g][1]))));if(p.shy&&(S.t<p.shy||R()<.5)||p.mend||val<1500&&!p.war||!p.war&&(S.fear||0)>=60&&R()<.5||nearPort(...q,PIRRUHE)||strength(s)>pstr(p)*1.3||R()>(.15+.25*Math.min(1,val/8000))*dif("pir")*(safe(...q)?.5:1)){p.cool=S.t+6;break}p.cool=S.t+6;ev("ueberfall");out.push({s,p});break}}}
  for(const n of S.nests)for(const s of S.ships){if(s.at>=0||s.lead||s.fight)continue;const q=here(s),l=Math.hypot(q[0]-n.x,q[1]-n.y);
-  if(!n.found&&l<NESTSEE){n.found=true;ev("versteckgefunden");say(`Die ${s.name} hat ein Piratenversteck entdeckt: ${n.name}! Schick ein starkes Schiff hin, um es auszuheben.`)}
+  if(!n.found&&l<NESTSEE){n.found=true;if(!n.lager)ev("versteckgefunden");say(n.lager?`Die ${s.name} hat ein Räuberlager entdeckt: ${n.name}! Zwei Boote und eine Schanze, mit zwei bewaffneten Schiffen ist das zu schaffen.`:`Die ${s.name} hat ein Piratenversteck entdeckt: ${n.name}! Schick ein starkes Schiff hin, um es auszuheben.`)}
   if(n.found&&l<70&&!moving(s)&&!s.route&&n.cool<=S.t){n.cool=S.t+3;out.push({s,n})}}
  chaseStep(out);
  for(const l of S.loot)if(lootInSight(l)){if(l.lastSeen==null)say("Treibgut bei "+T[nearest([l.x,l.y])][0]+" entdeckt und auf der Karte markiert.");l.lastSeen=S.t}
@@ -2033,41 +2046,37 @@ const BITMAX=3,bitN=(b)=>Math.max(5,Math.round(b*(1+S.rank/2)/5)*5);
 const bitG=(k,t,gs,x,l)=>({k,ts:t==null?null:[].concat(t),gs:gs==null?null:[].concat(gs),x,l,c:0});
 const bitV=(t,g,n)=>bitG("verkauf",t,g,n,`${G[g][0]} nach ${T[t][0]} bringen`);
 const bitNeed=t=>pick(T[t][4]),bitFar=t=>pick(T.map((_,i)=>i).filter(i=>i!==t&&Math.hypot(T[i][1]-T[t][1],T[i][2]-T[t][2])>300));
+// Eine Bitte, wechselnder Bau: Name, Bittsteller, Text, [Ware, Anteil], Tage, Verdienste, Ansehen
+const BAUST=[
+ ["Die neue Kirche","Baumeister","Ein Turm, den man vom Meer aus sieht.",[[10,1],[22,1],[1,1]],60,8,2],
+ ["Die Esse der Zunft","Schmiedemeister","Ohne Erz und Holz steht die Esse.",[[20,1],[1,1]],40,4,2],
+ ["Seile für den Hafen","Hafenmeister","Die Kräne brauchen Seile, die Boote Hanf.",[[24,1],[16,1]],40,4,2],
+ ["Die neue Glocke","Glockengießer","Eine Glocke, die man bis aufs Meer hört.",[[20,2],[1,1]],50,4,5],
+ ["Leuchtfeuer ohne Pech","Turmwärter","Ohne Pech kein Feuer, ohne Feuer kein Hafen.",[[17,.8],[16,.8]],35,4,5],
+ ["Der Tretkran","Bürgermeister","Wir bauen einen Kran. Fehlt nur das Holz.",[[1,2.5],[5,.7]],50,4,5],
+ ["Salz für die Packerei","Heringspacker","Die Schwärme sind da, aber das Salz ist aus.",[[3,2.7]],25,4,2]];
 // Vorlagen: Name, Bittsteller, Text, Ziele und Lohn für Stadt t (Tage, Zusatz-Lohn), Bedingung
 const BIT=[
  ["Eilige Lieferung","Marktvogt","Morgen ist Markttag, und uns fehlt Ware.",t=>{const g=bitNeed(t);return{go:[bitV(t,g,bitN(30))],d:25}}],
  ["Nach dem Feuer","Zimmermeister","Die halbe Gasse ist abgebrannt.",t=>{const n=bitN(20);return{go:[bitV(t,1,n),bitV(t,10,n)],d:40,mer:10}},t=>S.ev.some(e=>e.t===t&&e.g===10)],
  ["Das große Fest","Wirtin","Die Stadt feiert, und meine Fässer sind leer.",t=>{const n=bitN(10);return{go:[bitV(t,4,n),bitV(t,13,n),bitV(t,18,n)],d:20,rep:3}},t=>S.ev.some(e=>e.t===t&&e.g===13)],
- ["Hungerwinter","Pfarrer","Im Winter frieren die Wege zu, und die Speicher sind leer.",t=>({go:[bitV(t,0,bitN(40))],d:45,mer:10,rep:5}),t=>ICY.includes(t)||season()===3],
- ["Die neue Kirche","Baumeister","Ein Turm, den man vom Meer aus sieht.",t=>{const n=bitN(15);return{go:[bitV(t,10,n),bitV(t,22,n),bitV(t,1,n)],d:60,mer:8}}],
+ ["Korn für die Armen","Pfarrer","Im Winter wird das Brot teuer. Für die Armen reicht schon ein kleiner Wagen Korn.",t=>({go:[bitV(t,0,bitN(20))],d:45,mer:6,rep:4}),t=>ICY.includes(t)||season()===3],
+ ["Baustelle der Stadt","Baumeister","Hier wird gebaut, und es fehlt an allem.",t=>{const[ti,who,tx,gs,d,mer,rep]=pick(BAUST),n=bitN(15);return{ti,who,tx,go:gs.map(([g,k])=>bitV(t,g,Math.max(5,Math.round(n*k/5)*5))),d,mer,rep}}],
  ["Gemeinsam sicher","Kaufmannsgilde","Allein traut sich keiner mehr hinaus. Kommt im Geleit.",t=>{const g=bitNeed(t);return{go:[bitG("konvoi",null,null,1,"Einen Konvoi bilden"),bitV(t,g,bitN(25))],d:40}}],
  ["Der Spendenaufruf","Spitalmeisterin","Jeder Taler rettet ein Bett.",t=>{const x=500*(S.rank+1);return{go:[bitG("spende",t,null,x,`${f0(x)} Taler in ${T[t][0]} spenden`)],d:40,mer:8,cash:0}}],
  ["Geld für die Kleinen","Pfandleiher","Mir fehlt das Kapital. Leih du den Leuten, ich sag dir, wer ehrlich ist.",t=>({go:[bitG("verleihen",t,null,2,`Zwei Kredite im Pfandhaus von ${T[t][0]}`)],d:50,mer:5})],
  ["Seenot","Hafenmeister","Ein Fischerboot hat Ladung verloren. Die Fässer treiben vor der Stadt.",t=>({go:[bitG("treibgut",null,null,1,"Treibgut vor der Stadt bergen")],d:30,rep:6,on:"loot"})],
- ["Der Brief","Ratsschreiber","Ein versiegelter Brief muss schnell fort.",t=>({go:[bitG("auftrag.bitte",null,null,1,"Den Brief zustellen")],d:60,rep:4,on:"brief"})],
- ["Verlorene Ladung","Kaufmannswitwe","Mein Schiff hat vor der Küste Ladung verloren. Was du findest, gehört dir.",t=>({go:[bitG("treibgut",null,null,1,"Treibgut bergen")],d:30,on:"loot"})],
- ["Der Gesandte","Ratsschreiber","Ein Gesandter muss schnell und sicher reisen.",t=>({go:[bitG("auftrag.bitte",null,null,1,"Den Gesandten hinbringen")],d:60,rep:4,on:"gast"})],
  ["Piratenplage","Fischerzunft","Seit Wochen lauert einer vor unserer Bucht.",t=>({go:[bitG("sieg",null,null,2,"Gefechte gegen Piraten gewinnen")],d:60,mer:8})],
- ["Das Nest vor der Tür","Hauptmann der Wache","Wir wissen ungefähr, wo sie hausen.",t=>({go:[bitG("versteck",null,null,1,"Ein Piratenversteck ausheben")],d:90,mer:10,joker:1}),()=>S.rank>=3],
+ ["Das Nest vor der Tür","Hauptmann der Wache","Wir wissen ungefähr, wo sie hausen.",t=>S.rank>=3?{go:[bitG("versteck",null,null,1,"Ein Piratenversteck ausheben")],d:90,mer:10,joker:1}:{ti:"Räuber in der Bucht",tx:"Zwei Boote und eine Schanze aus Treibholz. Jede Woche fehlt uns ein Netz, und keiner traut sich hin.",go:[bitG("lager",null,null,1,"Ein Räuberlager ausheben")],d:90,mer:8,on:"lager"},()=>S.rank>=2],
  ["Das erste Schiff","Hafenmeister","Wer nach dem Eis zuerst kommt, wird gefeiert.",t=>({go:[bitG("ankunft",t,null,1,`In ${T[t][0]} anlegen`)],d:20,rep:8}),t=>ICY.includes(t)&&season()===0],
  ["Gewürze!","Apotheker","Mein Pfeffer ist aus, und die Fürstin hat Fieber.",t=>({go:[bitV(t,19,bitN(10))],d:25,x:2})],
- ["Die Zunft braucht Erz","Schmiedemeister","Ohne Erz und Holz steht die Esse.",t=>{const n=bitN(15);return{go:[bitV(t,20,n),bitV(t,1,n)],d:40}}],
  ["Hochzeit im Rathaus","Brautvater","Meine Tochter heiratet. Es soll an nichts fehlen.",t=>{const n=bitN(8);return{go:[bitV(t,13,n),bitV(t,6,n),bitV(t,28,Math.max(5,n/2))],d:35,rep:6}}],
- ["Seile für den Hafen","Hafenmeister","Die Kräne brauchen Seile, die Boote Hanf.",t=>{const n=bitN(15);return{go:[bitV(t,24,n),bitV(t,16,n)],d:40}}],
  ["Die Seuche","Spitalmeisterin","Das Fieber geht um. Honig, Met und warme Kleidung.",t=>{const n=bitN(10);return{go:[bitV(t,9,n),bitV(t,29,n),bitV(t,25,n)],d:35,mer:10}}],
- ["Die neue Glocke","Glockengießer","Eine Glocke, die man bis aufs Meer hört.",t=>{const n=bitN(15);return{go:[bitV(t,20,n*2),bitV(t,1,n)],d:50,rep:5}}],
  ["Neue Siedler","Schultheiß","Bringt Werkzeug und Korn, dann kommen die Leute.",t=>{const n=bitN(12);return{go:[bitV(t,0,n),bitV(t,1,n),bitV(t,15,n)],d:50,rep:5,pop:.03}},t=>T[t][5]<4000],
- ["Die Schuld der Stadt","Kämmerer","Die Stadt schuldet einem Fürsten Geld.",t=>{const x=2000*(S.rank+1);return{go:[bitG("spende",t,null,x,`${f0(x)} Taler in ${T[t][0]} spenden`)],d:60,mer:15,cash:0}}],
  ["Vorrat für die Messe","Messevogt","Bald ist Messe. Wer dann Ware im Lager hat, verdient.",t=>{const g=pick(T[t][3]);return{go:[bitG("hold",t,g,bitN(40),`${G[g][0]} im eigenen Kontor in ${T[t][0]} lagern`)],d:30,rep:3}},t=>!!S.kon[t]],
- ["Leuchtfeuer ohne Pech","Turmwärter","Ohne Pech kein Feuer, ohne Feuer kein Hafen.",t=>{const n=bitN(12);return{go:[bitV(t,17,n),bitV(t,16,n)],d:35,rep:5}}],
- ["Fisch für die Fastenzeit","Pfarrer","Vierzig Tage ohne Fleisch. Fisch ist jetzt Gold.",t=>({go:[bitG("verkauf",t,[2,23],bitN(40),`Fisch oder Salzhering nach ${T[t][0]} bringen`)],d:30})],
- ["Schwarze Flagge","Fischerzunft","Ein Pirat plündert unsere Boote. Versenk ihn.",t=>({go:[bitG("sieg",null,null,1,"Ein Gefecht gegen Piraten gewinnen")],d:45,mer:8})],
- ["Der Tretkran","Bürgermeister","Wir bauen einen Kran. Fehlt nur das Holz.",t=>{const n=bitN(20);return{go:[bitV(t,1,n*2),bitV(t,5,n/2)],d:50,rep:5}}],
- ["Salz für die Packerei","Heringspacker","Die Schwärme sind da, aber das Salz ist aus.",t=>({go:[bitV(t,3,bitN(40))],d:25})],
  ["Die Wette in der Schenke","Seebär","Du schaffst es nie in zwölf Tagen hierher zurück!",t=>{const o=bitFar(t);return{go:[bitG("ankunft",o,null,1,`In ${T[o][0]} anlegen`),bitG("ankunft",t,null,1,`Zurück in ${T[t][0]}`)],d:24,x:1.5}}],
  // Kleine Bitten für nebenbei, vor allem rund um feste Routen (nur hinten anhängen)
  ["Die feste Linie","Marktvogt","Mal kommt wochenlang keiner, dann kommen alle auf einmal. Lass ein Schiff regelmäßig bei uns anlegen.",t=>({go:[bitG("routenhalt",t,null,4,`Mit einer festen Route in ${T[t][0]} halten`)],d:120,rep:6,mer:8}),()=>bitRoute()],
- ["Verlässlich wie die Flut","Kaufmannsgilde","Wer jede Woche liefert, dem vertraut man blind. Zeig uns, was deine Linien können.",t=>({go:[bitG("runde",null,null,3+2*S.ships.filter(s=>s.route).length,"Runden mit festen Routen fahren")],d:90,rep:5}),()=>S.ships.some(s=>s.route)],
  ["Zwei Häfen, ein Handel","Ratsschreiber","Wir haben, was denen fehlt, und die haben, was uns fehlt. Bring beides zusammen.",t=>{const o=bitNear(t),a=T[t][3].filter(g=>!T[o][3].includes(g)),n=bitN(25);return{go:[bitV(o,a.length?pick(a):pick(T[t][3]),n),bitV(t,bitNeed(t),n)],d:60,rep:4}}],
  ["Einladungen zur Tafel","Bürgermeister","Drei Städte, drei Briefe, ein Festmahl. Du kommst doch ohnehin vorbei.",t=>{const c=[];while(c.length<3){const o=bitNear(t,14);if(!c.includes(o))c.push(o)}return{go:c.map(o=>bitG("ankunft",o,null,1,`In ${T[o][0]} anlegen`)),d:60,rep:5}}],
  ["Das junge Talent","Kapitänswitwe","Mein Junge fährt gut, aber rechnen kann er nicht. Schick deine Leute in die Lehre, dann glaubt er mir, dass es sich lohnt.",t=>({go:[bitG("lehre",null,null,1,"Einen Kapitän in die Lehre schicken")],d:60,rep:5}),()=>S.rank>=2&&S.caps.some(c=>c.ship!=null)],
@@ -2117,10 +2126,10 @@ const bitPayText=b=>[b.pay?`${f0(b.pay)} Taler`:"",b.mer?`Verdienste +${b.mer}`:
 const bitReward=b=>b.ware!=null?b.ware+scaledReward(b.pay-b.ware):scaledReward(b.pay);
 function bitMake(t){const ok=BIT.map((v,i)=>i).filter(i=>!BIT[i][4]||BIT[i][4](t));if(!ok.length)return null;const i=pick(ok),[ti,who,tx,mk]=BIT[i],m=mk(t);
  const val=sum(m.go.filter(o=>o.k==="verkauf"||o.k==="hold").map(o=>o.x*G[(o.gs||[0])[0]][1]));const ware=m.cash===0?0:Math.round(val*1.4*(m.x||1)/10)*10,pay=m.cash===0?0:ware+300*(S.rank+1);
- return{id:S.nid++,n:i,t,ti,who,tx,go:m.go,d:m.d,pay,ware,mer:m.mer||4,rep:m.rep||2,joker:m.joker||0,pop:m.pop||0,on:m.on,end:S.t+30}}
+ return{id:S.nid++,t,ti:m.ti||ti,who:m.who||who,tx:m.tx||tx,go:m.go,d:m.d,pay,ware,mer:m.mer||4,rep:m.rep||2,joker:m.joker||0,pop:m.pop||0,on:m.on,end:S.t+30}}
 // Annehmen im Rathaus, persönlich
 function bitTake(t){const b=S.bit?.off[t];if(!b)return"Hier gibt es gerade keine Bitte.";if(!present(t))return`Bitten nimmst du persönlich an: Leg in ${T[t][0]} an oder eröffne ein Kontor.`;if(S.bit.act.filter(x=>!x.jz).length>=BITMAX)return`Du hilfst schon in ${BITMAX} Städten. Erst eine Bitte erfüllen.`;
- delete S.bit.off[t];b.pay=bitReward(b);b.due=S.t+frist(b.d);S.bit.act.push(b);if(b.on==="loot")bitLoot(t);if(b.on==="brief"||b.on==="gast"){const o=bitFar(t);S.offers.push({id:S.nid++,type:b.on,t,to:o,pay:Math.round(150+Math.hypot(T[o][1]-T[t][1],T[o][2]-T[t][2])/4),due:b.due,end:b.due,car:"bitte"})}
+ delete S.bit.off[t];b.pay=bitReward(b);b.due=S.t+frist(b.d);S.bit.act.push(b);if(b.on==="loot")bitLoot(t);if(b.on==="lager")lagerAuf(t);if(b.on==="brief"||b.on==="gast"){const o=bitFar(t);S.offers.push({id:S.nid++,type:b.on,t,to:o,pay:Math.round(150+Math.hypot(T[o][1]-T[t][1],T[o][2]-T[t][2])/4),due:b.due,end:b.due,car:"bitte"})}
  ev("bitte",t);say(`Bitte angenommen in ${T[t][0]}: ${b.ti}.`);return null}
 function bitLoot(t){const[cx,cy]=[T[t][1],T[t][2]];for(let i=0;i<200;i++){const a=R()*6.283,d=40+R()*90,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;const g=pick(T[t][4]);S.loot.push({x,y,g,n:8+Math.floor(R()*10),quest:true,tip:tipAt(x,y,TIPFRIST)});return}}
 // Jahreszeit beginnt: die drei Aufgaben dieser Jahreszeit laufen bis zu ihrem Ende
@@ -2139,9 +2148,10 @@ function bitDay(){if(!S.bit)return;const B=S.bit;if(B.sn!==season()){B.sn=season
 function goalWhy(){const M=new Map(),add=(t,k,art,ti,l)=>{if(typeof t!=="number"||!(t>=0&&t<T.length))return;const a=M.get(t)||[];if(!a.some(x=>x.k===k&&x.l===l))a.push({k,art,ti,l});M.set(t,a)};
  for(const j of S.jobs||[])add(dest(j),(j.type==="lief"?"lief:":"job:")+j.id,"Auftrag",jobText(j),j.type==="lief"?"Ware im Rathaus abgeben":"Hier anlegen");
  for(const b of S.bit?.act||[])for(const g of b.go)if(g.ts&&bitHave(g)<g.x)for(const t of g.ts)add(t,"bit:"+b.id,b.jz?"Jahreszeit":"Bitte",b.ti,g.x>1?`${g.l} (${f0(bitHave(g))} von ${f0(g.x)})`:g.l);
- const c=S.car;if(c?.act&&typeof CARM!=="undefined")for(const id of Object.keys(c.act)){const m=CARM[id];if(!m)continue;add(m.town,"car:"+id,"Karriere",m.ti,m.go?.[0]?.l||"");for(const g of m.go||[])add(g.t,"car:"+id,"Karriere",m.ti,g.l||"")}
+ const c=S.car;if(c?.act&&typeof CARM!=="undefined")for(const id of Object.keys(c.act)){const m=CARM[id];if(!m)continue;add(m.town,"car:"+id,"Karriere",m.ti,m.go?.[0]?.l||"");for(const g of m.go||[])for(const t of g.ts||[g.t])add(t,"car:"+id,"Karriere",m.ti,g.l||"")}
  if(c?.tales?.runs&&typeof taleStep!=="undefined")for(const[id,r]of Object.entries(c.tales.runs)){const q=taleStep(id,r);if(q)add(q.t,"tale:"+id,"Geschichte",TALE_TEXT[id][0],q.txt||"")}
  for(const a of S.gv?.act||[]){const g=gvDef(a.id);add(a.t,"gv:"+a.id,"Großvorhaben",gvTi(g,a),"Mehr dazu im Kontorbuch hinter dem roten Band")}
+ for(const t in S.arcs||{}){const q=cityArc(+t);if(q.m&&!q.n&&q.m.gast!=null&&!S.jobs.some(j=>j.arc===+t))add(q.m.gast,"arc:"+t,"Stadtgeschichte",q.a[0],`Im Rathaus ${q.m.wer} abholen und nach ${T[t][0]} bringen`)}
  for(const v of S.vtr?.act||[])add(v.t,"vt:"+v.id,"Liefervertrag",`${v.n} ${G[v.g][0]} im Monat`,`Nach ${T[v.t][0]} liefern`);
  if(S.linie?.st==="an")add(S.linie.t,"linie:"+S.linie.id,"Linie gegen Linie",`Du gegen ${S.houses[S.linie.h].n}`,"Hier mehr Ware abliefern");return M}
 const goalTowns=()=>new Set(goalWhy().keys());
@@ -2160,10 +2170,10 @@ const gvFar=()=>{const c=XPL.map((x,p)=>p).filter(p=>XPL[p][4].length);const n=c
 function gvSilver(a){const h=a.h,r=newRival(h,HOUSEX[h][0],true);r.until=S.t+5000;r.chest=60000;r.silver=1;r.esc=rivConvoy(S.houses[h],true).concat(rivConvoy(S.houses[h],true));r.arms=r.arms.map(x=>Math.ceil(x*1.5));r.guns=sum(r.arms);a.rid=r.id;return r}
 const TUCH=[8,6,25,30,31,32];
 // Benannte Piraten eines Vorhabens (p.gv): sind sie weg, kommen sie wieder, bis sie versenkt sind
-function gvBoss(a,names,k){const left=names.length-(a.c.boss||0),have=S.pir.filter(p=>p.gv===a.id&&p.block==null).length;for(let i=have;i<left;i++){const p=spawnPirate();if(!p)break;const nm=names.find(n=>!S.pir.some(q=>q.name===n))||names[0];
+function gvBoss(a,names,k){const left=names.length-(a.c.boss||0),have=S.pir.filter(p=>p.gv===a.id&&p.block==null).length;for(let i=have;i<left;i++){const p=spawnPirate(1);if(!p)break;const nm=names.find(n=>!S.pir.some(q=>q.name===n))||names[0];
  Object.assign(p,{name:nm,gv:a.id,n:3,arms:p.arms.map(x=>Math.ceil(x*k)),crew:Math.round(p.crew*k),hp:90});p.guns=sum(p.arms);p.bounty=Math.round(p.bounty*k/10)*10;p.hint=hintOf(p)}a.bn=names;a.bk=k}
 // Sperre vor der Heimatstadt (Schwarze Armada)
-function gvBlock(a){if(a.c.sperre||S.pir.some(p=>p.gvb===a.id))return;const p=spawnPirate();if(!p)return;const[x,y]=xy(PORT[HOME]);Object.assign(p,{name:"Die Sperre der Armada",gvb:a.id,block:HOME,n:3,x,y,w:null,hp:95,cool:0,arms:p.arms.map(v=>Math.ceil(v*4)),crew:Math.round(p.crew*4)});p.guns=sum(p.arms);p.hint=hintOf(p);say(`Die Schwarze Armada sperrt ${T[HOME][0]}. Kein Schiff kommt mehr hinein oder hinaus.`)}
+function gvBlock(a){if(a.c.sperre||S.pir.some(p=>p.gvb===a.id))return;const p=spawnPirate(1);if(!p)return;const[x,y]=xy(PORT[HOME]);Object.assign(p,{name:"Die Sperre der Armada",gvb:a.id,block:HOME,n:3,x,y,w:null,hp:95,cool:0,arms:p.arms.map(v=>Math.ceil(v*4)),crew:Math.round(p.crew*4)});p.guns=sum(p.arms);p.hint=hintOf(p);say(`Die Schwarze Armada sperrt ${T[HOME][0]}. Kein Schiff kommt mehr hinein oder hinaus.`)}
 function gvPir(p){for(const a of S.gv?.act||[]){if(p.gv===a.id)gvHit(a,"boss");if(p.gvb===a.id)a.c.sperre=1}}
 const GV=[
  // Hanse: offen, Rang nötig
@@ -2205,7 +2215,7 @@ const GV=[
   tx:a=>`Grete legt ein Messer auf den Tisch. „${HOUSES[a.h]} soll fallen. Ihre Schiffe, ihre reichen Kauffahrer, ihr Vermögen. Wenn sie nur noch die Hälfte haben, zahlen wir.“`,
   pay:{g:750000,j:4},setup:a=>{a.h=gvRich();a.w0=Math.max(1,S.houses[a.h].w)},riv:(a,r)=>{if((r.house||0)===a.h){gvHit(a,"h");if(r.rich)gvHit(a,"rich")}},
   win:a=>{mood(a.h,-100);S.houses[a.h].w=Math.round(S.houses[a.h].w*.7)},
-  goals:a=>[[`Schiffe von ${HOUSES[a.h]} versenken oder kapern`,a.c.h||0,15],[`Reiche Kauffahrer von ${HOUSES[a.h]}`,a.c.rich||0,2],["Vermögen des Hauses gebrochen (%)",Math.round(100*(1-S.houses[a.h].w/a.w0)),50]]},
+  goals:a=>[[`Schiffe von ${HOUSES[a.h]} versenken oder kapern`,a.c.h||0,10],[`Reiche Kauffahrer von ${HOUSES[a.h]}`,a.c.rich||0,2],["Vermögen des Hauses gebrochen (%)",Math.round(100*(1-S.houses[a.h].w/a.w0)),50]]},
  // Übersee: geheim (Okke), Expeditionen nötig
  {id:"x1",grp:"see",need:500000,rank:5,days:900,req:gvExpOk,ti:"Das Gold der Fieberküste",
   tip:"An der Fieberküste im Süden liegt Gold im Sand, sagt man. Die Hanse zahlt jeden Preis dafür.",
@@ -2239,7 +2249,7 @@ const GV=[
   goals:a=>[["Auf jeder der fünf Messen verkaufen",FAIRS.filter((_,i)=>a.c["f"+i]).length,5],["Gewinn auf Messen (Taler)",a.c.mg||0,400000],["Kontore",kontors().length,8]]},
  {id:"z4",grp:"gilde",need:5000000,rank:7,days:1080,ti:"Die Bank der Hanse",tx:a=>"Geld ist Macht, sagen die Zünfte, aber nur, wenn es arbeitet. Werde der Geldgeber der Küste: Häuser, Kredite an Bürger, Stiftungen überall, und ein Vermögen, das keiner mehr einholt.",
   pay:{g:2500000,j:6,rall:10},ev:(a,k)=>{if(k==="verleihen")gvHit(a,"kr");if(k==="kreditende")gvHit(a,"ke")},
-  goals:a=>[["Wohnhäuser",sum(S.homes.map(h=>sum(h))),60],["Kredite an Bürger vergeben",a.c.kr||0,40],["Städte mit eigener Stiftung",T.filter((_,t)=>stifter(t)).length,12],["Vermögen in Millionen",Math.floor(worth()/1e6),8]]},
+  goals:a=>[["Wohnhäuser",sum(S.homes.map(h=>sum(h))),60],["Kredite an Bürger vergeben",a.c.kr||0,15],["Städte mit eigener Stiftung",T.filter((_,t)=>stifter(t)).length,12],["Vermögen in Millionen",Math.floor(worth()/1e6),8]]},
  // Piraten 2 Mio: die Bruderschaft
  {id:"p5",grp:"pirat",need:2000000,rank:0,days:540,req:gvPirCap,ti:"Die Bruderschaft",
   tip:"Die Bruderschaft der Freibeuter sucht einen König. Drei Kapitäne wollen es werden, und nur einer überlebt.",
@@ -2558,36 +2568,39 @@ function settleHomes(t){if(S.hzu?.[t])S.hzu[t]=HOUSE.map((_,i)=>hzu(t,i));if(isO
 
 // Der erste Teil versorgt die Stadt, der zweite schafft Wohnraum,
 // der dritte braucht tatsächlich erzeugte Ware aus dem lokalen Kontor.
+/* Neun Geschichten haben einen eigenen zweiten Teil (letztes Feld):
+   {gast:Stadt} einen Reisenden dort im Rathaus abholen, {kampf:"Name"} einen Seeräuber vor der Stadt vertreiben,
+   {wahl:[[Knopf,Antwort,{g Taler,rep Ansehen,dritte Aufgabe leichter um "leicht"}],…]} eine Entscheidung */
 const CITY_ARCS=[
  ["Die Netze von Bergen","Liva","Die Wintervorräte der Fischer sind verdorben.","Die Netzflicker schlafen noch im Bootshaus.","Die erste Ausfahrt soll den neuen Fischmarkt füllen.",0,2],
  ["Harz an den Händen","Arne","Die Pechsieder teilen ihren letzten Laib.","Die Waldarbeiter brauchen ein Dach am Fluss.","Wir wollen die Planken für den ersten eigenen Lastkahn sägen.",0,1],
  ["Der Klang des Erzes","Jorunn","Den Knappen fehlt Holz zum Abstützen der Stollen.","Die Schmelzer wollen ihre Familien nachholen.","Für den Rat gießen wir eine Glocke aus heimischem Eisen.",1,5],
- ["Licht im Eis","Aino","Das Mehl reicht nur noch bis zum ersten Frost.","Die Fallensteller suchen warme Stuben.","Die erste Pelzauktion soll den Winter überbrücken.",0,14],
+ ["Licht im Eis","Aino","Das Mehl reicht nur noch bis zum ersten Frost.","Unsere Kinder husten, und der einzige Heiler sitzt in Stockholm fest. Hol ihn her, bevor das Eis kommt.","Die erste Pelzauktion soll den Winter überbrücken.",0,14,{gast:2,wer:"den Heiler"}],
  ["Das gestickte Segel","Eeva","Die Witwen nähen für die Werft. Das Tuch ist aus.","Die Näherinnen ziehen vom Land an den Kai.","Mit dem ersten Fang finanzieren wir ihre Werkstatt.",6,2],
  ["Der Bienenhof","Olga","Für die Imker fehlen Werkzeuge.","Am Waldrand warten neue Familien auf Wohnraum.","Die erste Honigernte ist für die Kinder des Hafens.",15,9],
  ["Ein Tau für zwei Ufer","Fiete","Die Zimmerleute am Fährsteg brauchen Werkzeug.","Die Seiler wollen bei der Fähre wohnen.","Ein Hanffeld soll den Nachschub für die Taue sichern.",15,16],
  ["Das Brot der Bäckerin","Ilze","Die Backstube braucht Salz.","Die Gesellen kehren erst mit eigenen Kammern zurück.","Mahle das erste Korn vom neuen Feld.",3,0],
- ["Der goldene Strand","Mara","Die Schleifer tauschen ihren letzten Schmuck gegen Käse.","Die Lehrlinge schlafen im Schleifraum.","Für das erste Zunftsiegel fehlt geschliffener Bernstein.",12,7],
+ ["Der goldene Strand","Mara","Die Schleifer tauschen ihren letzten Schmuck gegen Käse.","Nachts landen Strandräuber und nehmen, was wir geschliffen haben. Ihr Anführer liegt mit seinem Boot vor der Küste.","Für das erste Zunftsiegel fehlt geschliffener Bernstein.",12,7,{kampf:"Der Strandräuber"}],
  ["Die Kette der Zunft","Lew","Ohne Eisen stehen die kleinen Bohrer still.","Die Goldschmiede ziehen mit ihren Kindern ein.","Jedes Glied der Amtskette soll aus unserer Stadt kommen.",5,28],
  ["Das weiße Gold","Gesche","Die Fassmacher warten auf trockenes Holz.","Die Salzsieder wollen den Winter hier bleiben.","Die Saline soll die neue Heringspackerei beliefern.",1,3],
- ["Der leere Krug","Jens","Die Brauer versprechen Met, doch es fehlt Honig.","Für die Küfer fehlen Wohnungen am Markt.","Zur Eröffnung der Zunftstube brauchen wir heimisches Bier.",9,4],
- ["Das rote Tor","Tove","Der Baumeister hat keinen Hammer mehr.","Die Maurer wohnen noch in Zelten.","Brenne den ersten Satz Ziegel für das Hafentor.",15,10],
+ ["Der leere Krug","Jens","Die Brauer versprechen Met, doch es fehlt Honig.","Zwei streiten um die Zunftstube: der reiche Barthel, der dafür zahlt, und die junge Dörte, die besser braut. Du entscheidest.","Zur Eröffnung der Zunftstube brauchen wir heimisches Bier.",9,4,{wahl:[["Barthel bekommt sie","Barthel schiebt dir einen Beutel zu. Die Brauer schütteln den Kopf.",{g:1500,rep:-3}],["Dörte bekommt sie","Dörte stellt noch am selben Tag die Kessel auf.",{rep:5,leicht:.35}]]}],
+ ["Das rote Tor","Tove","Der Baumeister hat keinen Hammer mehr.","Die Pfeiler stehen, aber den Bogen kann nur einer mauern. Meister Volkwin wohnt in Lübeck. Bring ihn her.","Brenne den ersten Satz Ziegel für das Hafentor.",15,10,{gast:10,wer:"Meister Volkwin"}],
  ["Der Markt im Hof","Hinnerk","Die Metzger brauchen Salz, bevor die Wärme kommt.","Die Viehtreiber möchten sich niederlassen.","Der neue Markt braucht eine eigene Fleischerei.",3,18],
- ["Fang vor Morgengrauen","Signe","Das Pökelsalz ist nass geworden.","Die Packer suchen Zimmer am alten Kai.","Die Packerei soll das erste Fass Salzhering schließen.",3,23],
+ ["Fang vor Morgengrauen","Signe","Das Pökelsalz ist nass geworden.","Vor der Bucht wartet einer und leert uns jeden Morgen die Netze. Mit Fischerbooten kommen wir gegen den nicht an.","Die Packerei soll das erste Fass Salzhering schließen.",3,23,{kampf:"Der Netzräuber"}],
  ["Die Schafinsel","Nele","Die Hirten brauchen Tuch für den Winter.","Die Scherer wollen bei ihren Herden bleiben.","Die ersten Ballen Wolle gehen an die neue Webstube.",6,8],
  ["Ein Laib für den Rat","Solveig","Das Salz für die Käserei ist aufgebraucht.","Die Senner brauchen Wohnraum in Hafennähe.","Der Rat will den ersten eigenen Käse kosten.",3,12],
  ["Die schwarze Naht","Knut","Am Holzsteg fehlt Brot für die Kalfaterer.","Neue Gesellen warten vor den Toren.","Siede Pech für die undichte Hafenfähre.",0,17],
- ["Der Ofen am Moor","Bran","Die Ziegelei braucht Werkzeug für den Brennofen.","Die Brenner suchen feste Unterkünfte.","Die neue Schule soll ein Dach aus gebrannten Ziegeln tragen.",15,10],
+ ["Der Ofen am Moor","Bran","Die Ziegelei braucht Werkzeug für den Brennofen.","Der Ofen qualmt in die Gassen. Die Nachbarn wollen ihn draußen vor dem Tor haben, die Brenner wollen bleiben.","Die neue Schule soll ein Dach aus gebrannten Ziegeln tragen.",15,10,{wahl:[["Der Ofen bleibt","Die Brenner feuern gleich nach. In der Gasse werden die Fenster zugeschlagen.",{rep:-3,leicht:.35}],["Vor das Tor damit","Der Umzug kostet dich ein paar Taler, aber die Wäsche bleibt wieder weiß.",{g:-800,rep:6}]]}],
  ["Das längste Seil","Lene","Den Reepschlägern fehlt Hanf.","Aus Wandergesellen sollen Nachbarn werden.","Die neue Hafenwinde braucht eigene Seile.",16,24],
- ["Fässer gegen die Flut","Cord","Die Küfer bitten um Holz für die Flutreserve.","Die Deicharbeiter brauchen trockene Zimmer.","Aus den ersten Fässern bauen wir schwimmende Stege.",1,27],
+ ["Fässer gegen die Flut","Cord","Die Küfer bitten um Holz für die Flutreserve.","Keiner kennt die Fluten so gut wie der alte Deichgraf. Er ist zu seiner Tochter nach Ribe gezogen. Überrede ihn und bring ihn heim.","Aus den ersten Fässern bauen wir schwimmende Stege.",1,27,{gast:15,wer:"den Deichgrafen"}],
  ["Der Kelch am Strom","Greta","Die Winzer müssen ihre Pressen mit Holz verstärken.","Die Lesemannschaft will auch im Winter Arbeit.","Der erste Wein vom Hang soll die Ratskeller füllen.",1,13],
- ["Der Weberaufstand","Ada","Die Weber warten auf Bernstein für eine Festtracht.","Die Familien der Meister ziehen ans Wasser.","Webe Tuch für die Fahnen der freien Werkstätten.",7,6],
- ["Stoff für die Klippen","Iain","Die Fischer brauchen Salz für den Heimweg.","Die Weberfamilien brauchen Schutz vor dem Wind.","Aus unserem Tuch entstehen Mäntel für die Küstenwache.",3,6]
+ ["Der Weberaufstand","Ada","Die Weber warten auf Bernstein für eine Festtracht.","Die Weber stehen vor dem Rathaus, drinnen sitzen die Zunftherren. Beide Seiten schauen dich an.","Webe Tuch für die Fahnen der freien Werkstätten.",7,6,{wahl:[["Zu den Webern","Sie heben dich auf die Schultern. Die Zunftherren merken sich dein Gesicht.",{rep:6,haus:-10}],["Zu den Zunftherren","Der Platz wird still. Drinnen zählt man dir Taler auf den Tisch.",{g:2000,rep:-4,haus:10}]]}],
+ ["Stoff für die Klippen","Iain","Die Fischer brauchen Salz für den Heimweg.","Ein Kaperer legt sich vor die Klippen und wartet auf unsere Boote. Die Küstenwache hat genau ein Ruderboot.","Aus unserem Tuch entstehen Mäntel für die Küstenwache.",3,6,{kampf:"Der Klippenkaperer"}]
 ];
 function cityArc(t){
- const a=CITY_ARCS[t],r=S.arcs?.[t]||{i:0,n:0},i=r.i,g=i===0?a[5]:a[6];
- const goal=i===0?10+(t%4)*5:i===1?4+t%4:Math.max(3,Math.round(bizOut(g)*4));
- return {a,i,g,goal,n:i===1?Math.max(townLabor(t).tenants,townLabor(t).publicPeople):r.n,started:!!S.arcs?.[t]}
+ const a=CITY_ARCS[t],r=S.arcs?.[t]||{i:0,n:0},i=r.i,g=i===0?a[5]:a[6],m=i===1&&r.v&&a[7]||null;// r.v fehlt in alten Ständen: dort bleibt es beim Wohnraum
+ const goal=i===0?10+(t%4)*5:i===1?m?1:4+t%4:Math.max(3,Math.round(bizOut(g)*4*(1-(r.leicht||0))));
+ return {a,i,g,goal,m,n:i===1&&!m?Math.max(townLabor(t).tenants,townLabor(t).publicPeople):r.n,started:!!S.arcs?.[t]}
 }
 // Stadtgeschichte: Stufe 1 und 2 fest, Stufe 3 nach der Lohnregel (A3) mit einem Meisterbrief
 const arcPay=i=>i<2?[250,500][i]:lohn(1000,2);
@@ -2600,14 +2613,27 @@ function arcAction(t){
  if(!q.i)r.n+=taleCargo(t,q.g,q.goal-r.n);
  if(cityArc(t).n<q.goal)return "Noch offen · "+(q.goal-cityArc(t).n);
  const amount=arcPay(r.i);postGold("Stadtgeschichten",amount);fame(t,2+r.i);if(r.i===2)S.jokers=(S.jokers||0)+1;
- r.i++;r.n=0;ev("stadtgeschichte",t);say(q.a[0]+" · "+r.i+"/3 geschafft.");
+ r.i++;r.n=0;r.v=1;arcTag(t);ev("stadtgeschichte",t);say(q.a[0]+" · "+r.i+"/3 geschafft.");
  return "Geschafft · "+amount.toLocaleString("de-DE")+" Taler"+(r.i===3?" und ein Meisterbrief":"")
 }
 
+// Zweiter Teil als Entscheidung: Folgen sofort, danach geht es gleich mit dem dritten Teil weiter
+function arcWahl(t,k){const q=cityArc(t),w=q.m?.wahl?.[k];if(!w||q.i!==1||q.n)return"Das ist schon entschieden.";if(!present(t))return"Du brauchst ein Schiff oder Kontor vor Ort.";
+ const x=w[2],r=S.arcs[t];if(x.g<0&&S.gold<-x.g)return"Dafür fehlt das Geld.";r.wahl=k;r.n=1;if(x.g)postGold("Stadtgeschichten",x.g);if(x.rep)fame(t,x.rep);if(x.leicht)r.leicht=x.leicht;
+ if(x.haus){const h=HOUSEX.findIndex(([o])=>o===t);if(h>=0)mood(h,x.haus)}say(`${q.a[0]}: ${w[1]}`);arcAction(t);return w[1]}
+/* Zweiter Teil mit Reisendem oder Gefecht, täglich: Der Reisende wartet im Rathaus seiner Stadt, bis ihn einer mitnimmt (o.arc),
+   der Seeräuber (p.arc) liegt vor der Stadt und ist auf der Karte zu sehen. Ist er weg, ohne dass du es warst, kommt nach ein paar Tagen der nächste */
+function arcTag(t){const q=cityArc(t),m=q.m;if(!m||q.n)return;
+ if(m.gast!=null&&!S.offers.some(o=>o.arc===t)&&!S.jobs.some(j=>j.arc===t))S.offers.push({id:S.nid++,type:"gast",t:m.gast,to:t,pay:Math.round(150+Math.hypot(T[m.gast][1]-T[t][1],T[m.gast][2]-T[t][2])/4),due:S.t+frist(120),end:S.t+frist(120),arc:t});
+ if(m.kampf){let p=S.pir.find(p=>p.arc===t);const r=S.arcs[t];if(!p&&S.t>=(r.pt||0)){p=arcPirat(t,m.kampf);r.pt=Math.floor(S.t)+8}if(p&&S.t-(p.report?.d??-99)>=5)p.report={x:p.x,y:p.y,t,d:Math.floor(S.t)}}}
+// Ein Gegner für ein einzelnes ordentliches Schiff, dicht vor der Stadt
+function arcPirat(t,name){const p=spawnPirate(1);if(!p)return null;for(let i=0;i<400;i++){const a=R()*6.283,d=(i<200?PIRWEIT:SAFE)+10+R()*90,x=T[t][1]+Math.cos(a)*d,y=T[t][2]+Math.sin(a)*d;if(isFree([x,y])&&!safe(x,y)){p.x=x;p.y=y;p.w=null;break}}
+ p.k=pick([1,6]);Object.assign(p,gang(bestShip(8)*.65*dif("kampf"),1,Math.round(KINDS[p.k][6]*.9)),{name,arc:t,n:1,hp:60,cool:0});p.bounty=Math.round((150+armPow(p)*15+p.crew*12)/10)*10;p.hint=hintOf(p);return p}
+const arcSieg=p=>{const r=p.arc!=null&&S.arcs?.[p.arc];if(r&&r.i===1&&cityArc(p.arc).m?.kampf){r.n=1;finMsg(`${p.name} ist erledigt. In ${T[p.arc][0]} wartet ${CITY_ARCS[p.arc][1]} auf dich.`)}};
 // Gemeindehäuser gehören der Stadt. Sie bringen keine privaten Mieteinnahmen.
 function sponsorArc(t,stage){
  const r=S.arcs?.[t];if(!r)return "Der Auftrag ist nicht mehr offen.";const q=cityArc(t);
- if(!present(t)||q.i!==stage||![1,2].includes(stage)||q.n>=q.goal)return "Der Auftrag ist nicht mehr offen.";
+ if(!present(t)||q.i!==stage||q.m||![1,2].includes(stage)||q.n>=q.goal)return "Der Auftrag ist nicht mehr offen.";
  if(stage===1?r.publicBeds:r.guild)return "Bereits finanziert.";
  const price=stage===1?1500:900;
  if(S.gold<price)return "Zu wenig Geld für die Stiftung.";
@@ -3035,7 +3061,7 @@ const MA=[
   arrive:(a,c,p,n)=>{if(S.exp.posts[p])maHit(a,"f",n)},goals:a=>[["Fass an eigenen Niederlassungen verkauft",a.c.f||0,Math.round(300*a.k/10)*10]]},
  {id:"M7",x:1,j:2,days:1440,ti:"Die lange Fahrt",tx:a=>`Eine Fahrt, von der man noch in hundert Jahren spricht: mindestens ${maLong(a)} Tage unterwegs, kein Schiff verloren.`,
   xend:(a,c)=>{if(Math.floor(S.t)-c.b>=maLong(a)&&!c.lost.length)a.c.ok=1},goals:a=>[[`${maLong(a)} Tage auf Expedition ohne Verlust`,a.c.ok||0,1]]},
- // Heimische See (8)
+ // Heimische See (7)
  {id:"M8",j:2,days:240,ti:"Festung im Fels",tx:()=>"In den Klippen haben Piraten eine Festung gebaut, doppelt so stark wie dein bestes Schiff. Die Hanse will sie weg haben. Wo sie genau liegt, erzählt man sich in den Schenken.",
   start:a=>maFort(a),goals:a=>[["Die Festung im Fels ausheben",a.c.fels||0,1]]},
  {id:"M9",j:1,days:180,ti:"Kopfgeld der Hanse",tx:a=>`Die Hanse hat ein Kopfgeld auf ${a.nm} ausgesetzt. Versenk ihn und gewinn dazu noch ein paar Gefechte.`,
@@ -3044,9 +3070,6 @@ const MA=[
  {id:"M10",j:1,days:300,ti:"Geleit durchs Eis",tx:a=>`Im Winter frieren die Häfen im Norden zu. Bring einen Konvoi mit mindestens ${6+a.n} Schiffen bei Packeis nach ${T[a.t][0]}.`,
   setup:a=>{a.t=pick(ICY)},day:a=>{if(iceOn()&&S.ships.some(s=>!s.lead&&s.at===a.t&&members(s).filter(m=>m.at===a.t).length>=6+a.n))a.c.ok=1},
   goals:a=>[[`Konvoi mit ${6+a.n} Schiffen im Winter in ${T[a.t][0]}`,a.c.ok||0,1]]},
- {id:"M11",j:1,days:150,ti:"Der Hungerwinter",tx:a=>`In ${a.ts.map(t=>T[t][0]).join(", ")} gehen die Vorräte aus. Bring Getreide hin, verkauft oder gespendet.`,
-  setup:a=>{a.ts=T.map((_,t)=>t).filter(t=>t!==HOME).sort(()=>R()-.5).slice(0,3)},ev:(a,k,t,g,n)=>{if((k==="verkauf"||k==="gespendet")&&g===0&&a.ts.includes(t))maHit(a,"t"+t,n)},
-  goals:a=>a.ts.map(t=>[`Getreide nach ${T[t][0]}`,a.c["t"+t]||0,Math.round(1000*a.k/3/10)*10])},
  {id:"M12",j:1,days:400,ti:"Die Stimme der Hanse",tx:()=>"Bring am Hansetag ein Gesetz mit deiner Stimme durch, gegen die Städte von mindestens zwei Handelshäusern.",
   law:(a,n)=>{if(n>=2)maHit(a,"law")},goals:a=>[["Gesetz gegen zwei Handelshäuser durchgebracht",a.c.law||0,a.n>=3?2:1]]},
  {id:"M13",j:1,days:400,ti:"Der Messeherr",tx:()=>"Zeig den Zünften, wie man eine Messe leer kauft und voll verkauft: großer Gewinn auf einer einzigen Messe.",
@@ -3061,7 +3084,8 @@ const maBuilt=t=>(S.found[t]||[]).length+sum(S.homes[t]||[])+(S.kon[t]?sum(S.kon
 const maGoals=a=>maDef(a.id).goals(a).map(([l,h,x])=>({l,h:Math.max(0,h),x}));
 const maMet=a=>maGoals(a).every(o=>o.h>=o.x);
 const maNew=id=>{const m=maDef(id),n=S.ma?.n?.[id]||0,a={id,n,k:1+.15*n,c:{}};m.setup?.(a);return a};
-function maInit(){S.ma??={act:[],n:{},last:{},fail:{}};S.ma.pre??={}}
+function maInit(){S.ma??={act:[],n:{},last:{},fail:{}};S.ma.pre??={};
+ for(const a of S.ma.act.filter(a=>!maDef(a.id))){S.ma.act=S.ma.act.filter(x=>x!==a);postGold("Meisteraufträge",a.pay||0);S.jokers=(S.jokers||0)+1;say("Der Meisterauftrag „Der Hungerwinter“ entfällt. Der Rat zahlt dir den vollen Lohn trotzdem.")}for(const id in S.ma.pre)if(!maDef(id))delete S.ma.pre[id]}
 // Aushang: Ziele stehen fest, bis der Auftrag angenommen wird
 const maPre=id=>{maInit();const p=S.ma.pre[id];return p&&p.n===(S.ma.n[id]||0)?p:(S.ma.pre[id]=maNew(id))};
 function maWhy(m){maInit();const M=S.ma;
@@ -3078,9 +3102,9 @@ function maEnd(a,ok){const M=S.ma,m=maDef(a.id);M.act=M.act.filter(x=>x!==a);S.n
  if(ok){M.n[a.id]=(M.n[a.id]||0)+1;M.last[a.id]=Math.floor(S.t);postGold("Meisteraufträge",a.pay);S.jokers=(S.jokers||0)+m.j;fame(S.hanse??HOME,5);ev("meisterauftrag");
   finMsg(`Meisterauftrag „${m.ti}“ erfüllt! ${f0(a.pay)} Taler und ${m.j} Meisterbrief${m.j>1?"e":""}. In ${MAWAIT} Tagen hängt er wieder am Brett, dann schwerer.`)}
  else{M.fail[a.id]=Math.floor(S.t);finMsg(`Meisterauftrag „${m.ti}“ ist gescheitert, die Zeit ist um. Kein Lohn. In ${MAFAILWAIT} Tagen kannst du es wieder versuchen.`)}}
-function maDay(){if(!S.ma)return;for(const a of[...S.ma.act]){const m=maDef(a.id);m.day?.(a);if(m.id==="M8"&&!a.c.fels&&!S.nests.some(n=>n.ma===a.id))maFort(a);if(m.id==="M9"&&!a.c.boss&&!S.pir.some(p=>p.ma===a.id))maHunter(a);
+function maDay(){if(!S.ma)return;if(S.ma.act.some(a=>!maDef(a.id)))maInit();for(const a of[...S.ma.act]){const m=maDef(a.id);m.day?.(a);if(m.id==="M8"&&!a.c.fels&&!S.nests.some(n=>n.ma===a.id))maFort(a);if(m.id==="M9"&&!a.c.boss&&!S.pir.some(p=>p.ma===a.id))maHunter(a);
  if(maMet(a))maEnd(a,true);else if(a.end<=S.t)maEnd(a,false)}}
-function maEv(k,t,g,n){for(const a of S.ma?.act||[])maDef(a.id).ev?.(a,k,t,g,n)}
+function maEv(k,t,g,n){for(const a of S.ma?.act||[])maDef(a.id)?.ev?.(a,k,t,g,n)}
 function maXEnd(c){for(const a of S.ma?.act||[])maDef(a.id).xend?.(a,c)}
 function maArrive(c,p,n){for(const a of S.ma?.act||[])maDef(a.id).arrive?.(a,c,p,n)}
 function maPir(p){for(const a of S.ma?.act||[])if(p.ma===a.id)maHit(a,"boss")}
@@ -3089,7 +3113,7 @@ function maNest(n){const a=S.ma?.act.find(a=>a.id===n.ma);if(a)a.c.fels=1}
 function maLaw(k,my){if(!S.ma?.act.length)return;const mine=new Set(myVotes()),n=HOUSEX.filter(([t])=>!mine.has(t)&&(townVote(t,k)>0)!==(my>0)).length;for(const a of S.ma.act)maDef(a.id).law?.(a,n)}
 function maFort(a){let n=null;for(let i=0;i<5&&!n;i++)n=newNest(1.5,.5);if(!n)return null;const f=2*a.k*Math.max(1,maBest()/Math.max(1,n.guns));
  n.arms=n.arms.map(x=>Math.ceil(x*f));n.guns=sum(n.arms);n.crew=Math.round(n.crew*f);n.loot=Math.round(n.loot*f/100)*100;n.ma=a.id;n.name="Festung im Fels";return n}
-function maHunter(a){const p=spawnPirate();if(!p)return null;const k=2*a.k;Object.assign(p,{name:a.nm||"Der Gesuchte",ma:a.id,n:2,arms:p.arms.map(x=>Math.ceil(x*k)),crew:Math.round(p.crew*k),hp:95});p.guns=sum(p.arms);p.bounty=Math.round(p.bounty*k/10)*10;p.hint=hintOf(p);return p}
+function maHunter(a){const p=spawnPirate(1);if(!p)return null;const k=2*a.k;Object.assign(p,{name:a.nm||"Der Gesuchte",ma:a.id,n:2,arms:p.arms.map(x=>Math.ceil(x*k)),crew:Math.round(p.crew*k),hp:95});p.guns=sum(p.arms);p.bounty=Math.round(p.bounty*k/10)*10;p.hint=hintOf(p);return p}
 // Prachtschiff übergeben: im Hafen der Hauptstadt, frei, Güte reicht
 const maGiveShips=a=>S.ships.filter(s=>s.at===(S.hanse??HOME)&&!s.away&&!s.work&&!s.route&&!s.lead&&!flock(s).length&&grade(s)>=maGrade(a));
 function maGive(id){const a=S.ma?.act.find(x=>x.id===id);if(!a)return"Kein solcher Auftrag.";if(S.ships.length<2)return"Dein letztes Schiff kannst du nicht hergeben.";const s=maGiveShips(a).sort((x,y)=>grade(x)-grade(y))[0];
@@ -3192,6 +3216,7 @@ function famUse(i){if(!S.fams||i==null||i===S.fi||!S.fams[i]||S.fams[i].lite)ret
  Object.assign(keep,famRel());S.fams[S.fi]=keep;Object.assign(S,S.fams[i]);famRelSet(S);S.fams[i]=null;S.fi=i;HOME=S.home}
 // Die anderen Familien (vollständig, nur beim Gastgeber; beim Gast nur Schiffe, Bauplätze und Ämter: lite)
 const famOthers=()=>S.fams?S.fams.filter((f,i)=>f&&i!==S.fi):[];
+const famDo=(i,fn)=>{const me=S.fi;if(!S.fams||i===(me||0))return fn();if(!S.fams[i]||S.fams[i].lite)return;famUse(i);try{fn()}finally{famUse(me)}};
 function famEach(fn){if(!S.fams)return;const me=S.fi;for(let i=0;i<S.fams.length;i++){if(i===me||!S.fams[i]||S.fams[i].lite)continue;famUse(i);try{fn(i)}finally{famUse(me)}}}
 // Beziehung zwischen Familien (S.pact, Schlüssel "0-1"): neutral, partner, krieg. Angebote (Partnerschaft, Frieden) braucht beide Seiten.
 const pk=(a,b)=>Math.min(a,b)+"-"+Math.max(a,b),pactOf=f=>S.pact?.[pk(S.fi||0,f)]||{st:"neutral"};

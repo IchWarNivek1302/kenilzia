@@ -50,6 +50,9 @@ function duellEnde(s,res){if(!duellAn())return"Das Duell ist schon vorbei.";S.fi
 // Schnell ausgekämpft
 function duellAuto(s){const w=duellWhy(s);if(w)return w;const o=S.duell.o,h=duellHaus(o),a=duellMein(s),b=duellStark(o),ch=winChance(a,b),win=R()<ch;S.fights++;hurt(s,a,b,win?6:14,win?16:22,win?.12:.3);for(const m of members(s))m.hp=Math.max(win?3:1,m.hp);
  let x=duellFertig(win?1:0,s);if(win)x+=mehrPrisen(s,o.L.filter(()=>R()<.35),`dem Duell gegen ${h.n}`);x+=badLuck(s,win?ch:ch*.6);say(x);return x}
+// Karriere „Das Duell mit den Tamms“: Solange die Aufgabe läuft, fordern sie dich, nach einer Niederlage oder Absage nach einem Monat wieder
+function duellTamm(){const D=S.duell??=duellNeuS();if(D.o){D.ta=Math.floor(S.t)+30;return}if(!S.car?.act?.F28a||S.t<(D.ta||0)||!S.ships.some(duellSchiff))return;if(!duellNeu(3,Math.max(1,duellZahl())))return;D.o.geld=Math.max(200,Math.min(D.o.geld,Math.floor(S.gold/200)*100));
+ say(`${S.houses[3].n} fordern dich zum Duell auf See. Antworte bis zum ${dstr(D.o.end)}.`)}
 function duellDay(){const D=S.duell??=duellNeuS(),o=D.o;
  if(o){if(o.ja){if(S.t>o.bis&&!S.ships.some(s=>s.fight&&duellDa(s)))finMsg(duellFertig(-1))}else if(S.t>o.end){D.o=null;D.nx=Math.floor(S.t)+DUELLPAUSE;say(`${duellHaus(o).n} ${hvz(o.h,"zieht","ziehen")} die Forderung zum Duell zurück.`)}return}
  if(S.t<D.nx||S.rank<2||R()>1/60||!S.ships.some(duellSchiff))return;
@@ -61,8 +64,8 @@ function duellDay(){const D=S.duell??=duellNeuS(),o=D.o;
    S.dunkel={nx,n,o}: n wie oft geschafft, o={id,h,n,z,geld,mal,wer,face,end,ja,bis}: n Schiffe gesamt, z schon erledigt, geld je Schiff, mal so viel reicher war es */
 const DUNKELMAL=8,DUNKELN=5,DUNKELZEIT=720,DUNKELWER=[["Der Mann mit dem breiten Hut",36],["Die Frau mit der Kapuze",44],["Der Alte mit der Augenklappe",31],["Die Gestalt im schwarzen Umhang",17]];
 const dunkelNeuS=()=>({nx:Math.floor(S.t)+30,n:0,o:null}),dunkelAn=()=>S.dunkel?.o?.ja?S.dunkel.o:null;
-// Wessen Schiffe gerade gejagt werden (dunkler Auftrag, Kaperkrieg gegen die Tamms): auf der Karte rot umrandet
-const jagdHaus=h=>dunkelAn()?.h===h||h===3&&!!S.car?.act?.F28a;
+// Wessen Schiffe gerade gejagt werden: auf der Karte rot umrandet
+const jagdHaus=h=>dunkelAn()?.h===h;
 const dunkelOpfer=()=>{const w=Math.max(1,worth());let b=-1;(S.houses||[]).forEach((h,i)=>{if(!h.ally&&S.fam?.spouse?.h!==i&&h.w>=w*DUNKELMAL&&(b<0||h.w>S.houses[b].w))b=i});return b};
 const dunkelText=o=>`„${S.houses[o.h].n} ${hvz(o.h,"hat","haben")} inzwischen ${o.mal}-mal so viel wie du. Findest du das gerecht? Ich auch nicht. Lass fünf Schiffe davon verschwinden, versenkt oder gekapert, ist mir gleich. Wir haben uns nie gesehen.“`;
 function dunkelJa(){const o=S.dunkel?.o;if(!o||o.ja)return"Der Fremde ist schon fort.";o.ja=1;o.bis=Math.floor(S.t)+frist(DUNKELZEIT);ev("schmutzig",HOME);return`Abgemacht. ${o.n} Schiffe von ${S.houses[o.h].n} bis zum ${dstr(o.bis)}. Auf der Karte sind sie jetzt rot umrandet.`}
