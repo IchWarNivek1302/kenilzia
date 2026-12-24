@@ -1392,3 +1392,6 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 .wuerfel.rollt{animation:wuerfeln .3s linear infinite}@keyframes wuerfeln{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-20px) rotate(120deg)}70%{transform:translateY(-6px) rotate(250deg)}100%{transform:translateY(0) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.wuerfel.rollt{animation:none}}
 .wurf p b{font-size:inherit}:is(#questToggle,#storyToggle,#bigToggle)::after{padding-left:8px}
+/* Mengenknöpfe 1 5 10 50 Max: schmal, 36 hoch zum Tippen */
+#sheet #body .q{gap:2px;flex-wrap:nowrap}#sheet #body .q button{min-width:27px;padding:0 4px;font-size:13px;line-height:1;text-align:center}
+#sheet #body .rq{gap:2px}#sheet #body .rq button{min-width:28px;font-size:13px}

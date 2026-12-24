@@ -22,12 +22,14 @@ const foreign=k=>k>=nativeCount&&k<KINDS.length;
 const yardPlan=k=>S.rigs?.[k];
 const trained=k=>foreign(k)&&!!yardPlan(k)&&yardPlan(k).end<=S.t;
 const repairFactor=s=>foreign(s.k)&&!trained(s.k)?2:1;
-const repairDays=(s,p)=>Math.ceil(p/FIXDAY)*repairFactor(s);
+// Jede Ausbaustufe macht die Werft um ein Drittel schneller: Neubau, Reparatur, Umbau, Ausbau, Meisterwerk und Lernen. werftT: so viele Tage werden aus d Tagen in der Werft von t
+const YARDSPD=1.33,werftV=lv=>YARDSPD**(lv-1),werftT=(t,d)=>t>=0?Math.max(1,Math.round(d/werftV(yardLv(t)))):d;
+const repairDays=(s,p)=>werftT(s.at,Math.ceil(p/FIXDAY)*repairFactor(s));
 function teachYard(s,t){
  if(!s||!S.ships.includes(s)||s.at!==t||t<0||!foreign(s.k)||s.work||s.route||s.lead||flock(s).length||yardPlan(s.k)||banned(t))return false;
  const k=s.k,K=KINDS[k];if(S.gold<K[13])return false;
  postGold("Werft",-K[13]);S.rigs??={};
- const end=Math.floor(S.t)+K[12];S.rigs[k]={t,end};s.work={w:"lern",b:Math.floor(S.t),end};say(`Der Werftmeister in ${T[t][0]} übernimmt die ${s.name} und lernt ihre Bauweise. Das Schiff bleibt bis ${dstr(end)} in der Werft.`);return true
+ const end=Math.floor(S.t)+werftT(t,K[12]);S.rigs[k]={t,end};s.work={w:"lern",b:Math.floor(S.t),end};say(`Der Werftmeister in ${T[t][0]} übernimmt die ${s.name} und lernt ihre Bauweise. Das Schiff bleibt bis ${dstr(end)} in der Werft.`);return true
 }
 function rarePrize(roll){return roll<.01?nativeCount+Math.floor(roll*100*foreignHulls.length):-1}
 // Bonus eines Schiffs: +0 bis +100 auf Laderaum, Rumpf oder Tempo. Je höher, desto seltener.
@@ -404,7 +406,7 @@ const refitLeer=(s,need)=>s.at<0?[]:refitMat(s,need).filter(([g,,,z])=>z>Math.fl
 function useStuff(s,need){for(const[g,,,z]of refitMat(s,need))S.stock[s.at][g]=Math.max(0,S.stock[s.at][g]-z);const k=S.kon[s.at];for(const[g,n]of need){let m=n;const take=x=>{const u=Math.min(m,x.hold[g]);if(u){x.paid[g]-=x.paid[g]/x.hold[g]*u;x.hold[g]-=u;m-=u}};take(s);if(m&&k)take(k)}}
 // Meisterbrief: Joker für schwere Aufträge, schützt bei einem Fehlschlag vor dem Güteverlust
 function upgradeShip(s,i,r,joker=false){const F=REFIT[i],fee=refitFee(s,i)+refitKauf(s,REFIT[i][2]);const max=guteMax(s),zu=refitPlus(s,i,r,max);if(!zu||foreign(s.k)&&F[1]==="arm"&&slotMax(s)>=slotTop(s.k)||s.at<0||s.work||s.route||s.lead||flock(s).length||refitLeer(s,F[2]).length||S.gold<fee||(joker&&!S.jokers))return null;useStuff(s,F[2]);postGold("Werft",-fee);
- const end=Math.floor(S.t)+refitDays(r);s.work={w:"r",i,r,j:joker,b:Math.floor(S.t),end,max:grade(s)+zu>GUETEFLAG?max:Math.min(max,GUETEFLAG)};const x=`Der Meister beginnt mit ${F[0]} an der ${s.name}. Fertig am ${dstr(end)}, bis dahin bleibt das Schiff in der Werft.`;say(x);return{start:true,text:x}}
+ const end=Math.floor(S.t)+refitDays(r,s.at);s.work={w:"r",i,r,j:joker,b:Math.floor(S.t),end,max:grade(s)+zu>GUETEFLAG?max:Math.min(max,GUETEFLAG)};const x=`Der Meister beginnt mit ${F[0]} an der ${s.name}. Fertig am ${dstr(end)}, bis dahin bleibt das Schiff in der Werft.`;say(x);return{start:true,text:x}}
 function refitRoll(s,i,r,joker,max){const F=REFIT[i],Rk=RISK[r];s.up??={};const tr=F[1],step=refitStep(s,tr);s.mastery??={};s.mastery[tr]=step-1;if(joker&&!S.jokers)joker=false;const g0=grade(s);ev("meisterwerk",null,i);if(joker)ev("brief");
  if(R()<Rk[1]){s.mastery[tr]=step;const g=refitPlus(s,i,r,max);s.up[tr]=(s.up[tr]||0)+g;refit(s);const x=`Meisterwerk! ${F[0]} an der ${s.name} ist gelungen: Güte ${g0} → ${grade(s)}.`;finMsg(x);return{ok:true,text:x}}
  let x;if(!Rk[3])x=`${F[0]} ist misslungen. Die Waren sind verbraucht, das Schiff bleibt, wie es war.`;
@@ -432,7 +434,8 @@ function doUmbau(s,k){const old=KINDS[s.k][0];s.k=k;refit(s);s.val=Math.round(sh
  finMsg(`Die Werft hat die ${s.name} umgebaut, sie ist jetzt ${kEin(k)} ${KINDS[k][0]}.`);return true}
 // Ausbau ohne Risiko: nächste Stufe, warum es nicht geht, beginnen, fertig
 function ausWhy(s){const i=s.aus||0;if(i>=AUSBAU.length)return"Voll ausgebaut.";if(s.at<0||!built(s.at,"werft"))return"Nur in einem Hafen mit Werft.";if(s.work)return"Das Schiff ist schon in der Werft.";if(s.lead||flock(s).length)return"Erst den Konvoi auflösen.";if(s.route)return"Erst die Route beenden.";if(S.gold<ausKost(s.k,i))return`Dir fehlen ${ausKost(s.k,i)-Math.floor(S.gold)} Taler.`;return""}
-function ausbau(s){if(ausWhy(s))return false;const i=s.aus||0,end=Math.floor(S.t)+AUSBAU[i][3];postGold("Werft",-ausKost(s.k,i));s.work={w:"a",b:Math.floor(S.t),end};say(`Die Werft beginnt mit dem Ausbau der ${s.name}: ${AUSBAU[i][0]}. Fertig am ${dstr(end)}.`);return true}
+const ausDays=(i,t)=>werftT(t,AUSBAU[i][3]);
+function ausbau(s){if(ausWhy(s))return false;const i=s.aus||0,end=Math.floor(S.t)+ausDays(i,s.at);postGold("Werft",-ausKost(s.k,i));s.work={w:"a",b:Math.floor(S.t),end};say(`Die Werft beginnt mit dem Ausbau der ${s.name}: ${AUSBAU[i][0]}. Fertig am ${dstr(end)}.`);return true}
 function doAusbau(s){const i=s.aus||0;s.aus=Math.min(AUSBAU.length,i+1);refit(s);finMsg(`Der Ausbau der ${s.name} ist fertig: ${AUSBAU[i][0]}, Stufe ${s.aus} von ${AUSBAU.length}.`)}
 function stockYard(t){const big=S.pop[t]>=4500,ks=[...BASE,...(FLUSS[t]?[5]:[])].filter(k=>(big||KINDS[k][3]<=9000)&&!tiefK(k,t));S.yard[t]=Array.from({length:3},()=>({id:S.nid++,k:pick(ks),q:yardQ(t),tr:rollTr(),f:R()<.4?Math.round((.85+R()*.12)*100)/100:1}))}
 /* Werftangebot: bis Güte 105 immer mindestens 5 % billiger als der Neubau nach Liste. Darüber Aufschlag für Güte (Tempo die Hälfte,
@@ -451,11 +454,11 @@ function offerCost(t,o){const ab=x=>Math.max(50,Math.floor(x/50)*50),f=o.f||1;if
  return Math.min(Math.round(buildCost(t,o.k,o.q)*offerPrem(o)*f/50)*50,ab(offerTop(t,o)*.95),ab(buildCost(t,o.k)+diyCost(o.tr,o.q)*.85))}
 function offerWhy(t,o){const w=buildWhy(t,o.k,o.q);if(w&&w!=="Zu wenig Geld.")return w;if(S.gold<offerCost(t,o))return"Zu wenig Geld.";if(o.q>=QBRIEF&&!(S.jokers>0))return`Ab Güte ${100+QBRIEF} verlangt die Werft einen Meisterbrief.`;return""}
 function buyOffer(t,id){const o=(S.yard[t]||[]).find(x=>x.id===id);if(!o||offerWhy(t,o))return null;const n=buyShip(t,o.k,o.q,o.tr,offerCost(t,o));if(n){S.yard[t]=S.yard[t].filter(x=>x!==o);if(o.q>=QBRIEF)S.jokers--}return n}
-function buyShip(t,k,q=0,tr="cap",cost){const K=KINDS[k];if(!K)return null;const w=buildWhy(t,k,q);if(w&&!(cost!=null&&w==="Zu wenig Geld."&&S.gold>=cost))return null;const c=cost??buildCost(t,k,q);postGold("Schiffbau",-(c));matTake(t,shipMat(k));if(foreign(k))S.jokers-=foreignBriefs(k);const n=newShip(k,t,q,tr),end=Math.floor(S.t)+newDays(k,q);S.orders.push({s:n,t,b:Math.floor(S.t),end});ev("bestellt",t);say(`In ${T[t][0]} wird der Kiel für die ${n.name} (${K[0]}) gelegt. Stapellauf am ${dstr(end)}.`);return n}
+function buyShip(t,k,q=0,tr="cap",cost){const K=KINDS[k];if(!K)return null;const w=buildWhy(t,k,q);if(w&&!(cost!=null&&w==="Zu wenig Geld."&&S.gold>=cost))return null;const c=cost??buildCost(t,k,q);postGold("Schiffbau",-(c));matTake(t,shipMat(k));if(foreign(k))S.jokers-=foreignBriefs(k);const n=newShip(k,t,q,tr),end=Math.floor(S.t)+bauDays(t,k,q);S.orders.push({s:n,t,b:Math.floor(S.t),end});ev("bestellt",t);say(`In ${T[t][0]} wird der Kiel für die ${n.name} (${K[0]}) gelegt. Stapellauf am ${dstr(end)}.`);return n}
 /* Werftarbeit braucht Zeit: Neubau je nach Preis sehr lange, Umbau und Meisterwerk Wochen. Solange liegt das Schiff fest. */
 /* Fremde Bauweise: [12] Lerntage (Schiff liegt so lange in der Werft), [14] Bautage, [15] Meisterbriefe je Neubau. Nur Werftstufe 3, je Werft ein fremder Neubau. */
 const foreignBriefs=k=>foreign(k)?KINDS[k][15]||2:0;
-const newDays=(k,q=0)=>foreign(k)?KINDS[k][14]||2*newDays(KINDS[k][11],q):Math.round(15+shipPrice(k,q)/120),umbauDays=(s,k)=>Math.max(14,Math.round(10+umbauWage(s,k)/150)),refitDays=r=>14+r*6;
+const newDays=(k,q=0)=>foreign(k)?KINDS[k][14]||2*newDays(KINDS[k][11],q):Math.round(15+shipPrice(k,q)/120),bauDays=(t,k,q=0)=>werftT(t,newDays(k,q)),umbauDays=(s,k)=>werftT(s.at,Math.max(14,Math.round(10+umbauWage(s,k)/150))),refitDays=(r,t)=>werftT(t,14+r*6);
 const fleetFull=()=>S.ships.length+S.orders.length>=maxShips();
 function yardWork(){const n0=DONE.length;yardFertig();FERTIG.push(...DONE.slice(n0))}
 function yardFertig(){
@@ -491,7 +494,7 @@ function repair(s,automatic=false){if(s.work||s.at<0||s.hp>=100||!automatic&&rep
  if(own)ev("eigenholz",s.at);return true}
 // Ganzer Konvoi auf einmal in die Werft: belegt keinen Neubauplatz und bleibt, bis der Schaden aller Schiffe zusammen behoben ist
 function convFix(s){const L=s.lead&&S.ships.find(x=>x.id===s.lead)||s;return members(L).filter(m=>m.at===L.at&&m.at>=0&&m.hp<100&&!m.work)}
-const convDays=ms=>Math.max(1,...ms.map(repairFactor))*Math.ceil(sum(ms.map(m=>Math.ceil(100-m.hp)))/FIXDAY);
+const convDays=ms=>werftT(ms[0].at,Math.max(1,...ms.map(repairFactor))*Math.ceil(sum(ms.map(m=>Math.ceil(100-m.hp)))/FIXDAY));
 // Baustoffe für alle zusammen: erst aus den Schiffen, dann Kontor, dann Markt. Was auch der Markt nicht hat, holt die Werft von auswärts zum doppelten Preis (fern)
 function convMat(ms){const t=ms[0].at;return[1,5].map(g=>{let n=0,own=0;for(const m of ms){const q=repMat(m,Math.ceil(100-m.hp)).find(x=>x[0]===g)[1];n+=q;own+=Math.min(q,m.hold[g])}own+=Math.min(n-own,S.kon[t]?.hold[g]||0);const kauf=Math.ceil(n-own),fern=Math.max(0,kauf-Math.floor(S.stock[t][g]));return{g,n,kauf,fern,p:(kauf+fern)*buyP(t,g)}})}
 const convCost=ms=>ms.length?Math.round(sum(ms.map(m=>Math.ceil(Math.ceil(100-m.hp)*fixPer(m))))+sum(convMat(ms).map(x=>x.p))):0;
@@ -1641,7 +1644,9 @@ function houseBuild(i){const h=S.houses[i],home=HOUSEX[i]?.[0]??0,k=FLUSS[home]&
 // Baustoffe für den Neubau eines Hauses: was der Markt hergibt, kauft es sofort (ein Fünftel bleibt für die Stadt), den Rest bringen seine Händler.
 // Die Bauzeit läuft erst, wenn alles da ist. Wer nach 120 Tagen nichts zusammenbekommt, gibt auf.
 function hbStock(b){const h=S.houses[b.h];for(const x of b.need){const n=Math.min(x[1],Math.floor(S.stock[b.t][x[0]]*.8));if(n>0){S.stock[b.t][x[0]]-=n;x[1]-=n;if(h)h.w-=Math.round(n*price(b.t,x[0]))}}
- b.need=b.need.filter(x=>x[1]>0);if(!b.need.length&&b.end==null)b.end=Math.floor(S.t)+newDays(b.k)}
+ b.need=b.need.filter(x=>x[1]>0);if(!b.need.length&&b.end==null)b.end=Math.floor(S.t)+bauDays(b.t,b.k)}
+// Werft fertig ausgebaut: Was dort gerade in Arbeit ist, geht ab jetzt auch schneller
+function yardFix(t,alt,neu){const k=werftV(neu)/werftV(alt),kurz=x=>{if(x?.end>S.t)x.end=Math.ceil(S.t+(x.end-S.t)/k)};for(const o of[...(S.orders||[]),...S.hbuild])if(o.t===t)kurz(o);for(const s of S.ships)if(s.at===t)kurz(s.work);for(const r of Object.values(S.rigs||{}))if(r.t===t)kurz(r)}
 function trafficInit(){S.hbuild??=[];S.yup??=[];S.ylv??=T.map((_,t)=>t===S.hanse||S.pop[t]>=6500?3:S.pop[t]>=4500?2:1);
  for(const r of S.riv){r.id??=S.nid++;r.dmg??=0;r.crew=Math.max(r.crew||0,KINDS[r.k??1][5]);if(r.esc)r.esc=convCut(r.esc,r.rich)}
  if(!S.trf&&S.houses?.length){S.trf=1;const want=Math.min(Math.max(RIVSTART,trafficGoal()),30),g=houseGoals();
@@ -1649,7 +1654,7 @@ function trafficInit(){S.hbuild??=[];S.yup??=[];S.ylv??=T.map((_,t)=>t===S.hanse
  if(!S.flach){S.flach=1;leichtDay(20)}}
 function trafficDay(){
  S.hbuild=S.hbuild.filter(b=>{if(b.end==null){hbStock(b);if(b.end==null&&S.t-b.b>120){const h=S.houses[b.h];if(h)h.w+=Math.round(rivCost(b.k)*.3);return false}return true}if(b.end>S.t)return true;if(S.houses[b.h])newRival(b.h,b.t,false,b.k);return false});
- S.yup=S.yup.filter(u=>{if(u.end>S.t)return true;S.ylv[u.t]=Math.max(yardLv(u.t),u.lv);if(u.me)finMsg(`Die Werft in ${T[u.t][0]} ist auf Stufe ${u.lv} ausgebaut. Dort laufen jetzt ${u.lv} Neubauten gleichzeitig.`);return false});
+ S.yup=S.yup.filter(u=>{if(u.end>S.t)return true;const alt=yardLv(u.t);S.ylv[u.t]=Math.max(alt,u.lv);yardFix(u.t,alt,yardLv(u.t));if(u.me)finMsg(`Die Werft in ${T[u.t][0]} ist auf Stufe ${u.lv} ausgebaut. Dort laufen jetzt ${u.lv} Neubauten gleichzeitig, und alle Arbeiten gehen ein Drittel schneller.`);return false});
  leichtDay();const g=houseGoals();S.houses.forEach((h,i)=>{if(houseShips(i)<g[i]&&S.riv.length+S.hbuild.length<RIVMAX&&R()<.3)houseBuild(i)});
  if(S.t>30&&S.riv.filter(r=>r.rich).length<RICHMAX&&R()<1/40){const i=S.houses.reduce((b,h,j)=>h.w>S.houses[b].w?j:b,0);newRival(i,richTown(),true)}
  if(R()<.01)S.houses.forEach((h,i)=>{const t=HOUSEX[i]?.[0],lv=yardLv(t)+1;if(t!=null&&t!==HOME&&lv<=3&&!S.yup.some(u=>u.t===t)&&h.w>YARDUP[lv]*4){h.w-=YARDUP[lv];S.yup.push({t,lv,end:Math.floor(S.t)+YARDDAYS[lv]})}})}

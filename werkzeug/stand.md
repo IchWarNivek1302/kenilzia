@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-145
+- Werft: Jede Ausbaustufe macht sie um ein Drittel schneller (`YARDSPD` 1,33 je Stufe, `werftT(t,Tage)`): Neubau, Reparatur, Umbau, Ausbau, Meisterwerk, Lernen, auch bei den Handelshäusern. Stufe 5 arbeitet gut dreimal so schnell wie Stufe 1. Laufende Arbeiten werden kürzer, sobald die Stufe fertig ist (`yardFix`).
+
+- Markt: Mengenknöpfe 1, 5, 10, 50 und Max, schmaler als vorher, 36 hoch zum Tippen. Schritte im Routenplan ebenso mit 50.
+
 ## 23.12.2026 · kz-144
 - Angriff auf eine Stadt: Es ist jetzt genau die Stadt, die man auch sieht, wenn man friedlich einläuft (`stadtKueste` malt `cityScene` auf die Leinwand). Gleiche Häuser, eigene Bauten, Mauer, Jahreszeit und genau die Türme, die dort stehen, mit gleicher Stufe. Das Ufer läuft schräg wie in der Stadtansicht (`war.schr`, `ufer(x)`).
 - Die Geschütze der Wehranlage sind insgesamt so viele wie vorher und verteilen sich auf die echten Türme. Türme hinten in der Stadt schießen weiter und sind auch von See zu treffen (`u.tief`, `fern`).

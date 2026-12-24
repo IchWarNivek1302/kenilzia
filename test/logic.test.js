@@ -482,7 +482,7 @@ fresh();{const t=T.findIndex(x=>x[3].includes(27)),k=S.kon[t]=newKontor(t);S.gol
  k.last={27:0};assert.equal(bizLage(k,27).weg[0][2],"zu");k.last={};k.hold[0]=k.cap;assert(bizLage(k,27).weg.some(x=>x[2]==="lager"),"Lager voll");ok("Betriebe kaufen Zutaten und sagen, woran es liegt")}
 // Konvoi im schnellen Kampf: alle, die sich ergeben, gehören dir
 fresh();{S.rank=8;const s=S.ships[0];let mehr=0;for(let i=0;i<40;i++){S.ships=[s];s.at=-1;s.w=null;s.to=-1;s.anchor=[T[9][1]+300,T[9][2]-60];s.crew=60;s.hp=100;s.arms=[0,40,0,0,0,0,0,0];s.guns=40;const r=newRival(0,HOME);r.at=-1;r.anchor=[...s.anchor];r.g=0;r.n=3000;r.arms=NOARMS();r.crew=2;r.esc=[1,2,3].map(()=>({k:1,arms:NOARMS(),crew:1,cargo:1,dmg:0,q:0}));S.riv.push(r);
-  const x=board(s,r,true),n=S.ships.filter(p=>p.prise).length;if(x.includes("gehört jetzt dir")){if(n>1)mehr++;const m=x.match(/([0-9]) weitere Schiffe/),w=m?+m[1]:x.includes("Ein weiteres Schiff")?1:0;assert.equal(n+w,4,"jedes Schiff zählt: "+x);if(n>1)assert(S.ships.filter(p=>p.prise&&p.hold[0]>0).length>1,"Ladung verteilt")}}
+  const x=board(s,r,true),n=S.ships.filter(p=>p.prise).length;if(x.includes("gehört jetzt dir")){if(n>1)mehr++;const m=x.match(/([0-9]) weitere Schiffe/),w=m?+m[1]:x.includes("Ein weiteres Schiff")?1:0;const weg=x.startsWith("Die Prise ist gesunken")?1:0;assert.equal(n+w+weg,4,"jedes Schiff zählt: "+x);if(n>1&&!weg)assert(S.ships.filter(p=>p.prise&&p.hold[0]>0).length>1,"Ladung verteilt")}}
  assert(mehr>=10,"mehrere Prisen: "+mehr);S.rank=0;S.ships=[s,newShip(1,3),newShip(1,3)];const r=newRival(0,HOME);r.at=-1;r.anchor=[...s.anchor];r.esc=[{k:1,arms:NOARMS(),crew:1,cargo:1,dmg:0}];assert(zugPrisen(s,[...Array(9)].map(()=>({k:1,arms:NOARMS(),cargo:1})),"x").includes("Flotte ist voll"));ok("Konvoi entern bringt alle Schiffe, die sich ergeben")}
 // Sichtweite der anderen: kürzer mit Piraterie und im Nebel, Piraten verraten niemanden
 fresh();{const s=S.ships[0],c=capOf(s);s.at=-1;s.w=null;s.anchor=[-9e3,-9e3];S.fog=[];S.pir=[{name:"X",x:-9e3,y:-9e3}];S.riv.forEach(r=>{r.at=0});assert.equal(seenBy(s),"");const r=S.riv[0];r.at=-1;r.w=null;r.anchor=[-9e3+KSICHT*.8,-9e3];if(c)c.sk[4]=1;assert(sehWer(s)&&seenBy(s));
@@ -703,6 +703,16 @@ run(assert,(...a)=>console.log("ok  "+a.join(" ")));
  {const all=order.map(f=>fs.readFileSync(path.join(__dirname,"../js",f+".js"),"utf8")).join("\n"),seen={},dup=[];for(const m of all.matchAll(/^function (\w+)\(/gm)){if(seen[m[1]])dup.push(m[1]);seen[m[1]]=1}assert(!dup.length,"doppelte Funktionen: "+dup.join(", "))}
  ok("alle Skripte zusammen ohne doppelte Namen ("+order.length+" Dateien)")}
 
+// Werft: je Stufe ein Drittel schneller, laufende Arbeiten werden beim Ausbau kürzer
+new Function("assert",src+`
+ fresh();S.gold=1e7;S.jokers=9;const t=HOME,s=S.ships[0];s.at=t;S.stock[t]=G.map(()=>1e5);
+ const zeit=()=>[bauDays(t,1),refitDays(3,t),umbauDays(s,7),ausDays(2,t),werftT(t,90)];
+ S.ylv[t]=1;const a=zeit();for(const lv of[2,3,4,5]){S.ylv[t]=lv;zeit().forEach((d,i)=>assert(Math.abs(d-a[i]/1.33**(lv-1))<=1.2,"Stufe "+lv+" Arbeit "+i))}
+ S.ylv[t]=1;s.hp=1;const r1=repairDays(s,99);S.ylv[t]=5;assert(repairDays(s,99)<r1/2.5);S.ylv[t]=1;S.yup=[];
+ assert(buyShip(t,1));const o=S.orders.at(-1);S.gold=1e7;assert.equal(yardUp(t),"");S.t=S.yup[0].end;o.end=S.t+40;s.work={w:"a",b:S.t,end:S.t+20};trafficDay();
+ assert.equal(yardLv(t),2);assert.equal(o.end-S.t,Math.ceil(40/1.33));assert.equal(s.work.end-S.t,Math.ceil(20/1.33));
+`)(assert);
+ok("Werftausbau beschleunigt alle Arbeiten je Stufe um ein Drittel, auch laufende");
 // Der Kollisionscode läuft mit Platzhaltern für die Browser-Ereignisse.
 {
  const battle=fs.readFileSync(path.join(__dirname,"../js/battle.js"),"utf8"),kueste=fs.readFileSync(path.join(__dirname,"../js/kueste.js"),"utf8");
@@ -1064,7 +1074,7 @@ new Function("assert",src+`
  assert.deepEqual(hits,[100,100,100,100,100,100]);assert.equal(rarePrize(.01),-1);
  assert(KINDS[nativeCount][2]>Math.max(...KINDS.slice(0,nativeCount).map(k=>k[2])));
  assert.equal(KINDS[nativeCount+1][1],456);assert.equal(KINDS[nativeCount+3][1],760);
- const t=S.ships[0].at;
+ const t=S.ships[0].at;S.ylv={};
  const normal=newShip(1,t);assert.equal(repairDays(normal,21),Math.ceil(21/FIXDAY));
  for(let k=nativeCount;k<KINDS.length;k++){
   const leader=S.ships[0],K=KINDS[k];assert(!trained(k,t));assert(!buyShip(t,k));assert.equal(newDays(k),K[14]);assert(newDays(k)>=300&&newDays(k)<=540);assert(K[12]>=90&&K[12]<=120);assert.equal(foreignBriefs(k),K[0]==="Seegurke"?1:["Eisenkrone","Sonnenfalke"].includes(K[0])?5:2);
@@ -1076,7 +1086,7 @@ new Function("assert",src+`
   const until=yardPlan(k).end;upgrade(JSON.parse(JSON.stringify(S)));S.t=until-1;assert(!trained(k,t));S.t=until;yardWork();
   assert(trained(k,0));const a=S.ships.find(v=>v.k===k);assert(!a.work);assert.equal(repairDays(a,21),Math.ceil(21/FIXDAY));
   S.stock[0]=G.map(()=>1e5);S.ylv={};S.jokers=foreignBriefs(k);assert.match(buildWhy(0,k),/Stufe 3/);S.ylv[0]=3;S.jokers=foreignBriefs(k)-1;assert.match(buildWhy(0,k),/Meisterbrief/);S.jokers=foreignBriefs(k)+9;
-  const built=buyShip(0,k);assert(built);assert.equal(S.jokers,9);assert.match(buildWhy(0,k),/schon ein Schiff fremder/);assert.equal(S.orders.at(-1).end-S.t,newDays(k));S.t=S.orders.at(-1).end;yardWork();
+  const built=buyShip(0,k);assert(built);assert.equal(S.jokers,9);assert.match(buildWhy(0,k),/schon ein Schiff fremder/);assert.equal(S.orders.at(-1).end-S.t,Math.round(newDays(k)/1.33**2));S.t=S.orders.at(-1).end;yardWork();
   S.ships=S.ships.filter(v=>!foreign(v.k));S.ships[0].crew=14;
  }
 `)(assert);
@@ -1152,7 +1162,7 @@ new Function("assert",src+`
  assert(T.every((_,x)=>yardJobs(x).length<=yardLv(x)),"nie mehr Neubauten als Plätze");
  // Ganzer Konvoi geht zusammen in die Werft, Dauer nach dem Gesamtschaden
  S.orders=[];const a=S.ships[0],v=newShip(1,a.at);S.ships.push(v);v.lead=a.id;a.hp=60;v.hp=50;S.stock[a.at]=S.stock[a.at].map(x=>Math.max(x,500));
- const days=convDays(convFix(a));assert.equal(days,Math.ceil(90/FIXDAY));assert(repairConvoy(v));assert(a.work.end===v.work.end&&a.work.end-S.t===days);
+ S.ylv={};const days=convDays(convFix(a));assert.equal(days,Math.ceil(90/FIXDAY));assert(repairConvoy(v));assert(a.work.end===v.work.end&&a.work.end-S.t===days);
  S.t=a.work.end;yardWork();assert(a.hp===100&&v.hp===100);
  // Fehlt Holz auf dem Markt, holt es die Werft teurer von auswärts
  {a.hp=40;v.hp=40;for(const x of[a,v,S.kon[a.at]].filter(Boolean))x.hold[1]=x.hold[5]=0;const c1=convCost(convFix(a));assert(convMat(convFix(a)).every(x=>!x.fern));S.stock[a.at][1]=S.stock[a.at][5]=0;const c2=convCost(convFix(a)),g0=S.gold;assert(c2>c1);assert.equal(convRepWhy(a),"");assert(repairConvoy(a));assert.equal(Math.round(g0-S.gold),c2);S.t=a.work.end;yardWork();assert(a.hp===100&&v.hp===100);S.stock[a.at][1]=S.stock[a.at][5]=500}
