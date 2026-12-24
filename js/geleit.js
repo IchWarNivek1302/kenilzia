@@ -3,7 +3,7 @@
    S.truhe={nx,n,v,o,fo,e}: nx ab wann wieder eins kommt, n heil angekommen, v verraten, fo Folgen [{k:"dank"|"verrat"|"rache",d Tag,h Haus,lohn,nm,t}], e Erpressung {h,geld,end,nm,wer,face}
    o={id,h,a,b,w,lohn,nm,end,ja,bis,st,sid,len,wo,wer,face,an,p,falle}: Haus, von a nach b, Wert, Lohn, Name des Schatzschiffs.
      st 0 wartet in a, 1 unterwegs, 2 der Fremde wartet auf Antwort, 3 abgelehnt (an: wann sie kommen), 4 Überfall läuft (p Pirat), 5 Überfall abgewehrt */
-const TRUAB=150,TRUPAUSE=[240,420],TRUZEIT=80,TRUMIN=22;
+const TRUAB=150,TRUPAUSE=[240,420],TRUZEIT=80,TRUWART=30,TRUMIN=22;
 const TRUNAM=["Adelheid","Gute Hoffnung","Sankt Nikolai","Trine","Marie Knoop","Weiße Rose"],TRUWER=[["Ein Fischer mit zu sauberen Händen",12],["Die Frau im Ruderboot",44],["Der Lotse ohne Schiff",31]],TRUBANDE=["Klaas Nebelkind","Die Krumme Wiebke","Ole Zweifinger","Henneke vom Riff"];
 const truNeuS=()=>({nx:Math.floor(S.t)+TRUAB,n:0,v:0,o:null,fo:[],e:null}),truheAn=()=>S.truhe?.o?.ja?S.truhe.o:null;
 const truheSchiff=()=>{const o=truheAn(),s=o?.st>0&&S.ships.find(x=>x.id===o.sid);return s?convLead(s):null};
@@ -28,12 +28,14 @@ const truheRest=(L,o)=>{if(L.to===o.b&&!L.anchor)return wayOf(L).len-L.dist;cons
 // Unterwegs, bei jedem Schritt der Welt: das Boot des Fremden, der Überfall, die Ankunft
 function truheStep(out){const o=truheAn();if(!o?.st)return;const L=truheSchiff();if(!L){finMsg(truheWeg(o,`Mit deinem Geleitschiff ist auch die ${o.nm} verschwunden.`));return}
  if(L.at===o.b){if(o.st!==4)truheDa(o,L);return}if(L.at>=0||L.fight)return;const q=here(L),frei=!nearPort(q[0],q[1],PIRRUHE+20),rest=truheRest(L,o);
- if(o.st===1&&frei&&rest<=o.len*(1-o.wo)){const w=pick(TRUWER);o.st=2;o.wer=w[0];o.face=w[1]}
+ if(o.st===1&&frei&&rest<=o.len*(1-o.wo)){const w=pick(TRUWER);o.st=2;o.wer=w[0];o.face=w[1];
+  // Allein hält das Fenster die Zeit an. Im Mehrspieler läuft sie weiter, dort liegen die Schiffe so lange beieinander, bis die Antwort da ist
+  if(NET){halt(L);o.wart=Math.floor(S.t)+frist(TRUWART)}}
  // Keine Antwort ist auch eine: Kurz vor dem Ziel rudert er davon
- else if(o.st===2&&rest<=o.len*.16)truheWahl("treu");
+ else if(o.st===2&&(S.t>=(o.wart??1e9)||!L.anchor&&rest<=o.len*.16))truheWahl("treu");
  else if(o.st===3&&frei&&S.t>=o.an)truheUeberfall(o,L,out)}
 /* k: "treu" ablehnen, dann kommen sie meist mit Gewalt; "falle" zum Schein annehmen, die Anzahlung nehmen und sie mit geladenen Kanonen erwarten; "weg" wegschauen */
-function truheWahl(k){const D=S.truhe,o=truheAn();if(!o||o.st!==2)return"Das Boot ist schon fort.";const H=S.houses[o.h];
+function truheWahl(k){const D=S.truhe,o=truheAn();if(!o||o.st!==2)return"Das Boot ist schon fort.";const H=S.houses[o.h],L=truheSchiff();if(o.wart!=null){o.bis+=Math.max(0,Math.ceil(S.t-o.wart+frist(TRUWART)));delete o.wart;if(L?.anchor)order(L,{t:o.b})}
  if(k==="weg"){postGold("Aufträge",o.lohn*2,`Weggeschaut bei der ${o.nm}`);H.w=Math.max(1000,Math.round(H.w-o.w));hausWeh(H,.95);D.o=null;D.v++;D.nx=truhePause();D.fo.push({k:"verrat",d:Math.floor(S.t+90+R()*170),h:o.h,lohn:o.lohn,nm:o.nm,t:o.b,wer:o.wer,face:o.face});ev("schmutzig",HOME);
   return`Am Morgen ist die ${o.nm} verschwunden. In deiner Kajüte liegt ein Beutel mit ${f0(o.lohn*2)} Talern. ${H.n} ${hvz(o.h,"glaubt","glauben")} an den Nebel. Vorerst.`}
  o.st=3;if(k==="falle"){o.falle=1;o.an=S.t+.2;postGold("Aufträge",o.lohn,`Anzahlung für die ${o.nm}`);return`Er zählt dir ${f0(o.lohn)} Taler Anzahlung hin und rudert davon. Du lässt die Kanonen laden und die Lichter löschen. Gleich kommen sie.`}
@@ -66,7 +68,7 @@ function truheErp(k){const D=S.truhe,e=D?.e;if(!e)return"Er ist schon fort.";con
  D.e=null;return R()<.68?"Er hat Wort gehalten, leider. "+truheAuf(e.h):`Du lachst ihn aus. Er flucht und geht, und wochenlang wartest du auf Ärger. Es kommt keiner: Wer würde ihm auch glauben? ${H.n} ${hvz(e.h,"ahnt","ahnen")} nichts.`}
 function truheDay(){const D=S.truhe??=truNeuS(),o=D.o;if(D.e&&S.t>D.e.end)finMsg(truheErp(0));const f=!D.e&&D.fo.find(f=>S.t>=f.d);if(f){D.fo=D.fo.filter(x=>x!==f);truheFolge(f)}
  if(o){if(!o.ja){if(S.t>o.end){D.o=null;D.nx=Math.floor(S.t)+TRUPAUSE[0];say(`${S.houses[o.h].n} ${hvz(o.h,"hat","haben")} ein anderes Geleit gefunden.`)}}
-  else if(S.t>o.bis&&o.st!==4){D.o=null;D.nx=truhePause();mood(o.h,-6);finMsg(`Die ${o.nm} sollte bis gestern in ${T[o.b][0]} sein. ${S.houses[o.h].n} ${hvz(o.h,"schickt","schicken")} sie jetzt mit einem anderen Geleit und ${hvz(o.h,"ist","sind")} verärgert.`)}return}
+  else if(S.t>o.bis&&o.st!==4&&o.wart==null){D.o=null;D.nx=truhePause();mood(o.h,-6);finMsg(`Die ${o.nm} sollte bis gestern in ${T[o.b][0]} sein. ${S.houses[o.h].n} ${hvz(o.h,"schickt","schicken")} sie jetzt mit einem anderen Geleit und ${hvz(o.h,"ist","sind")} verärgert.`)}return}
  if(S.t<D.nx||S.rank<2||R()>1/45||koederAn()||!S.ships.some(geleitKann))return;const L=S.houses.map((h,i)=>i).filter(i=>!warOn(i)&&(S.houses[i].mood||0)>-25&&S.houses[i].w>=15000);if(L.length)truheNeu(pick(L))}
 
 /* „Der Köder“: Ein Pirat überfällt nur dicke Frachter, die allein fahren. Vor Kriegsschiffen verschwindet er. Also fährt ein beladener Frachter voraus, und die Kriegsschiffe folgen mit Abstand.

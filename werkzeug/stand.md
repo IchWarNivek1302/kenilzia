@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-170
+- Mehrspieler: Beim Geleit für einen Schatz wartet das Schiff jetzt, bis du dem Fremden geantwortet hast. Bei hohem Tempo war es vorher schon im Hafen, bevor man die Frage lesen konnte. Die Wartezeit zählt nicht zur Frist, nach 45 Tagen geht es ohne Antwort weiter.
+
 ## 24.12.2026 · kz-169
 - Koop: Eure Fahrten stören sich nicht mehr. Schlich sich einer bei Nacht durch die Blockade, brach das Fenster des anderen die Fahrt sofort ab, und der Lohn war weg. Bei der Regatta bekam der andere mitten im Rennen die Frage „Zurück an den Start?“ mit dem Knopf „Aufgeben“.
 - Koop: Den Kampf aus der Köder-Falle bekommt, wer sie gestellt hat, und nicht, wer das Schiff davor gesteuert hat. Dasselbe gilt fürs Geleit und wenn du mehrere Schiffe auf einmal losschickst.
