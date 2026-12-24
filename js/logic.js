@@ -598,12 +598,14 @@ function zutatWhy(k,g,i){const t=k.at;if(!zutatAn(k,g))return"Einkauf am Markt i
 const dezi=n=>String(Math.round(n*10)/10).replace(".",","),zutatMarkt=(k,g,i)=>zutatWhy(k,g,i)?0:Math.floor(S.stock[k.at][i]);
 function zutatHol(k,g,full){const t=k.at;for(const[i,q]of NEED[g]||[]){let n=Math.ceil(full*q-k.hold[i]);if(n<1||zutatWhy(k,g,i))continue;const max=buyP(t,i)*zutatWert(t,g);
  while(n-->0&&S.stock[t][i]>=1&&fits(k,i)>0){const p=buyP(t,i);if(p>max||S.gold-p<300)break;postGold("Zutaten · "+T[t][0],-p);k.paid[i]+=p;k.hold[i]++;S.stock[t][i]--}}}
+const STILLT=20;
 function work(k){const t=k.at,staffed=townLabor(t).rate;
  k.biz.forEach((n,g)=>{if(!n)return;const full=bizFull(k,g,staffed),need=NEED[g]||[];
   const ziel=Math.floor(full+R());if(need.length&&ziel&&fits(k,g))zutatHol(k,g,ziel);
   const out=Math.max(0,Math.min(ziel,fits(k,g),...need.map(([i,q])=>Math.floor(k.hold[i]/q))));
   {const a=(k.h7??={})[g]??=[];a.push(out);if(a.length>7)a.shift()}
-  if(out<full*.5){if(k.idle!==g){k.idle=g;const miss=need.find(([i,q])=>k.hold[i]<full*q);say(`Betriebe in ${T[t][0]} stocken: ${miss?"es fehlt "+G[miss[0]][0]:"das Lager ist voll"}.`)}}else if(k.idle===g)k.idle=-1;
+  // Ein stockender Betrieb meldet sich einmal, danach erst wieder, wenn er STILLT Tage lief. k.still[g]: bis zu diesem Tag schweigt er
+  if(out<full*.5){const d=Math.floor(S.t),q=k.still??={};k.idle=g;if(!(q[g]>=d)){const miss=need.find(([i,q])=>k.hold[i]<full*q);say(`${bizName(g)} in ${T[t][0]} stockt: ${miss?"es fehlt "+G[miss[0]][0]:"das Lager ist voll"}.`)}q[g]=d+STILLT}else if(k.idle===g)k.idle=-1;
   if(!out)return;for(const[i,q]of need){const u=Math.min(k.hold[i],Math.floor(out*q+R())),c=k.hold[i]?k.paid[i]/k.hold[i]*u:0;k.hold[i]-=u;k.paid[i]-=c;k.paid[g]+=c}
   k.paid[g]+=bizWoche(k,g)/7;k.hold[g]+=out;
   const by=BETR[g]?.n;
@@ -617,8 +619,8 @@ function work(k){const t=k.at,staffed=townLabor(t).rate;
  const holt=(g,n,p)=>{const r=trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300);mgrBuch(k,g,...r);return r[0]};
  MGR=true;try{k.mgr.forEach(([m,p,n,p2,n2],g)=>{if(m===3){if(k.hold[g]<n&&holt(g,n,p))return;n2=Math.max(n2??0,bleibt(k,g));if(k.hold[g]>n2)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n2)),x=>x>=(p2??1e9));return}if(m===1){n=Math.max(n,bleibt(k,g));if(k.hold[g]>n)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n)),x=>x>=p)};if(m===2&&k.hold[g]<n)holt(g,n,p)})}finally{MGR=false}
  const full=k.mgr.some(([mode,price,goal],g)=>(mode===2||mode===3)&&k.hold[g]<goal&&!fits(k,g))||load(k)>=k.cap;
- if(full&&!k.fullNotice)finMsg(`Kontor in ${T[t][0]} voll. Verkaufe Ware, lade um oder erweitere das Lager.`);
- k.fullNotice=full
+ // Das Fenster kommt einmal, danach erst wieder, wenn STILLT Tage lang Platz war (k.vollT: bis dahin still)
+ if(full){const d=Math.floor(S.t);if(!(k.vollT>=d))finMsg(`Kontor in ${T[t][0]} voll. Verkaufe Ware, lade um oder erweitere das Lager.`);k.vollT=d+STILLT}delete k.fullNotice
 }
 
 /* Wohnhäuser und Stiftungen: Name, Preis, Miete am Tag, ab Rang */

@@ -24,7 +24,7 @@ const NREGEL=[
  ["not",/gesunken|sinkt(?! um)|^Achtung|hält ihre Route|^Route (der|angehalten)|fehlen Leute|streift einen Eisberg|über Bord\.$|wütet die Pest|Quarantäne|hat ihr Ziel verloren|gibt die Jagd|verraten\. /],
  ["rang",/Bürgermeister|Eldermann|Skandal|[Ww]ahl |abgewählt|Rangsold/],
  ["werft",/vom Stapel|repariert|umgebaut|Meisterwerk|gibt die .+ zurück|hat die Pläne|Waffenschmiede|auf Stufe \d+ ausgebaut|der Güte|Veredel/],
- ["stock",/stocken|Lager ist voll|^Kontor in .+ voll/],
+ ["stock",/stock(en|t):|Lager ist voll|^Kontor in .+ voll/],
  ["bau",/ist fertig|feiert deine Stiftung|ist eröffnet|Die ersten Mieter|^Sturmflut/],
  ["preis",/kaum noch|Höchstpreise|quellen die|großes Fest|^Feuer in|(beginnt|hat begonnen).*Händler/],
  ["aufg",/Auftrag|Vertiefung|Liefervertrag|verlässlich geliefert|Lohn|geschafft|gescheitert|Zu spät|Lehrbrief|Nächster Halt|^„/],
@@ -49,7 +49,9 @@ function todo(){const L=[],add=(k,u,x,h,go)=>L.push({k,u,x,h,go}),left=d=>{const
  for(const j of S.jobs||[])if(j.due-S.t<=30)add("tfrist",j.due-S.t<=12,jobText(j),left(j.due),dest(j)>=0?{t:dest(j),tab:"rathaus"}:{b:"karriere"});
  for(const c of S.suits||[])add("tfrist",1,`Klage in ${T[c.t][0]}: ${f0(c.amt)} Taler zahlen`,left(c.due),{b:"lage"});
  for(const l of S.loans||[])if(l.late)add("tfrist",1,`${l.name} kann nicht zahlen`,`In ${T[l.t][0]} pfänden oder stunden`,{t:l.t,tab:"pfand"});
- if(S.unpaid)add("tfrist",1,"Die Kasse ist leer","Löhne bleiben aus. Leih dir Geld oder verkaufe etwas.",{t:HOME,tab:"pfand"});
+ if(S.unpaid){// Liegt irgendwo noch Ware, führt der Eintrag gleich dorthin
+  const[w,k]=kontors().map(k=>[sum(k.hold.map((n,g)=>n*G[g][1])),k]).sort((a,b)=>b[0]-a[0])[0]||[0];
+  if(w>=500)add("tfrist",1,"Die Kasse ist leer",`Löhne bleiben aus. Im Kontor in ${T[k.at][0]} liegt Ware für rund ${f0(Math.round(w/100)*100)} Taler.`,{t:k.at,tab:"markt"});else add("tfrist",1,"Die Kasse ist leer","Löhne bleiben aus. Leih dir Geld oder verkaufe etwas.",{t:HOME,tab:"pfand"})}
  {const d=S.duell?.o,n=S.dunkel?.o;if(d&&!d.ja)add("tneu",0,`${S.houses[d.h].n} ${hvz(d.h,"fordert","fordern")} dich zum Duell`,`Antwort: ${left(d.end)}`,{b:"lage"});if(d?.ja)add("tfrist",d.bis-S.t<=25,`Duell gegen ${S.houses[d.h].n} bei ${T[d.t][0]}`,left(d.bis),{b:"lage"});if(n&&!n.ja)add("tneu",0,`${n.wer} will dich sprechen`,left(n.end),{b:"lage"});if(n?.ja&&n.bis-S.t<=60)add("tfrist",0,`Dunkler Auftrag: ${n.z} von ${n.n} Schiffen`,left(n.bis),{b:"lage"})}
  {const D=S.truhe,o=D?.o,e=D?.e,k=S.koeder?.o;if(e)add("tfrist",1,"Jemand will Schweigegeld",`${f0(e.geld)} Taler, ${left(e.end)}`,{b:"lage"});if(o&&!o.ja)add("tneu",0,`${S.houses[o.h].n} ${hvz(o.h,"sucht","suchen")} Geleit`,left(o.end),{b:"lage"});if(o?.ja)add("tfrist",o.bis-S.t<=20,`Geleit für die ${o.nm}`,`${T[o.st?o.b:o.a][0]}, ${left(o.bis)}`,{b:"lage"});if(k&&!k.ja)add("tneu",0,"Der Rat sucht einen Köder",left(k.end),{b:"lage"});if(k?.ja)add("tfrist",k.bis-S.t<=20,`Der Köder: ${k.nm}`,left(k.bis),{b:"lage"})}
  {const o=S.regatta?.o,n=S.nacht?.o;if(o&&!o.ja)add("tneu",0,"Einladung zur Regatta um Bornholm",`Ab ${dstr(o.von)} in ${T[REGT][0]}`,{b:"lage"});if(o?.ja>0&&!o.st)add("tfrist",S.t>=o.von,"Regatta um Bornholm",S.t<o.von?`Start in ${T[REGT][0]} ab ${dstr(o.von)}`:left(o.bis),{b:"lage"});if(n&&!n.ja)add("tneu",0,`${T[n.t][0]} ist abgeriegelt`,left(n.end),{b:"lage"});if(n?.ja)add("tfrist",n.bis-S.t<=20,`Bei Nacht nach ${T[n.t][0]}`,`${f0(n.n)} Fass ${G[n.g][0]} über ${T[n.a][0]}, ${left(n.bis)}`,{b:"lage"})}

@@ -1,4 +1,4 @@
-# Alle Prompts, die noch fehlen (Stand 23.12.2026)
+# Alle Prompts, die noch fehlen (Stand 24.12.2026)
 
 Zum Kopieren für ChatGPT (oder Gemini). Reihenfolge = Wichtigkeit, jeder Block ist für sich vollständig. **Immer die genannten Bilder anhängen**, sonst passt der Stil nicht. Alle liegen im Repo, einfach herunterladen und in den Chat ziehen.
 
@@ -7,13 +7,15 @@ Fertige Bilder in den Chat mit Claude schicken oder unter dem genannten Namen na
 | Teil | Was | Bilder | Wofür |
 |---|---|---|---|
 | A | Fischerei am Ufer | 4 | Fischerhütte mit Steg, Boote fahren raus, Fischer arbeiten |
-| B | Sechs Schiffe fremder Bauweise | 12 | die letzten Schiffe in 3D |
+| B | Sechs Schiffe fremder Bauweise | 12 | freiwillig: Seit kz-165 sind alle sechs in 3D, die Texturen kommen aus den vorhandenen Bildern. Nur wer sie echter haben will, braucht diesen Teil |
 | C | Handwerker bei der Arbeit | 6 | Leben vor den Betrieben |
 | D | Neue Leute in der Stadt | 8 | mehr Abwechslung auf den Straßen |
 
 Schon fertig und **nicht** nötig: alle zwölf normalen Schiffe, alle Betriebsgebäude, die neun laufenden Figuren (Bauer, Dame, Fischer, Händler, Junge, Magd, Marktfrau, Matrose, Zimmermann) und die Hafenleute.
 
 ## A. Fischerei am Ufer
+
+**Seit kz-166 hat jede Stadt ihre Blickrichtung.** Die Bilder unten gelten für Wasser vorn. Wasser rechts macht das Spiel durch Spiegeln. Für Städte mit dem Wasser hinten (Hamburg, Lübeck, Danzig) braucht es dieselben Hütten noch einmal, im selben Chat bestellt mit: `Now the same three huts seen from the land side: the water is behind them on the upper right, the jetty leads away from the viewer.`
 
 ### A1. Fischerhütte mit Steg, drei Ausbaustufen
 Anhängen: `img/stadt/haus/fischer.webp`, `img/stadt/geb/kran.webp`. Speichern als `fischerei-haus.png`

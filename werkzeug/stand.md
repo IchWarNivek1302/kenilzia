@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-168
+- Glocke und Tagebuch sind nicht mehr voll mit derselben Meldung. Standen in einem Kontor zwei Betriebe still, meldeten sich beide jeden Tag, in großen Spielen waren das drei von vier Nachrichten. Jetzt meldet sich jeder Betrieb einmal, und zwar mit Namen („Brauerei in Danzig stockt“ statt „Betriebe in Danzig stocken“), und erst wieder, wenn er zwischendurch 20 Tage lief.
+- Das Fenster „Kontor voll“ springt nicht mehr alle paar Tage auf, wenn der Verwalter zwischendurch ein paar Fass verkauft.
+- Ist die Kasse leer, sagt die Glocke, in welchem Kontor noch Ware liegt und was sie wert ist. Ein Tipp führt direkt zum Verkauf.
+- Handbuch: neuer Eintrag „Expeditionen“.
+
 ## 24.12.2026 · kz-167
 - Mehrspieler mit zwei Familien: Jede Familie hat jetzt ihr Kassenbuch. Bisher blieb es leer, sobald die zweite Familie dabei war, und damit fehlten auch die Monatsabrechnung in der Glocke, „Woher das Geld kam“ und die Einnahmen im Jahresrückblick. In laufenden Spielen zählt es ab jetzt.
 

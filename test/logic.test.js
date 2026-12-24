@@ -1824,6 +1824,10 @@ new Function("assert",src+`
  // Zu tun: untätiges Schiff, Klage, volles Kontor
  fresh(10);S.car=null;const s=S.ships[0];s.crew=10;s.hp=100;assert(todo().some(o=>o.k==="tfrei"&&o.go.s===s.id));s.hp=20;assert(todo()[0].u&&todo()[0].k==="tnot");
  S.suits.push({t:3,amt:900,due:S.t+8});assert(todo().some(o=>o.k==="tfrist"&&/Klage/.test(o.x)));order(s,{t:0});assert(!todo().some(o=>o.k==="tfrei"));
+ // Leere Kasse: der Eintrag führt zum Kontor mit der meisten Ware, ohne Ware zum Pfandhaus
+ S.unpaid=2;S.kon[10].hold.fill(0);assert(todo().some(o=>/Kasse/.test(o.x)&&o.go.tab==="pfand"));S.kon[10].hold[14]=90;assert(todo().some(o=>/Kasse/.test(o.x)&&/Lübeck/.test(o.h)&&o.go.tab==="markt"));S.unpaid=0;S.kon[10].hold.fill(0);
+ // Stehen zwei Betriebe still, meldet sich jeder nur einmal, nach langer guter Zeit wieder
+ {const k=S.kon[10],n=()=>S.log.filter(e=>/ stockt: /.test(e[1])).length;S.log=[];k.biz[27]=2;k.biz[34]=2;k.workers=60;k.zaus={27:1,34:1};k.hold.fill(0);for(let d=0;d<15;d++){S.t++;work(k)}assert.equal(n(),2,S.log.map(e=>e[1]).join("|"));assert.equal(thema(S.log[0][1]),"stock");S.t+=40;work(k);assert.equal(n(),4);k.biz[27]=k.biz[34]=0;k.biz.fill(0);S.log=[];const voll=()=>S.log.filter(e=>/ voll\. /.test(e[1])).length;for(let d=0;d<12;d++){S.t++;k.hold[0]=d%2?0:k.cap;work(k)}assert.equal(voll(),1);k.hold.fill(0)}
  // Alter Stand ohne Glocke
  const o=JSON.parse(JSON.stringify(S));delete o.box;delete o.boxN;upgrade(o);assert.equal(S.box.length,S.log.length);assert.equal(S.box.at(-1)[2],S.log[0][1]);
 `)(assert);
