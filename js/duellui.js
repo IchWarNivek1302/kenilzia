@@ -18,7 +18,7 @@ function duellFenster(){const o=S.duell?.o;if(!o||o.ja||!duFrei())return;askSeen
 function dunkelFenster(){const o=S.dunkel?.o;if(!o||o.ja||!duFrei())return;askSeen="n"+o.id;sfx("page",.6);const g=$("ask"),fertig=askHold(g);
  g.innerHTML=`<div class="duk" tabindex="-1" autofocus>${carFace([o.wer,"",o.face,1])}<p><b>${o.wer}</b><small>zieht dich beiseite</small></p></div><p class="dus">${dunkelText(o)}</p>
  <ul class="dur"><li><b>Ziel</b><span>${o.n} Schiffe von ${S.houses[o.h].n} ${hausSvg(o.h,16)}, Begleitschiffe zählen mit</span></li><li><b>Lohn</b><span>${f(o.geld)} Taler je Schiff, fürs letzte noch einmal ${f(o.geld*o.n)}</span></li><li><b>Zeit</b><span>${frist(2)} Jahre. Schaffst du es nicht, passiert nichts</span></li><li><b>Preis</b><span>Händler greift man nur unter Piratenflagge an, das kostet jedes Mal Ansehen</span></li></ul>
- <div class="lpb"><button class="go" data-du="ja">Abgemacht</button><button data-du="spaeter">Später entscheiden<small>er wartet bis ${dstr(o.end)}</small></button><button data-du="nein">Damit will ich nichts zu tun haben</button></div>`;
+ <div class="lpb"><button class="go" data-du="ja">Abgemacht</button><button data-du="spaeter">Später entscheiden<small>das Angebot gilt bis ${dstr(o.end)}</small></button><button data-du="nein">Damit will ich nichts zu tun haben</button></div>`;
  g.querySelectorAll("[data-du]").forEach(b=>b.onclick=()=>{const k=b.dataset.du;if(k==="spaeter"){fertig();g.close();return}cmd(k==="ja"?"dunkelJa":"dunkelNein",[],r=>{if(k==="ja"){sfx("coin",.5);return duFertig(g,fertig,r)}fertig();g.close();save();draw(true)})});g.showModal()}
 // Von selbst aufgehen, je Angebot einmal. „Später“ lässt es unter „Lage“ und in der Übersicht stehen
 let duZeigt=new Set();
@@ -42,7 +42,7 @@ const duellHit=(x,y,r)=>{const o=duellAn();return!!o&&(Math.hypot(o.x-x,o.y+8-y)
 function duellRows(){const a=S.duell?.o,b=S.dunkel?.o,z=[];const an=k=>!zielWeg.includes(zielKey(k));
  if(a&&!a.ja&&an("duf:"+a.id))z.push(`<div class="questRow"><button data-duell="fenster"><b>${S.houses[a.h].n} ${hvz(a.h,"fordert","fordern")} dich zum Duell</b>Antworten bis ${dstr(a.end)}</button><button data-zielweg="duf:${a.id}" aria-label="Ausblenden">×</button></div>`);
  if(a?.ja&&an("duell:"+a.id))z.push(zielZeile("duell:"+a.id,`Duell gegen ${S.houses[a.h].n}`,`Treffpunkt bei ${T[a.t][0]}, noch ${tage(Math.max(0,Math.ceil(a.bis-S.t)))}`,()=>`${duRegeln(a)}<button data-duell="karte">Treffpunkt zeigen</button>`,[],"Im Kontorbuch öffnen"));
- if(b&&!b.ja&&an("dkf:"+b.id))z.push(`<div class="questRow"><button data-duell="dunkel"><b>${b.wer} will dich sprechen</b>Er wartet bis ${dstr(b.end)}</button><button data-zielweg="dkf:${b.id}" aria-label="Ausblenden">×</button></div>`);
+ if(b&&!b.ja&&an("dkf:"+b.id))z.push(`<div class="questRow"><button data-duell="dunkel"><b>${b.wer} will dich sprechen</b>Angebot bis ${dstr(b.end)}</button><button data-zielweg="dkf:${b.id}" aria-label="Ausblenden">×</button></div>`);
  if(b?.ja&&an("dunkel:"+b.id))z.push(zielZeile("dunkel:"+b.id,"Dunkler Auftrag",`Schiffe von ${S.houses[b.h].n} <strong>${b.z}/${b.n}</strong>`,()=>`<p>Versenken oder entern, Begleitschiffe zählen mit. Auf der Karte sind sie rot umrandet.</p><small>Lohn: ${f(b.geld)} Taler je Schiff, am Ende ${f(b.geld*b.n)} dazu · bis ${dstr(b.bis)}</small>`,[],"Im Kontorbuch öffnen"));
  return z.join("")}
 // Karten unter „Lage“

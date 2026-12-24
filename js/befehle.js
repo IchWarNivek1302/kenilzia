@@ -125,7 +125,7 @@ const CMD={
   if(r)say(r);for(const m of members(s))delete m.fight;if(foe&&typeof foe==="object")delete foe.fight;return r||""},
  // Duell und dunkler Auftrag (duell.js)
  flotAuto(t){return flotAuto(+t)},
- duellJa(){return duellJa()},duellNein(){return duellNein()},duellFordern(h,n){return duellFordern(+h,+n)},duellAuto(id){const s=byId(id);return s?duellAuto(convLead(s)):""},dunkelJa(){return dunkelJa()},dunkelNein(){return dunkelNein()},
+ duellJa(){return duellJa()},duellNein(){return duellNein()},duellFordern(h,n){return duellFordern(+h,+n)},duellAuto(id){const s=byId(id);return s?duellAuto(convLead(s)):""},dunkelJa(){return dunkelJa()},dunkelNein(){return dunkelNein()},preisSpion(t){return preisSpion(+t)},preisNein(){return preisNein()},
  // Begegnung auf See ohne Selbststeuern: typ "p" Pirat, "n" Versteck, "r" Händler; k: lenken und jagd (Kapitän entscheidet), auto, flee, yield, sink, leave
  begegnung(sid,typ,fid,k){const s=byId(sid),x=typ==="p"?S.pir.find(p=>p.id===fid):typ==="n"?S.nests.find(n=>n.id===fid):S.riv.find(r=>r.id===fid);
   if(s)for(const m of members(s))delete m.fight;if(x)delete x.fight;

@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-159
+- Neu: Preiskampf. Hat ein Handelshaus über eine Million und mehr als fünfmal so viel wie du, sitzen seine Schreiber in der Schenke seiner Heimatstadt. Für eine Runde verraten sie, in welcher Stadt das Haus mit welcher Ware am meisten verdient, je Ware und gesamt. Die Zahlen sind echt, die Häuser führen jetzt Buch über ihre Fahrten.
+- Unterbiete das Haus in seinen fünf besten Märkten: Liegt dein Verkaufspreis dort 30 Tage lang unter der Grenze (nicht am Stück nötig) und verkaufst du selbst dort, gibt es den Markt für zwei Jahre auf. Nach dem zweiten Markt schickt es einen Kaperer. Nach allen fünf ist es ruiniert und ärmer als du: Handgeld, zwei Meisterbriefe, sein bester Markt wird dein Stammkunde, zwei seiner Schiffe stehen billig in der Werft.
+- Fortschritt in der Übersicht links, unter „Lage“, oben im Markt der Stadt und auf der Karte (die Städte leuchten).
+- Beim dunklen Auftrag stand „er wartet“, auch wenn eine Frau fragt.
+
 ## 24.12.2026 · kz-158
 - Handy: Fahrtberichte und Aufgaben sind jetzt zwei Schubladen am linken Rand. Zugeklappt sieht man nur einen schmalen Balken, aufgeklappt ein kleines, durchsichtiges Fenster mit kleinerer Schrift. Am PC bleibt alles, wie es war.
 - Handy: Ein Schiff oder einen Konvoi antippen wählt nur aus, noch einmal antippen öffnet das Fenster.

@@ -205,7 +205,7 @@ function zielWegTun(k){zielWeg=[...zielWeg.filter(x=>x!==zielKey(k)),zielKey(k)]
 const zielZeile=(k,ti,kurz,mehr,ort,wohin)=>{const auf=questOpen===k;return dv(`<div class="questRow${auf?" auf":""}"><button data-qauf="${k}" aria-expanded="${auf}"><b><i aria-hidden="true">${auf?"▾":"▸"}</i> ${ti}</b><span>${kurz}</span></button>${auf?`<div class="qmehr">${mehr()}${ort.length?`<div class="row">${ort.slice(0,8).map(t=>`<button data-zielort="${t}" aria-label="${T[t][0]} auf der Karte zeigen">${T[t][0]}</button>`).join("")}</div>`:""}<button data-zielbuch="${k}">${wohin}</button></div>`:""}<button data-zielweg="${k}" aria-label="Ausblenden: ${ti}" title="Ausblenden, Städte leuchten nicht mehr">×</button></div>`)};
 // Aufgaben, die Städte leuchten lassen und nicht schon als Lieferung oder Karriereaufgabe in der Übersicht stehen
 const istJz=k=>k.startsWith("bit:")&&S.bit.act.some(b=>b.jz&&"bit:"+b.id===k);
-function zielRows(){const A=new Map();for(const[t,L]of zielMap())for(const o of L){if(/^(car|lief|tale|gv):/.test(o.k)||istJz(o.k))continue;const a=A.get(o.k)||{...o,ts:[],ls:new Set()};if(!a.ts.includes(t))a.ts.push(t);a.ls.add(o.l);A.set(o.k,a)}
+function zielRows(){const A=new Map();for(const[t,L]of zielMap())for(const o of L){if(/^(car|lief|tale|gv|preis):/.test(o.k)||istJz(o.k))continue;const a=A.get(o.k)||{...o,ts:[],ls:new Set()};if(!a.ts.includes(t))a.ts.push(t);a.ls.add(o.l);A.set(o.k,a)}
  return[...A.values()].map(o=>{const b=o.k.startsWith("bit:")&&S.bit.act.find(x=>"bit:"+x.id===o.k);return zielZeile(o.k,o.ti,`${o.art}: ${[...o.ls].join(", ")}`,()=>b?`<p>„${b.tx}“</p><small>Lohn: ${bitPayText(b)} · bis ${dstr(b.due)}</small>`:"",o.ts,"Im Kontorbuch öffnen")}).join("")}
 // Angenommene Großvorhaben: in der Übersicht unter der eigenen Überschrift „Großvorhaben“ und im Reiter Karriere, jeweils mit dem nächsten offenen Ziel
 const gvNext=a=>{const L=gvGoals(a),o=L.find(x=>x.h<x.x)||L[L.length-1];return[o.l,Math.min(o.h,o.x),o.x]};
@@ -240,7 +240,7 @@ function questDraw(){
   const step=j.bulk&&local>0&&local<j.n?"Teillieferung im Rathaus abgeben":local>=j.n?"Rathaus öffnen und abliefern":have>=j.n?`Roten Punkt von ${T[t][0]} wählen`:`Kaufe noch ${j.n-have} ${G[j.g][0]} im Markt`;
   return `<div class="questRow"><button data-delivery="${j.id}"><b>${jobText(j)}</b>${step} · ${due(j.due)}</button><button data-quest-hide="delivery" data-hidejob="${j.id}" aria-label="Lieferung ausblenden">×</button></div>`
  }).join("");
- const flot=flotRows(),ziele=flot+duellRows()+zielRows(),gross=gvRows(),story=storyRows(),leer=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
+ const flot=flotRows(),ziele=flot+duellRows()+preisRows()+zielRows(),gross=gvRows(),story=storyRows(),leer=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
  const nix=leer&&!story&&!gross,rows=nix?"":tasks+notes+deliveries+ids.slice(0,Math.max(0,CARSHOW-repairs.length-letters.length-jobs.length)).map(id=>{
   const [step,v,n]=carNext(id);
   const m=CARM[id],o=questOpen===id;

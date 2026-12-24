@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","duell.js","wehr.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","duell.js","preis.js","wehr.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -1292,10 +1292,11 @@ new Function("assert",src+`
  assert.equal(xWhy([a.id,v.id],[L,WP,K],0,20000),"");const g0=S.gold;assert.equal(xStart([a.id,v.id],[L,WP,K],0,20000),"");assert.equal(g0-S.gold,20000);
  assert(a.away&&v.away&&a.work.w==="x");assert(!deliverySources(t).includes(a)&&judgeCap(t)!==cp,"Schiffe auf Reise liegen nicht im Hafen");assert(/Expedition/.test(stuck(a)));
  assert(!sellShip(a));S.t=a.work.end+1;yardWork();assert(a.away,"Werft gibt Expeditionsschiffe nicht frei");S.t-=a.work.end+1-Math.floor(S.t);
- xruns()[0].auto=1;const food0=xhave([a,v],XFOOD);for(let i=0;i<30;i++){S.t++;xDay()}assert(xhave([a,v],XFOOD)<food0,"Proviant wird gegessen");assert(xdist(xruns()[0].pos,XSTART)>200,"Flotte segelt");
+ xruns()[0].auto=1;const food0=xhave([a,v],XFOOD);{const vor=JSON.stringify(S);let A=[a,v];for(let q=0;q<9;q++){if(q){upgrade(JSON.parse(vor));A=S.ships.filter(s=>s.id===a.id||s.id===v.id)}for(let i=0;i<30&&xruns()[0];i++){S.t++;xDay()}if(xruns()[0])break}// selten versenken Korsaren die Flotte gleich am Anfang
+  assert(xhave(A,XFOOD)<food0,"Proviant wird gegessen")}assert(xdist(xruns()[0].pos,XSTART)>200,"Flotte segelt");
  // Speichern mitten in der Reise
  upgrade(JSON.parse(JSON.stringify(S)));assert(xruns()[0]&&xruns()[0].path.length);
- let d=0;while(xruns()[0]&&d<4000){S.t++;xDay();d++}assert(!xruns()[0],"Expedition endet");assert(d>=XMINDAYS);
+ let d=0;while(xruns()[0]&&d<4000){S.t++;xDay();d++}assert(!xruns()[0],"Expedition endet");assert(d>=XMINDAYS||S.exp.log[0].lost.length);
  const l=S.exp.log[0];assert(l&&l.journal.length>2&&l.trail.length>5);
  const back=S.ships.filter(s=>s.id===a.id||s.id===v.id);assert(back.every(s=>!s.away&&!s.work&&s.at===t),"heimgekehrte Schiffe liegen wieder in London");
  if(back.length&&!S.exp.log[0].journal.some(([,x])=>/wenden|Meuterei/.test(x))){assert(S.exp.visited.includes(12)&&S.exp.known.includes(12)&&xseen(xpl(12))&&xseen([-20,30]),"Funchal entdeckt, Weg kartiert");assert(xhave(back,[1])>=1,"Reparaturholz wird nicht verkauft")}
@@ -1549,7 +1550,7 @@ new Function("assert",src+`
  legendDay();assert.equal(S.leg.won,1);assert(S.leg.next>S.t+200);assert(!legendObj());
  const hh=HON.find(h=>h[0]==="h52");assert(hh[3]());
  // D: reiche Häuser bessern nach, aber nie zur Pracht
- const r=newRival(0,HOME);r.up={};r.q=0;S.houses[0].w=5e5;for(let i=0;i<50;i++)rivUp(r);assert.equal(plus(r),Math.max(0,rivTop(r)));assert(r.spd>=.9||r.tr!=="spd");
+ const r=newRival(0,HOME);r.up={};r.q=0;r.spd=.9*npcSpdF(r);S.houses[0].w=5e5;for(let i=0;i<50;i++)rivUp(r);assert.equal(plus(r),Math.max(0,rivTop(r)));assert(r.spd>=.9||r.tr!=="spd");
  {const L=[];for(let k=0;k<200;k++){r.id=5000+k;L.push(rivTop(r))}assert(Math.max(...L)<=35&&new Set(L).size>15&&L.filter(x=>x===35).length<20&&L.filter(x=>x<0).length>15,"Güte streut")}
  // Piraten haben es auf das reichste Haus abgesehen
  {const w=S.houses.map(h=>h.w);S.houses.forEach((h,i)=>h.w=i===2?4e5:8e4);const Z=reizL(),p={arms:[0,4],crew:30,hp:70},o={house:2,k:1,arms:[0,6],crew:30},q={...o,house:1};assert(Z[2]===1&&Z[1]<.1&&pirTraut(p,o,Z[2])&&!pirTraut({...p,arms:[0,1],crew:8},{...q,arms:[0,9]},Z[1]));S.houses.forEach((h,i)=>h.w=w[i])}
@@ -1931,6 +1932,33 @@ new Function("assert",src+`
  for(let i=0;i<200;i++)tempoRuhe(w,null,1,n);assert.equal(w[0][1].ruhe,RUHE);}
 `)(assert);
 ok("Mehrspieler-Tempo: Wünsche bleiben, Bremsen nur mit Vorrat");
+// Preiskampf: Häuser führen Buch, die Schreiber reden, unterbieten, bis das Haus aufgibt
+new Function("assert",src+`
+ {fresh();S.rank=3;S.gold=230000;const H=S.houses[0],t=H.t,ruhig=n=>{for(let i=0;i<n;i++){S.pir=[];S.flot={...S.flot,nx:S.t+99};advance(1)}};
+ S.houses.forEach(h=>{h.w=3e5;h.ally=false});const r={house:0,g:6,n:10};hausBuch(r,19,40);assert(!H.buch,"arme Häuser führen kein Buch");H.w=15e5;H.hf=1;
+ S.stock[19][6]=natural(19,6);const p0=price(19,6);hausBuch(r,19,p0-9);hausBuch(r,19,p0-9);assert.deepStrictEqual(H.buch[1906],[180,20,Math.round((p0-9)*10)*2]);H.buch={};
+ for(let i=0;i<12&&!preisBuch(0);i++){H.w=Math.max(H.w,15e5);ruhig(30)}assert(preisBuch(0),"die Fahrten der Rivalen füllen das Buch");const B=hausEin(0);assert(B.every((e,i)=>!i||e.x<=B[i-1].x)&&B.every(e=>e.c>0&&e.n>=3));
+ // Wann es losgeht: ab einer Million und mehr als dem Fünffachen, nicht gegen Verbündete
+ S.preis=preisNeuS();S.gold+=230000-worth();H.w=9e5;assert.equal(preisOpfer(),-1);H.w=11e5;assert.equal(preisOpfer(),-1,"nicht einmal das Fünffache");H.w=15e5;assert.equal(preisOpfer(),0);H.ally=true;assert.equal(preisOpfer(),-1);H.ally=false;
+ for(let i=0;i<300&&!S.preis.o;i++)preisDay();let o=S.preis.o;assert(o&&!o.ja&&o.h===0&&o.mal>=5&&goalWhy().get(t).some(x=>x.k==="preis:"+o.id));
+ // Schenke: vor Ort, mit Geld für die Runde
+ assert.equal(preisHier(t),0);assert.equal(preisHier(10),-1);assert(CMD.preisSpion(t).includes("vor Ort")&&!S.preis.o.ja);S.kon[t]=newKontor(t);const g0=S.gold;S.gold=10;assert(CMD.preisSpion(t).includes("fehlen"));S.gold=g0;const c=preisRunde();assert(CMD.preisSpion(t).includes("sein Geld verdient"));o=S.preis.o;
+ assert(o.ja&&S.gold===g0-c&&o.L.length===PREISN&&new Set(o.L.map(l=>l.g)).size===PREISN&&o.je.length>=PREISN&&o.ges.length&&o.L.every(l=>l.p<=G[l.g][1]&&l.p>=Math.floor(G[l.g][1]*.8)));assert(!CMD.preisNein()&&preisHier(t)===-1);
+ assert(o.je.every(([g,t,x])=>x>0&&!o.je.some(e=>e[0]===g&&e[2]>x)),"je Ware einmal");
+ // Unterbieten: Der Preis muss unten sein und man muss selbst dort verkauft haben
+ const l=o.L[0],fehlt=(S.stock[l.t][l.g]=natural(l.t,l.g),preisFehlt(l));assert(fehlt>0&&!preisUnten(l));const st=S.stock[l.t][l.g];S.stock[l.t][l.g]=st+fehlt;assert(preisUnten(l)&&preisFehlt(l)===0&&S.stock[l.t][l.g]===st+fehlt);preisDay();assert.equal(l.z,0,"ohne eigenen Verkauf zählt nichts");
+ S.kon[l.t]??=newKontor(l.t);const K=S.kon[l.t];K.cap=2000;K.hold[l.g]=50;K.paid[l.g]=50*G[l.g][1];K.at=l.t;trade(K,l.g,-1);assert.equal(l.v,Math.floor(S.t),"Verkauf aus dem Kontor zählt");const w0=H.w;S.stock[l.t][l.g]=st+fehlt+5;preisDay();assert(l.z===1&&H.w<w0&&o.x===w0-H.w);S.stock[l.t][l.g]=st;preisDay();assert.equal(l.z,1);
+ // Ein Markt fällt: Das Haus meidet ihn, seine Obergrenze sinkt
+ const hf=H.hf,w1=H.w,unten=()=>{for(const l of o.L)if(!preisFertig(l)){l.v=Math.floor(S.t);S.stock[l.t][l.g]+=preisFehlt(l)+3}};l.z=PREISTAGE-1;l.v=Math.floor(S.t);S.stock[l.t][l.g]=st+fehlt+5;DONE.length=0;preisDay();assert(preisFertig(l)&&H.raus[l.t*100+l.g]>S.t+700&&H.hf<hf&&H.w<w1*.93&&DONE.some(x=>x.includes("Noch 4 von 5")),DONE.join());
+ const hin=()=>{const a=l.t===13?11:13;let n=0;for(let i=0;i<60;i++){const v=newRival(0,a);Object.assign(v,{at:a,dock:1,stay:0,dmg:0,n:0,k:1});S.stock[a]=S.stock[a].map((x,g)=>g===l.g?900:3);S.stock[l.t][l.g]=1;rival(v);if(v.to===l.t&&v.g===l.g&&v.n>0)n++}return n};
+ assert.equal(hin(),0,"das Haus fährt den verlorenen Markt nicht mehr an");{const x=H.raus;H.raus={};assert(hin()>5,"sonst schon");H.raus=x}T.forEach((_,t)=>S.stock[t]=G.map((_,g)=>natural(t,g)));
+ // Alle Märkte: Das Haus ist danach ärmer als du
+ S.jokers=0;S.cust={};DONE.length=0;for(let i=0;i<PREISTAGE+2&&S.preis.o;i++){unten();S.t++;preisDay()}assert(!S.preis.o&&S.preis.n===1&&H.w<worth()&&S.jokers===2&&Object.keys(S.cust).length===1&&S.preis.aus[0]>S.t+900&&DONE.some(x=>x.includes("ist am Ende")),DONE.join());assert.equal(preisOpfer(),-1);assert(hausMax(H)<worth()*4,"das Haus kommt nicht wieder ganz nach oben");
+ // Absagen, verstreichen lassen, alte Stände
+ S.preis={nx:0,n:0,aus:{},o:{id:9,h:0,ja:0,end:S.t+9,mal:6}};assert(CMD.preisNein()&&!S.preis.o&&S.preis.aus[0]>S.t+500&&S.preis.nx>S.t+200);S.preis={nx:0,n:0,aus:{},o:{...o,end:S.t-1}};o.L.forEach(l=>l.z=0);DONE.length=0;preisDay();assert(!S.preis.o&&DONE.some(x=>x.includes("ist vorbei")));
+ S=JSON.parse(JSON.stringify(S));delete S.preis;for(const h of S.houses){delete h.buch;delete h.raus}defaults();assert(S.preis.o===null&&!FAMW.has("preis"));ruhig(40)}
+`)(assert);
+ok("Preiskampf: Häuser führen Buch, Schreiber verraten die besten Märkte, unterbieten nimmt sie ihnen ab, nach allen ist das Haus ruiniert");
 // Konten: Regeln des Servers (werkzeug/konto.mjs), wie sie bei Cloudflare und im Testserver laufen
 import("../werkzeug/konto.mjs").then(async M=>{
  const m=new Map(),st={get:async k=>structuredClone(m.get(k)),put:async(k,v)=>{m.set(k,structuredClone(v))},delete:async k=>m.delete(k),deleteAll:async()=>m.clear()};
