@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-146
+- Kontorbuch, Flotte: Die Liste war zerrissen, weil der Güte-Knopf (`gradeTag` mit `src`) in der Schiffszeile steckte, die selbst ein Knopf ist. Neue Zeile `flZeile`: ein Schiff je Zeile, Güte als Plakette. Regel: nie ein Knopf in einem Knopf.
+
 ## 24.12.2026 · kz-145
 - Werft: Jede Ausbaustufe macht sie um ein Drittel schneller (`YARDSPD` 1,33 je Stufe, `werftT(t,Tage)`): Neubau, Reparatur, Umbau, Ausbau, Meisterwerk, Lernen, auch bei den Handelshäusern. Stufe 5 arbeitet gut dreimal so schnell wie Stufe 1. Laufende Arbeiten werden kürzer, sobald die Stufe fertig ist (`yardFix`).
 
