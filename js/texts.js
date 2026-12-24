@@ -93,7 +93,6 @@ function capToast(s,sit,p=1){if(Math.random()>p)return;const l=capLine(s,sit);if
 
 /* Infokarte nur für die Maus, am Handy öffnet Antippen das Blatt */
 let tipT=-1;
-const townAt=(x,y)=>{let b=-1,d=1e9;T.forEach(([,tx,ty],i)=>{const a=(tx-V.x)*V.z-x,c=(ty-V.y)*V.z-y,up=72*V.z+(knownUrg(i)?40:0);if(Math.abs(a)<Math.max(34,44*V.z)&&c<up&&c>-26){const n=Math.hypot(a,c-18);if(n<d){d=n;b=i}}});return b};
 // Genauer Treffer zum Einlaufen: nur direkt auf die Stadt, nicht daneben
 const townHit=(x,y)=>{let b=-1,d=1e9;T.forEach(([,tx,ty],i)=>{const a=(tx-V.x)*V.z-x,c=(ty-V.y)*V.z-y;if(Math.abs(a)<Math.max(15,20*V.z)&&c<Math.max(28,40*V.z)&&c>-6){const n=Math.hypot(a,c-18*V.z);if(n<d){d=n;b=i}}});return b};
 function tip(t){tipT=t;const el=$("tip");if(t<0){el.hidden=true;return}const k=S.known[t];

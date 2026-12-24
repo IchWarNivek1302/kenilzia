@@ -2,7 +2,7 @@
 
 **Ab jetzt wird nur noch im Repo `IchWarNivek1302/kenilzia` gearbeitet** (Spiel: https://ichwarnivek1302.github.io/kenilzia/). Das alte Repo `bernsteinkurs` wird nicht mehr gebraucht: nichts mehr dort bauen, nichts mehr von dort holen. Alle Änderungen direkt hier, `VERSION` in `sw.js` als `kz-N` erhöhen, direkt auf `main` pushen.
 
-Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Repo-Zugriff gibt es die kürzere Fassung `UEBERGABE_ANDERE_KI.md`. Danach `CLAUDE.md` lesen (Regeln), Einzelheiten je Thema in `werkzeug/technik.md`. Mehrspieler: `werkzeug/mehrspieler.md`. Verlauf: `werkzeug/stand.md`.
+Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Repo-Zugriff gibt es die kürzere Fassung `UEBERGABE_ANDERE_KI.md`. Danach `CLAUDE.md` lesen (Regeln), Einzelheiten je Thema in `werkzeug/technik.md`. Mehrspieler: `werkzeug/mehrspieler.md`. Verlauf: `werkzeug/stand.md`. **Diese Datei beschreibt den Stand kz-46, alles danach steht in `werkzeug/stand.md`.**
 
 **Für ein neues Chatfenster** diesen Satz als erste Nachricht schicken:
 > Wir arbeiten am Browserspiel Kenilzia im Repo IchWarNivek1302/kenilzia (nur dort, bernsteinkurs brauchen wir nicht mehr). Halte dich an `CLAUDE.md` und lies nur, was du für die Aufgabe brauchst. Heute will ich: …
@@ -153,6 +153,9 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Re
 - Heringszüge: Fischschwärme wandern übers Jahr, wer sie findet, fischt billig (Kapitän mit Weitsicht).
 - Königliche Privilegien versteigert: Alleinrecht auf eine Ware für ein Jahr, Häuser bieten mit.
 - Wrackbergung mit Tauchern: versunkene eigene oder fremde Schiffe heben, Ladung teilweise retten.
+
+**Zurückgestellt vom Spieler (24.12.2026), nicht verworfen**
+- „Die Rache des Hauses“: Wer ein Haus im Duell schlägt oder den dunklen Auftrag annimmt, bekommt Wochen später Besuch. Söldner lauern einem deiner Schiffe auf, oder in einem Kontor brennt es. Man kann vorher zahlen, sich entschuldigen oder es darauf ankommen lassen. Technik: Duell in `js/duell.js` (`S.duell`), Stimmung der Häuser `mood`.
 
 **Preisverlauf (optional)**
 - Wöchentliche Preise als kleine Kurve im Markt, aber nur für Städte, die man kennt: selbst dort gewesen (Preise vom Besuch) oder mit Informant (laufend). Die alte Aufzeichnung `S.ph` für alle Städte wurde in bk-145 gestrichen, weil sie auch Unbekanntes kannte.

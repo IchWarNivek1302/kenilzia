@@ -20,26 +20,15 @@ Neu in Version 2:
 - 5 Grundschiffe in der Werft. Durch Umbau werden daraus größere, schnellere oder wehrhaftere Schiffe, jeweils mit einem Nachteil (insgesamt 11 Typen), 8 Waffen mit eigener Reichweite, Schaden, Nachladezeit und Gewicht, je ein Platz an Deck.
 - Güte jedes Schiffs von 50 bis 200: je besser, desto mehr glänzt es. Seltene Prachtschiffe lassen sich kapern.
 - Meisterwerk der Werft: Rezepte aus Waren, sechs Wagnisstufen. Misslingt es, sinkt die Güte, ein Meisterbrief aus schweren Aufträgen schützt davor.
-- Geleitzüge, Piratenflagge, Überfälle auf Städte, drei Speicherplätze.
+- Geleitzüge, Piratenflagge, Überfälle auf Städte, beliebig viele Spielstände, Konto zum Mitnehmen auf andere Geräte.
+- Zu zweit übers Internet: Koop mit einer Kasse oder zwei Familien in derselben Welt.
 - Großvorhaben, freiwillig, gestaffelt nach Vermögen von 200.000 bis 10 Millionen: Festungen ausheben, eine arme Stadt groß machen, Warenketten der Zünfte, die Krone der See, bis zur Schwarzen Armada. Geheime Aufträge verraten nur die Informanten am Ecktisch der Heimat-Schenke: Piratenaufträge gegen Handelshäuser und Städte, die Krone der Bruderschaft oder Fahrten bis ans Ende der Weltkarte.
-- Goldene Ringe auf der Karte zeigen Zielstädte laufender Aufgaben, der Markt zeigt den Gewinn vor dem Verkauf. Ehrentafel mit Siegeln, Kartenschmuck von Robben bis Zollturm.
+- Goldene Ringe auf der Karte zeigen Zielstädte laufender Aufgaben, der Markt zeigt den Gewinn vor dem Verkauf. Ehrentafel mit Siegeln.
 - Vermögen zählt Besitz zum Marktwert, ein Kauf macht nicht ärmer. Wer verkauft, bekommt 30 % unter Marktwert.
 - Piratenverstecke gibt es nur, wenn eine Aufgabe sie verlangt, und sie sind stark.
 
-## Auf GitHub bringen
-1. Auf github.com ein neues, leeres Repository `bernsteinkurs` anlegen (ohne README).
-2. Im Projektordner ausführen, DEIN-NAME ersetzen:
-   ```
-   git init -b main
-   git add .
-   git commit -m "Erster Stand"
-   git remote add origin https://github.com/DEIN-NAME/bernsteinkurs.git
-   git push -u origin main
-   ```
-3. Im Repository unter Settings, Pages bei Source "GitHub Actions" wählen.
-4. Unter Actions den Lauf "Testen und veröffentlichen" einmal neu starten. Danach liegt das Spiel auf https://DEIN-NAME.github.io/bernsteinkurs/
-
-Mit kostenlosem GitHub-Konto braucht Pages ein öffentliches Repository.
+## Spielen und veröffentlichen
+Das Spiel liegt auf https://ichwarnivek1302.github.io/kenilzia/. Jeder Push auf `main` startet unter Actions den Lauf „Testen und veröffentlichen“, danach ist die neue Fassung online.
 
 ## Weiterbauen
 `claude` im Projektordner starten. `CLAUDE.md` erklärt die Regeln, `werkzeug/technik.md` die Einzelheiten.
@@ -63,6 +52,6 @@ Auf Android in Chrome die Spielseite öffnen, dann im Menü (drei Punkte) „App
 - Aufs Meer tippen: ein fahrendes Schiff fährt sofort dorthin. Schiffe antippen wählt sie aus, auch die kleinen neben der Stadt. Fremde Schiffe antippen zeigt Ladung und Stärke.
 - Übersichtskarte oben links: Schiff antippen wählt es, antippen segelt hin, lange drücken im Zeitraffer, ziehen verschiebt, Rad zoomt. Mit dem Griff am Rand lässt sie sich größer ziehen. Taste M zeigt die ganze Karte.
 - Geldanzeige oben links (Taste B): Kontorbuch mit Lage, Besitz, Aufträgen, Chronik und Einstellungen
-- Tempo: Schieber oben (Handy) oder Tasten 1, 2, 3, 4 (1×, 5×, 10×, 20×), F12 für 20×, Leertaste für Pause, Esc schließt
+- Tempo: Knöpfe am Rand oder Tasten 1, 2, 3 (1×, 5×, 50×), F12 schaltet 50× an und aus, Leertaste für Pause, Esc schließt
 - Markt: Kaufen und Verkaufen geht sofort, solange ein eigenes Schiff im Hafen liegt oder ein Kontor da ist. Zurückgeben geht zum selben Preis, solange du mit demselben Schiff in der Stadt handelst. Dringend gesuchte Ware bringt mehr.
 - Seegefecht: ⟲ ⟳ halten zum Steuern (Tasten A/D oder Pfeile), Feuer links oder rechts (Q/E, Leertaste beide Seiten), F entern, W/S Segel

@@ -75,7 +75,7 @@ const SPRUCH={
  lieb:["Da bist du ja! Die ganze Gasse spricht von dir.","Ohne dich hätten wir im Winter gehungert.","Du solltest Bürgermeister werden, sage ich immer!","Meine Kinder spielen dich am Brunnen nach.","Für dich gibt es beim Bäcker immer ein Brot umsonst!"],
  chef:["Herr Bürgermeister! Welche Ehre.","Bürgermeister, die Straße vor meinem Haus …","Gut regiert, Herr Bürgermeister. Aber die Steuern!","Platz da, der Bürgermeister kommt!"],
  schlecht:["Dir kauf ich nichts mehr ab.","Halsabschneider!","Nach allem, was man über dich hört … geh weiter."]};
-function leuteSpruch(t,k){const r=S.rep[t],l=[];const pick3=a=>a[Math.floor(Math.random()*a.length)];
+function leuteSpruch(t,k){const r=S.rep[t];const pick3=a=>a[Math.floor(Math.random()*a.length)];
  if(banned(t))return pick3(SPRUCH.acht);
  const need=T[t][4].filter(g=>S.stock[t][g]<baseT(t,g)*.35);
  if(need.length&&Math.random()<.35){const g=pick3(need);return pick3([`${G[g][0]} ist kaum noch zu kriegen.`,`Weißt du, wo man noch ${G[g][0]} bekommt?`,`Kein ${G[g][0]} weit und breit. Bring welches mit!`].slice(0,2))}

@@ -1,6 +1,6 @@
 # Mehrspieler zu zweit: Gedanken, Technik, Aufgaben
 
-Stand: 19.12.2026. Noch nichts davon ist gebaut. Diese Datei sammelt, was wir bräuchten und in welcher Reihenfolge es Sinn ergibt.
+Koop und zwei Familien sind gebaut und laufen übers Internet. Oben steht, wie es heute ist, ab „Entscheidung (19.12.2026)“ die Überlegungen von damals.
 
 ## Stand (21.12.2026): Koop und zwei Familien zu Hause testbar
 
@@ -19,6 +19,14 @@ Gebaut:
 - Kennzeichen: Schiffe anderer Familien sehen aus wie fremde Händler, mit kleinem halb durchsichtigem Punkt in ihrer Farbe (`famMark`); im Hafen links vom Punkt mit Ring in ihrer Farbe (`famHits`).
 - Beziehung `S.pact` (`pactOf`, `pactAct`, Befehl `pakt`, Knöpfe im Mehrspieler-Fenster): neutral, Partner (beide müssen zustimmen; dann Name am Schiff, Heimat im Kasten und gestrichelter Ring um ihre Heimat), Krieg (einseitig erklärt; Frieden braucht beide). Überfall `famAttack` (Befehl `famAngriff`): nur im Krieg, unter Piratenflagge, auf See, in Sichtweite; Schnellkampf, Sieger raubt 40 % der Ladung. Meldungen an die andere Familie über `famNote`/`S.fnote`.
 - Offen: Überfall als selbst gesteuertes Seegefecht.
+
+## Verbindung seit kz-155 (`js/net.js`)
+- Der Gastgeber schickt viermal in der Sekunde nur, was sich geändert hat, bis in die Tiefe (`mpDelta`). Große Felder, die sich dauernd ein wenig ändern (`MPRUHIG`), gehen alle zwei Sekunden mit und sofort nach einem Befehl des Gastes. Dazu geht reihum ein Feld ganz raus, damit sich eine Abweichung von allein ausgleicht.
+- Jede Nachricht ist nummeriert, der Gast bestätigt jede vierte (`hab`). Hängt er mehr als 12 zurück, wartet der Gastgeber. Vorher konnte ein langsames Handy minutenlang hinterherlaufen.
+- Bricht die Verbindung ab, verbinden beide von allein neu (`mpWeg`, alle 3 Sekunden). Der Gastgeber darf solange allein weiterspielen, der Gast gibt nach 3 Minuten auf. Jedes Mehrspieler-Spiel behält seinen Raum-Code (`g.code`), beim Gast steht der letzte Code schon im Feld.
+- Liegt das Fenster des Gastgebers im Hintergrund, läuft die Welt im Takt von `mpPump` weiter (`weltLauf`).
+- Karriere der zweiten Familie: Der Gastgeber prüft ihre Aufgaben einmal je Sekunde (`famEach(carStep)`). „Fertig“-Fenster gehen an die Familie, die sie betreffen (Nachricht `fertig`).
+- Regel für neue Knöpfe: Der Gast darf `S` nie selbst ändern, auch nicht für „gelesen“ oder „ausgeblendet“ (`gelesen`, `ausblenden` in `befehle.js`). Was beim bloßen Ansehen erst entsteht, holt `beimHost(name, …)` beim Gastgeber.
 
 ## Cloudflare (Spielen übers Internet)
 Einstellung in `werkzeug/cloudflare/wrangler.toml` (Name `kenilzia-mp`, Durable Object `Raum` auf SQLite, geht im kostenlosen Plan). Lokal mit `wrangler dev` geprüft: gleiche Nachrichten wie `vermittler.js`, ganzes Spiel zu zweit läuft.

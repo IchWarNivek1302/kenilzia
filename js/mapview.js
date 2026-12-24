@@ -81,7 +81,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  // Eisberge treiben auf der Stelle
  for(const[x,y,k,big]of BERGS)if(on(x,y)){const b=still?0:Math.sin(now/1400+x)*.6;if(!picDraw(cx,"karte/meer/"+(k<3?"eisberg"+(k+1):"schollen"),x,y+(big?22:14)+b,big?66:40)){cx.fillStyle="#eef8fb";cx.beginPath();cx.arc(x,y,16,0,7);cx.fill()}}
  // Kartenschmuck: Robben, Vogelfelsen, Wale, Tonnen, Wracks, Fischerdörfer … (feste Plätze, nur nah)
- if(V.z>.32){DECOR??=decorInit();for(const[k,x,y,w,sea]of DECOR)if(on(x,y)){cx.globalAlpha=k==="zollturm"?.7:1;picDraw(cx,(sea?"karte/meer/":"karte/orte/")+k,x,y+(sea&&!/fels|robben/.test(k)?bob(x)*1.5:0),w)}cx.globalAlpha=1}
+ if(V.z>.32){DECOR??=decorInit();for(const[k,x,y,w,sea]of DECOR)if(on(x,y)){picDraw(cx,(sea?"karte/meer/":"karte/orte/")+k,x,y+(sea&&!/fels|robben/.test(k)?bob(x)*1.5:0),w)}cx.globalAlpha=1}
  // Seltene Meerestiere (tiere.js): nach dem Wasser, vor Orten, Schiffen und Markierungen
  KZTIERE.seaPaint(cx);
  // Orte als Bild unter dem Stadtpunkt
@@ -142,9 +142,9 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  // Piratenflagge, auch weit herausgezoomt noch gut zu sehen
  const flagge=(p,i)=>pirFlagge(cx,p.x,p.y+bob(i*1.7)*1.2-34*SHIPK,Math.max(17,15/V.z),still?0:now/1000+i);
  const jolly=S.ships.filter(v=>v.jolly&&!v.lead);
- // Dunkler Auftrag: die Schiffe des Hauses sind rot umrandet
- const dkh=dunkelAn()?.h??-1;
- S.riv.forEach((v,i)=>{if(v.at<0){const p=pos(v);if(on(p.x,p.y)&&!verhuellt(p.x,p.y)){aura(v,p,.55);if((v.house||0)===dkh){cx.strokeStyle="#d8382a";cx.lineWidth=2.5/V.z;cx.beginPath();cx.arc(p.x,p.y-8,29,0,7);cx.stroke()}if(v.rich){cx.strokeStyle="#f0c040";cx.lineWidth=2.5/V.z;cx.setLineDash([6/V.z,4/V.z]);cx.beginPath();cx.arc(p.x,p.y-8,24,0,7);cx.stroke();cx.setLineDash([])}boat(foe,p,.8,v.id??i,MAPSHIP[v.k??1],v);badge(p,1+(v.esc?.length||0),.8);const wb=!S.layers?.keinWappen&&hausBild(v.house||0);if(wb){const h=Math.max(7,6.5/V.z);cx.imageSmoothingQuality="high";cx.globalAlpha=.6;cx.drawImage(wb,p.x-3-h*.87,p.y-7-h,h*.87,h);cx.globalAlpha=1}
+ // Dunkler Auftrag und Kaperkrieg: die Schiffe des Hauses sind rot umrandet
+ const rot=S.houses.map((_,h)=>jagdHaus(h));
+ S.riv.forEach((v,i)=>{if(v.at<0){const p=pos(v);if(on(p.x,p.y)&&!verhuellt(p.x,p.y)){aura(v,p,.55);if(rot[v.house||0]){cx.strokeStyle="#d8382a";cx.lineWidth=2.5/V.z;cx.beginPath();cx.arc(p.x,p.y-8,29,0,7);cx.stroke()}if(v.rich){cx.strokeStyle="#f0c040";cx.lineWidth=2.5/V.z;cx.setLineDash([6/V.z,4/V.z]);cx.beginPath();cx.arc(p.x,p.y-8,24,0,7);cx.stroke();cx.setLineDash([])}boat(foe,p,.8,v.id??i,MAPSHIP[v.k??1],v);badge(p,1+(v.esc?.length||0),.8);const wb=!S.layers?.keinWappen&&hausBild(v.house||0);if(wb){const h=Math.max(7,6.5/V.z);cx.imageSmoothingQuality="high";cx.globalAlpha=.6;cx.drawImage(wb,p.x-3-h*.87,p.y-7-h,h*.87,h);cx.globalAlpha=1}
   // Unter schwarzer Flagge: Siegchance gegen Händler in der Nähe
   const j=jolly.find(o=>{const q=pos(o);return Math.hypot(q.x-p.x,q.y-p.y)<320});if(j){const n=Math.round(winChance(fleetStr(j),rstr(v))*100);cx.font=`700 ${13/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#111";cx.lineWidth=3/V.z;const sy=p.y-Math.max(48,34+11/V.z);cx.strokeText(`Sieg ${n} %`,p.x,sy);cx.fillText(`Sieg ${n} %`,p.x,sy)}}}});
  duellMal(cx,on,(q,k,i,img,e)=>boat(foe,q,k,i,img,e),now,still);

@@ -59,7 +59,7 @@ function rmProben(s,stops,cap){const V=[],N=g=>G[g][0],O=t=>T[t][0],ok=x=>x.halt
  return V}
 // Sucht nacheinander die besten Änderungen, jede baut auf den vorigen auf. Als Generator, damit die Oberfläche in Häppchen rechnen kann (rmRechne in panels.js): ein yield je Probe
 function rmSuche(s,max){const g=rmSucheG(s,max);let r;do r=g.next();while(!r.done);return r.value}
-function*rmSucheG(s,max=6){const cap=sum(members(s).map(room)),e={};let stops=rmKopie(s.route.stops),base=rmSim(s,stops,6,3,e);const tips=[],b0=base,grenze=Math.max(15,Math.abs(base)*.015);let V=rmProben(s,stops,cap),erst=true;
+function*rmSucheG(s,max=6){const cap=sum(members(s).map(room)),e={};let stops=rmKopie(s.route.stops),base=rmSim(s,stops,6,3,e);const tips=[],b0=base,grenze=Math.max(15,Math.abs(base)*.015);let V=rmProben(s,stops,cap);
  while(tips.length<max&&V.length){for(const v of V){v.w=rmSim(s,rmEin(rmKopie(stops),v.ed),6,3,e)-base;yield}V=V.filter(v=>v.w>grenze*.3).sort((a,b)=>b.w-a.w);const b=V[0];if(!b||b.w<grenze)break;
   tips.push({tx:b.tx,ed:b.ed,win:Math.round(b.w*RMSICHER)});rmEin(stops,b.ed);base+=b.w;const weg=new Set(b.ed.map(x=>x[0]+":"+x[1]));V=V.filter(v=>v!==b&&!v.ed.some(x=>weg.has(x[0]+":"+x[1]))).slice(0,12)}
  return{tips,win:Math.round((base-b0)*RMSICHER),lap:Math.round(b0)}}

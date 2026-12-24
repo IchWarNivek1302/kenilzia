@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-155
+- Mehrspieler, Verbindung neu gebaut: Es gehen nur noch echte Änderungen über die Leitung, etwa die Hälfte weniger. Ein langsames Handy läuft nicht mehr minutenlang hinterher (im Test vorher bis zu 500 Spieltage).
+- Reißt die Verbindung ab (Handy gesperrt, WLAN gewechselt), verbinden sich beide von allein neu. Der Raum-Code bleibt für jedes Spiel gleich und steht beim Mitspieler schon im Feld. Legt der Gastgeber sein Fenster in den Hintergrund, läuft die Welt weiter.
+- Mehrspieler, zweite Familie: Sie bekam keine Karriereaufgaben und keine erledigt. Ihre „Fertig“-Fenster erschienen beim Gastgeber. Kästen wie der Jahresrückblick und die Rumpfwarnung kamen beim Mitspieler immer wieder. In der dunklen Ecke und im Pfandhaus sah er andere Angebote, als der Gastgeber kannte.
+- Zwei Spieler mit gleichem Namen waren im Koop derselbe Spieler, jetzt bekommt der zweite eine 2.
+- Kamera im Kampf beginnt näher dran. Zehn Hinweise in der Karriere nannten Knöpfe, die es nicht mehr gibt. „Schiffe der Gebrüder Tamm“ zählt jetzt wirklich nur deren Schiffe.
+- Aufgeräumt: 56 Bilder, die nirgends mehr vorkommen, und etwa 40 ungenutzte Funktionen sind weg. Veraltete Stellen in README und Übergabe berichtigt. „Die Rache des Hauses“ steht als zurückgestellte Idee in `UEBERGABE.md`.
+
 ## 24.12.2026 · kz-154
 - Stadtmauer: Zuerst kommt die Mauer um die Altstadt (12.000 Taler, ab Kaufmann), danach Viertel für Viertel nach außen. Vorher konnte man eine Stadt ohne Mauer erweitern, und die neue Mauer verschwand nach dem Bau wieder. Alte Stände bekommen die fehlende Mauer.
 - Die Mauer steht jetzt als Karte im Baumenü unter „Stadt“, mit kleinem Plan: was steht, was kommt als Nächstes, wie viele Bauplätze es bringt. Fehlen Ziegel oder Holz im Kontor, kaufen die Maurer am Markt (15 % teurer, abschaltbar). Vorher stand der Bau dann einfach still.

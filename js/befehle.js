@@ -142,7 +142,7 @@ const CMD={
  // Mehrspieler: neuer Mitspieler im Koop mit eigener Heimat, Kontor und Schiff
  pakt(f,act){return pactAct(f,act)},
  famAngriff(sid,f,tid){return famAttack(sid,f,tid)},
- mitspieler(pl,name,home){S.players??={};if(S.players[pl])return false;home=T[home]?home:HOME;S.players[pl]={name:String(name).slice(0,24),home};
+ mitspieler(pl,name,home){S.players??={};if(S.players[pl])return false;home=T[home]?home:HOME;S.players[pl]={name:reinName(name)||"Mitspieler",home};
   const s=newShip(0,home);s.crew=7;s.pl=pl;S.ships.push(s);if(!S.kon[home])S.kon[home]=newKontor(home);see(home);
   say(`${S.players[pl].name} beginnt in ${T[home][0]} mit der ${s.name}.`);return true},
  // Einstellungen, die im Spielstand liegen
@@ -166,22 +166,30 @@ const CMD={
  honaNimm(id){return honaNimm(id)},honaWeg(id){return honaWeg(id)},
  karteWeg(id){return karteWeg(id)},
  auftragZeigen(id){const j=S.jobs.find(o=>o.id===+id);if(j)delete j.hiddenQuest;return true},
+ // Kleine Merker der Oberfläche: Sie stehen im Spielstand und müssen deshalb auch beim Gastgeber ankommen
+ ausblenden(was,id){const o=was==="brief"?S.letters?.[id]:was==="lief"?S.jobs.find(j=>j.id===+id):byId(id);if(!o)return false;if(was==="brief")o.hidden=true;else if(was==="lief")o.hiddenQuest=true;else delete o.trackHull;return true},
+ rumpfZeigen(ids){for(const i of ids){const s=byId(i);if(s)s.trackHull=true}return true},
+ // Gelesen: Geschichte, Jahresrückblick, Warnung zum Rumpf oder die ersten id Meldungen der Schriftrolle
+ gelesen(was,id){const c=S.car;if(was==="geschichte"&&c?.tales?.news)c.tales.news=c.tales.news.filter(x=>x!==id);if(was==="jahr")delete S.yrShow;if(was==="aufgaben")c?.news.splice(0,+id||0);if(was==="rumpf"&&byId(id))byId(id).hullWarned=true;return true},
+ uiZaehl(n){carUI(String(n));return true},
  // Regeln, die schon nur einfache Werte nehmen (Stadt, Nummer, Menge)
  ownFound,ownQuestSet,ownBau,ownTax,ownMore,vtTake,linieDo,stowDo,stowPost,maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,
  xPost,xGuard,xAnswer,xAuto,xSkip,xSupply,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,bauStopp,found,buildTower,requestWall,mauerMarkt,feast,extraTax,kasSet,forge,paySuit,bribeJudge,
  lend,seize,defer,buildHouse,drink,buyTip,askLookouts,runElder,hireInf,buyShip,sponsorArc,arcAction,letterAction,donate,borrow,repay,
  carDark,carShelve,quickVoyage,carAcceptAll,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carKenner,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
  rmPruef,rmKauf,rmNimm,
- warStart,warPeace,wed,handOver,gift,allyHouse,makePeace,vote,swapAgenda,shadyNo,shadyTake,sabStart,
+ warStart,warPeace,wed,handOver,gift,allyHouse,makePeace,vote,swapAgenda,pawnOffers,shadyOffer,shadyNo,shadyTake,sabStart,
 };
 
 // Verbindung zum Mitspieler, gesetzt von der Mehrspieler-Oberfläche. Ohne NET wird alles hier ausgeführt.
 // NET = {host: true/false, send(name, werte, fertig), did(name, werte, ergebnis, wer)}
-let NET=null,CMDWHO=0;
+let NET=null;
+// Was beim Ansehen erst entsteht (dunkle Ecke, Pfandhaus), legt beim Gast der Gastgeber an. true heißt: ist angefragt und kommt gleich
+const GEBETEN=new Map(),beimHost=(n,...a)=>{if(!NET||NET.host)return false;const k=n+a.join(),j=Date.now();if(!(GEBETEN.get(k)>j)){GEBETEN.set(k,j+3000);cmd(n,a)}return true};
 // Von der Oberfläche gesetzt: {vor(name), nach(wert)} um jeden eigenen Befehl herum
 let CMDWATCH=null;
 // Wer ein Schiff zuletzt losgeschickt hat, dem gehört es auf der Karte (Farbe, Begegnungen gehen an ihn)
 const OWNCMD=new Set(["segeln","routeStart","routeWieder","verfolgen","anhalten"]);
-function runCmd(n,a,who=0){const c=CMD[n];if(!c)return undefined;CMDWHO=who;try{const r=c(...a.map(x=>x===null?undefined:x));if(OWNCMD.has(n)&&S.players){const s=byId(a[0]);if(s)for(const m of members(s))m.pl=who}return r}finally{CMDWHO=0}}
+function runCmd(n,a,who=0){const c=CMD.hasOwnProperty(n)&&CMD[n];if(!c)return undefined;const r=c(...a.map(x=>x===null?undefined:x));if(OWNCMD.has(n)&&S.players){const s=byId(a[0]);if(s)for(const m of members(s))m.pl=who}return r}
 function cmd(n,a=[],done){if(NET&&!NET.host){NET.send(n,a,done);return undefined}
  const v=CMDWATCH?.vor(n),r=runCmd(n,a,0);CMDWATCH?.nach(v);NET?.did?.(n,a,r,0);done?.(r);return r}

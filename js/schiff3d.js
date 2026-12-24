@@ -35,7 +35,7 @@ const FELD={rumpf:[0,0,1024,384],planke:[0,392,1024,128],deck:[0,528,480,480],se
 const mix=(a,b,t)=>a+(b-a)*t,klemm=(v,a,b)=>Math.max(a,Math.min(b,v)),abs=Math.abs,pi=Math.PI;
 
 /* Modelle: gemeinsame Werkzeuge, dann Rumpf und Aufbauten je Bauart */
-function baue(art){const{TOP,FX}=ART[art],[RAH,HALB,TIEF]=ART[art].R[0]||[],klein=art==="schnigge",F=RUMPF[art];
+function baue(art){const{TOP,FX}=ART[art],[RAH,HALB]=ART[art].R[0]||[],klein=art==="schnigge",F=RUMPF[art];
  const P=[],N=[],T=[],C=[],M=[],I=[];let same=7;const zuf=()=>(same=(same*16807)%2147483647)/2147483647;
  const uvIn=(f,u,v)=>{const q=FELD[f];return[(q[0]+3+u*(q[2]-6))/1024,(q[1]+3+v*(q[3]-6))/1024]};
  const kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],minus=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],plus3=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
@@ -91,7 +91,7 @@ function baue(art){const{TOP,FX}=ART[art],[RAH,HALB,TIEF]=ART[art].R[0]||[],klei
   for(let j=0;j<n;j++){const y=-h+.012+j*(h*2-.024)/(n-1);rohr(Q(y-.0025),Q(y+.0025),.0085+h*.01,.0085+h*.01,6,HANF,{feld:"weiss",teilA:m})}};
  const schot=(i,k,p)=>tau(p,[0,0,0],{tb:[i+1,k,1,4],r:.0019}),topschot=(i,k)=>{const[z,h,,x]=ART[art].R[i-1];tau([x+.021,k*h,z],[0,0,0],{ta:[i,0,0,3],tb:[i+1,k,1,4],r:.0018})};
  // Bauteile für die übrigen Schiffe
- const GRIFF=[1.3,1.12,.92],WAAGE=[.95,.87,.77],dz=x=>zDeck(uBei(x)),bord=(x,k,dy=0,dh=0)=>{const p=rumpf(uBei(x),0,k);return[p[0],p[1]+k*dy,p[2]+dh]};
+ const GRIFF=[1.3,1.12,.92],WAAGE=[.95,.87,.77],dz=x=>zDeck(uBei(x));
  const leiter=(x0,z0,x1,z1,y,n)=>{for(const k of[-1,1])balken([x0,y+k*.017,z0],[x1,y+k*.017,z1],.006,.01,[0,1,0],GRIFF);for(let i=1;i<n;i++){const t=i/n;balken([mix(x0,x1,t),y-.017,mix(z0,z1,t)],[mix(x0,x1,t),y+.017,mix(z0,z1,t)],.009,.005,[1,0,0],GRIFF)}};
  const absatz=(u,z0,z1,yt,yl,vor=0)=>{const d=vor?-1:1,x=rumpf(u,hBei(u+d*.002,z0),1)[0],b=breit(u)-.012;brett([[x+d*.002,-b,z0],[x+d*.002,b,z0],[x+d*.002,b,z1],[x+d*.002,-b,z1]],[.95,.84,.73]);balken([x+d*.006,-b,z1+.002],[x+d*.006,b,z1+.002],.014,.014,[1,0,0],VORN);if(yt!=null)tuer(x+d*.006,yt,z0+.004,.034,Math.min(.066,z1-z0-.012));if(yl!=null)leiter(x+d*.05,z0,x+d*.004,z1+.01,yl,5)};
  const gelaender=(a,b,n,h=.042)=>{for(let i=0;i<=n;i++){const t=i/n,q=[0,1,2].map(j=>mix(a[j],b[j],t));balken(q,[q[0],q[1],q[2]+h],.0065,.0065,[1,0,0],holz())}for(const j of[h*.52,h+.002])balken([a[0],a[1],a[2]+j],[b[0],b[1],b[2]+j],.0085,.0075,[0,0,1],[1.15,1.03,.9])};

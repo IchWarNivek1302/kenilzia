@@ -64,8 +64,8 @@ const ownHave=(s,g)=>sum(members(s).map(m=>m.hold[g]));
 const ownLead=s=>s&&(s.lead?S.ships.find(x=>x.id===s.lead)||s:s);
 function ownWhy(i,id){const s=ownLead(S.ships.find(x=>x.id===id));if(!SITES[i])return"Diesen Ort gibt es nicht.";if(!siteFree(i))return"Hier steht schon eine Stadt.";const n=ownNeed().find(x=>!x[1]);if(n)return"Es fehlt: "+n[0]+".";
  if(!s||siteDist(s,i)>OWNNEAR)return"Leg dich mit dem Schiff oder Konvoi vor den Bauort.";if(moving(s))return"Erst vor Anker gehen.";const m=OWNLOAD.find(([g,q])=>ownHave(s,g)<q);return m?`An Bord fehlt Ladung: ${m[1]} ${G[m[0]][0]} (${ownHave(s,m[0])}).`:""}
-function ownName(n,i){n=String(n||"").replace(/[<>&"'`\\]/g,"").replace(/\s+/g," ").trim().slice(0,16);return n.length<2||T.some(t=>t[0]===n)?SITES[i].n:n}
-function ownFound(i,id,name){const w=ownWhy(i,id);if(w)return w;const s=ownLead(S.ships.find(x=>x.id===id)),S0=SITES[i];postGold("Stadtgründung",-ownFee());const fee=OWNFEE[ownMine().length];S.jokers-=OWNBRIEF;
+function ownName(n,i){n=reinName(n,16);return n.length<2||T.some(t=>t[0]===n)?SITES[i].n:n}
+function ownFound(i,id,name){const w=ownWhy(i,id);if(w)return w;const s=ownLead(S.ships.find(x=>x.id===id));postGold("Stadtgründung",-ownFee());const fee=OWNFEE[ownMine().length];S.jokers-=OWNBRIEF;
  for(const[g,q]of OWNLOAD){let n=q;for(const m of members(s)){const k=Math.min(n,m.hold[g]);if(k){m.paid[g]*=1-k/m.hold[g];m.hold[g]-=k;n-=k}}}
  S.own.push({s:i,n:ownName(name,i),f:S.fi||0,st:0,b:[],w:[],tax:2,inv:fee,t0:Math.floor(S.t)});S.ownQ=0;ownInit();const t=T.length-1;
  S.pop[t]=200;S.rep[t]=60;S.sail[t]=4;S.kon[t]=newKontor(t);S.mayor.push(t);S.stock[t]=G.map((_,g)=>natural(t,g));S.kon[t].hold[1]=30;S.kon[t].hold[10]=30;S.been.push(t);S.ylv[t]=1;if(!S.yard[t].length)stockYard(t);

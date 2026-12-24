@@ -1,7 +1,7 @@
 // Entscheidungen auf Expeditionen, ohne DOM. Eine Frage liegt in c.ask={k,a,d}, die Flotte wartet so lange (höchstens XASKWAIT Tage, dann entscheidet der Kapitän).
 // XQ[Kennung]: ti Titel, pic Bild (Nummer im Bogen sea), tx(c,a,ships) Text, opt(c,a,ships) → [Knopf, Hinweis, Grund warum es nicht geht], go(c,a,i,ships) Folge, auto(c,a,ships) Wahl des Kapitäns
 const XASKGAP=22,XASKWAIT=60;
-const xpct=v=>Math.round(100*clamp(v,0,1))+" %",xspk=(c,i)=>sk(xships(c)[0]||{},i),xcrewOf=c=>xcrew(xships(c)),xpay=(c,n)=>{c.cash-=n};
+const xpct=v=>Math.round(100*clamp(v,0,1))+" %",xpay=(c,n)=>{c.cash-=n};
 const xnoCash=(c,n)=>c.cash<n?`In der Reisekasse sind nur ${f0(c.cash)} Taler.`:"";
 const xwin=(ships,foe)=>winChance(sum(ships.map(strength))*capFight(ships[0]),foe);
 const xdodge=(c,ships)=>clamp(.32+.09*sk(ships[0],1)+(xspeed(ships)-1)*.5,.15,.9);

@@ -16,7 +16,7 @@ function unitOf(x,side,o={}){const k=x.k??1,K=KINDS[k];return{x:0,y:0,a:0,v:0,si
  spd:(x.spd||K[2]*npcSpdF(x))*loadF(x),turn:1.9/(.7+K[1]/220),rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30+K[1]/6,wid:11+K[1]/25,glow:Math.min(100,plus(x)),col:K[4],sail:1,steer:0,dead:0,gone:false,still:false,...o}}
 function battery(x,y,arms,name){return{x,y,a:0,v:0,side:1,still:true,name,hp:100,tough:1.4,pool:90,arms,crew:20,min:0,rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30,wid:30,dead:0,gone:false,glow:0}}
 
-function startBattle(kind,s,foe,kurs){speed=.1;mpWar(true,s);if(MP.on&&foe&&typeof foe==="object")foe.fight=(MP.pl||0)+1;const W=S.wind,us=[s,...flock(s)].map((m,i)=>Object.assign(unitOf(m,0),{x:420-i*60,y:560+i*90,a:0,me:i===0}));let them=[],land=null,schr=0;bucht=kind==="stadt"?stadtBucht(foe):kind==="nest"?nestBucht(foe):()=>0;
+function startBattle(kind,s,foe,kurs){speed=.1;mpWar(true,s);if(MP.on&&foe&&typeof foe==="object")foe.fight=(MP.pl||0)+1;const us=[s,...flock(s)].map((m,i)=>Object.assign(unitOf(m,0),{x:420-i*60,y:560+i*90,a:0,me:i===0}));let them=[],land=null,schr=0;bucht=kind==="stadt"?stadtBucht(foe):kind==="nest"?nestBucht(foe):()=>0;
  const edge=kind==="vorstoss"?1:1+PIREDGE*clamp((fleetStr(s)-40)/160,0,1);const pirs=(foe,x0=1150)=>{const n=foe.n||1,part=(a,i)=>a.map(c=>Math.floor(c/n)+(i<c%n?1:0));return Array.from({length:n},(_,i)=>{const u=Object.assign(unitOf(foe,1),{x:x0+i*70,y:540+(i%2?-1:1)*i*110,a:Math.PI,pir:true,brave:R()<.5});if(i){u.ref={k:foe.k,arms:part(foe.arms,i),crew:Math.round(foe.crew/n),hp:foe.hp};u.name=foe.name+" ("+(i+1)+")";u.k=foe.k??1}u.arms=WPN.map((_,j)=>part(foe.arms,i)[j]||0);u.crew=Math.max(4,Math.round(foe.crew/n));u.knives=Math.round(u.crew*PKNIFE);u.tough*=edge*PIRTOUGH;u.df=edge*PIRTOUGH;return u})};
  // Gekaperte eigene Schiffe fahren beim Piraten mit (kid = Schiffs-id)
  if(kind==="pirat")them=[...pirs(foe),...kaptOf(foe).map((e,i)=>Object.assign(unitOf(e.s,1),{x:1240+i*70,y:540+(i%2?1:-1)*(170+i*60),a:Math.PI,pir:true,brave:R()<.5,kid:e.s.id,knives:Math.round(e.s.crew*PKNIFE)}))];
@@ -373,15 +373,21 @@ function paintRuf(c,u,z){const w=u.tele;if(!w)return;const k=clamp(1-(w.t-war.t)
 function paintMelee(c,g,z){const L=[...g.a,...g.b];if(!L.length)return;const x=sum(L.map(u=>u.x))/L.length,y=Math.min(...L.map(u=>u.y-u.len*1.9))-30/z,a=gMen(g.a),b=gMen(g.b),pa=gPow(g.a),pb=gPow(g.b),w=150/z,h=12/z,q=pa/Math.max(1,pa+pb);
  c.fillStyle="#1b0f08e0";c.fillRect(x-w/2-2/z,y-2/z,w+4/z,h+4/z);c.fillStyle="#f0b429";c.fillRect(x-w/2,y,w*q,h);c.fillStyle="#d8382a";c.fillRect(x-w/2+w*q,y,w*(1-q),h);
  c.font="bold "+13/z+"px Alegreya Sans,sans-serif";c.lineWidth=3/z;c.strokeStyle="#1b0f08";c.fillStyle="#fff";c.textAlign="left";c.strokeText(a+" Mann",x-w/2,y-6/z);c.fillText(a+" Mann",x-w/2,y-6/z);c.textAlign="right";c.strokeText(b+" Mann",x+w/2,y-6/z);c.fillText(b+" Mann",x+w/2,y-6/z);c.textAlign="center"}
+const ANFAHRT=3.5;
 function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
  const ships=war.units.filter(u=>alive(u)&&(!u.side||seen(u,m)));
  // Die Kamera hält, was in der Nähe kämpft, und den nächsten Gegner. Weiter Entferntes zeigen der Pfeil am Rand und die Übersicht
- const weit=u=>Math.hypot(u.x-m.x,u.y-m.y),naechst=ships.filter(u=>u.side).sort((a,b)=>weit(a)-weit(b))[0],im=ships.filter(u=>u===m||u===naechst&&weit(u)<1900||weit(u)<(u.still?700:900));
+ const weit=u=>Math.hypot(u.x-m.x,u.y-m.y),naechst=ships.filter(u=>u.side).sort((a,b)=>weit(a)-weit(b))[0];
+ // Anfahrt: die ersten Sekunden zeigt sie die ganze Stadt oder Bucht mit allen Türmen, dann geht sie zu den Schiffen
+ const an=war.land&&war.t<ANFAHRT&&!war.pan&&!war.zoom,im=an?war.units.filter(u=>u===m||u.fest&&alive(u)):ships.filter(u=>u===m||u===naechst&&weit(u)<1900||weit(u)<(u.still?700:900));
  const xs=im.map(u=>u.x).concat(m.x),ys=im.map(u=>u.y).concat(m.y);
  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
  const fit=Math.min(WV.z*(war.land&&WV.w>700?.8:1),(WV.w-100)/(right-left+1),Math.max(130,WV.h-410)/(bottom-top+1));
  // Sanft nachziehen, statt zu springen, wenn ein Schiff dazukommt oder sinkt
- const frei=!war.pan&&!war.zoom,zz=Math.max(.21,fit),ziel=[(left+right)/2,(top+bottom)/2+(WV.h>500?60/zz:0),zz],si=war.sicht;if(frei)war.sicht=si&&!calm.matches?si.map((v,i)=>v+(ziel[i]-v)*(1-Math.exp(-Math.min(.1,(now-(war.sichtT||now))/1000)*2.8))):ziel;war.sichtT=now;
+ const frei=!war.pan&&!war.zoom,zz=Math.max(an?.16:.21,fit),ziel=[(left+right)/2,(top+bottom)/2+(WV.h>500?60/zz:0),zz],si=war.sicht;
+ // Vor Stadt und Versteck rückt sie zum nächsten Turm, soweit die Schiffe im Bild bleiben. So sieht man, wogegen man kämpft
+ if(war.land&&!an){const tu=war.units.filter(u=>u.fest&&alive(u)).sort((a,b)=>weit(a)-weit(b))[0];if(tu){const sx=Math.max(0,(WV.w/zz-(right-left))/2-130/zz),sy=Math.max(0,(WV.h/zz-(bottom-top))/2-(WV.h>500?270:130)/zz);ziel[0]+=clamp(tu.x-ziel[0],-sx,sx);ziel[1]+=clamp(tu.y-ziel[1],-sy,sy)}}
+ if(frei)war.sicht=si&&!calm.matches?si.map((v,i)=>v+(ziel[i]-v)*(1-Math.exp(-Math.min(.1,(now-(war.sichtT||now))/1000)*2.8))):ziel;war.sichtT=now;
  const z=war.zoom||(frei?war.sicht[2]:ziel[2]),P=AGR+Math.min(160,WV.w*.2/z);
  const [cx,cy]=war.pan||(war.zoom?[m.x,m.y]:war.sicht);
  const cxp=WV.w>(AW+2*P)*z?AW/2:clamp(cx,WV.w/2/z-P,AW+P-WV.w/2/z),cyp=WV.h>(AH+2*P)*z?AH/2:clamp(cy,WV.h/2/z-(war.land?WV.h>500?KOBEN/z:0:P),AH+P-WV.h/2/z),box=[cxp-WV.w/2/z,cyp-WV.h/2/z,cxp+WV.w/2/z,cyp+WV.h/2/z];
@@ -417,7 +423,7 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
   c.setLineDash([7,6]);if(u.go){c.strokeStyle="#f0b429";c.beginPath();c.moveTo(u.x,u.y);c.lineTo(u.go.x,u.go.y);c.stroke();c.setLineDash([]);c.beginPath();c.arc(u.go.x,u.go.y,9,0,7);c.moveTo(u.go.x-5,u.go.y);c.lineTo(u.go.x+5,u.go.y);c.moveTo(u.go.x,u.go.y-5);c.lineTo(u.go.x,u.go.y+5);c.stroke()}
   if(u.tgt){const t=u.tgt;c.strokeStyle="#ff5a4a";c.beginPath();c.moveTo(u.x,u.y);c.lineTo(t.x,t.y);c.stroke();c.setLineDash([]);c.lineWidth=3;c.beginPath();c.arc(t.x,t.y,t.len*1.15,0,7);c.stroke()}
   c.setLineDash([]);if(on){c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.ellipse(u.x,u.y,u.len*1.05,u.len*1.05,0,0,7);c.stroke()}c.globalAlpha=1}
- if(m&&alive(m)){const[w,col]=windWord(m.a);c.strokeStyle=col;c.lineWidth=3;c.globalAlpha=.8;c.beginPath();c.arc(m.x,m.y,m.len*1.25,0,7);c.stroke();const wa=S.wind,R1=m.len*1.25;c.fillStyle=col;c.save();c.translate(m.x+Math.cos(wa)*R1,m.y+Math.sin(wa)*R1);c.rotate(wa);c.beginPath();c.moveTo(10,0);c.lineTo(-6,-7);c.lineTo(-6,7);c.fill();c.restore();
+ if(m&&alive(m)){const[,col]=windWord(m.a);c.strokeStyle=col;c.lineWidth=3;c.globalAlpha=.8;c.beginPath();c.arc(m.x,m.y,m.len*1.25,0,7);c.stroke();const wa=S.wind,R1=m.len*1.25;c.fillStyle=col;c.save();c.translate(m.x+Math.cos(wa)*R1,m.y+Math.sin(wa)*R1);c.rotate(wa);c.beginPath();c.moveTo(10,0);c.lineTo(-6,-7);c.lineTo(-6,7);c.fill();c.restore();
   // Schnellste Richtung: mit dem Wind
   const L2=m.len*4.2,ex=m.x+Math.cos(wa)*L2,ey=m.y+Math.sin(wa)*L2;c.globalAlpha=.9;c.strokeStyle="#7bd88f";c.lineWidth=3;c.setLineDash([10,7]);c.beginPath();c.moveTo(m.x+Math.cos(wa)*R1*1.15,m.y+Math.sin(wa)*R1*1.15);c.lineTo(ex,ey);c.stroke();c.setLineDash([]);
   c.fillStyle="#7bd88f";c.save();c.translate(ex,ey);c.rotate(wa);c.beginPath();c.moveTo(14,0);c.lineTo(-8,-10);c.lineTo(-8,10);c.fill();c.restore();

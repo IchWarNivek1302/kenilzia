@@ -6,7 +6,6 @@ const seeded=n=>()=>(n=n*16807%2147483647)/2147483647,pick2=(r,a)=>a[Math.floor(
 const CHOUSES=["haus/haus_fach","haus/haus_back","haus/haus_creme","haus/haus_ocker","haus/haus_blau","haus/haus_rot","haus/haus_fach","haus/haus_back","haus/kate","haus/patrizier","haus/eck","haus/fischer"];
 const BIZIMG=["land/hof","haus/saege","haus/fischer","werk/salz","haus/brauerei","haus/schmiede","haus/weberei","werk/bernstein","land/schafe","werk/imker","haus/ziegelei","werk/gerber","werk/kaese","land/wein","werk/kuerschner","haus/werkstatt",
  "land/hanf","werk/pech","werk/metzger","haus/werkstatt","werk/mine","land/kuehe","werk/lehm","werk/hering","werk/seiler","werk/schneider","werk/kuerschner","werk/boettcher","werk/gold","werk/met","werk/flachs","werk/leinen","werk/schneider","werk/imker","werk/kerzen","werk/lehm","werk/glas"];
-const TREES=["eiche","buche","linde","birke","fichte","kiefer","tanne_k","apfel","weide","fichte","kirsche"];
 // Felder zu je 2 × 2 Flächen
 const FARMS=[["weizen","weizen","weizen","weizen"],["hof","gemuese","weizen","weizen"],["schafe","schafe","obst","obst"],["obst","obst","obst","obst"],["muehle","weizen","weizen","weizen"],["hof","kuehe","kuehe","gemuese"],["hanf","hanf","hanf","hanf"],["hof","schafe","gemuese","obst"],["wein","wein","wein","wein"]];
 const CP=new Map;

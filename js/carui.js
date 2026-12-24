@@ -90,7 +90,7 @@ function carRing(now){taleRings();if(cityOn>=0)return;const targets=S.jobs.filte
  for(const t of ts){ctx.strokeStyle=targets.includes(t)?"#54ffdf":"#f0b429";ctx.beginPath();ctx.arc((T[t][1]-V.x)*V.z*r,(T[t][2]-V.y)*V.z*r,(19+3*Math.sin(k))*r,0,6.283);ctx.stroke()}ctx.restore()}
 const carDlgFree=()=>!war&&!enc.length&&!DONE.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open&&!$("ask").open;
 // Fenster auf Antippen des Banners (oder beim Start): Geschafftes, gelernte Kapitel, neue Angebote
-function carNews(start){const c=S.car,d=$("fin");if(!c||d.open)return;const ne=c.news.splice(0);let h="";
+function carNews(start){const c=S.car,d=$("fin");if(!c||d.open)return;const ne=c.news.slice();let h="";if(ne.length)cmd("gelesen",["aufgaben",ne.length]);
  if(start)h+=`<button class="go" id="quickStart">Kurzstart · 10 Salz nach Rostock</button><p>Eine Handelsfahrt ersetzt Kapitel 1 und 2. Für den ausführlichen Einstieg unten „Los geht’s“ wählen.</p><h2>${CARF.wessel[0]} wartet am Kai</h2><div class="carcard">${carFace(CARF.wessel)}<p>„Dein Vater hätte gewollt, dass du weitermachst. Ich zeig dir, wie es geht. Immer nur drei Dinge auf einmal, mehr behält keiner. Die anderen im Hafen helfen auch, du wirst sehen.“</p></div>`;
  for(const e of ne)if(e.join!=null)h+=`<h2>Karriere zugeschaltet</h2><p>${e.join} Aufgaben sind schon abgehakt, weil du das längst kannst. Dafür gibt es halbes Ansehen, aber keine Taler.</p>`;
  const dn=ne.filter(e=>e.done&&CARM[e.done]);
@@ -114,28 +114,33 @@ function carStory(i=0,then){const d=$("fin"),n=CARSTORY.length,[ti,tx]=CARSTORY[
  $("snext").onclick=()=>i<n-1?carStory(i+1,then):end();$("sskip").onclick=end;if($("sback"))$("sback").onclick=()=>carStory(i-1,then);$("snext").focus()}
 // Im Spieltakt: prüfen, kurz melden (kein Fenster), beim Start einmal Vorgeschichte und erste Angebote
 // Jeder neue Haken wird direkt gespeichert, auch bei angehaltener Spielzeit.
-const carChecked=new WeakMap();
+const carChecked=new Map();
+// Gelesenes geht als Befehl raus. Beim Gast dauert es einen Augenblick, bis das im Spielstand ankommt, so lange gilt es hier schon als gelesen
+const GELESEN=new Map(),neuDa=k=>!(GELESEN.get(k)>performance.now()),gelesen=(was,id)=>{GELESEN.set(was+id,performance.now()+15000);cmd("gelesen",[was,id]);save()};
+// Ob etwas geschafft ist, prüft im Mehrspieler nur der Gastgeber (mpPump in net.js). Beim Gast kommt hier die Meldung dazu
+let carGem=null;const carNeu=()=>{const n=S.car.news.filter(e=>e.done).map(e=>e.done),neu=carGem?n.filter(id=>!carGem.has(id)):[];carGem=new Set([...carGem||[],...n]);return neu};
 let questLast=0;
 function carTick(){
  const now=performance.now();if(now-questLast>350){questLast=now;questDraw()}
- const c=S.car;if(!c)return;
- if(c.tales?.news?.length&&carDlgFree()&&!c.intro){
-  const id=c.tales.news.shift(),[name,tx]=TALE_TEXT[id];
-  askBox(`<b>${name}</b><br>${tx}`,()=>{openD.add("tales");book("karriere")},"Später","Geschichte öffnen");save()
+ const c=S.car;if(!c)return;const gast=mpGuest(),ge=!c.intro&&c.tales?.news?.find(id=>neuDa("geschichte"+id));
+ if(ge&&carDlgFree()){
+  const[name,tx]=TALE_TEXT[ge];gelesen("geschichte",ge);
+  askBox(`<b>${name}</b><br>${tx}`,()=>{openD.add("tales");book("karriere")},"Später","Geschichte öffnen")
  }
  const updates=[];
- const out=carStep((id,goals)=>{
-  const task=c.act[id],before=carChecked.get(task)||0;
+ const fort=(id,goals)=>{
+  const k=id+":"+c.act[id].t,vor=carChecked.get(k),before=vor||0;
   let mask=0,last="";
   goals.forEach(([v,n,label],i)=>{if(v>=n){mask|=1<<i;if(!(before&(1<<i)))last=label}});
-  if(mask!==before){
-   carChecked.set(task,mask);
-   if(last)updates.push(`✓ ${last} · ${goals.filter(([v,n])=>v>=n).length}/${goals.length}`)
+  if(mask!==vor){
+   carChecked.set(k,mask);
+   if(last&&vor!=null)updates.push(`✓ ${last} · ${goals.filter(([v,n])=>v>=n).length}/${goals.length}`)
   }
- });
+ };
+ const out=gast?carNeu():carStep(fort);if(gast)for(const id of carIds())if(!CARM[id].choice)fort(id,carProg(id));
  if(!out.length&&updates.length){questDraw();save();toast(dv(updates.join(" · ")));if(sheet&&mode==="book"&&tab==="karriere")draw(true)}
  if(out.length){const m=CARM[out[0]];toast(dv(`✓ ${m.opt?"Vertiefung":"Aufgabe"} geschafft: ${m.ti}${out.length>1?` und ${out.length-1} weitere`:""}. {{Tipp|Klick}} auf die Schriftrolle mit !`));{const big=out.some(id=>carTier(CARM[id])>=2)||c.news.some(e=>e.kap);sfx(big?"up":"mini",big?.55:.6)}save();draw()}
- if(c.intro&&carDlgFree()){delete c.intro;save();carStory(0,()=>carNews(true))}}
+ if(c.intro&&!gast&&carDlgFree()){delete c.intro;save();carStory(0,()=>carNews(true))}}
 $("car").onclick=()=>{const c=S.car;if(c&&(c.offer.length||c.news.length))return carNews();sheet&&mode==="book"&&tab==="karriere"?shut():book("karriere")};
 // Knöpfe im Blatt (main.js speichert und zeichnet danach)
 // Fenster nach jeder Abgabe im Rathaus: was sie gebracht hat (Ergebnis von abErg)
@@ -261,13 +266,13 @@ $("questRows").onclick=e=>{
  const note=e.target.closest("[data-note],[data-hidenote]")?.dataset;
  if(note){
   const step=letterStep(+(note.note??note.hidenote));if(!step)return;
-  if(note.hidenote!=null){step.a.hidden=true;save();questDraw();return}
+  if(note.hidenote!=null){cmd("ausblenden",["brief",+note.hidenote],()=>{save();questDraw()});return}
   if(cityOn!==step.t)enterTown(step.t);open(step.t,"rathaus");return
  }
  const order=e.target.closest("[data-delivery],[data-hidejob]")?.dataset;
  if(order){
   const j=S.jobs.find(o=>o.id===+(order.delivery??order.hidejob));if(!j)return;
-  if(order.hidejob!=null){j.hiddenQuest=true;save();questDraw();return}
+  if(order.hidejob!=null){cmd("ausblenden",["lief",j.id],()=>{save();questDraw()});return}
   const t=dest(j);
   if(deliverySources(t).length){if(cityOn!==t)enterTown(t);open(t,"rathaus")}
   else if(ship().at>=0&&ship().hold[j.g]<j.n)open(ship().at,"markt");
@@ -277,7 +282,7 @@ $("questRows").onclick=e=>{
  const action=e.target.closest("[data-yardship],[data-hideyard]")?.dataset;
  if(action){
   const s=byId(action.yardship??action.hideyard);if(!s)return;
-  if(action.hideyard!=null){delete s.trackHull;save();questDraw();return}
+  if(action.hideyard!=null){cmd("ausblenden",["rumpf",s.id],()=>{save();questDraw()});return}
   cur=S.ships.indexOf(s);
   if(s.at>=0&&!s.route){if(cityOn!==s.at)enterTown(s.at);open(s.at,"werft")}
   else{if(cityOn>=0)leaveTown();centre(pos(s));open(-1,s.route?"route":"ladung")}
@@ -343,18 +348,17 @@ for(const id of ["minibox","tbar","dock","quests","cv"])questLayout.observe($(id
 // Eine Meldung pro Schadensphase, auch für alte Spielstände und freie Partien.
 function warnHull(){
  if(!carDlgFree()||S.car?.intro)return;
- const ships=hullAlerts();
+ const ships=hullAlerts().filter(s=>neuDa("rumpf"+s.id)&&(!MP.on||mpOwner(s)===MP.pl));
  if(!ships.length||document.querySelector("dialog[open]"))return;
  const los=ships.filter(s=>{const L=convLead(s);return!L.route&&!L.work&&!(L.at>=0&&built(L.at,"werft"))&&nahWerft(L)>=0&&!stuck(L)});
  const list=[...ships].sort((a,b)=>a.hp-b.hp).slice(0,6).map(s=>`<b>${s.name} · ${Math.round(s.hp)} %</b>`).join("<br>")+(ships.length>6?`<br>und ${ships.length-6} weitere`:"");
  askBox(`<span class="hullAlert">Zeit für die Werft</span>${list}<br><br>${los.length?`Soll ${los.length>1?"jedes dieser Schiffe":"sie"} die nächste Werft anlaufen?`:"Im Hafen die Werft öffnen und den Rumpf reparieren."} Unter ${NOSAIL} % kann ein Schiff nicht mehr auslaufen.${ships.some(s=>convLead(s).route)?" Schiffe auf einer Route fahren weiter. Zum Reparieren von Hand zuerst die Route beenden.":""}`,()=>{
   if(los.length)cmd("zurWerft",[los.map(s=>s.id)],n=>{if(n?.length)toast(n.map(([a,t])=>`Die ${a} fährt zur Werft nach ${T[t][0]}.`).join(" "));save();draw(true)});
-  for(const s of ships)s.trackHull=true;
+  cmd("rumpfZeigen",[ships.map(s=>s.id)],()=>questDraw());
   $("questRows").hidden=false;$("questToggle").setAttribute("aria-expanded","true");
   save();questDraw()
  },"Später",los.length?"Zur Werft schicken":"Vormerken");
- for(const s of ships)s.hullWarned=true;
- save()
+ for(const s of ships)gelesen("rumpf",s.id)
 }
 
 // Suchkreis einer Geschichte auf der Seekarte zeigen

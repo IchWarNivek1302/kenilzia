@@ -323,10 +323,15 @@ function mwBox(x){const ok=/^Meisterwerk!/.test(x),heil=/Meisterbrief bewahrt/.t
  return`<div class="mwerk ${ok?"gut":heil?"heil":"weh"}"><strong>${ok?"Juhu, geklappt!":heil?"Misslungen, aber gerettet":"Misslungen!"}</strong>${z?`<div class="mwz"><span>${z[1]}</span> → <b>${z[2]}</b> <i>${d>0?"+":"−"}${Math.abs(d)} Güte</i></div>`:""}<p>${x.replace(/^Meisterwerk! /,"").replace(/: (Güte )?-?\d+ → -?\d+\./,".")}</p></div>`}
 function showDone(){const mw=DONE.filter(x=>MWERK.test(x)),gut=mw.some(x=>/^Meisterwerk!/.test(x)),alle=DONE.splice(0).filter(x=>!MWERK.test(x)),neu=alle.filter(x=>NEUAN.test(x)),a=alle.filter(x=>!NEUAN.test(x)),P=l=>l.map(x=>`<p style="margin-top:8px">${x}</p>`).join("");sfx(mw.length?gut?"ach":"ground":!a.length?"page":a.every(x=>/gescheitert|gesunken|sinken|kündigt|ächtet|verloren|leer\b/.test(x))?"horn":"mini",.8);$("fin").innerHTML=`${mw.map(mwBox).join("")}${a.length?`<h2>${a.every(x=>/gescheitert|kündigt den Liefervertrag/.test(x))?"Nicht geschafft":"Fertig!"}</h2>${P(a)}`:""}${neu.length?`<h2${a.length?' style="margin-top:14px"':""}>Neue Angebote</h2>${P(neu)}<p style="margin-top:8px"><small>Alles freiwillig. Den Lohn gibt es erst, wenn du es geschafft hast.</small></p>`:""}<div class="row"><button class="go" id="finok">${mw.length&&!a.length?gut?"Prächtig":"Weiter":!a.length?"Alles klar":a.some(x=>/gescheitert|kündigt den Liefervertrag/.test(x))?"Weiter":"Schön"}</button></div>`;$("fin").showModal();$("finok").onclick=()=>$("fin").close();$("finok").focus()}
 let t0=0,painted=0,lastRank=-1;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S.storms&&S.storms.length>(frame.st||0)){sfx("storm",.6);const st=S.storms[S.storms.length-1],v=S.ships.find(s=>s.at<0&&Math.hypot(here(s)[0]-st.x,here(s)[1]-st.y)<st.r+200);if(v)capToast(v,"storm")}frame.st=S.storms?.length||0;
- if(speed&&!mpGuest()&&(MP.on||!enc.length&&!war)&&!($("ask").open&&$("ask").querySelector(".hullAlert"))){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length&&!FERTIG.length;i++)w.push(...advanceAll(dt*speed/1.5/n));dirty=true;
+// Die Welt um dt Sekunden weiterrechnen, in kleinen Schritten, bis etwas passiert
+function weltSchritt(dt){const w=[],n0=DONE.length;for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length&&!FERTIG.length;i++)w.push(...advanceAll(dt*speed/1.5/n));dirty=true;if(MP.on&&!S.fams&&DONE.length>n0)mpSend({typ:"fertig",list:DONE.slice(n0)});return w}
+const neuerTag=()=>{if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();if(day>0&&day%7===0&&!MP.on)weekBackup();draw()}};
+// Mehrspieler: Liegt der Gastgeber im Hintergrund (anderes Fenster), malt der Browser nichts mehr. Die Welt läuft dann im Takt von mpPump weiter, sonst stünde sie auch beim Mitspieler
+let weltT=0;function weltLauf(now){const dt=Math.min(1.5,(now-weltT)/1000);weltT=now;if(!speed||dt<=0)return;const w=weltSchritt(dt);if(w.length){mark=null;mpEvents(w)}FERTIG.length=0;neuerTag()}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-t0)/1000);t0=now;weltT=Date.now();audioScene();if(S.storms&&S.storms.length>(frame.st||0)){sfx("storm",.6);const st=S.storms[S.storms.length-1],v=S.ships.find(s=>s.at<0&&Math.hypot(here(s)[0]-st.x,here(s)[1]-st.y)<st.r+200);if(v)capToast(v,"storm")}frame.st=S.storms?.length||0;
+ if(speed&&!mpGuest()&&(MP.on||!enc.length&&!war)&&(MP.on||!($("ask").open&&$("ask").querySelector(".hullAlert")))){const w=weltSchritt(dt);
   if(w.length&&MP.on){mark=null;mpEvents(w)}else if(w.length){speed=.1;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
-  if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();if(day>0&&day%7===0&&!MP.on)weekBackup();draw()}}
+  neuerTag()}
  if(DONE.length&&!war)bellQuiet();
  if(FERTIG.length&&!war){const a=FERTIG.splice(0),halt=!MP.on&&speed>.1;if(halt){speed=.1;save();draw()}if(halt||cityOn<0)toast(a[0]+(a.length>1?` · ${a.length-1} mehr in der Glocke`:"")+(halt?" Zeitraffer aus.":""))}
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
@@ -350,7 +355,7 @@ hot?.ready?hot.ready(start):start(hot?.data);
 // Neue Version: sobald der neue Service Worker übernimmt, einmal neu laden (Spielstand ist gespeichert)
 if("serviceWorker"in navigator&&location.protocol!=="file:"){const had=!!navigator.serviceWorker.controller;let re=false;
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||re)return;re=true;try{save()}catch{}location.reload()});
- addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>setInterval(()=>r.update().catch(()=>{}),600000)).catch(()=>{}))}
+ addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>setInterval(()=>r?.update?.().catch(()=>{}),600000)).catch(()=>{}))}
 
 window.addEventListener("load",()=>{if(window.requestIdleCallback)requestIdleCallback(warmHarbour,{timeout:2500});else setTimeout(warmHarbour,700)})
 

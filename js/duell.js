@@ -60,6 +60,8 @@ function duellDay(){const D=S.duell??=duellNeuS(),o=D.o;
    S.dunkel={nx,n,o}: n wie oft geschafft, o={id,h,n,z,geld,mal,wer,face,end,ja,bis}: n Schiffe gesamt, z schon erledigt, geld je Schiff, mal so viel reicher war es */
 const DUNKELMAL=8,DUNKELN=5,DUNKELZEIT=720,DUNKELWER=[["Der Mann mit dem breiten Hut",36],["Die Frau mit der Kapuze",44],["Der Alte mit der Augenklappe",31],["Die Gestalt im schwarzen Umhang",17]];
 const dunkelNeuS=()=>({nx:Math.floor(S.t)+30,n:0,o:null}),dunkelAn=()=>S.dunkel?.o?.ja?S.dunkel.o:null;
+// Wessen Schiffe gerade gejagt werden (dunkler Auftrag, Kaperkrieg gegen die Tamms): auf der Karte rot umrandet
+const jagdHaus=h=>dunkelAn()?.h===h||h===3&&!!S.car?.act?.F28a;
 const dunkelOpfer=()=>{const w=Math.max(1,worth());let b=-1;(S.houses||[]).forEach((h,i)=>{if(!h.ally&&S.fam?.spouse?.h!==i&&h.w>=w*DUNKELMAL&&(b<0||h.w>S.houses[b].w))b=i});return b};
 const dunkelText=o=>`„${S.houses[o.h].n} ${hvz(o.h,"hat","haben")} inzwischen ${o.mal}-mal so viel wie du. Findest du das gerecht? Ich auch nicht. Lass fünf Schiffe davon verschwinden, versenkt oder gekapert, ist mir gleich. Wir haben uns nie gesehen.“`;
 function dunkelJa(){const o=S.dunkel?.o;if(!o||o.ja)return"Der Fremde ist schon fort.";o.ja=1;o.bis=Math.floor(S.t)+DUNKELZEIT;ev("schmutzig",HOME);return`Abgemacht. ${o.n} Schiffe von ${S.houses[o.h].n} bis zum ${dstr(o.bis)}. Auf der Karte sind sie jetzt rot umrandet.`}

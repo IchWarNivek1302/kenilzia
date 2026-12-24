@@ -1,6 +1,6 @@
 # Übergabe für eine andere KI (ChatGPT, Gemini …)
 
-Stand 21.12.2026: Kenilzia `kz-26`.
+Stand 21.12.2026: Kenilzia `kz-26`. Was seitdem kam, steht in `werkzeug/stand.md`.
 Ausführlich: `UEBERGABE.md` (offene Punkte, Ideen), `CLAUDE.md` (Regeln im Code), `werkzeug/mehrspieler.md` (Mehrspieler).
 
 ## Erste Nachricht an die KI (kopieren)

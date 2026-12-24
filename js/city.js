@@ -1,7 +1,7 @@
 // Stadt in Iso-Ansicht (Rauten 2:1): füllt die ganze Seite, ziehen und zoomen zum Umschauen, Gebäude antippen öffnet die Bereiche.
 // Jede Stadt hat einen festen Plan (cityPlan in stadtplan.js). Hafen unten links, Marktplatz mit Rathaus und Kirche in der Mitte.
 /* Stadt */
-const ROOF=["#b5482f","#8e2415","#5d6b78","#7a4a2a","#9a3b5a"],WALL=["#f4ead2","#e9d3a8","#e0894f","#d8c7b0","#c9d6d2","#f1cf7a"];
+const ROOF=["#b5482f","#8e2415","#5d6b78","#7a4a2a","#9a3b5a"];
 // Wappen: Schild in Stadtfarben mit der wichtigsten Ware
 const crest=t=>{const r=seeded(t*131+7),a=ROOF[Math.floor(r()*ROOF.length)],b=["#f0b429","#f4ead2","#1d6b74"][Math.floor(r()*3)];
  return`<svg class="crest" viewBox="0 0 28 32" aria-hidden="true"><path d="M2 2H26V16Q26 27 14 31Q2 27 2 16Z" fill="${a}" stroke="#2a1b12" stroke-width="1.500"/><path d="M2 2H14V31Q2 27 2 16Z" fill="${b}" opacity=".55"/><g transform="translate(6 8) scale(.67)">${ICON[T[t][3][0]]}</g></svg>`};
@@ -81,7 +81,6 @@ function spr(p,x,y,w){const sn=snowy(),own=/^baum\//.test(p),win=sn&&(W3.has(p)?
  const img=`<image href="img/stadt/${src}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${frost?' class="frost"':/^(geb|haus)\/(patrizier|rathaus|markt|kirche|haus_rot|haus_blau)$/.test(src)?' class="cityBrick"':""}${cityFace(src,x,y)}/>`;
  return p.startsWith("baum/")&&(x+y)%5===0?`<g class="sway" style="animation-delay:-${((x*7+y*3)%50/10).toFixed(1)}s">${img}</g>`:img}
 // Ersatz, falls ein Bild fehlt: einfacher Iso-Körper (liegt unter dem Bild)
-const block=(x,y,w,h,c)=>`<path d="M${x} ${y}l${-w/2} ${-w/4}v${-h}l${w/2} ${-w/4}l${w/2} ${w/4}v${h}z" fill="${c}" opacity=".0"/>`;
 // Stadtbild als Teile: base (Boden), L (Dinge nach Tiefe), tail (Umbau, Schilder). cityBild tauscht nur, was sich geändert hat
 // Fischerei am Ufer: Hütte auf dem Kai, davor ein Steg auf Pfählen und das Boot. In Betrieb fährt es hinaus und kommt zurück (regung.js)
 const fischLauf=t=>{const k=S.kon[t];return!!k?.biz[2]&&bizStats(k,2).now>0};
@@ -216,7 +215,7 @@ function moveCity(){
 }
 function camClamp(){
  if(cityOn<0)return;
- const P=cityPlan(cityOn),k=CV.base*CV.z;
+ const k=CV.base*CV.z;
  const[x0,y0,bw,bh]=cBox();CV.x=clamp(CV.x,x0,x0+bw-vbW());CV.y=clamp(CV.y,y0,y0+bh-vbH());
  tsv.style.transform="translate3d("+((x0-CV.x)*k)+"px,"+((y0-CV.y)*k)+"px,0) scale("+k+")"
 }
