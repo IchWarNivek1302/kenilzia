@@ -113,7 +113,7 @@ const mpPeer=pl=>[...MP.peers.entries()].find(([,p])=>p.pl===pl)?.[0];
 function mpPump(){if(!MP.on)return;const now=Date.now();mpTut(now);
  if(!MP.host){const still=MP.dabei&&!MP.ab&&now-MP.puls>8000;if(still!==!!MP.still){MP.still=still;mpBar()}return}
  if(document.hidden)weltLauf(now);if(MP.ws?.readyState!==1)return;
- if(S.fnote?.length){for(const n of S.fnote){if(n.f===MP.pl)toast(n.text);else{const id=mpPeer(n.f);if(id)mpSend({an:id,typ:n.fertig?"fertig":"meld",text:n.text,list:[n.text]})}}S.fnote=[]}
+ if(S.fnote?.length){for(const n of S.fnote){if(n.f===MP.pl)n.fertig?DONE.push(n.text):toast(n.text);else{const id=mpPeer(n.f);if(id)mpSend({an:id,typ:n.fertig?"fertig":"meld",text:n.text,list:[n.text]})}}S.fnote=[]}
  MP.nr++;for(const[id,p]of MP.peers)if(MP.ws.bufferedAmount<5e5&&!(p.hab!=null&&p.n-p.hab>12))mpTo(id,p,MP.nr);
  if(now-MP.tick>1000){MP.tick=now;famEach(()=>carStep());mpTakt()}}
 setInterval(mpPump,250);
@@ -189,7 +189,7 @@ function mpOpen(host,url,room,name,home,col=0){
  Object.assign(MP,{url,host,room,name,home,col,pl:0,peers:new Map(),wish:new Map(),wait:new Map(),hold:false,pause:null,grund:null,wo:null,actF:0,los:0,sanft:0,ab:0,dabei:false,halt:false,still:false,puls:Date.now()});
  if(!mpLeitung())return mpStatus("Diese Adresse geht nicht.");MP.on=true;
  if(host){S.players??={};S.players[0]={name,home:S.players[0]?.home??HOME,col:S.players[0]?.col??col};if(S.fams)S.famName=name;kampfFrei();for(const s of S.ships)s.pl??=0;MP.wish.set(0,{v:speed||.1,t:Date.now()});
-  NET={host:true,did:()=>{}}}
+  NET={host:true,did:()=>{},da:()=>new Set([0,...[...MP.peers.values()].map(p=>p.pl)])}}
  else NET={host:false,send:mpCmd};
  mpStatus("Verbinde …");mpBar()}
 function mpLeitung(){let ws;try{ws=new WebSocket(MP.url+(MP.url.includes("?")?"&":"?")+"raum="+encodeURIComponent(MP.room)+"&name="+encodeURIComponent(MP.name))}catch{return false}

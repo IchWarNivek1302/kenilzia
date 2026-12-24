@@ -125,7 +125,7 @@ const CMD={
   if(r)say(r);for(const m of members(s))delete m.fight;if(foe&&typeof foe==="object")delete foe.fight;return r||""},
  // Duell und dunkler Auftrag (duell.js)
  flotAuto(t){return flotAuto(+t)},
- duellJa(){return duellJa()},duellNein(){return duellNein()},duellFordern(h,n){return duellFordern(+h,+n)},duellAuto(id){const s=byId(id);return s?duellAuto(convLead(s)):""},dunkelJa(){return dunkelJa()},dunkelNein(){return dunkelNein()},preisSpion(t){return preisSpion(+t)},preisNein(){return preisNein()},
+ duellJa(){return duellJa()},duellNein(){return duellNein()},duellFordern(h,n){return duellFordern(+h,+n)},duellAuto(id){const s=byId(id);return s?duellAuto(convLead(s)):""},dunkelJa(){return dunkelJa()},dunkelNein(){return dunkelNein()},preisSpion(t){return preisSpion(+t)},preisNein(){return preisNein()},zweiGeben(g,n){return zwGeben(+g,+n,CMDPL)},
  // Begegnung auf See ohne Selbststeuern: typ "p" Pirat, "n" Versteck, "r" Händler; k: lenken und jagd (Kapitän entscheidet), auto, flee, yield, sink, leave
  begegnung(sid,typ,fid,k){const s=byId(sid),x=typ==="p"?S.pir.find(p=>p.id===fid):typ==="n"?S.nests.find(n=>n.id===fid):S.riv.find(r=>r.id===fid);
   if(s)for(const m of members(s))delete m.fight;if(x)delete x.fight;
@@ -210,6 +210,8 @@ function tempoGilt(W,now,{kampf=null,sanft=false}={}){const pz=W.find(([,w])=>w.
  if(eff<=.5)return aus(eff,g);return aus(.5,tun.length?{art:"noch",pl:tun[0][0],wo:tun[0][1].wo}:{art:"da"})}
 // Vorrat nachführen: Wer bremst, verbraucht, sonst füllt er sich. Ist er leer, zählt er erst ab 15 Sekunden wieder, sonst ruckelt das Tempo
 function tempoRuhe(W,g,dt,now){for(const[,w]of W){const an=g?.art==="tut"&&g.s!=null&&tutWas(w,now)&&!w.leer&&!w.follow;w.ruhe=clamp((w.ruhe??RUHE)+(an?-dt:dt/2),0,RUHE);if(!w.ruhe)w.leer=true;else if(w.ruhe>=15)delete w.leer}}
-function runCmd(n,a,who=0){const c=CMD.hasOwnProperty(n)&&CMD[n];if(!c)return undefined;const r=c(...a.map(x=>x===null?undefined:x));if(OWNCMD.has(n)&&S.players){const s=byId(a[0]);if(s)for(const m of members(s))m.pl=who}return r}
+// Wer den Befehl gegeben hat (Nummer des Spielers), für Regeln im Koop
+let CMDPL=0;
+function runCmd(n,a,who=0){CMDPL=who;const c=CMD.hasOwnProperty(n)&&CMD[n];if(!c)return undefined;const r=c(...a.map(x=>x===null?undefined:x));if(OWNCMD.has(n)&&S.players){const s=byId(a[0]);if(s)for(const m of members(s))m.pl=who}return r}
 function cmd(n,a=[],done){if(NET&&!NET.host){NET.send(n,a,done);return undefined}
  const v=CMDWATCH?.vor(n),r=runCmd(n,a,0);CMDWATCH?.nach(v);NET?.did?.(n,a,r,0);done?.(r);return r}

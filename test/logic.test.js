@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","duell.js","preis.js","wehr.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","duell.js","preis.js","zwei.js","wehr.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -1959,6 +1959,28 @@ new Function("assert",src+`
  S=JSON.parse(JSON.stringify(S));delete S.preis;for(const h of S.houses){delete h.buch;delete h.raus}defaults();assert(S.preis.o===null&&!FAMW.has("preis"));ruhig(40)}
 `)(assert);
 ok("Preiskampf: Häuser führen Buch, Schreiber verraten die besten Märkte, unterbieten nimmt sie ihnen ab, nach allen ist das Haus ruiniert");
+// Aufgaben für zwei: gemeinsam, Wettlauf, Wettstreit, mit zwei Familien und im Koop
+new Function("assert",src+`
+ {const da=(...L)=>{NET={host:true,did(){},da:()=>new Set(L)}},voll=(g,n)=>{const t=S.zwei.o.t;S.kon[t]??=newKontor(t);const k=S.kon[t];k.cap=9e3;k.hold[g]=n;k.paid[g]=n*5},text=f=>(S.fnote||[]).filter(n=>n.f===f&&n.fertig).map(n=>n.text).join(" | ");
+ fresh(10);S.famName="Erste";S.players={0:{name:"Erste"},1:{name:"Zweite"}};S.t=60;zwDay();assert(S.zwei&&!S.zwei.o);for(let i=0;i<200;i++)zwDay();assert(!S.zwei.o,"allein kommt nichts");
+ famAdd("Zweite",3);da(0);for(let i=0;i<200;i++)zwDay();assert(!S.zwei.o,"der andere ist nicht da");da(0,1);S.gold=6e4;S.zwei.nx=0;for(let i=0;i<300&&!S.zwei.o;i++)zwDay();assert(S.zwei.o&&S.zwei.n===1);
+ // Stadt für beide etwa gleich weit weg, Menge nach dem Ärmeren
+ for(let i=0;i<20;i++){const t=zwOrt([0,1]),a=way(10,t).len,b=way(3,t).len;assert(t!==10&&t!==3&&!ICY.includes(t)&&!FLUSS[t]&&Math.abs(a-b)/(a+b)<.45,T[t][0]+" "+a+" "+b)}famUse(1);const arm=worth();famUse(0);assert.equal(Math.round(zwWert([0,1])),Math.round(Math.min(arm,worth())));assert(zwMenge(15e3,0)>=100&&zwMenge(9e6,0)===600&&zwMenge(1e5,15)<zwMenge(1e5,0));
+ // Gemeinsam: Einer allein schafft es nicht, Fässer sind sofort bezahlt, am Ende bekommen beide etwas
+ S.fnote=[];let o=zwNeu([0,1],"hilf");const t=o.t,n=o.need[0][1],m=o.need[1][1],g2=o.need[1][0];assert(goalWhy().get(t).some(x=>x.k==="zwei:"+o.id));assert(CMD.zweiGeben(0,50).includes("Dafür musst du in"));voll(0,n);let g0=S.gold;runCmd("zweiGeben",[0,n],0);const ich=o.von[0][0];assert(ich===Math.min(n,Math.floor((n+m)*ZWTEIL))&&S.gold===g0+ich*G[0][1]);voll(g2,m);runCmd("zweiGeben",[g2,m],0);assert(zwIch(o,0)===Math.floor((n+m)*ZWTEIL)&&S.zwei.o);assert(runCmd("zweiGeben",[g2,m],0).includes("Zweite"));
+ assert(S.fnote.some(x=>x.f===1&&x.text.includes("Erste hat")));g0=S.gold;const j0=S.cust[t];assert(!j0);famUse(1);voll(0,n);voll(g2,m);const g1=S.gold;runCmd("zweiGeben",[0,n],1);assert(zwWhy(0,1).includes("genug")||zwRest(o,1,0)>0);runCmd("zweiGeben",[g2,m],1);assert(!S.zwei.o&&S.zwei.g===1&&S.cust[t]===1&&S.gold>g1);famUse(0);assert(S.cust[t]===1&&S.gold>=g0+o.bon&&text(0).includes("gerettet")&&text(1).includes("Erste und du"));assert(S.zwei.nx>S.t+80);
+ // Wettlauf: Wer zuerst alles hat, gewinnt, der andere verliert nichts
+ S.fnote=[];o=zwNeu([0,1],"wett");const g=o.need[0][0],k=o.need[0][1];voll(g,k);runCmd("zweiGeben",[g,k-1],0);assert(S.zwei.o&&o.von[0][g]===k-1);famUse(1);voll(g,k);const jk=S.jokers||0;assert(runCmd("zweiGeben",[g,k],1).includes("schneller"));assert(S.jokers===jk+1&&S.zwei.w[1]===1&&!S.zwei.o);famUse(0);assert(text(0).includes("Zweite war schneller")&&text(1).includes("Du warst schneller")&&text(0).includes("Erste 0 : Zweite 1"),text(0));
+ // Wettstreit am Markt: Der Gewinn beider Familien zählt, am Ende gewinnt der höhere
+ S.fnote=[];o=zwNeu([0,1],"markt");const w=o.need[0][0];ev("gewinn",5,w,40);ev("gewinn",5,w+1,900);famUse(1);ev("gewinn",5,w,30);famUse(0);assert.deepStrictEqual([o.von[0][w],o.von[1][w]],[40,30]);da(0);const e0=o.end;zwDay();assert.equal(o.end,e0+1,"ist einer weg, ruht die Frist");da(0,1);S.t=o.end;zwDay();assert(S.zwei.w[0]===1&&!S.zwei.o&&text(1).includes("du hattest 30"),text(1));
+ // Zu spät: Die Stadt verliert Leute, das Gelieferte bleibt bezahlt. Im Krieg gibt es nichts Gemeinsames
+ S.fnote=[];o=zwNeu([0,1],"hilf");const pop=S.pop[o.t];S.t=o.end;zwDay();assert(!S.zwei.o&&S.pop[o.t]<pop&&text(0).includes("Zu spät")&&text(1).includes("Zu spät"));S.pact={"0-1":{st:"krieg"}};for(let i=0;i<30;i++){S.zwei.l="";assert(zwNeu([0,1]).art!=="hilf")}S.zwei.o=null;
+ // Koop: Jeder liefert mit seinen eigenen Schiffen, der Lohn geht in die gemeinsame Kasse
+ fresh(10);S.players={0:{name:"A",home:10},1:{name:"B",home:12}};S.zwei=zwNeuS();da(0,1);for(let i=0;i<20;i++){S.zwei.l="";assert(zwNeu([0,1]).art!=="markt")}S.fnote=[];o=zwNeu([0,1],"wett");{const x=newShip(4,o.t),y=newShip(4,o.t),g=o.need[0][0],q=o.need[0][1];x.pl=0;y.pl=1;S.ships.push(x,y);S.ships.forEach(s=>{s.hold[g]=0});x.hold[g]=30;y.hold[g]=q;x.paid[g]=y.paid[g]=9;assert.equal(zwHat(o.t,g,0),30);runCmd("zweiGeben",[g,q],0);assert(x.hold[g]===0&&y.hold[g]===q&&o.von[0][g]===30);const b=S.gold;runCmd("zweiGeben",[g,q],1);assert(!S.zwei.o&&S.zwei.w[1]===1&&S.gold>b&&text(0).includes("B war schneller"))}
+ S.fnote=[];o=zwNeu([0,1],"hilf");{const b=S.gold;o.von={0:{[0]:Math.floor(zwAlles(o)*ZWTEIL)},1:{}};o.need.forEach(([g,n])=>{const f=Math.max(0,n-zwSumme(o,g));if(f){S.ships.at(-1).hold[g]=f;S.ships.at(-1).at=o.t;S.ships.at(-1).paid[g]=1;runCmd("zweiGeben",[g,f],1)}});assert(!S.zwei.o||zwSumme(o,0)<o.need[0][1])}
+ assert(FAMW.has("zwei"));S=JSON.parse(JSON.stringify(S));delete S.zwei;defaults();assert(S.zwei.o===null);NET=null}
+`)(assert);
+ok("Aufgaben für zwei: gemeinsam gegen den Hunger, Wettlauf, Wettstreit am Markt, ruht ohne Mitspieler");
 // Konten: Regeln des Servers (werkzeug/konto.mjs), wie sie bei Cloudflare und im Testserver laufen
 import("../werkzeug/konto.mjs").then(async M=>{
  const m=new Map(),st={get:async k=>structuredClone(m.get(k)),put:async(k,v)=>{m.set(k,structuredClone(v))},delete:async k=>m.delete(k),deleteAll:async()=>m.clear()};

@@ -29,6 +29,10 @@ Gebaut:
 - Karriere der zweiten Familie: Der Gastgeber prüft ihre Aufgaben einmal je Sekunde (`famEach(carStep)`). „Fertig“-Fenster gehen an die Familie, die sie betreffen (Nachricht `fertig`).
 - Regel für neue Knöpfe: Der Gast darf `S` nie selbst ändern, auch nicht für „gelesen“ oder „ausgeblendet“ (`gelesen`, `ausblenden` in `befehle.js`). Was beim bloßen Ansehen erst entsteht, holt `beimHost(name, …)` beim Gastgeber.
 
+## Aufgaben für zwei (`js/zwei.js`, seit kz-160)
+`S.zwei` gehört der Welt (`FAMW`) und läuft nur beim Gastgeber (`zwDay` aus `tick`). Beteiligte sind bei zwei Familien die Nummer der Familie, im Koop die Nummer des Spielers (`zwWer(pl)`, `CMDPL` ist der Absender eines Befehls). Wer da ist, sagt `NET.da()`: Fehlt einer, rücken Frist und Pause mit.
+Drei Arten: `hilf` (zwei Waren, höchstens `ZWTEIL` von einem), `wett` (wer zuerst alles hat), `markt` (Gewinn mit einer Ware, gezählt in `zwEv` aus `ev`). Abgegeben wird mit `cmd("zweiGeben",[Ware,Fass])`. Meldungen gehen über `S.fnote` an beide, `fertig:1` öffnet das Fenster.
+
 ## Cloudflare (Spielen übers Internet)
 Einstellung in `werkzeug/cloudflare/wrangler.toml` (Name `kenilzia-mp`, Durable Object `Raum` auf SQLite, geht im kostenlosen Plan). Lokal mit `wrangler dev` geprüft: gleiche Nachrichten wie `vermittler.js`, ganzes Spiel zu zweit läuft.
 1. Kostenloses Konto auf cloudflare.com anlegen (E-Mail bestätigen).
