@@ -62,7 +62,7 @@ const KZLEUTE=(()=>{
  function bubblePos(){if(!talk)return;const{a,el}=talk;if(performance.now()>talk.end||!a.el.isConnected||cityOn<0){el.remove();talk=null;a.wait=Math.max(a.wait||0,.6);return}
   const k=CV.base*CV.z,x=(a.x-CV.x)*k,y=(a.y-a.h-CV.y)*k,w=el.offsetWidth,W=$("town").clientWidth;el.style.transform=`translate(${clamp(x-w/2,6,Math.max(6,W-w-6)).toFixed(1)}px,${Math.max(6,y-el.offsetHeight-8).toFixed(1)}px)`}
  function say(a,txt){talk?.el.remove();const el=document.createElement("div");el.className="blase";el.textContent=txt;$("town").append(el);talk={a,el,end:performance.now()+2600+txt.length*45};bubblePos()}
- function tap(el){const a=el.akt;if(!a)return;if(a.fa){tierlaut(a.k);say(a,LAUT[a.k]||"…");return}say(a,leuteSpruch(cityOn,a.k))}
+ function tap(el){const a=el.akt;if(!a)return;if(a.fa){tierlaut(a.k);say(a,LAUT[a.k]||"…");return}leuteRuf(cityOn,a.k);say(a,leuteSpruch(cityOn,a.k))}
  function leave(){A=[];G=null;marks=null;talk?.el.remove();talk=null}
  return{rebuilt,step,tap,leave,list:()=>A}})();
 
@@ -84,28 +84,11 @@ function leuteSpruch(t,k){const r=S.rep[t];const pick3=a=>a[Math.floor(Math.rand
  if(k==="matrose"&&Math.random()<.3)return pick3(["Hast du Platz auf deinem Schiff? Ich kann anpacken.","Drei Wochen Nebel. Und dann der Zwieback!"]);
  return pick3(r<0?SPRUCH.schlecht:r<5?SPRUCH.fremd:r<15?SPRUCH.kennt:r<50?SPRUCH.gut:SPRUCH.lieb)}
 
-// Tierlaute ohne Dateien: kurze Klänge aus Schwingkreisen. Jede Zeile: [Start s, Dauer s, Welle, Tonhöhen, Lautstärke, Filter Hz, Güte, Zittern Hz, Zittertiefe]
-const LAUTE={
- huhn:[[0,.09,"sawtooth",[420,520,380],.5,1300,3],[.16,.08,"sawtooth",[430,520,390],.5,1300,3],[.31,.08,"sawtooth",[430,540,390],.5,1400,3],[.46,.24,"sawtooth",[460,760,520],.7,1600,3]],
- hahn:[[0,.16,"sawtooth",[520,700],.6,1700,3],[.18,.12,"sawtooth",[700,760],.6,1800,3],[.32,.2,"sawtooth",[640,900],.7,2000,3],[.54,.8,"sawtooth",[900,1020,960,560],.8,2000,3,9,.12]],
- taube:[[0,.5,"sine",[300,360,310],.7,900,1,22,.6],[.62,.7,"sine",[300,390,290],.7,900,1,22,.6]],
- hund:[[0,.16,"sawtooth",[260,420,180],.9,900,2,60,.4],[.3,.18,"sawtooth",[250,400,170],1,900,2,60,.4]],
- katze:[[0,.75,"sawtooth",[520,820,760,430],.45,1500,4,7,.1]],
- schaf:[[0,.85,"sawtooth",[330,300,290,270],.7,1050,4,13,.65]],ziege:[[0,.7,"sawtooth",[480,450,430,380],.6,1500,4,17,.7]],
- kuh:[[0,1.6,"sawtooth",[115,150,158,140,105],1,520,3,5,.08]],
- schwein:[[0,.18,"sawtooth",[95,140,90],1,700,2,45,.8],[.27,.16,"sawtooth",[100,150,90],1,750,2,45,.8],[.52,.24,"sawtooth",[105,170,85],1,800,2,42,.8]],
- keiler:[[0,.3,"sawtooth",[75,105,65],1,520,2,38,.8],[.42,.4,"sawtooth",[80,115,60],1,520,2,34,.8]],
- pferd:[[0,1.25,"sawtooth",[900,1050,820,560,330],.5,1500,3,14,.55]],
- esel:[[0,.38,"sawtooth",[620,700],.55,1500,4,28,.4],[.42,.5,"sawtooth",[230,190],.9,800,3,24,.5],[1.02,.34,"sawtooth",[620,690],.5,1500,4,28,.4],[1.38,.55,"sawtooth",[225,180],.9,800,3,24,.5]],
- hirsch:[[0,1.5,"sawtooth",[90,165,175,120,75],1,480,3,26,.35]],elch:[[0,1.2,"sawtooth",[140,190,170,110],.9,560,3,18,.3]],ren:[[0,.35,"sawtooth",[110,130,90],1,500,2,32,.7],[.5,.35,"sawtooth",[110,130,85],1,500,2,32,.7]],
- reh:[[0,.22,"sine",[1500,1900,1400],.4,3000,1]],hase:[[0,.12,"sine",[1700,2100],.3,3500,1],[.2,.12,"sine",[1700,2000],.3,3500,1]],
- fuchs:[[0,.14,"sawtooth",[520,820,420],.7,1500,2,70,.4],[.28,.14,"sawtooth",[520,840,420],.7,1500,2,70,.4],[.56,.16,"sawtooth",[540,860,400],.7,1500,2,70,.4]],
- wolf:[[0,2.2,"triangle",[330,560,590,570,400],.8,1300,2,5,.08]],baer:[[0,1.1,"sawtooth",[62,85,78,55],1,340,2,24,.6]]};
-let lautCtx=null;
-function lautBau(ac,k,ziel,t0=0){for(const[st,du,typ,hz,vol,ff,q,zh,zt]of LAUTE[k]||[]){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),a=t0+st;
-  o.type=typ;hz.forEach((h,i)=>i?o.frequency.linearRampToValueAtTime(h,a+du*i/(hz.length-1)):o.frequency.setValueAtTime(h,a));f.type="bandpass";f.frequency.value=ff;f.Q.value=q*.5;
-  g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(vol,a+Math.min(.05,du*.25));g.gain.setValueAtTime(vol,a+du*.6);g.gain.linearRampToValueAtTime(0,a+du);
-  let out=f;if(zh){const z=ac.createOscillator(),zg=ac.createGain(),am=ac.createGain();z.frequency.value=zh;zg.gain.value=zt/2;am.gain.value=1-zt/2;z.connect(zg).connect(am.gain);f.connect(am);out=am;z.start(a);z.stop(a+du+.05)}
-  o.connect(f);out.connect(g);g.connect(ziel);o.start(a);o.stop(a+du+.05)}}
-function tierlaut(k){if(muted()||!VOL.fx||!LAUTE[k])return;const now=performance.now();if(now-(sndLast.tier||0)<250)return;sndLast.tier=now;
- try{lautCtx??=new(window.AudioContext||window.webkitAudioContext);lautCtx.resume?.();const g=lautCtx.createGain();g.gain.value=Math.min(1,VOL.fx*.9);g.connect(lautCtx.destination);lautBau(lautCtx,k,g,lautCtx.currentTime+.02)}catch{}}
+// Laute beim Antippen: Tiere snd/tier_<name>_i.mp3 (Anzahl), Leute snd/leute_<name>_i.mp3 [Anzahl, davon vorne so viele neutrale für Städte, in denen man dich nicht mag]
+const TIERN={huhn:3,hahn:3,taube:3,hund:4,katze:8,schaf:4,ziege:4,kuh:4,schwein:4,pferd:4,esel:4,keiler:4,hirsch:4,elch:4,ren:4,reh:4,hase:2,fuchs:4,wolf:4,baer:3},
+ RUFN={haendler:[8,4],matrose:[8,4],zimmermann:[8,4],bauer:[9,5],fischer:[8,4],marktfrau:[8,3],magd:[8,2],dame:[8,4],junge:[8,2]};
+let lautEl=null;const lautNr={};
+function laut(name,n){if(muted()||!VOL.fx||!n)return;const now=performance.now();if(now-(sndLast.laut||0)<250)return;sndLast.laut=now;
+ let i=1+Math.floor(Math.random()*n);if(n>1&&i===lautNr[name])i=i%n+1;lautNr[name]=i;// nie zweimal derselbe hintereinander
+ try{lautEl?.pause();lautEl=new Audio(`snd/${name}_${i}.mp3`);lautEl.volume=Math.min(1,VOL.fx*.7);lautEl.play().catch(()=>{})}catch{}}
+const tierlaut=k=>laut("tier_"+k,TIERN[k]),leuteRuf=(t,k)=>laut("leute_"+k,RUFN[k]?.[banned(t)||S.rep[t]<0?1:0]);

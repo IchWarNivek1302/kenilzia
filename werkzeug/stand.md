@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 25.12.2026 · kz-171
+- Neue Töne: Alle 20 Tiere haben echte Laute statt der gebrummten, und die neun Figuren in der Stadt rufen beim Antippen etwas. Wo man dich nicht mag, kommt nur ein knappes „Hm“ oder „Was gibt's?“.
+- Expeditionen klingen jetzt: Auslaufen, Heimkehr, niemand kehrt zurück, Land in Sicht, Schatz, Frage des Kapitäns, Meuterei, Treibeis, Korsaren, fremder Hafen, neue Niederlassung.
+
 ## 24.12.2026 · kz-170
 - Mehrspieler: Beim Geleit für einen Schatz wartet das Schiff jetzt, bis du dem Fremden geantwortet hast. Bei hohem Tempo war es vorher schon im Hafen, bevor man die Frage lesen konnte. Die Wartezeit zählt nicht zur Frist, nach 45 Tagen geht es ohne Antwort weiter.
 
