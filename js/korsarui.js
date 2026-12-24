@@ -1,0 +1,16 @@
+/* Oberfläche zu korsar.js: Korsaren und ihre Burg auf Expeditionen selbst bekämpfen (Fenster des Seegefechts, battle.js) und das Ergebnis mit den erbeuteten Schiffen.
+   foe im Gefecht: exp Nummer der Expedition, L ihre Schiffe, sn Schnee, kalt, baum Bäume auf Inseln und Küste, mood Farben des Meeres (wie SEAS) */
+const XMEER={warm:["#b6ece0","#045062","#6ff0d6"],mild:["#a4d2dc","#04384c","#58c6c2"],kalt:["#a3b4c2","#14263a","#a9c6d2"]};
+// So sieht es dort aus: Südsee mit Palmen, gemäßigt oder Eismeer
+function xOrt([lon,lat]){const al=Math.abs(lat),win=lat<0?[4,5,6,7,8,9]:[10,11,0,1,2,3];return al<37?{baum:["palme","palme2","palme","busch"],mood:XMEER.warm,sn:false}:al<46?{baum:["kiefer","palme2","busch","kiefer"],mood:XMEER.mild,sn:false}:al>56?{kalt:true,sn:al>68||win.includes(month()),mood:XMEER.kalt}:{sn:false,mood:null}}
+function korsarStart(r){const c=xruns().find(x=>x.id===r?.id),M=c?xKampfer(c):[];if(!M.length)return;const a=r.a,o={...xOrt(r.p),exp:r.id,boss:a.boss??-1};
+ if(r.k==="burg")startBattle("nest",M[0],{...o,...a.W,name:"die Korsarenburg",k:8,hp:100,ma:1,x:Math.round(r.p[0]*40)+4000,y:Math.round(r.p[1]*40)+4000});else startBattle("korsar",M[0],{...o,name:"Korsaren",L:a.L})}
+// Ihre Schiffe im Gefecht: li Platz in L
+const korsarUnits=foe=>foe.L.map((e,i)=>Object.assign(unitOf(e,1),{li:i,x:1080+i*75,y:540+(i%2?-1:1)*Math.ceil(i/2)*125,a:Math.PI,pir:true,brave:R()<.5,knives:Math.round(e.crew*PKNIFE)}));
+function korsarEnde(res){const{foe,s}=war,fort=u=>["lost","fled","abbruch","aufgabe"].includes(res)||res==="escaped"&&u.fled,id=foe.exp,alt=new Set(S.ships.map(x=>x.id)),
+  own=war.units.filter(u=>(!u.side||u.lost)&&!u.ally&&u.ref?.id!=null).map(u=>[u.ref.id,Math.round(u.hp),Math.round(u.lost?u.c0??u.crew:u.crew),u.dead?1:u.lost&&fort(u)?2:0]),them=war.units.filter(u=>u.li!=null&&(u.dead||u.taken)).map(u=>[u.li,u.dead?1:2,Math.round(u.hp)]),wach=war.kind==="nest"?war.units.filter(u=>u.side===1&&u.taken).map(u=>({k:u.k,arms:u.arms.slice(),hp:Math.round(u.hp)})):[];
+ if(mpGuest())mpWar(false,s);cmd("xKampfEnde",[id,res,own,them,wach],r=>{save();korsarZeig(res,r,S.ships.filter(x=>x.away===id&&!alt.has(x.id)))})}
+// Ergebnis: Ein fremdes Schiff bekommt sein großes Bild
+const xFremdKarte=n=>`<div class="xpr fremd"><img src="${rarePortrait(n.k)}" alt=""><p><b>Ein Schiff fremder Bauweise!</b>Die ${n.name} ist ${kEin(n.k)} ${KINDS[n.k][0]}: ${f(n.cap)} Fass Laderaum, Tempo ${tempoTx(n.spd)}, Zustand ${Math.round(n.hp)} %.<small>${KINDS[n.k][10]}${/[.!]$/.test(KINDS[n.k][10])?"":"."} Bring sie heil nach ${T[XPORT][0]}, dann kann eine Werft ihre Bauweise lernen.</small></p></div>`;
+const xPriseKarte=n=>foreign(n.k)?xFremdKarte(n):`<div class="xpr"><span>${shipPic(n.k,grade(n))}</span><p><b>${n.name}</b>${KINDS[n.k][0]}, Güte ${grade(n)}, Zustand ${Math.round(n.hp)} %<small>Sie segelt jetzt in deiner Expedition mit.</small></p></div>`;
+function korsarZeig(res,r,neu){const gut=["won","taken","escaped"].includes(res);if(neu.some(n=>foreign(n.k)))sfx("rang",.8);warFenster(`<h2>${gut?neu.some(n=>foreign(n.k))?"Was für ein Fang!":"Sieg!":res==="lost"?"Bitter":res==="aufgabe"?"Aufgegeben":"Entkommen"}</h2><p>${r||"Die Korsaren sind schon fort."}</p>${neu.map(xPriseKarte).join("")}`)}

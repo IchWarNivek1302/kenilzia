@@ -1031,7 +1031,8 @@ body.layedit #purse,body.layedit #rcol,body.layedit #quests,body.layedit .lasche
 .xmap .xn circle.xgo{fill:none;stroke:#f0b429}
 details[data-dt^="site"]>summary small{margin-left:8px}
 /* Frage einer Expedition */
-.xqh{display:flex;gap:10px;align-items:center}.xqh p{margin:0}.xqh b{display:block;font-size:1.25em}.xqs{font-size:.88em;opacity:.85}#ask .lpb button small{display:block;font-weight:400;opacity:.85}#ask .lpb .go small{color:#1d0f04;opacity:1;font-weight:500}
+.xqh{display:flex;gap:10px;align-items:center}.xqf{flex-direction:column;text-align:center}.xqf img{width:min(230px,58vw);height:auto;max-height:34vh;object-fit:contain;margin:-6px 0 -10px;filter:drop-shadow(0 8px 10px #0006)}
+#warend .xpr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;margin:8px 0;padding:8px 10px;border-radius:10px;background:#f3e2bd;color:#2b1a0c}#warend .xpr p{margin:0}#warend .xpr b{display:block}#warend .xpr small{display:block;opacity:.85}#warend .xpr svg{width:64px;height:auto;display:block}#warend .xpr.fremd{grid-template-columns:1fr;text-align:center}#warend .xpr.fremd img{width:min(260px,60vw);max-height:32vh;object-fit:contain;margin:-4px auto;filter:drop-shadow(0 8px 10px #0005)}#warend .xpr.fremd b{font-size:1.2em}.xqh p{margin:0}.xqh b{display:block;font-size:1.25em}.xqs{font-size:.88em;opacity:.85}#ask .lpb button small{display:block;font-weight:400;opacity:.85}#ask .lpb .go small{color:#1d0f04;opacity:1;font-weight:500}
 #warpad .fire.trifft{border-color:#55ff93!important;box-shadow:0 0 0 2px #55ff93,0 0 14px #55ff9388}
 .colpick button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;min-height:58px;padding:4px}.colpick button[aria-pressed=true]{outline:3px solid #f0b429}
 

@@ -31,7 +31,7 @@ const PIC={"ui":"paper soot tavern gold wine green leather oak seal crown skull 
  "stadt/schnee":"bau_bau1 bau_bau2 bau_bau3 bau_bauplatz bau_faesser bau_karren",
  "stadt/leute":"moench",
  "stadt/stein":"e0 r0 p_t0 p_t2 p_o0 p_torn p_h0 p_s0 p_b0 p_r0 w_e0 w_r0 w_p_t0 w_p_t2 w_p_o0 w_p_torn w_p_h0 w_p_s0 w_p_b0 w_p_r0 n0 n1 n2 n3 w0 w1 w2 w3 o0 o1 o2 o3 torn torw toro t0 t1 t2 t3 w_n0 w_n1 w_n2 w_n3 w_w0 w_w1 w_w2 w_w3 w_o0 w_o1 w_o2 w_o3 w_torn w_torw w_toro w_t0 w_t1 w_t2 w_t3",
- "stadt/baum":"apfel birke buche busch h_busch w_busch eiche fichte h_apfel h_birke h_buche h_eiche h_fichte h_kiefer h_kirsche h_linde h_tanne_k h_weide kiefer kirsche linde tanne_k w_apfel w_birke w_buche w_eiche w_fichte w_kiefer w_kirsche w_linde w_tanne_k w_weide weide",
+ "stadt/baum":"apfel birke buche busch h_busch w_busch eiche fichte h_apfel h_birke h_buche h_eiche h_fichte h_kiefer h_kirsche h_linde h_tanne_k h_weide kiefer kirsche linde palme palme2 tanne_k w_apfel w_birke w_buche w_eiche w_fichte w_kiefer w_kirsche w_linde w_tanne_k w_weide weide",
  "quests":"q-vorstoss q-haus q-hansetag q-sund q-messe q-werft q-runde q-raub q-geleit q-armada q-informant q-wette q-monopol q-spekulant q-schiffbruch q-blockade q-erbe q-hunger q-verrat q-pest q-koenig",
  "karriere":"f0 f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 f13 f14 f15 f16 f17 f18 f19 f20 f21 f22 f23 f24 haus0 haus1 haus2 haus3 haus4 haus5",
  "geschichte":"g01 g02 g03 g04 g05 g06 g07 g08 g09 g10 g11 g12 g13 g14 g15 g16 g17 g18 g19 g20",
@@ -43,9 +43,9 @@ const PIC={"ui":"paper soot tavern gold wine green leather oak seal crown skull 
  "stadt/boden":"eis gras pflaster pflaster_w planken schnee wasser",
  "karte/meerestiere":"buckelwal seehund kegelrobbe riesenhai",
  "stadt/gaeste":"katze_schwarz katze_gefleckt hund gans eichhoernchen igel hausratte dohle"};
-const VERSION="kz-164",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="kz-165",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
- ...["wasser","world","welt","namen","logic","glocke","rechner","linien","eigen","fahrt","career","duell","preis","zwei","geleit","rennen","wehr","befehle","stadtplan","state","icons","art","wetter","mapview","texts","controls","city","hafen","regung","tiere","leute","deckprof","panels","schiff3d","battle","kueste","carui","duellui","preisui","zweiui","geleitui","rennenui","wehrui","glockui","net","konto","main","layout"].map(n=>`js/${n}.js`)];
+ ...["wasser","world","welt","namen","logic","glocke","rechner","linien","eigen","fahrt","korsar","career","duell","preis","zwei","geleit","rennen","wehr","befehle","stadtplan","state","icons","art","wetter","mapview","texts","controls","city","hafen","regung","tiere","leute","deckprof","panels","schiff3d","battle","kueste","carui","duellui","preisui","zweiui","geleitui","rennenui","wehrui","korsarui","glockui","net","konto","main","layout"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("kz-")&&n!==VERSION).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;

@@ -58,6 +58,7 @@ Noch offen: Kurznachrichten und Zeichen auf der Karte, Aufgaben für zwei.
   - Wer etwa 15 Sekunden nichts tut, folgt dem Tempo des anderen. Dazu kommt der Schalter „Partner darf mich beschleunigen“.
   - Tempostufe „Bis zum nächsten Ereignis“: einmal zustimmen, dann läuft es schnell, bis irgendwo etwas passiert.
   - Pause darf jeder drücken („Pause von …“, Knopf „Weiter?“). Nach einer Minute darf der andere sie aufheben.
+- Korsaren auf Expeditionen selbst bekämpfen: Nur die Flotte dieser Expedition wartet. Im Koop sperrt `c.ask.wer` die Frage für den anderen, bis das Gefecht vorbei ist (`ximKampf`).
 - **Seegefecht zum Selbststeuern:** Der Kämpfer spielt es bei sich. Für den anderen läuft die Welt mit ×1 weiter. Das Schiff im Gefecht und sein Gegner stehen still, tragen ein Zeichen „im Gefecht“ und lassen sich nicht anfassen. Das Ergebnis geht als ein Befehl an den Gastgeber. Später vielleicht: „Zu Hilfe eilen“.
 - **Heimatstädte (bestätigt):** Im Koop eine Kasse und eine Familie, aber jeder Spieler wählt einen eigenen Heimathafen mit Kontor und Startschiff. Bei zwei Familien sowieso eigene Heimat. Was es nur einmal gibt (Informanten am Ecktisch), gibt es in jeder Heimat.
 - **Tutorial (bestätigt):** Im Mehrspieler keine Lernaufgaben, die Karriere beginnt bei den fortgeschrittenen Aufgaben. Geschichten, Großvorhaben, Bitten, Jahreszeit-Aufgaben und Meisteraufträge bleiben. Später eigene Aufgaben für zwei.

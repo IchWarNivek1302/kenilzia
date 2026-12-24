@@ -31,7 +31,8 @@ function teachYard(s,t){
  postGold("Werft",-K[13]);S.rigs??={};
  const end=Math.floor(S.t)+werftT(t,K[12]);S.rigs[k]={t,end};s.work={w:"lern",b:Math.floor(S.t),end};say(`Der Werftmeister in ${T[t][0]} übernimmt die ${s.name} und lernt ihre Bauweise. Das Schiff bleibt bis ${dstr(end)} in der Werft.`);return true
 }
-function rarePrize(roll){return roll<.01?nativeCount+Math.floor(roll*100*foreignHulls.length):-1}
+// Fünf der sechs fremden Bauweisen, je 1 von 600 Prisen. Das Boot mit dem Huhn (Nummer 4) gibt es nur auf Expeditionen (korsar.js)
+function rarePrize(roll){const i=roll<.01?Math.floor(roll*100*foreignHulls.length):-1;return i<0||i===4?-1:nativeCount+i}
 // Bonus eines Schiffs: +0 bis +100 auf Laderaum, Rumpf oder Tempo. Je höher, desto seltener.
 const TRAIT={cap:"Laderaum",hull:"Rumpf",spd:"Tempo",arm:"Waffenplätze"};
 // Waffenplätze: Grundzahl des Schiffstyps plus Geschützdeck aus dem Meisterwerk
@@ -892,7 +893,8 @@ const judgeCost=c=>{const k=judgeCap(c.t),g=c.gain??c.amt;return Math.round(Math
 function bribeJudge(id){const c=S.suits?.find(x=>x.id===id);if(!c||!judgeCap(c.t)||S.gold<judgeCost(c))return null;postGold("Bestechung",-(judgeCost(c)));if(R()<bribeP(c)){S.suits=S.suits.filter(x=>x!==c);say(`Der Richter in ${T[c.t][0]} hat ein Auge zugedrückt. Die Klage ist vom Tisch.`);return"ok"}
  c.amt=Math.round(c.amt*1.3/50)*50;fame(c.t,-5);say(`Der Richter in ${T[c.t][0]} ist empört über den Bestechungsversuch. Die Strafe steigt auf ${f0(c.amt)} Taler.`);return"bad"}
 function suitsDue(){for(const c of[...(S.suits||[])])if(c.due<=S.t){S.suits=S.suits.filter(x=>x!==c);S.ban[c.t]=Math.max(S.ban[c.t]||0,S.t+120);fame(c.t,-15);T.forEach((_,i)=>fame(i,-3));finMsg(`Du hast die Strafe in ${T[c.t][0]} nicht bezahlt. Die Stadt ächtet dich für vier Monate, überall spricht man schlecht über dich.`)}}
-function prize(s,foe,roll=R()){if(fleetFull())return null;const found=grade(foe)>=PRACHT?-1:rarePrize(roll),n=found>=0?newShip(found,-1):newShip(foe.k??1,-1,foe.q||0,foe.tr||"cap");if(found<0&&foe.up)n.up={...foe.up};if(foe.legend)n.name=foe.legend;if(grade(foe)>=PRACHT){S.leg??={};S.leg.fine=(S.leg.fine||0)+1}
+// Eine volle Flotte nimmt keine Prise mehr auf, nur ein Schiff fremder Bauweise darf immer mit
+function prize(s,foe,roll=R()){const found=grade(foe)>=PRACHT?-1:rarePrize(roll);if(found<0&&fleetFull())return null;const n=found>=0?newShip(found,-1):newShip(foe.k??1,-1,foe.q||0,foe.tr||"cap");if(found<0&&foe.up)n.up={...foe.up};if(foe.legend)n.name=foe.legend;if(grade(foe)>=PRACHT){S.leg??={};S.leg.fine=(S.leg.fine||0)+1}
  if(found>=0)finMsg(`Deine Mannschaft hat ${kEin(found,1)} ${KINDS[found][0]} erbeutet! Bring sie in eine Werft, um ihre Bauweise zu erlernen.`);n.at=-1;n.anchor=here(s);n.from=nearest(n.anchor);n.hp=30;// Notbesatzung: nie so viele, dass dem Sieger selbst die Leute fehlen
  const c=Math.max(0,Math.min(minK(n.k),s.crew-1,Math.max(1,Math.min(s.crew-minK(s.k),Math.floor(s.crew*.35)))));n.crew=c;s.crew-=c;n.arms=WPN.map((_,i)=>Math.floor((foe.arms?.[i]||0)/2));while(slotsUsed(n)>KINDS[n.k][7]||armRoom(n)+n.crew/10+1>n.cap){const i=n.arms.findIndex(x=>x>0);n.arms[i]--}n.guns=sum(n.arms);refit(n);n.lead=s.id;Object.assign(n,{at:s.at,from:s.from,to:s.to,w:s.w,anchor:s.anchor,dist:s.dist});S.ships.push(n);return n}
 // Die Prise fährt mit der Notbesatzung allein in den nächsten Hafen, ihre Beute bleibt an Bord. n.prise = {v: vorher, von: Sieger, d: Tag, f: 1 solange sie unterwegs ist}
@@ -2848,7 +2850,8 @@ function xreveal(c,p,r,ahead){const e=S.exp,fresh=!xseen(ahead||p),q=[Math.round
 // Flotte, Tempo, Vorräte
 const xfleet=ids=>ids.map(id=>S.ships.find(s=>s.id===id)).filter(Boolean);
 const xcrew=ships=>sum(ships.map(s=>s.crew));
-function xspeed(ships){if(!ships.length)return 1;const v=Math.min(...ships.map(s=>s.spd*(KINDS[s.k][0]==="Nachtrochen"?1.3:1)*(s.hp>=50?1:.85)*(s.crew>=minK(s.k)?1:.75)));return v*(.85+.06*sk(ships[0],1))}
+// Das Schrottboot hängt im Schlepp und bremst nicht
+function xspeed(ships){if(!ships.length)return 1;const F=ships.filter(s=>s.k!==GURKE),v=Math.min(...(F.length?F:ships).map(s=>s.spd*(KINDS[s.k][0]==="Nachtrochen"?1.3:1)*(s.hp>=50?1:.85)*(s.crew>=minK(s.k)?1:.75)));return v*(.85+.06*sk(ships[0],1))}
 const xkmday=ships=>XKMDAY*xspeed(ships);
 function xneed(ships,days){const c=xcrew(ships),n=ships.length;return{food:Math.ceil(c*days/XEAT),drink:Math.ceil(c*days/XSIP),sail:n*4,wood:n*10,pitch:n*4}}
 const xhave=(ships,gs)=>sum(ships.map(s=>sum(gs.map(g=>s.hold[g]))));
@@ -2873,7 +2876,7 @@ function xleg(a,b){const A=xat(a),B=xat(b);if(a!==XHOMEST&&!xsure(a)||b!==XHOMES
 // Aussichten einer Expedition: 300 Probefahrten mit den Gefahren und Folgen aus xDay1, ohne Karte und Handel. Fester Zufall, damit die Zahl beim Blättern nicht springt
 // W Tage mal Gefahr (Sturm, Eis, Korsaren, Fieber auf See, hk im Hafen, sk Skorbut nach 120 Tagen ohne Land). Gibt [glatt, Schäden und Tote, Schiff verloren] in Prozent
 function xprobe(ships,mode,W,have,halts){let z=4711;const r=()=>(z=z*16807%2147483647)/2147483647,L=ships[0],E=XEVT,n=ships.length,sum2=l=>l.reduce((a,b)=>a+b,0);
- const rate=[.016*E*W.st,.03*E*W.eis,.02*E*W.kor*(mode===3?2.5:1)+.00084*E*W.t,.006*W.kr+.005*W.hk+W.sk],str=sum2(ships.map(strength))*capFight(L),fk=(1+Math.min(2,S.t/1440))*(W.kor?W.kk/W.kor:0)+.5*(1+Math.min(2,S.t/1440)),vary=XFOOD.filter(g=>xhave(ships,[g])>0).length>=2?.5:1,hp0=sum2(ships.map(s=>s.hp));
+ const rate=[.016*E*W.st,.03*E*W.eis,.02*E*W.kor*(mode===3?XKORM:1)+.00084*E*W.t,.006*W.kr+.005*W.hk+W.sk],str=sum2(ships.map(strength))*capFight(L),fk=(1+Math.min(2,S.t/1440))*(W.kor?W.kk/W.kor:0)+.5*(1+Math.min(2,S.t/1440)),vary=XFOOD.filter(g=>xhave(ships,[g])>0).length>=2?.5:1,hp0=sum2(ships.map(s=>s.hp));
  const anz=l=>{let k=0,p=Math.exp(-l),c=p;const u=r();while(u>c&&k<60){k++;p*=l/k;c+=p}return k},res=[0,0,0];
  for(let q=0;q<300;q++){const hp=ships.map(s=>s.hp),ev=[];let leute=1,sail=have.sail,wood=have.wood,pitch=have.pitch,weg=0,t0=0;rate.forEach((l,j)=>{for(let k=anz(l);k>0;k--)ev.push([r(),j])});for(let h=1;h<=halts;h++)ev.push([h/(halts+1),9]);ev.push([1,8]);ev.sort((a,b)=>a[0]-b[0]);
   const flick=(ab,bis)=>{for(let i=0;i<n;i++)if(hp[i]<ab){const m=Math.min(bis-hp[i],wood*2.5,pitch*8);if(m>0){hp[i]+=m;wood-=m/2.5;pitch-=m/8}}};
@@ -2930,17 +2933,18 @@ function xSick(c,ships,hungry,why="Fieber an Bord",k=1){const vary=XFOOD.filter(
 function xTakeover(c,ships){if(c.home)xlog(c,"Meuterei! Der Kapitän muss die Kajüte räumen, bis die Heimat in Sicht ist.");else{xlog(c,"Meuterei! Die Mannschaft zwingt die Flotte zur Heimkehr.");say("Expedition: Meuterei, die Flotte kehrt um.");xBack(c)}c.mor=45;
  if(ships.length>1&&R()<.15){const s=ships.reduce((a,b)=>a.crew<b.crew?a:b);xLose(c,s,"von Meuterern entführt")}}
 // Nächster Ort mit fremder Bauweise in der Nähe (bis 900 km)
-function xhullNear(p){let best=-1,bd=900;XPL.forEach((P,i)=>{if(P[8]<0)return;const d=xdist(p,xpl(i));if(d<bd){bd=d;best=P[8]}});return best}
-function xPrize(c,p){if(fleetFull()){xlog(c,"Ihr Schiff müsst ihr treiben lassen, deine Flotte ist voll.");return null}const rare=p?xhullNear(p):-1,k=rare>=0&&R()<(c.mode===3?.3:.2)?nativeCount+rare:pick([2,3,4,8,10]);
- const n=newShip(k,XPORT,Math.min(QMAX+10,Math.round(rollQ()+10)),rollTr());n.hp=Math.round(40+R()*30);n.crew=KINDS[k][5];n.away=c.id;n.work={w:"x",b:Math.floor(S.t),end:c.est};S.ships.push(n);c.ships.push(n.id);c.prizes++;
+function xhullNear(p){let best=-1,bd=900;XPL.forEach((P,i)=>{if(P[8]<0||P[8]===4)return;const d=xdist(p,xpl(i));if(d<bd){bd=d;best=P[8]}});return best}
+// k Bauart, e aus einem selbst gesteuerten Gefecht: Name, Güte, Rumpf und die Hälfte ihrer Geschütze
+function xPrize(c,k,e){if(fleetFull()&&!foreign(k)){xlog(c,"Ihr Schiff müsst ihr treiben lassen, deine Flotte ist voll.");return null}
+ const n=newShip(k,XPORT,Math.min(QMAX+10,Math.round(rollQ()+10)),e?.tr||rollTr());n.hp=e?clamp(Math.round(e.hp),35,80):Math.round(40+R()*30);if(e){if(e.name&&!S.ships.some(s=>s.name===e.name))n.name=e.name;n.arms=e.arms.map(x=>Math.floor(x/2));while(sum(n.arms)&&(slotsUsed(n)>slotMax(n)||armRoom(n)+KINDS[k][5]/10+1>n.cap))n.arms[n.arms.findIndex(x=>x>0)]--;n.guns=sum(n.arms);refit(n)}n.crew=KINDS[k][5];n.away=c.id;n.work={w:"x",b:Math.floor(S.t),end:c.est};S.ships.push(n);c.ships.push(n.id);c.prizes++;
  // Die Prise hat eigene Vorräte an Bord, sonst zwingt jeder Erfolg zur Umkehr
  {const left=Math.max(40,c.est-S.t)*1.2;xput([n],18,Math.ceil(n.crew*left/XEAT),0);xput([n],4,Math.ceil(n.crew*left/XSIP),0)}
- xlog(c,`Prise! Die ${n.name} (${KINDS[k][0]}) segelt jetzt mit.`);if(foreign(k))say(`Expedition: Eine fremde Bauweise ist erbeutet, die ${n.name}.`);return n}
+ xlog(c,k===GURKE?`Prise! Das Boot heißt ${n.name}.`:`Prise! Die ${n.name} (${KINDS[k][0]}) segelt jetzt mit.`);if(foreign(k))say(`Expedition: Eine fremde Bauweise ist erbeutet, die ${n.name}.`);return n}
 const xfoe=p=>(50+R()*120)*(1+Math.min(2,S.t/1440))*(xdng(p).kor+.5);
-function xFight(c,ships,p){const foe=xfoe(p);return xAsk(c,ships,"kor",{foe,pay:Math.round((800+foe*14)/100)*100})}
-function xBattle(c,ships,p,foe){const L=ships[0],kor=xdng(p).kor,ch=xwin(ships,foe);
- if(R()<ch){const g=Math.round((600+R()*3000)*(1+kor));c.cash+=g;c.mor=Math.min(100,c.mor+6);for(const s of ships)s.hp=Math.max(5,s.hp-(2+R()*8));xlog(c,`Korsaren angegriffen und geschlagen. Beute ${f0(g)} Taler.`);learn(L,2,.2);
-  if((c.mode===3||c.mode===0)&&R()<.45)xPrize(c,p);return}
+// Der Kapitän kämpft (gewürfelt), boss: Nummer der fremden Bauweise, die sie anführt, -1 keine (korsar.js)
+function xBattle(c,ships,p,foe,boss=xboss(c,p)){const L=ships[0],ch=xwin(ships,foe);
+ if(R()<ch){const g=xbeute(foe);c.cash+=g;c.mor=Math.min(100,c.mor+6);for(const s of ships)s.hp=Math.max(5,s.hp-(2+R()*8));xlog(c,`Korsaren angegriffen und geschlagen. Beute ${f0(g)} Taler.`);learn(L,2,.2);
+  const pb=xbossP(c,p);if(boss>=0)xPrize(c,nativeCount+boss);else if((c.mode===3||c.mode===0)&&R()<(XPRISE-pb)/(1-pb))xPrize(c,pick([2,3,4,8,10]));return}
  for(const s of ships){s.hp=Math.max(1,s.hp-(10+R()*15));s.crew=Math.max(1,s.crew-Math.round(s.crew*.1))}const lost=Math.round(c.cash*.3);c.cash-=lost;c.mor=Math.max(0,c.mor-8);
  xlog(c,`Korsaren überfallen die Flotte. ${lost?f0(lost)+" Taler aus der Reisekasse sind weg. ":""}Viele Verwundete.`);if(R()<.18){const s=ships.reduce((a,b)=>a.hp<b.hp?a:b);xLose(c,s,"von Korsaren versenkt")}}
 // Orte, an denen sich eine Flotte neu versorgen kann, soweit man sie kennt
@@ -3029,10 +3033,10 @@ function xDay1(c){let ships=xships(c);if(!ships.length)return xEnd(c,false);if(x
  const z=xdng(c.pos);
  if(c.stay){if(R()<.005*z.kr)xSick(c,ships,hungry);if(c.stay>S.t)return;c.stay=0;return xnext(c)}
  // Unterwegs: Gefahren nach Lage (XEVT: seltener je Tag, weil die Fahrt langsam ist)
- const E=XEVT;if(R()<.016*E*z.st)xAsk(c,ships,"sturm");else if(R()<.03*E*z.eis)xAsk(c,ships,"eis");else if(R()<.02*E*z.kor*(c.mode===3?2.5:1))xFight(c,ships,c.pos);
+ const E=XEVT;if(R()<.016*E*z.st)xAsk(c,ships,"sturm");else if(R()<.03*E*z.eis)xAsk(c,ships,"eis");else if(!(c.korT>S.t)&&R()<.02*E*z.kor*(c.mode===3?XKORM:1))xFight(c,ships,c.pos);
  else if(R()<.006*z.kr*(hungry?2:1))xAsk(c,ships,"fieber",{h:hungry});else if(S.t-c.land>120&&R()<.01)xSick(c,ships,hungry,"Skorbut, seit Monaten kein frisches Essen");
  else if(R()<.008){const n=3+Math.floor(R()*6);c.calm=Math.floor(S.t)+n;xlog(c,`Flaute, ${n} Tage kaum Wind.`)}
- else if(R()<.006*E)xAsk(c,ships,"wrack");else if(R()<.005*E)xMeet(c,ships);else if(c.nu&&R()<.03*E&&xcoast(c.pos))xAsk(c,ships,"bucht");
+ else if(xNeu(c,ships,z));else if(R()<.006*E)xAsk(c,ships,"wrack");else if(R()<.005*E)xMeet(c,ships);else if(c.nu&&R()<.03*E&&xcoast(c.pos))xAsk(c,ships,"bucht");
  else if(R()<.003*E&&S.exp.treasure==null){S.exp.treasure=pick(XPL.map((_,i)=>i).filter(i=>i!==9));const nu=xchart(S.exp.treasure);xlog(c,`In einer Flasche steckt eine Schatzkarte. Das Kreuz liegt bei ${XPL[S.exp.treasure][0]}${nu?", einem Ort, den noch niemand aus der Hanse gesehen hat":""}.`)}
  else if(R()<.004*E){const n=Math.min(8,sum(ships.map(s=>Math.max(0,KINDS[s.k][6]-s.crew))));if(n>0){let m=n;for(const s of ships){const u=Math.min(m,KINDS[s.k][6]-s.crew);s.crew+=u;m-=u}xlog(c,`Schiffbrüchige gerettet, ${n} Mann heuern an.`);fame(XPORT,2)}}
  ships=xships(c);if(!ships.length)return xEnd(c,false);
@@ -3054,7 +3058,7 @@ function xDay1(c){let ships=xships(c);if(!ships.length)return xEnd(c,false);if(x
  // Angekommen
  if(c.home)return xEnd(c,true);
  const st=c.stops[c.si];
- if(st.p!=null){if(!c.hof&&c.mode!==1&&R()<.45){c.hof=1;if(xGift(c,ships,st.p))return}c.hof=0;xArrive(c,st.p,xships(c));c.hf=1;c.stay=Math.floor(S.t)+XSTAY[c.mode];c.si++;xest(c,xships(c));return}
+ if(st.p!=null){if(!c.hof&&c.mode!==1){c.hof=1;if(xWerftFrage(c,ships,st.p)||R()<.45&&xGift(c,ships,st.p))return}c.hof=0;xArrive(c,st.p,xships(c));c.hf=1;c.stay=Math.floor(S.t)+XSTAY[c.mode];c.si++;xest(c,xships(c));return}
  xlog(c,`${xname(st)} erreicht.`);c.si++;xnext(c)}
 // Raritäten in London verkaufen: je mehr man auf einmal bringt, desto weniger zahlt man
 const XOLDRARE={Rotholz:500,Kork:120,Seide:1600,Weihrauch:850};

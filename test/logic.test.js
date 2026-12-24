@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","duell.js","preis.js","zwei.js","geleit.js","rennen.js","wehr.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","korsar.js","career.js","duell.js","preis.js","zwei.js","geleit.js","rennen.js","wehr.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -1158,14 +1158,14 @@ new Function("assert",src+`
  assert.equal(foreignHulls.length,6);
  const hits=Array(6).fill(0);
  for(let i=0;i<60000;i++){const k=rarePrize((i+.5)/60000);if(k>=0)hits[k-nativeCount]++}
- assert.deepEqual(hits,[100,100,100,100,100,100]);assert.equal(rarePrize(.01),-1);
+ assert.deepEqual(hits,[100,100,100,100,0,100]);assert.equal(rarePrize(.01),-1);// das Boot mit dem Huhn nur auf Expeditionen
  assert(KINDS[nativeCount][2]>Math.max(...KINDS.slice(0,nativeCount).map(k=>k[2])));
  assert.equal(KINDS[nativeCount+1][1],456);assert.equal(KINDS[nativeCount+3][1],760);
  const t=S.ships[0].at;S.ylv={};
  const normal=newShip(1,t);assert.equal(repairDays(normal,21),Math.ceil(21/FIXDAY));
  for(let k=nativeCount;k<KINDS.length;k++){
   const leader=S.ships[0],K=KINDS[k];assert(!trained(k,t));assert(!buyShip(t,k));assert.equal(newDays(k),K[14]);assert(newDays(k)>=300&&newDays(k)<=540);assert(K[12]>=90&&K[12]<=120);assert.equal(foreignBriefs(k),K[0]==="Seegurke"?1:["Eisenkrone","Sonnenfalke"].includes(K[0])?5:2);
-  const s=prize(leader,{k:1,arms:WPN.map(()=>5)},(k-nativeCount+.5)/600);
+  let s=prize(leader,{k:1,arms:WPN.map(()=>5)},(k-nativeCount+.5)/600);if(k===GURKE){assert.equal(s.k,1);S.ships.splice(S.ships.indexOf(s),1);s=newShip(k,-1);s.lead=leader.id;S.ships.push(s)}
   assert.equal(s.k,k);assert.equal(s.cap,K[1]);assert.equal(slotMax(s),K[7]);assert(load(s)<=s.cap);
   assert(!teachYard(s,t));s.lead=null;s.at=t;S.stock[t]=G.map(()=>1e5);S.gold=2e6;
   assert.equal(repairDays(s,21),2*Math.ceil(21/FIXDAY));s.hp=79;assert(repair(s));assert.equal(s.work.end-S.t,repairDays(s,21));S.t=s.work.end;yardWork();
@@ -1313,7 +1313,7 @@ new Function("assert",src+`
  upgrade(old);{const c=xruns()[0];assert(c&&c.pos&&c.stops.length===1&&c.stops[0].p===17&&c.path.length>1&&!c.route,"alte Expedition fährt weiter");assert(xdist(c.pos,[-10,40])<50);c.auto=1;for(let i=0;i<20&&xruns()[0];i++){S.t++;xDay()}assert(xruns()[0]?xdist(xruns()[0].pos,[-10,40])>30:S.log.some(l=>/Expedition/.test(l[1])),"fährt weiter (oder unterwegs untergegangen)");xruns()[0]=null;S.ships=S.ships.filter(s=>!s.away)}
  assert(S.exp.visited.includes(9)&&S.exp.posts[12]&&S.exp.treasure===17&&S.exp.log.some(l=>l.stops[0]==="Korkküste")&&xseen([-9.5,38.7])&&!S.exp.seen);
  // Fremde Bauweisen kommen in ihrer Gegend vor
- S.rank=RANKS.length-1;const c={id:1,ships:[],mode:3,est:S.t+50,journal:[],prizes:0};let nf=0;for(let i=0;i<60;i++){const n=xPrize(c,[-6,36]);if(n){if(foreign(n.k))nf++;S.ships.splice(S.ships.indexOf(n),1)}}assert(nf>=5,"Die Enge im Süden bringt fremde Bauweisen");
+ S.rank=RANKS.length-1;const c={id:1,ships:[],mode:3,est:S.t+50,journal:[],prizes:0};let nf=0;for(let i=0;i<4000;i++){const b=xboss(c,[-6,36]);if(b>=0){assert.equal(b,0);nf++}}assert(nf>210&&nf<400,"Die Enge im Süden bringt fremde Bauweisen, aber selten: "+nf);for(const P of XPL)assert.notEqual(xhullNear([P[1],P[2]]),4);{const n=xPrize(c,10);assert(n&&n.k===10&&n.away===1);S.ships.splice(S.ships.indexOf(n),1);c.ships=[]}
  // Raritäten und Niederlassung
  S.exp.rare={Seide:3};const g1=S.gold;const got=xSellRare();assert(got>0&&S.gold-g1===got&&!Object.keys(S.exp.rare).length);
  S.exp.visited.push(0);S.gold=1e6;assert.equal(xPost(0),"");assert(S.exp.posts[0]);const g2=S.gold;S.t=Math.ceil(S.t/90)*90;xPostDay();assert(S.gold>g2||!S.exp.posts[0]);
@@ -1739,10 +1739,10 @@ ok("Expeditionen: echter Seeweg, Mittelmeer erreichbar, Proviant laden, Ziele au
 new Function("assert",src+`
  const los=auto=>{fresh(10);S.logbook=true;S.mayor=[10];S.gold=1e6;S.t=900;const a=newShip(4,22,100,"cap"),b=newShip(4,22,100,"cap");for(const s of[a,b]){s.crew=KINDS[s.k][5]+8;s.hp=100;S.ships.push(s)}const c=newCap(22);c.sk=[2,3,3,3,1,2];S.caps.push(c);c.ship=a.id;
   const st=[{p:9,buy:[]}];xchart(9);S.stock[22]=S.stock[22].map(()=>2000);xSupply([a.id,b.id],st,0);a.hold[13]+=30;assert.equal(xStart([a.id,b.id],st,0,20000,auto),"");return xruns()[0]};
- const A={kor:{foe:80,pay:1900},fieber:{h:0},markt:{r:XPL[9][4][0]?.[0]||"Seide",n:3,c:900},knapp:{back:50,to:20},hof:{p:9,g:13,n:4,f:900}};
+ const A={kor:{foe:80,pay:1900,n:2,boss:-1},burg:{foe:80,g:8000,n:6},werft:{p:24,c:5000},fieber:{h:0},markt:{r:XPL[9][4][0]?.[0]||"Seide",n:3,c:900},knapp:{back:50,to:20},hof:{p:9,g:13,n:4,f:900}};
  for(const k in XQ)for(let i=0;i<3;i++){const c=los(0);assert(xAsk(c,xships(c),k,A[k]||{},1),k);const o=XQ[k].opt(c,c.ask.a,xships(c));assert(o.length>=2&&o.every(x=>x[0]&&x[1])&&XQ[k].tx(c,c.ask.a,xships(c)).length>20&&!JSON.stringify(o).includes("NaN"),k);
   const pos=c.pos.slice(),food=xhave(xships(c),XFOOD);for(let d=0;d<5;d++){S.t++;xDay()}assert(c.ask&&c.pos[0]===pos[0]&&xhave(xships(c),XFOOD)===food,"wartet "+k);
-  const r=xAnswer(c.id,i);if(!o[i]||o[i][2])assert(r===""&&c.ask,k+" gesperrte Wahl "+i);else assert(r.length>5&&!/NaN|undefined/.test(r)&&!c.ask,k+i+": "+r);assert(c.cash>=0&&c.mor>=0&&c.mor<=100);JSON.parse(JSON.stringify(S))}
+  const r=xAnswer(c.id,i);if(!o[i]||o[i][2])assert(r===""&&c.ask,k+" gesperrte Wahl "+i);else assert(r.length>5&&!/NaN|undefined/.test(r)&&(!c.ask||c.ask.k==="kor"&&c.ask.a.zu&&(k==="kor"&&i===1||k==="wrack")),k+i+": "+r);assert(c.cash>=0&&c.mor>=0&&c.mor<=100);JSON.parse(JSON.stringify(S))}
  {const c=los(0);xAsk(c,xships(c),"sturm",{},1);let d=0;while(c.ask&&d++<200){S.t++;xDay()}assert(d>50&&d<70,"Kapitän entscheidet nach "+d)}
  {const c=los(1);assert(!xAsk(c,xships(c),"sturm",{},1)&&!c.ask,"Kapitän entscheidet sofort");let d=0;while(xruns().length&&d++<3000){S.t++;xDay();assert(!c.ask)}assert(!xruns().length,"kommt heim")}
  {const c=los(0);assert(xAuto(c.id,1)&&c.auto===1);xAuto(c.id,0);xAsk(c,xships(c),"wrack",{},1);xAuto(c.id,1);assert(!c.ask,"Umschalten beantwortet die Frage")}
@@ -1763,12 +1763,38 @@ new Function("assert",src+`
  const um2={};for(const kasse of[10000,0]){let um=0,n=8;const roh=JSON.stringify(S);for(let q=0;q<n;q++){upgrade(JSON.parse(roh));const w=xStart(ids,st,1,kasse,1);assert.equal(w,"");const r=xruns()[0];if(!kasse){r.cash=0;S.exp.visited.push(9,10,11)}let d=0;while(xruns()[0]&&d++<1500){S.t++;xDay();if(!kasse)r.cash=0}if(S.exp.log[0].journal.some(([,x])=>/wenden/.test(x)))um++}upgrade(JSON.parse(roh));um2[kasse]=um}assert(um2[10000]<=3&&um2[0]>um2[10000],"Umkehr mit Geld "+um2[10000]+", ohne "+um2[0]);
  // Volle Flotte: keine Prise, aber ein Eintrag im Tagebuch
  [a,b]=bau(20);assert.equal(xStart([a.id,b.id],[{p:9,buy:[]}],3,0,1)||"", "Zu wenig Essen an Bord: mindestens "+Math.ceil(xcrew([a,b])*30/XEAT)+" Fass Salzhering, Fisch, Getreide, Fleisch oder Käse für 30 Tage.");xSupply([a.id,b.id],[{p:9,buy:[]}],3);assert.equal(xStart([a.id,b.id],[{p:9,buy:[]}],3,0,1),"");
- const r=xruns()[0];while(!fleetFull())S.ships.push(newShip(0,22,100));assert.equal(xPrize(r,[-6,36]),null);assert(/Flotte ist voll/.test(r.journal.at(-1)[1]));S.ships.length-=3;assert(xPrize(r,[-6,36]));
+ const r=xruns()[0];while(!fleetFull())S.ships.push(newShip(0,22,100));assert.equal(xPrize(r,10),null);assert(/Flotte ist voll/.test(r.journal.at(-1)[1]));S.ships.length-=3;assert(xPrize(r,10));
  // Kein Geld, keine Waren, alle Orte bekannt: jede Frage hat noch eine offene Antwort, auch wenn der Kapitän entscheidet
- for(let p=0;p<XPL.length;p++)xchart(p);r.cash=0;for(const s of xships(r)){s.hold.fill(0);s.crew=1}const A={kor:{foe:9000,pay:99999},fieber:{h:1},markt:{r:"Seide",n:3,c:900},knapp:{back:50,to:20},hof:{p:9,g:13,n:4,f:900}};
+ for(let p=0;p<XPL.length;p++)xchart(p);r.cash=0;for(const s of xships(r)){s.hold.fill(0);s.crew=1}const A={kor:{foe:9000,pay:99999,n:4,boss:0,zu:1},burg:{foe:9000,g:8000,n:6},werft:{p:24,c:99999},fieber:{h:1},markt:{r:"Seide",n:3,c:900},knapp:{back:50,to:20},hof:{p:9,g:13,n:4,f:900}};
  for(const k in XQ){const o=XQ[k].opt(r,A[k]||{},xships(r));assert(o.some(x=>!x[2]),k+" ohne Ausweg");const i=XQ[k].auto(r,A[k]||{},xships(r));assert(o[i],k+" Kapitän wählt "+i)}}
 `)(assert);
 ok("Expedition: Nachschub in bekannten Häfen, feste Schätzung, volle Flotte im Tagebuch, jede Frage hat einen Ausweg");
+// Korsaren und ihre Burg selbst bekämpfen, das Boot mit dem Huhn im Schlepp
+new Function("assert",src+`
+ const los=(mode=3)=>{fresh(10);S.pir=[];S.logbook=true;S.mayor=[10];S.gold=1e6;S.t=900;S.rank=9;const L=[8,8,2].map(k=>newShip(k,22,100,"cap"));for(const s of L){s.crew=Math.round((KINDS[s.k][5]+KINDS[s.k][6])/2);s.up={arm:20};s.arms=duellKit(40,slotMax(s));s.guns=sum(s.arms);S.ships.push(s)}const c=newCap(22);c.sk=[2,3,3,3,1,2];S.caps.push(c);c.ship=L[0].id;S.stock[22]=S.stock[22].map(()=>2000);xchart(9);const st=[{p:9,buy:[]}];xSupply(L.map(s=>s.id),st,mode);assert.equal(xStart(L.map(s=>s.id),st,mode,20000,0),"");return xruns()[0]};
+ // Ihre Flotte: gültige Schiffe, so stark wie beim Würfeln, vorn die fremde Bauweise
+ for(const foe of[60,220,700])for(const boss of[-1,0,1,2,3,5]){const n=xzahl(foe,boss),c=los(),M=xships(c),r=foe/(sum(M.map(strength))*capFight(M[0])),L=xKorsFlotte(M,{foe,n,boss}),soll=sum(M.map(s=>duellKraft(s)*(.5+.5*s.hp/100)))*r,ist=sum(L.map(e=>duellFeind(e,n)));
+  assert(L.length===n&&new Set(L.map(e=>e.name)).size===n&&L.every(e=>e.name&&e.crew>=KINDS[e.k][5]&&e.crew<=KINDS[e.k][6]*1.1+1&&slotsUsed(e)<=KINDS[e.k][7]+8),"Korsaren "+foe+"/"+n);assert(boss<0?!L.some(e=>foreign(e.k)):L[0].k===nativeCount+boss,"Anführer");assert(ist<soll*1.7&&ist>soll*.65,"Stärke "+Math.round(ist)+" statt "+Math.round(soll)+" bei "+[foe,n,boss])}
+ // Während des Gefechts wartet die Flotte, und der andere Spieler kann nicht antworten. Nach dem Sieg gehört das geenterte Schiff euch
+ {const c=los();assert(xAsk(c,xships(c),"kor",{foe:200,pay:3000,n:3,boss:2},1));CMDPL=0;const r=xKampf(c.id);assert(r&&r.k==="kor"&&r.a.L.length===3&&c.ask.war!=null);const L=JSON.stringify(c.ask.a.L);CMDPL=1;assert.equal(xKampf(c.id),null);assert(/läuft schon/.test(xAnswer(c.id,0)));CMDPL=0;assert.equal(JSON.stringify(xKampf(c.id).a.L),L,"nach dem Neuladen dieselben Gegner");
+  const pos=c.pos.slice();for(let d=0;d<120;d++){S.t++;xDay()}assert(c.ask&&c.pos[0]===pos[0],"Flotte wartet auf das Gefecht");upgrade(JSON.parse(JSON.stringify(S)));const k=xruns()[0],g=k.cash,M=xships(k),n=S.ships.length;for(const s of M)s.fight=true;
+  const tx=xKampfEnde(k.id,"taken",[[M[0].id,71,M[0].crew-5,0],[M[1].id,0,3,1],[M[2].id,90,M[2].crew,0]],[[0,2,58],[1,1,0],[2,2,20]]),neu=S.ships.filter(s=>s.away===k.id&&foreign(s.k));
+  assert(!k.ask&&k.cash>g&&/Sieg/.test(tx)&&!/NaN|undefined/.test(tx),tx);assert(neu.length===1&&neu[0].k===nativeCount+2&&neu[0].hp===58&&neu[0].crew>0&&slotsUsed(neu[0])<=slotMax(neu[0]));assert.equal(S.ships.length,n+1,"eins gesunken, zwei Prisen");assert(!S.ships.some(s=>s.fight));assert.equal(M[0].hp,71);assert(M[0].hp===71&&k.prizes===2)}
+ // Niederlage: ein Schiff bleibt immer, die halbe Kasse ist weg. Aufgeben kostet Lösegeld, Entkommen nichts
+ {const c=los();xAsk(c,xships(c),"kor",{foe:900,pay:9000,n:4,boss:-1},1);xKampf(c.id);const g=c.cash,M=xships(c);xKampfEnde(c.id,"lost",M.map(s=>[s.id,0,2,1]),[]);const da=xships(c);assert(da.length===1&&da[0].hp>=8&&da[0].crew>minCrew(da[0])&&xruns().includes(c));assert.equal(c.cash,g-Math.round(g*.5))}
+ {const c=los();xAsk(c,xships(c),"kor",{foe:300,pay:5000,n:2,boss:-1},1);xKampf(c.id);const g=c.cash,M=xships(c);xKampfEnde(c.id,"aufgabe",M.map(s=>[s.id,80,s.crew,0]),[[0,2,50]]);assert(c.cash===g-6500&&xships(c).length===3,"Prise bleibt zurück")}
+ {const c=los();xAsk(c,xships(c),"kor",{foe:300,pay:5000,n:2,boss:-1},1);xKampf(c.id);const g=c.cash,M=xships(c);assert(/entkommt/.test(xKampfEnde(c.id,"abbruch",M.map(s=>[s.id,80,s.crew,0]),[])));assert.equal(c.cash,g);assert(/schon fort/.test(xKampfEnde(c.id,"won",[],[])))}
+ // Volle Flotte: Die Ladung der Prise bringt Geld. Die Burg gibt Schatz und Gefangene, ein geentertes Wachschiff segelt mit
+ {const c=los();while(!fleetFull())S.ships.push(newShip(0,22,100));xAsk(c,xships(c),"kor",{foe:200,pay:3000,n:2,boss:0},1);assert(/nur das fremde Schiff/.test(XQ.kor.tx(c,c.ask.a,xships(c))));xKampf(c.id);const n=S.ships.length;assert(/Flotte ist voll/.test(xKampfEnde(c.id,"taken",xships(c).map(s=>[s.id,80,s.crew,0]),[[0,2,60],[1,2,60]])));assert(S.ships.length===n+1&&S.ships.at(-1).k===nativeCount,"nur das fremde");assert(prize(S.ships[0],{k:1,arms:NOARMS()},.5)===null&&prize(S.ships[0],{k:1,arms:NOARMS()},.0001).k===nativeCount)}
+ {const c=los();for(const s of xships(c))s.crew=KINDS[s.k][5]+4;assert(xAsk(c,xships(c),"burg",{foe:260,g:9000,n:8},1));const r=xKampf(c.id);assert(r.k==="burg"&&sum(r.a.W.arms)>4&&r.a.W.crew>10);const g=c.cash,cr=xcrew(xships(c)),n=S.ships.length;xKampfEnde(c.id,"taken",xships(c).map(s=>[s.id,60,s.crew,0]),[],[{k:6,arms:NOARMS(),hp:50}]);assert(c.cash===g+9000&&xcrew(xships(c))>=cr+8&&S.ships.length===n+1)}
+ // Kann er nicht ausweichen, darf der Spieler noch selbst kämpfen, Lösegeld und Flucht gehen dann nicht mehr
+ {let n=0;for(let i=0;i<60&&!n;i++){const c=los();xAsk(c,xships(c),"kor",{foe:100,pay:1900,n:2,boss:3},1);const t=xAnswer(c.id,1);if(c.ask){n++;assert(c.ask.a.zu&&c.ask.a.boss===3&&/schneller/.test(t));const o=XQ.kor.opt(c,c.ask.a,xships(c));assert(o[1][2]&&o[2][2]&&!o[0][2]);assert(xKampf(c.id))}}assert(n,"Ausweichen gelingt immer?")}
+ // Das Boot mit dem Huhn: im Schlepp bremst es nicht und kämpft nicht mit, auch ganz allein fährt es noch
+ {const c=los(),v=xspeed(xships(c)),n=xPrize(c,GURKE);assert(n&&n.k===nativeCount+4&&xships(c).length===4);assert.equal(xspeed(xships(c)),v);assert(!xKampfer(c).includes(n)&&xspeed([n])>0);assert.equal(xKampfer({id:c.id,ships:[n.id]})[0],n);let b=0;for(let i=0;i<8000;i++){const e={ships:c.ships,mode:3,pos:[-9,38],ask:null,askT:0,auto:0,journal:[]};if(xNeu(e,xships(c),{kor:.1})&&e.ask?.k==="boot")b++}assert(b>8&&b<50,"Boot nach dem ersten seltener: "+b)}
+ // Alte Stände mit einer offenen Korsaren-Frage ohne die neuen Felder
+ {const c=los();c.ask={k:"kor",a:{foe:200,pay:3000},d:Math.floor(S.t)};delete c.ev;upgrade(JSON.parse(JSON.stringify(S)));const k=xruns()[0],o=XQ.kor.tx(k,k.ask.a,xships(k))+JSON.stringify(XQ.kor.opt(k,k.ask.a,xships(k)));assert(!/undefined|NaN/.test(o),o);assert(xKampf(k.id).a.L.length===1);assert(xKampfEnde(k.id,"won",[],[[0,1,0]]).length>10);let d=0;while(xruns().length&&d++<1500){S.t++;xDay();for(const e of xruns())if(e.ask)xAnswer(e.id,XQ[e.ask.k].auto(e,e.ask.a,xships(e)))}assert(!xruns().length)}
+`)(assert);
+ok("Korsaren und Burg selbst bekämpfen: Gegner, Sperre, Prisen, Niederlage, Boot im Schlepp");
 // Glocke: jede Meldung hat ein Thema, Monatsabrechnung, Liste „Zu tun“, alte Stände
 new Function("assert",src+`
  const TH={"Saline in Lübeck ist fertig und arbeitet für Salz.":"bau","Die Möwe ist in Lübeck angekommen.":"klein","Die Expedition ist nach 186 Tagen und 4.612 km zurück in London.":"exp","Die Möwe (Kogge) läuft in Lübeck vom Stapel und liegt dort im Hafen.":"werft","Auftrag erfüllt: Brief nach Bremen.":"aufg","Ein Großvorhaben wartet: „Die Rabenflotte“.":"neu","Ehrentafel: „Millionär“ (Vermögen eine Million Taler).":"rang","Betriebe in Stettin stocken: das Lager ist voll.":"stock","Die Möwe ist gesunken!":"not","Lütte Lorenz überfällt Bergen. Die Speicher sind geplündert.":"kampf","In Riga gibt es kaum noch Holz.":"preis"};

@@ -1,6 +1,15 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-165
+- Korsaren auf Expeditionen kannst du jetzt selbst bekämpfen: „Selbst kämpfen“ steht als erste Antwort in der Frage. Du steuerst deine Expeditionsflotte wie in jedem Seegefecht, im Süden zwischen Palmeninseln in hellem Wasser, im Norden im Eismeer. Was du enterst, segelt danach mit, höchstens zwei Schiffe je Gefecht. Der Kapitän kann weiter allein kämpfen.
+- Manchmal führt ein Schiff fremder Bauweise die Korsaren an. Man sieht es schon in der Frage. Wer es entert, dem gehört es, auch wenn die Flotte sonst voll ist. So selten wie vorher.
+- Klappt das Ausweichen nicht, darf man jetzt trotzdem noch selbst kämpfen.
+- Das Boot mit dem Huhn gibt es nur noch auf Expeditionen, dafür begegnet es gut jeder zweiten Reise. Es hängt im Schlepp und bremst nicht.
+- Neue Begegnungen unterwegs: ein Wal, ein Strudel, ein Feuer auf den Klippen, ein brennendes Schiff, eine ferne Werft und eine Korsarenburg, die man bei Nacht überfallen oder bei Tag selbst angreifen kann.
+- Wer zum Kapern auszieht, trifft jetzt etwa drei Korsaren je Reise statt einen. Die Beute wächst mit ihrer Stärke.
+- Alle sechs fremden Schiffe sind jetzt 3D-Modelle, im Hafen und im Gefecht.
+
 ## 24.12.2026 · kz-164
 - Balancing, gemessen mit künstlichen Spielern über je 16 Jahre: Wer mit festen Routen spielt, wächst durch. 1403 sind es 120.000 bis 270.000 Taler, 1407 rund 1 Mio, 1415 zwischen 1,2 und 4,5 Mio.
 - Handelshäuser: Das stärkste kommt weiter bis zum Zehnfachen deines Vermögens, dahinter fällt es jetzt schneller ab (6, 3, 1,5, 0,8 und 0,5). Vorher waren ab 1411 alle sechs reicher als selbst ein guter Spieler, und man blieb für immer Letzter. In alten Ständen schrumpfen die Häuser langsam auf die neuen Grenzen.
