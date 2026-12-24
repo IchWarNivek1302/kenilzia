@@ -145,8 +145,8 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
   add(o.i,o.j,hitBox(o.go,o.name,x-hw/2,y-hh,hw,hh,art,extra)+(o.pin?pin(x,y-hh-14,name,(o.kontor&&S.kon[t]?"own ":"")+"key"):""))}
  const wall=has(t,4),tw=S.tow[t];
  if(wall)stoneWall(P,X,Y,add,sn);
- if(building(t,"f",4))s+=pin(X(P.mi,P.c-1),Y(P.mi,P.c-1)-TW*1.2,"Stadtmauer im Bau","site");
- neu.forEach(([i,j,n],k)=>{const x=X(i,j),y=Y(i,j);if(P.g[i]?.[j]?.o)return;if(k<fertig){if(n)add(i,j,stein(n,x,y,sn))}else if(k<fertig+2)add(i,j,spr("bau/bau"+(k===fertig?2:1),x,y+TH/2,TW*.9)+(k===fertig?person(x-22,y+TH/2-6,"#6b3a7a","work")+pin(x,y-TW,`Stadtmauer ${Math.floor(wb.p*100)} %${wb.w?" · Ziegel und Holz fehlen":""}`,"site"):""));else add(i,j,`<path d="M${x-9} ${y}v-12M${x+9} ${y}v-12M${x-11} ${y-9}h22" stroke="#6b4a28" stroke-width="3" fill="none"/>`)});
+ if(!wb&&building(t,"f",4))s+=pin(X(P.mi,P.c-1),Y(P.mi,P.c-1)-TW*1.2,"Stadtmauer im Bau","site");
+ neu.forEach(([i,j,n],k)=>{const x=X(i,j),y=Y(i,j);if(P.g[i]?.[j]?.o)return;if(k<fertig){for(const q of[].concat(n||[]))add(i,j,stein(q,x,y,sn))}else if(k<fertig+2)add(i,j,spr("bau/bau"+(k===fertig?2:1),x,y+TH/2,TW*.9)+(k===fertig?person(x-22,y+TH/2-6,"#6b3a7a","work")+pin(x,y-TW,`Stadtmauer ${Math.floor(wb.p*100)} %${wb.w?" · der Bau ruht":""}`,"site"):""));else add(i,j,`<path d="M${x-9} ${y}v-12M${x+9} ${y}v-12M${x-11} ${y-9}h22" stroke="#6b4a28" stroke-width="3" fill="none"/>`)});
  // Türme an den vier Ecken. Wo keiner steht, hat die Mauer nur eine niedrige runde Ecke. Zerschossene Türme bleiben als Ruine liegen, bis jemand sie neu baut
  P.tow.forEach(([i,j],k)=>{const st=tw.at[k],x=X(i,j),y=Y(i,j),bau=tw.b&&tw.bk===k,ru=tw.r?.[k];if(!st&&!bau&&ru==null&&!wall)return;
   const heil=Math.floor(turmHp(tw,k)*100),art=st?stein("t"+st,x,y,sn):bau?(wall?stein("e0",x,y,sn):"")+spr("bau/bau2",x,y+TH/2,TW):stein(ru!=null?"r0":"e0",x,y,sn),
@@ -263,7 +263,7 @@ function cityRefresh(force){if(cityOn<0)return;
  }
  tsv.classList.toggle("picking",!!cityMv)}
 // In der Stadt läuft die Zeit langsam weiter (0,1×), außer man hat selbst ein anderes Tempo gewählt
-function enterTown(t){if(cityOn!==t){bauEnde();editMode(false)}carUI("stadtrein");const fresh=cityOn!==t;if(fresh)sfx("gull",.5);if(fresh&&speed>.1)setSpeed(.1);cityOn=t;view=t;citySig="";document.body.classList.add("intown");$("town").hidden=false;
+function enterTown(t){if(cityOn!==t){bauEnde();editMode(false)}carUI("stadtrein");const fresh=cityOn!==t;if(fresh)sfx("gull",.5);if(fresh&&speed>.1&&!MP.on)setSpeed(.1);cityOn=t;view=t;citySig="";document.body.classList.add("intown");$("town").hidden=false;
  put($("tname"),`${crest(t)}${T[t][0]}`);if(fresh){CV.level=4;cityPinch=0}camSize();cityRefresh(true);if(fresh){const P=cityPlan(t);CV.x=isoX(P,P.mi,P.mj+.5)-vbW()/2;CV.y=isoY(P,P.mi,P.mj+.5)-vbH()*.45;camClamp()}dirty=true;draw()}
 function leaveTown(){bauEnde();editMode(false);cityTicket++;KZTIERE.cityLeave();KZLEUTE.leave();bizShut();$("town").classList.remove("arriving");if(cityOn>=0)carUI("stadtraus");HAFEN.leer();cbTeile=null;cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
 // Die eigene Figur gibt es nicht mehr: Pfeiltasten verschieben die Ansicht
@@ -388,14 +388,9 @@ const STEINBOX={m:[-50,-78,100,112],tor:[-60,-152,172,196],t:[-40,-184,128,216]}
 // t0 bis t3 Türme, e0 niedrige Mauerecke, r0 Ruine
 const stein=(name,x,y,sn)=>{const[a,b,w,h]=STEINBOX[/^tor/.test(name)?"tor":/^[ter]/.test(name)?"t":"m"];return`<image href="img/stadt/stein/${sn?"w_":""}${name}.webp" x="${x+a}" y="${y+b}" width="${w}" height="${h}" pointer-events="none"/>`};
 // Kacheln 0 und 1 wechseln sich ab, 2 und 3 sind halbe Stücke, die in Ecktürme und Hafentürme laufen
-// Neue Mauerlinie der k-ten Erweiterung: [i, j, Bild], vom Kai oder von links her. Leer bleibt der Weg vor dem Tor
-function mauerNeu(P,k){const m=stadtMass(P.h,k),s=(k-1)%3,o=[],c=P.Q-m.top;if(s<2){const i=s?P.mi-m.bl-1:P.mi+m.br+1;for(let j=P.Q-1;j>=c;j--)o.push([i,j,j===P.mj?"":(s?"w":"o")+(j&1)])}
+// Neue Mauerlinie der k-ten Erweiterung: [i, j, Bild], vom Kai oder von links her. Leer bleibt der Weg vor dem Tor. k 0 ist die Mauer um die Altstadt, einmal rundherum
+function mauerNeu(P,k){if(!k){const W=(ax,f)=>P.wall.filter(q=>q[2]===ax&&f(q[0]));return[...W("y",i=>i<P.mi).reverse(),...W("x",()=>1),...W("y",i=>i>P.mi)].map(q=>[q[0],q[1],mauerBild(P,q)])}const m=stadtMass(P.h,k),s=(k-1)%3,o=[],c=P.Q-m.top;if(s<2){const i=s?P.mi-m.bl-1:P.mi+m.br+1;for(let j=P.Q-1;j>=c;j--)o.push([i,j,j===P.mj?"":(s?"w":"o")+(j&1)])}
  else for(let i=P.mi-m.bl;i<=P.mi+m.br;i++)o.push([i,c-1,i===P.mi?"":"n"+(i&1)]);return o}
-function stoneWall(P,X,Y,add,sn){
- for(const[i,j,ax]of P.wall){const x=X(i,j),y=Y(i,j),w=ax==="x"?"n":i<P.mi?"w":"o",put=n=>add(i,j,stein(n,x,y,sn));
-  if(P.gates.some(([a,b])=>a===i&&b===j))put("tor"+w);
-  else if(j===P.c-1&&i===P.a-1){put("n2");put("w2")}
-  else if(j===P.c-1&&i===P.b+1){put("n3");put("o2")}
-  else if(j===P.Q-1)put(w+3);
-  else put(w+((ax==="x"?i:j)&1))}
-}
+// Bilder für ein Feld der Mauer um die Altstadt
+function mauerBild(P,[i,j,ax]){const w=ax==="x"?"n":i<P.mi?"w":"o";return P.gates.some(([a,b])=>a===i&&b===j)?["tor"+w]:j===P.c-1&&i===P.a-1?["n2","w2"]:j===P.c-1&&i===P.b+1?["n3","o2"]:[j===P.Q-1?w+3:w+((ax==="x"?i:j)&1)]}
+function stoneWall(P,X,Y,add,sn){for(const q of P.wall)for(const n of mauerBild(P,q))add(q[0],q[1],stein(n,X(q[0],q[1]),Y(q[0],q[1]),sn))}

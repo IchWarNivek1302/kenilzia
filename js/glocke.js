@@ -52,9 +52,9 @@ function todo(){const L=[],add=(k,u,x,h,go)=>L.push({k,u,x,h,go}),left=d=>{const
  if(S.unpaid)add("tfrist",1,"Die Kasse ist leer","Löhne bleiben aus. Leih dir Geld oder verkaufe etwas.",{t:HOME,tab:"pfand"});
  {const d=S.duell?.o,n=S.dunkel?.o;if(d&&!d.ja)add("tneu",0,`${S.houses[d.h].n} ${hvz(d.h,"fordert","fordern")} dich zum Duell`,`Antwort: ${left(d.end)}`,{b:"lage"});if(d?.ja)add("tfrist",d.bis-S.t<=25,`Duell gegen ${S.houses[d.h].n} bei ${T[d.t][0]}`,left(d.bis),{b:"lage"});if(n&&!n.ja)add("tneu",0,`${n.wer} will dich sprechen`,left(n.end),{b:"lage"});if(n?.ja&&n.bis-S.t<=60)add("tfrist",0,`Dunkler Auftrag: ${n.z} von ${n.n} Schiffen`,left(n.bis),{b:"lage"})}
  const c=S.car;if(c?.offer.length)add("tneu",0,c.offer.length>1?`${c.offer.length} neue Aufgaben warten`:"Eine neue Aufgabe wartet",c.offer.map(id=>CARM[id].ti).join(" · "),{car:1});
- if(c)for(const id of carIds()){const m=CARM[id];if(m.frist){const e=c.act[id].t+m.frist;if(e-S.t<=30)add("tfrist",e-S.t<=12,m.ti,left(e),{b:"karriere"})}}
+ if(c)for(const id of carIds()){const m=CARM[id];if(m.frist){const e=c.act[id].t+frist(m.frist);if(e-S.t<=30)add("tfrist",e-S.t<=12,m.ti,left(e),{b:"karriere"})}}
  for(const v of S.vtr?.act||[]){const e=v.b+(v.m+1)*30;if(v.c<v.n&&e-S.t<=12)add("tfrist",e-S.t<=6,`Liefervertrag ${T[v.t][0]}: ${v.n-v.c} ${G[v.g][0]} fehlen`,left(e),{t:v.t,tab:"markt"})}
- for(const r of xruns())if(r.ask)add("tfrist",1,"Deine Expedition wartet auf eine Entscheidung",left(r.ask.d+XASKWAIT),{t:XPORT,tab:"rathaus"});
+ for(const r of xruns())if(r.ask)add("tfrist",1,"Deine Expedition wartet auf eine Entscheidung",left(r.ask.d+frist(XASKWAIT)),{t:XPORT,tab:"rathaus"});
  const idle=[];for(const s of S.ships){if(s.lead||s.away||s.work)continue;
   if(s.hp<45)add("tnot",s.hp<25,`Die ${s.name} ist nur noch zu ${Math.max(1,Math.round(s.hp))} % heil`,"In eine Werft bringen",{s:s.id});
   if(s.at>=0&&short(s))add("tnot",0,`Der ${s.name} fehlen Leute`,`${s.crew} von mindestens ${minCrew(s)}`,{s:s.id});

@@ -97,16 +97,21 @@ const run=new Function("assert","ok",src+`
  assert.equal(townLabor(t).beds,5);assert(improveHouse(t,lot));S.t+=18;finishWork();assert.equal(townLabor(t).beds,12);
  const gold=S.gold;assert(tearDown(t,lot));assert.equal(S.gold,gold);assert(lotOk(t,lot));
  for(const g of T[t][4])S.stock[t][g]=0;
- const kh=S.kon[t].hold;kh.fill(0);S.found[t]=[];assert(!requestWall(t)&&wideNo(t),"erst die Mauer um die Altstadt");assert(!stifter(t));S.found[t].push(4);assert(requestWall(t)&&!requestWall(t));assert(mauerMarkt(t)&&S.wbau[t].x,"Zukauf aus");for(let i=0;i<5;i++){S.t++;mauerDay()}assert(!S.wide[t]&&S.wbau[t].p===0&&S.wbau[t].w,"ohne Ziegel ruht der Bau");kh[10]=100;kh[1]=100;for(let i=0;i<60;i++){S.t++;mauerDay()}assert(!S.wide[t]&&S.wbau[t].p>.5&&S.wbau[t].p<.8);S=JSON.parse(JSON.stringify(S));defaults();S.kon[t].hold[10]+=60;const vor=plots(t);for(let i=0;i<30;i++){S.t++;mauerDay()}assert(S.wide[t]===1&&!S.wbau[t]&&plots(t)>=vor+15);assert.equal(S.kon[t].hold[10],10);assert.equal(S.kon[t].hold[1],60);assert(buildHouse(t,0,WL0));
- // Fehlt etwas im Kontor, kaufen die Maurer am Markt. Erst wenn es dort auch nichts gibt, ruht der Bau
- {const k=S.kon[t],n=freeLot(t);k.hold.fill(0);S.gold=1e5;S.stock[t][10]=S.stock[t][1]=100;assert(requestWall(t));const g0=S.gold,z0=S.stock[t][10];for(let i=0;i<5;i++){S.t++;mauerDay()}const b=S.wbau[t];
-  assert(b.p>.05&&!b.w&&b.g>0&&S.gold===g0-b.g&&S.stock[t][10]<z0,"Zukauf am Markt");S.stock[t][10]=0;S.t++;mauerDay();assert(b.w&&b.p<.13,"leerer Markt");
+ // Stadtmauer: Ohne Amt spendet man den Lohn, dann baut die Stadt. Ziegel und Holz kauft die Stadtkasse am Markt, Gespendetes kommt zuerst dran
+ {const kh=S.kon[t].hold,tage=n=>{for(let i=0;i<n;i++){S.t++;mauerDay()}},markt=x=>S.stock[t][10]=S.stock[t][1]=x;kh.fill(0);S.found[t]=[];S.gold=1e5;S.kas[t]=5e4;S.rank=2;assert(/Rang/.test(wideNo(t)));S.rank=4;assert(!mayor(t)&&!stifter(t));
+  assert(requestWall(t)&&!requestWall(t));assert.equal(S.gold,88000);assert.equal(S.kas[t],5e4);assert(building(t,"f",4)&&!has(t,4)&&S.wbau[t].k===0);
+  markt(0);tage(5);assert(S.wbau[t].p===0&&S.wbau[t].w&&/Ziegel|Holz/.test(mauerTag(t).no),"leerer Markt");markt(200);tage(5);assert(S.wbau[t].p>.1&&!S.wbau[t].w&&S.kas[t]<5e4&&S.gold===88000,"Stadtkasse kauft");
+  S.kas[t]=0;tage(1);assert.equal(mauerTag(t).no,"Geld");kh[10]=500;kh[1]=500;const m0=S.merit[t],z=70-S.wbau[t].z;assert.equal(mauerSpende(t,10,999),z);assert(kh[10]===500-z&&S.merit[t]>m0&&!mauerSpende(t,10,5));assert(mauerSpende(t,1,99)>0);
+  S=JSON.parse(JSON.stringify(S));defaults();tage(45);assert(has(t,4)&&!S.wbau[t]&&S.kas[t]===0,"Mauer mit Spenden fertig");assert.equal(S.kon[t].hold[10],500-z);
+  // Als Bürgermeister zahlt die Stadtkasse auch den Lohn. Alte Baustellen ohne sp laufen weiter
+  S.mayor.push(t);S.gold=5000;assert(/Stadtkasse/.test(wideNo(t)));S.kas[t]=5e4;assert(requestWall(t));assert(S.kas[t]===42000&&S.gold===5000);delete S.wbau[t].sp;S.wbau[t].x=1;const vor=plots(t);for(let i=0;i<45&&S.wbau[t];i++){S.stock[t][10]=S.stock[t][1]=200;tage(1)}
+  assert(S.wide[t]===1&&!S.wbau[t]&&plots(t)>=vor+15&&S.gold===5000);S.mayor=[];S.gold=1e5;assert(buildHouse(t,0,WL0));
   // Alte Stände, die ohne Mauer erweitert haben, bekommen sie nachgetragen
-  delete S.wbau[t];S.found[t]=[];defaults();assert(S.wide[t]>0&&has(t,4),"Mauer nachgetragen");
+  S.found[t]=[];defaults();assert(S.wide[t]>0&&has(t,4),"Mauer nachgetragen");
   // Bau abbrechen: am selben Tag alles zurück, später die Hälfte, ein Ausbau fällt auf die alte Stufe zurück
-  k.hold[1]=k.hold[10]=50;S.gold=1e5;const h=()=>JSON.stringify([S.gold,k.hold.map(x=>Math.round(x)),S.stock[t].map(x=>Math.round(x)),S.homes[t]]),v=h();assert(buildHouse(t,1,n)&&h()!==v);assert.equal(bauStopp(t,n)[1],HOUSE[1][1]);assert.equal(h(),v);assert(!S.lots[t][n]&&!bauStopp(t,n));
+  const k=S.kon[t],n=freeLot(t);k.hold[1]=k.hold[10]=50;S.gold=1e5;const h=()=>JSON.stringify([S.gold,k.hold.map(x=>Math.round(x)),S.stock[t].map(x=>Math.round(x)),S.homes[t]]),v=h();assert(buildHouse(t,1,n)&&h()!==v);assert.equal(bauStopp(t,n)[1],HOUSE[1][1]);assert.equal(h(),v);assert(!S.lots[t][n]&&!bauStopp(t,n));
   assert(buildHouse(t,0,n));S.t+=3;const g=S.gold;assert(bauStopp(t,n)&&S.gold===g+Math.round(HOUSE[0][1]/2)&&!S.lots[t][n]);assert(buildHouse(t,0,n));S.t+=10;finishWork();const o=JSON.stringify(S.homes[t]);assert(improveHouse(t,n)&&S.lots[t][n].i===1);assert(bauStopp(t,n));assert.equal(JSON.stringify(S.homes[t]),o);assert.equal(JSON.stringify(S.lots[t][n]),'{"w":"h","i":0}')}
- assert(canBiz(t,2));ok("Leere Schiffe, Wohnraum, Abriss und Mauerbau mit Ziegeln aus dem Kontor")
+ assert(canBiz(t,2));ok("Leere Schiffe, Wohnraum, Abriss und Mauerbau durch die Stadtkasse mit Spenden")
 }
 {
  fresh();const s=S.ships[0],c=capOf(s);c.sk[3]=2;c.age=25;c.tr=0;
@@ -315,7 +320,7 @@ fresh();{const s=S.ships[0];s.at=s.from=s.to=3;s.arms=[0,0,2,0,0,0,0,0];s.guns=2
 {fresh();const s=S.ships[0];S.rank=5;s.crew=40;order(s,{t:0});advance(.5);const n0=S.ships.length,go=()=>{spawnPirate();const p=S.pir.at(-1);p.n=2;p.k=1;return CMD.gefechtEnde("pirat",s.id,p.id,"taken",[[s.id,80,40,0,s.name]],[],s.id,null,[{k:1,q:0,tr:"cap",arms:[0,3,0,0,0,0,0,0]}])};
  const r=go();assert(S.ships.length===n0+2&&S.ships.slice(-2).every(x=>x.prise.f===1&&x.crew>=1)&&r.includes("Auch dieses geenterte Schiff gehört jetzt dir"),"zwei geentert, zwei bekommen");
  while(S.ships.length<maxShips()-1)S.ships.push(newShip(0,HOME));const v=S.ships.length,r2=go();assert(S.ships.length===v+1&&r2.includes("treiben lassen: Deine Flotte ist voll"),"volle Flotte wird gesagt");ok("Mehrere Schiffe entern, alle bekommen")}
-{fresh();const s=S.ships[0];s.crew=10;s.knives=0;s.hold.fill(0);S.gold=260;assert(KNIFEP>=50&&kMehr(s)===5&&CMD.messer(s.id,99)&&s.knives===5&&S.gold===260-5*KNIFEP&&!CMD.messer(s.id,1),"Entermesser kosten Geld");assert(CMD.messer(s.id,-1)&&S.gold===260-4.5*KNIFEP,"halbes Geld zurück");ok("Entermesser kosten mindestens 50 Taler")}
+{fresh();const s=S.ships[0];s.crew=10;s.knives=0;s.hold.fill(0);const g0=S.gold=KNIFEP*5+10;assert(KNIFEP>=50&&kMehr(s)===5&&CMD.messer(s.id,99)&&s.knives===5&&S.gold===g0-5*KNIFEP&&!CMD.messer(s.id,1),"Entermesser kosten Geld");assert(CMD.messer(s.id,-1)&&S.gold===g0-4.5*KNIFEP,"halbes Geld zurück");ok("Entermesser kosten mindestens 50 Taler")}
 {fresh();const s=S.ships[0];S.rank=5;S.gold=1e4;s.crew=14;order(s,{t:0});advance(.5);spawnPirate();const p=S.pir[S.pir.length-1];p.ware=[2,12];p.k=1;p.arms=[0,2,0,0,0,0,0,0];const h0=[...s.hold],n0=S.ships.length;const tx=pirateWon(s,p,true),z=S.ships[S.ships.length-1];
  assert(S.ships.length===n0+1&&!z.lead&&z.prise.f===1&&z.to>=0&&s.crew>=minCrew(s),"Prise fährt allein, der Sieger behält genug Leute");assert(z.hold[2]>=12&&(JSON.stringify(s.hold)===JSON.stringify(h0)||s.hold.every((n,g)=>n===h0[g]||fits(z,g)<1)),"Beute bleibt auf der Prise, nur was nicht passt geht an den Sieger");assert(tx.includes("An Bord:")&&tx.includes(T[z.to][0]));assert(!hullAlerts().includes(z));
  const ziel=z.to;DONE.length=0;for(let i=0;i<4000&&z.at<0;i++)advance(.05);assert(S.ships.includes(z)&&z.at===ziel&&z.prise.f===0&&z.hold[2]>=12,"Prise kommt mit ihrer Ladung an");assert(DONE.some(x=>x.startsWith("Deine Prise ist da")));DONE.length=0;
@@ -469,7 +474,7 @@ freshCareer();{const c=S.car;for(const m of CAR)if(m.kap<8)c.done[m.id]=1;c.act=
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=10)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;carFill();assert(c.offer[0]==="F01","Kapitel 11 beginnt mit der Wahl");
  c.offer=[];for(const id of["F01","F03","F04","F05"])carBegin(id);S.mayor.push(HOME);S.gold=1e5;S.kon[HOME]=S.kon[HOME]||newKontor(HOME);S.ships[0].at=HOME;assert(carMet("F01"),"Gewählt zählt");
  assert(feast(HOME)&&carMet("F03"),"Fest zählt");for(const g of T[HOME][4])S.stock[HOME][g]=baseT(HOME,g);
- S.kon[HOME].hold[10]=S.kon[HOME].hold[1]=300;if(!has(HOME,4))S.found[HOME].push(4);assert(requestWall(HOME));for(let n=0;n<45;n++)mauerDay();assert(carMet("F04"),"Erweitern zählt");ev("haus",HOME,1);ev("haus",HOME,1);assert(carMet("F05"),"Zwei Bürgerhäuser zählen");
+ if(!has(HOME,4))S.found[HOME].push(4);S.kas[HOME]=5e4;assert(requestWall(HOME));for(let n=0;n<45;n++){S.stock[HOME][10]=S.stock[HOME][1]=300;mauerDay()}assert(carMet("F04"),"Erweitern zählt");ev("haus",HOME,1);ev("haus",HOME,1);assert(carMet("F05"),"Zwei Bürgerhäuser zählen");
  ok("Karriere Kapitel 11: Bürgermeister, Fest, Erweitern, Bürgerhäuser")}
 // Kapitel 12: Bernstein kaufen zählt, Treibgut vor Memel erscheint
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;const l0=S.loot.length;carFill();assert(c.offer[0]==="F11","Kapitel 12 beginnt mit Bernstein");
@@ -1009,13 +1014,13 @@ new Function("assert",src+`
 ok("Werftpreise je Bereich und Großaufträge mit gespeicherten Teillieferungen");
 {
  const city=fs.readFileSync(path.join(__dirname,"../js/city.js"),"utf8"),dir=path.join(__dirname,"../");
- new Function("assert","fs","dir",city.slice(city.indexOf("const STEINBOX="),city.indexOf("\n}\n",city.indexOf("function stoneWall("))+3)+`
+ new Function("assert","fs","dir",city.slice(city.indexOf("const STEINBOX="),city.indexOf("\n",city.indexOf("function stoneWall("))+1)+`
  for(const sn of [false,true]){
   const P={a:2,b:13,c:2,mi:7,Q:11,gates:[[7,1],[1,5],[14,5]],wall:[]};
   for(let i=1;i<=14;i++)P.wall.push([i,1,"x"]);
   for(let j=2;j<11;j++)P.wall.push([1,j,"y"],[14,j,"y"]);
   const parts=[];stoneWall(P,(i,j)=>(i-j)*64,(i,j)=>(i+j)*32,(i,j,s)=>parts.push(s),sn);
-  assert.equal(parts.length,P.wall.length+2,"Ecken aus zwei halben Stücken");
+  assert.equal(parts.length,P.wall.length+2,"Ecken aus zwei halben Stücken");assert.equal(mauerNeu(P,0).length,P.wall.length,"Die erste Mauer wächst einmal um die Stadt");
   for(const s of [...parts,...[0,1,2,3].map(k=>stein("t"+k,0,0,sn))]){assert(!/NaN|undefined/.test(s));assert(fs.existsSync(dir+s.match(/href="([^"]+)"/)[1]),s)}
  }
  `)(assert,fs,dir)
@@ -1081,7 +1086,7 @@ ok("Karten: Lohn abholen, Zeit abgelaufen, Zahltag; Einkaufspreis des Verwalters
  let stored=null;const localStorage={getItem:()=>stored,setItem:(key,v)=>{assert.equal(key,"bk-schnellreise");stored=v}};
  let timer,entered=-1;const setTimeout=fn=>timer=fn,clearTimeout=()=>{},enterTown=t=>entered=t;
  `+wahl+`
- const V={x:0,y:0,w:360,h:760,z:1},cv={addEventListener(){},setPointerCapture(){}},$=()=>({}),tip=()=>{},draw=()=>{},save=()=>{},learned=()=>{},toast=()=>{},sfx=()=>{},setSpeed=v=>speed=v,trip=()=>"",portHits=[],mapSign=()=>false,famHits=[],labHits=[],townHit=()=>-1,spots=()=>[],seaAt=(x,y)=>world(x,y);
+ const MP={on:false},V={x:0,y:0,w:360,h:760,z:1},cv={addEventListener(){},setPointerCapture(){}},$=()=>({}),tip=()=>{},draw=()=>{},save=()=>{},learned=()=>{},toast=()=>{},sfx=()=>{},setSpeed=v=>speed=v,trip=()=>"",portHits=[],mapSign=()=>false,famHits=[],labHits=[],townHit=()=>-1,spots=()=>[],seaAt=(x,y)=>world(x,y);
  S.pir=[];S.riv=[];
  `+map.slice(map.indexOf("const wide="),map.indexOf("// Liegt ein Schiff"))+
  ctl.slice(ctl.indexOf("const HOLD="),ctl.indexOf("const rivName="))+
@@ -1662,7 +1667,7 @@ new Function("assert",src+`
  const k=S.kon[t];k.cap=5000;const fill=()=>{k.hold[1]=600;k.hold[10]=600;k.paid[1]=k.paid[10]=100;S.stock[t]=G.map((_,g)=>baseT(t,g));S.gold=5e6};
  fill();assert.equal(ownBau(t,"markt"),"");assert.equal(ownBau(t,"schenke"),"");assert(/zwei/.test(ownBauWhy(t,"kirche")));
  // Ein ganzes Stadtleben im Zeitraffer: alle Stufen, dann Steuern und Gehalt
- for(let i=0;i<4000&&own(t).st<5;i++){fill();for(const b of BAUTEN)ownBau(t,b[0]);OSTAGE[own(t).st][4].forEach(f=>found(t,f));if(own(t).st>2)buildTower(t);if(freeLot(t)>=0){if(ownRoom(t).wohn<ownRoom(t).arbeit)buildHouse(t,2);else buildBiz(t,T[t][3][i%3])}S.t+=1;finishWork();for(const x of S.tow)if(x.b&&S.t>=x.b)towerDone(S.tow.indexOf(x));ownDay()}
+ for(let i=0;i<4000&&own(t).st<5;i++){fill();for(const b of BAUTEN)ownBau(t,b[0]);OSTAGE[own(t).st][4].forEach(f=>found(t,f));if(own(t).st>2)buildTower(t);if(freeLot(t)>=0){if(ownRoom(t).wohn<ownRoom(t).arbeit)buildHouse(t,2);else buildBiz(t,T[t][3][i%3])}S.t+=1;finishWork();mauerDay();for(const x of S.tow)if(x.b&&S.t>=x.b)towerDone(S.tow.indexOf(x));ownDay()}
  assert.equal(own(t).st,5,"Stufe "+own(t).st+" "+JSON.stringify(ownGoals(t))+JSON.stringify(ownRoom(t)));assert.equal(ownMore(t,SITES[1].opt[0]),"");assert(T[t][3].includes(SITES[1].opt[0]));
  const L=costPlan();assert(L.tax>300&&L.pay>=350);assert(cityPlan(t).objs.every(o=>!/^Bauplatz: /.test(o.name||"")));
  S.rep[t]=0;elections();assert(mayor(t),"eigenes Amt bleibt");assert(!skim(t));
@@ -1845,6 +1850,19 @@ new Function("assert",src+`
 `)(assert);
 ok("Hafenzettel mit Gründen, Höchstpreis in 90 Tagen, Routen bleiben je Schiff getrennt")
 ok("Duell mit einem Handelshaus, dunkler Auftrag, Kampfmarken")
+// Mehrspieler-Tempo: kleinster Wunsch, wer still ist folgt, wer zu tun hat bremst nur, solange sein Vorrat reicht
+new Function("assert",src+`
+{const n=1e6,W=(a,b)=>[[0,{v:5,t:n,...a}],[1,{v:5,t:n,...b}]],g=(w,o)=>{const r=tempoGilt(w,n,o);return r.eff+" "+(r.grund?.art||"")+(r.grund?.pl??"")};
+ assert.equal(g(W()),"5 ");assert.equal(g(W({v:.1})),"0.1 wunsch0");assert.equal(g(W({v:.1,t:n-2e4})),"5 ");assert.equal(g(W({v:.1,follow:true})),"5 ");assert.equal(g(W({v:.1,t:0},{v:.5,t:0})),"0.1 wunsch0");
+ const p=tempoGilt(W({v:0,since:7}),n);assert(p.eff===0&&p.pause.pl===0&&p.pause.since===7);assert.equal(g(W(),{kampf:1}),"0.1 kampf1");assert.equal(g(W(),{sanft:true}),"0.5 da");
+ const tu={wo:"in Danzig",woT:n};assert.equal(g(W({},tu)),"0.1 tut1");assert.equal(tempoGilt(W({},tu),n).grund.s,RUHE);assert.equal(tempoGilt(W(tu,tu),n).grund.s,null);assert.equal(g(W({},{...tu,leer:true})),"0.5 noch1");assert.equal(g(W({},{...tu,woT:n-3e4})),"5 ");assert.equal(g([[0,{v:5,t:n,...tu}]]),"0.1 tut0");
+ // 40 Sekunden bremsen, dann läuft es weiter, bis der Vorrat wieder bei 15 ist
+ const w=W({},tu);let r=null,s=0;for(;s<100;s++){tempoRuhe(w,r,1,n);r=tempoGilt(w,n).grund;if(r.art==="noch")break}assert(s===RUHE||s===RUHE+1,"Vorrat "+s);let z=0;for(;z<100;z++){tempoRuhe(w,r,1,n);r=tempoGilt(w,n).grund;if(r.art==="tut")break}assert(z>=28&&z<=31,"Pause "+z);
+ // Fristen: allein normal, zu zweit anderthalbmal so lang
+ fresh();assert.equal(frist(30),30);S.players={0:{name:"A"}};assert.equal(frist(30),30);S.players[1]={name:"B"};assert.equal(frist(30),45);S.ships[0].at=HOME;{const o=duellNeu(0,1,0);assert.equal(o.end,Math.floor(S.t)+Math.round(DUELLFRIST*1.5))}
+ for(let i=0;i<200;i++)tempoRuhe(w,null,1,n);assert.equal(w[0][1].ruhe,RUHE);}
+`)(assert);
+ok("Mehrspieler-Tempo: Wünsche bleiben, Bremsen nur mit Vorrat");
 // Konten: Regeln des Servers (werkzeug/konto.mjs), wie sie bei Cloudflare und im Testserver laufen
 import("../werkzeug/konto.mjs").then(async M=>{
  const m=new Map(),st={get:async k=>structuredClone(m.get(k)),put:async(k,v)=>{m.set(k,structuredClone(v))},delete:async k=>m.delete(k),deleteAll:async()=>m.clear()};

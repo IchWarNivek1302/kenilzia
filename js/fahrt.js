@@ -60,7 +60,7 @@ function xAuto(id,v){const c=xruns().find(x=>x.id===id);if(!c)return false;c.aut
 // Täglich vor allem anderen: true, solange die Flotte auf eine Antwort wartet
 // Wartezeit zählt nicht: Wasser, Flaute und Rückkehr verschieben sich mit
 function xHold(c){for(const k of["water","land","stay","calm","gale","est","askT"])if(c[k]>0)c[k]+=1;for(const s of xships(c))if(s.work?.w==="x")s.work.end=c.est}
-function xWaits(c){if(!c.ask)return false;xHold(c);if(S.t<c.ask.d+XASKWAIT&&XQ[c.ask.k])return true;const q=c.ask;c.ask=null;xDecide(c,q.k,q.a,-1);return true}
+function xWaits(c){if(!c.ask)return false;xHold(c);if(S.t<c.ask.d+frist(XASKWAIT)&&XQ[c.ask.k])return true;const q=c.ask;c.ask=null;xDecide(c,q.k,q.a,-1);return true}
 // Begegnungen, die es nur als Entscheidung gibt
 function xMeet(c,ships){const near=XPL.map((X,p)=>p).filter(p=>XPL[p][4].length).sort((a,b)=>xdist(c.pos,xpl(a))-xdist(c.pos,xpl(b)))[0];if(near==null||xdist(c.pos,xpl(near))>2500)return false;const r=pick(XPL[near][4]),n=3+Math.floor(R()*5);return xAsk(c,ships,"markt",{r:r[0],n,c:Math.round(r[1]*n*.4/10)*10})}
 function xGift(c,ships,p){const g=XPL[p][5].filter(g=>xspare(c,ships,g)>=20).sort((a,b)=>xspare(c,ships,b)*G[b][1]-xspare(c,ships,a)*G[a][1])[0];if(g==null)return false;return xAsk(c,ships,"hof",{p,g,n:Math.max(3,Math.ceil(xspare(c,ships,g)*.12)),f:500+xcrew(ships)*12})}

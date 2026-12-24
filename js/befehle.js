@@ -174,7 +174,7 @@ const CMD={
  uiZaehl(n){carUI(String(n));return true},
  // Regeln, die schon nur einfache Werte nehmen (Stadt, Nummer, Menge)
  ownFound,ownQuestSet,ownBau,ownTax,ownMore,vtTake,linieDo,stowDo,stowPost,maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,
- xPost,xGuard,xAnswer,xAuto,xSkip,xSupply,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,bauStopp,found,buildTower,requestWall,mauerMarkt,feast,extraTax,kasSet,forge,paySuit,bribeJudge,
+ xPost,xGuard,xAnswer,xAuto,xSkip,xSupply,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,bauStopp,found,buildTower,requestWall,mauerSpende,feast,extraTax,kasSet,forge,paySuit,bribeJudge,
  lend,seize,defer,buildHouse,drink,buyTip,askLookouts,runElder,hireInf,buyShip,sponsorArc,arcAction,letterAction,donate,borrow,repay,
  carDark,carShelve,quickVoyage,carAcceptAll,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carKenner,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
  rmPruef,rmKauf,rmNimm,
@@ -190,6 +190,21 @@ const GEBETEN=new Map(),beimHost=(n,...a)=>{if(!NET||NET.host)return false;const
 let CMDWATCH=null;
 // Wer ein Schiff zuletzt losgeschickt hat, dem gehört es auf der Karte (Farbe, Begegnungen gehen an ihn)
 const OWNCMD=new Set(["segeln","routeStart","routeWieder","verfolgen","anhalten"]);
+/* Mehrspieler: Welches Tempo gilt gerade? Es gibt eine Uhr für alle. Jeder wünscht ein Tempo, das kleinste gilt, und ein Wunsch bleibt, bis man ihn selbst ändert.
+   W=[[Spieler, {v Wunsch, t letzte Eingabe, since Beginn der Pause, follow folgt immer, wo er gerade etwas tut, woT zuletzt gemeldet, ruhe Vorrat in Sekunden, leer}], …]
+   Wer 15 Sekunden nichts tut, folgt den anderen. Wer in einer Stadt oder einem Fenster zu tun hat, bremst alle auf 1×, solange sein Vorrat reicht (RUHE Sekunden, füllt sich halb so schnell
+   wieder), danach geht es mit 5× weiter. Haben alle zu tun, gilt 1× ohne Verbrauch. kampf: Spieler in Begegnung oder Gefecht, höchstens 1×. sanft: gerade kam ein Schiff an, höchstens 5×.
+   grund sagt, warum es nicht schneller geht: {art: wunsch, tut, noch, da oder kampf, pl, wo, s übrige Sekunden} */
+const RUHE=40,STILLE=15e3,tutWas=(w,now)=>w.wo!=null&&now-(w.woT||0)<2e4;
+function tempoGilt(W,now,{kampf=null,sanft=false}={}){const pz=W.find(([,w])=>w.v===0);if(pz)return{eff:0,grund:null,pause:{pl:pz[0],since:pz[1].since||now}};
+ const wach=W.filter(([,w])=>!w.follow&&now-(w.t||0)<STILLE),Q=wach.length?wach:W,wer=Q.length?Q.reduce((a,b)=>b[1].v<a[1].v?b:a):[0,{v:.1}],aus=(eff,grund)=>({eff,grund,pause:null});
+ let eff=wer[1].v,g=W.some(([,w])=>w.v>eff)?{art:"wunsch",pl:wer[0]}:null;if(kampf!=null)return aus(Math.min(eff,.1),{art:"kampf",pl:kampf});
+ const tun=W.filter(([,w])=>tutWas(w,now));if(eff<=.1||!tun.length&&!sanft)return aus(eff,g);
+ const alle=tun.length===W.length,mit=alle?tun:tun.filter(([,w])=>!w.leer);
+ if(mit.length){const[pl,w]=mit.reduce((a,b)=>(b[1].ruhe??RUHE)>(a[1].ruhe??RUHE)?b:a);return aus(.1,{art:"tut",pl,wo:w.wo,s:alle?null:Math.ceil(w.ruhe??RUHE)})}
+ if(eff<=.5)return aus(eff,g);return aus(.5,tun.length?{art:"noch",pl:tun[0][0],wo:tun[0][1].wo}:{art:"da"})}
+// Vorrat nachführen: Wer bremst, verbraucht, sonst füllt er sich. Ist er leer, zählt er erst ab 15 Sekunden wieder, sonst ruckelt das Tempo
+function tempoRuhe(W,g,dt,now){for(const[,w]of W){const an=g?.art==="tut"&&g.s!=null&&tutWas(w,now)&&!w.leer;w.ruhe=clamp((w.ruhe??RUHE)+(an?-dt:dt/2),0,RUHE);if(!w.ruhe)w.leer=true;else if(w.ruhe>=15)delete w.leer}}
 function runCmd(n,a,who=0){const c=CMD.hasOwnProperty(n)&&CMD[n];if(!c)return undefined;const r=c(...a.map(x=>x===null?undefined:x));if(OWNCMD.has(n)&&S.players){const s=byId(a[0]);if(s)for(const m of members(s))m.pl=who}return r}
 function cmd(n,a=[],done){if(NET&&!NET.host){NET.send(n,a,done);return undefined}
  const v=CMDWATCH?.vor(n),r=runCmd(n,a,0);CMDWATCH?.nach(v);NET?.did?.(n,a,r,0);done?.(r);return r}

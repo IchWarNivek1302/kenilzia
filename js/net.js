@@ -1,10 +1,10 @@
 // Mehrspieler (Plan: werkzeug/mehrspieler.md). Der Gastgeber rechnet die Welt, der Gast schickt nur Befehle (cmd in befehle.js)
 // und bekommt den Stand viermal pro Sekunde als Änderung zurück. Vermittler: vermittler.js (npm start) oder werkzeug/cloudflare-worker.js.
 // Nachrichten zwischen den Spielern:
-//  Gast → Gastgeber: cmd {n,a,k}, tempo {v}, aktiv, kampf {sid,on}, voll, komme {name,home,tief}, hab {n}
-//  Gastgeber → Gast: willkommen {pl,s}, stand {d,full,n}, antw {k,r}, takt {eff,w,pause}, enc {list}, ankunft {sid}, meld {text}, fertig {list}
+//  Gast → Gastgeber: cmd {n,a,k}, tempo {v}, aktiv {follow,wo}, kampf {sid,on}, voll, komme {name,home,tief}, hab {n}
+//  Gastgeber → Gast: willkommen {pl,s}, stand {d,full,n}, antw {k,r}, takt {eff,w,pause,g}, enc {list}, ankunft {sid}, meld {text}, fertig {list}
 //  Beide: ende (beendet das Spiel mit Absicht, sonst gilt eine fehlende Verbindung als Abriss und wird neu aufgebaut)
-const MP={on:false,host:false,ws:null,id:0,room:"",name:"",pl:0,peers:new Map(),wish:new Map(),wait:new Map(),k:0,hold:false,nr:0,tick:0,eff:.1,act:0,pause:null,note:"",mode:"koop",ab:0,dabei:false};
+const MP={on:false,host:false,ws:null,id:0,room:"",name:"",pl:0,peers:new Map(),wish:new Map(),wait:new Map(),k:0,hold:false,nr:0,tick:0,eff:.1,act:0,actF:0,los:0,offen:0,wo:null,woT:0,sanft:0,pause:null,grund:null,mode:"koop",ab:0,dabei:false};
 // Fester Vermittler auf Cloudflare (werkzeug/cloudflare-worker.js)
 const MPRELAY="wss://kenilzia-mp.kevin-friebel.workers.dev/mp";
 const mpUrl=()=>{try{const u=localStorage.getItem("kz-mp-url");if(u)return u}catch{}return location.protocol==="http:"?"ws://"+location.host+"/mp":MPRELAY};
@@ -36,8 +36,9 @@ function mpDelta(a,b,tief){const L=Array.isArray(b),ch={},rm=[];let n=0,z=0;
  if(L&&a.length!==b.length){a.length=b.length;n++}
  if(!n&&!rm.length)return;
  return L&&z>b.length/2?b:{"~":1,ch,rm,len:L?b.length:undefined}}
+// Was auf der Karte ein- und ausgeblendet ist (layers), stellt jeder für sich ein
 function mpDiff(snap,tief=1,ruhig=0){const d={};
- for(const k in S){if(ruhig&&MPRUHIG.has(k))continue;const a={x:snap[k]},q=mpDelta(a,{x:S[k]},tief+1);snap[k]=a.x;if(q&&"x"in q.ch)d[k]=q.ch.x}
+ for(const k in S){if(ruhig&&MPRUHIG.has(k)||k==="layers")continue;const a={x:snap[k]},q=mpDelta(a,{x:S[k]},tief+1);snap[k]=a.x;if(q&&"x"in q.ch)d[k]=q.ch.x}
  for(const k in snap)if(S[k]===undefined){d[k]={"~del":1};delete snap[k]}
  return d}
 // Gast: Änderung einspielen. Passt sie nicht zum eigenen Stand (dürfte nie vorkommen), holt er sich alles neu
@@ -52,27 +53,31 @@ function mpApply(d){for(const k in d){const v=d[k];
  const was=encNow&&enc[0]===encNow;for(let i=0;i<enc.length;i++)enc[i]=fix(enc[i]);if(was)encNow=enc[0];
  if(cur>=S.ships.length)cur=0;dirty=true}
 
-// Tempo: jeder wünscht, es gilt das kleinste. Wer 15 Sekunden nichts tut oder „mitgehen“ eingestellt hat, folgt.
-// Wer mit Schnellreise angekommen ist, wartet (folgt), bis alle angekommen sind. Gefecht oder Begegnung: höchstens 1×.
+// Tempo: Die Regeln stehen in befehle.js (tempoGilt). Der Gastgeber rechnet einmal in der Sekunde und nach jeder Änderung, alle bekommen das Ergebnis mit dem Grund
 const mpFollow=()=>{try{return localStorage.getItem("kz-mitgehen")==="1"}catch{return false}};
-function mpEff(){const now=Date.now(),list=[...MP.wish.entries()];
- const pz=list.find(([,w])=>w.v===0);MP.pause=pz?{pl:pz[0],since:pz[1].since||now}:null;if(MP.pause)return 0;
- // Wartende zählen nicht. Wer folgt (Schalter oder 15 Sekunden still), bremst nicht, solange jemand anderes aktiv wünscht.
- const open=list.filter(([pl])=>!MP.wait.get(pl));let eff=.1;
- if(!open.length)MP.wait.clear();
- else{const lead=open.filter(([,w])=>!w.follow&&now-(w.t||0)<15000);eff=Math.min(...(lead.length?lead:open).map(([,w])=>w.v))}
- if(S.ships.some(s=>s.fight)||famShips().some(s=>s.fight)||enc.length||war)eff=Math.min(eff,.1);
- return eff}
+let ruheT=0;
+function mpEff(){const now=Date.now(),W=[...MP.wish.entries()],k=S.ships.find(s=>s.fight)||famShips().find(s=>s.fight);tempoRuhe(W,MP.grund,Math.min(2,(now-ruheT)/1000),now);ruheT=now;
+ const r=tempoGilt(W,now,{kampf:enc.length||war?0:k?k.pl??0:null,sanft:now<MP.sanft});MP.pause=r.pause;MP.grund=r.grund;return r.eff}
 function mpTakt(){if(!MP.host)return;const e=mpEff();if(e!==speed||e!==MP.eff){speed=e;MP.eff=e;draw()}
- const w=[...MP.wish.entries()].map(([pl,x])=>({pl,v:x.v,follow:!!x.follow||Date.now()-(x.t||0)>=15000,wait:!!MP.wait.get(pl)}));
- mpSend({typ:"takt",eff:e,w,pause:MP.pause,note:MP.note});mpBar()}
+ const w=[...MP.wish.entries()].map(([pl,x])=>({pl,v:x.v,follow:!!x.follow||Date.now()-(x.t||0)>=STILLE}));
+ mpSend({typ:"takt",eff:e,w,pause:MP.pause,g:MP.grund});mpBar()}
 // Eigener Tempowunsch (aus setSpeed in main.js). true heißt: erledigt, setSpeed macht nichts weiter
-function mpTempo(v){if(!MP.on)return false;MP.act=Date.now();if(v)last=v;
- if(MP.host){MP.halt=false;const w=MP.wish.get(0)||{};MP.wish.set(0,{...w,v,t:Date.now(),since:v===0?Date.now():0,follow:false});MP.wait.delete(0);mpTakt()}
+function mpTempo(v){if(!MP.on)return false;const now=MP.act=Date.now();if(v)last=v;MP.los=now+50;mpTut(now+60);
+ if(MP.host){MP.halt=false;const w=MP.wish.get(0)||{};MP.wish.set(0,{...w,v,t:now,since:v===0?now:0,follow:false});mpTakt()}
  else{mpSend({typ:"tempo",v});MP.wish.set(MP.pl,{v,t:Date.now()})}
  mpBar();return true}
-// Alle auf 1× (Begegnung), mit Hinweis wer sie ausgelöst hat
-function mpSlow(text){for(const[pl,w]of MP.wish)MP.wish.set(pl,{...w,v:w.v===0?0:.1});MP.wait.clear();MP.note=text;mpSend({typ:"meld",text});toast(text);mpTakt()}
+// Losgeschickt: fertig in der Stadt, die Welt läuft gleich wieder schnell. Ein Tippen lässt den eigenen Wunsch, wie er ist, Zeitraffer (doppelt getippt) hebt ihn
+function mpLos(v){MP.los=Date.now()+50;if(v>.1||MP.wish.get(MP.pl)?.v===0)mpTempo(v);else mpTut(Date.now()+60)}
+// Was tue ich gerade? Ein Fenster oder eine Stadt ist offen und dort kam in den letzten 15 Sekunden eine Eingabe, nach dem Schließen noch vier Sekunden
+const mpWo=()=>document.querySelector("dialog[open]")||war?"beim Lesen":sheet&&mode==="book"?"im Kontorbuch":cityOn>=0||sheet&&view>=0?"in "+T[cityOn>=0?cityOn:view][0]:sheet?"auf der "+ship().name:"noch dabei";
+function mpTut(now){const auf=cityOn>=0||sheet||!!document.querySelector("dialog[open]");if(auf||war)MP.offen=now;const seit=now-MP.actF,an=MP.actF>MP.los&&(auf?seit<15e3:seit<4e3&&now-MP.offen<4e3),wo=an?mpWo():null;
+ if(wo===MP.wo&&(wo==null||now-MP.woT<5e3))return;MP.wo=wo;MP.woT=now;if(!MP.host)return mpSend({typ:"aktiv",follow:mpFollow(),wo});const w=MP.wish.get(0);if(w){w.wo=wo;w.woT=now;mpTakt()}}
+// Ein eigenes Schiff ist da. Hat man gerade nichts anderes zu tun, geht wie im Einzelspiel der Markt auf, sonst nur eine Karte am Rand (mpKarten), damit einem nichts unter dem Finger weggenommen wird
+const mpDa=new Map();
+function mpAnkunft(s){const now=Date.now(),frei=!war&&!enc.length&&!document.querySelector("dialog[open]")&&now-MP.actF>4e3&&(cityOn<0||cityOn===s.at);
+ if(frei&&(convLead(ship())===convLead(s)||now-MP.act>4e3)){cur=Math.max(0,S.ships.indexOf(s));return arrived(s)}mpDa.set(s.id,{at:s.at,t:now});sfx("bell",.4)}
+function mpKarten(){if(!MP.on)return"";const now=Date.now();for(const[id,x]of mpDa){const s=byId(id);if(!s||s.at!==x.at||now-x.t>2e4)mpDa.delete(id)}
+ return[...mpDa.keys()].slice(-3).map(id=>{const s=byId(id);return`<div class="karte gut" data-k="mp${id}"><button class="kx" data-mpweg="${id}" aria-label="Schließen">×</button><div class="kinfo"><b>⚓ Die ${s.name} ist ${s.at>=0?"in "+T[s.at][0]:"am Ziel"}</b></div><button class="go" data-mpda="${id}">${s.at>=0?"Zum Markt":"Hinschauen"}</button></div>`}).join("")}
 
 // Gastgeber: Ereignisse aus advance() verteilen (statt sie selbst zu zeigen)
 // Änderungen sofort schicken (vor Antworten und Begegnungen, damit der Gast alles schon kennt)
@@ -80,17 +85,19 @@ function mpPush(){for(const[id,p]of MP.peers)mpTo(id,p)}
 function mpEvents(w){mpPush();
  for(const e of w){const s=e.s,pl=S.fams&&e.f!=null?e.f:mpOwner(s);
   if(e.p||e.n||e.r){mpRun(pl,()=>{for(const m of members(s))m.fight=true});const x=e.p||e.n||e.r;x.fight=pl+1;
-   const who=pl===0?(S.players?.[0]?.name||"Gastgeber"):S.players?.[pl]?.name||"Mitspieler";mpSlow(S.fams?`${who} hat eine Begegnung auf See. Alle segeln mit 1×.`:`${e.p?"Piraten":e.n?"Ein Versteck":"Eine Prise"} bei der ${s.name} (${who}). Alle segeln mit 1×.`);
+   const who=pl===0?(S.players?.[0]?.name||"Gastgeber"):S.players?.[pl]?.name||"Mitspieler",tx=`${S.fams?`${who} hat eine Begegnung auf See`:`${e.p?"Piraten":e.n?"Ein Versteck":"Eine Prise"} bei der ${s.name} (${who})`}. So lange läuft alles mit 1×.`;mpSend({typ:"meld",text:tx});toast(tx);
    if(pl===0){enc.push(e);showEnc()}else mpSend({an:mpPeer(pl),typ:"enc",list:[{sid:s.id,typ:e.p?"p":e.n?"n":"r",fid:x.id,mine:!!e.mine}]})}
-  else{if((MP.wish.get(pl)?.v||0)>.1)MP.wait.set(pl,true);
-   if(pl===0){cur=Math.max(0,S.ships.indexOf(s));arrived(s)}else mpSend({an:mpPeer(pl),typ:"ankunft",sid:s.id})}}
+  // Ankunft: Gefragt ist nur, wem das Schiff gehört. Für alle läuft es drei Sekunden höchstens mit 5×, je Spieler einmal in zehn Sekunden
+  else{const w=MP.wish.get(pl),now=Date.now();if(w&&now-(w.daT||0)>1e4){w.daT=now;MP.sanft=now+3e3}if(pl===0)mpAnkunft(s);else mpSend({an:mpPeer(pl),typ:"ankunft",sid:s.id})}
+  // Allein im Raum ist es wie im Einzelspiel: Passiert etwas, geht es mit 1× weiter
+  if(MP.wish.size<2&&MP.wish.get(0)?.v>.1)MP.wish.get(0).v=.1}
  mpTakt()}
 const mpPeer=pl=>[...MP.peers.entries()].find(([,p])=>p.pl===pl)?.[0];
 
 // Gastgeber: jede Viertelsekunde Änderungen schicken. Der Gast meldet mit hab, was bei ihm angekommen ist: Hängt er mehr als 12 Nachrichten
 // zurück oder stockt die Leitung, wartet der Gastgeber und schickt danach alles in einem. So hinkt niemand minutenlang hinterher.
 // Einmal in der Sekunde prüft er auch die Aufgaben der anderen Familien (carStep), die eigene macht carTick in carui.js
-function mpPump(){if(!MP.on)return;const now=Date.now();
+function mpPump(){if(!MP.on)return;const now=Date.now();mpTut(now);
  if(!MP.host){const still=MP.dabei&&!MP.ab&&now-MP.puls>8000;if(still!==!!MP.still){MP.still=still;mpBar()}return}
  if(document.hidden)weltLauf(now);if(MP.ws?.readyState!==1)return;
  if(S.fnote?.length){for(const n of S.fnote){if(n.f===MP.pl)toast(n.text);else{const id=mpPeer(n.f);if(id)mpSend({an:id,typ:n.fertig?"fertig":"meld",text:n.text,list:[n.text]})}}S.fnote=[]}
@@ -108,7 +115,7 @@ function mpMsg(o){
  if(MP.host)return mpHostMsg(o);mpGuestMsg(o)}
 const mpKomme=()=>{mpSend({typ:"komme",name:MP.name,home:MP.home,col:MP.col,tief:6});if(!MP.dabei)mpStatus("Verbunden. Warte auf den Spielstand …")};
 // Gastgeber: ein Mitspieler ist weg. Mit Absicht (ende) oder abgerissen, dann hält das Spiel an und läuft weiter, sobald er wieder da ist
-function mpFort(id,absicht){const p=MP.peers.get(id);if(!p)return;MP.peers.delete(id);MP.wish.delete(p.pl);MP.wait.delete(p.pl);mpRun(p.pl,()=>{for(const s of S.ships)if(mpOwner(s)===p.pl)delete s.fight});kampfFrei(p.pl);
+function mpFort(id,absicht){const p=MP.peers.get(id);if(!p)return;MP.peers.delete(id);MP.wish.delete(p.pl);MP.vor=MP.wish.get(0)?.v||MP.vor;mpRun(p.pl,()=>{for(const s of S.ships)if(mpOwner(s)===p.pl)delete s.fight});kampfFrei(p.pl);
  toast(absicht?`${p.name} hat das Spiel verlassen. Du spielst allein weiter, ${p.name} kann mit demselben Code zurückkommen.`:`Die Verbindung zu ${p.name} ist weg. Das Spiel hält an und läuft weiter, sobald ${p.name} wieder da ist. Du kannst auch allein weiterspielen.`);setSpeed(0);MP.halt=!absicht;mpBar()}
 // Verbindung abgerissen (Handy gesperrt, WLAN gewechselt): alle drei Sekunden im selben Raum neu anklopfen.
 // Der Gastgeber versucht es ohne Ende und kann allein weiterspielen, der Gast gibt nach drei Minuten auf
@@ -129,13 +136,13 @@ function mpHostMsg(o){const p=MP.peers.get(o.von);
   for(const[id,q]of MP.peers)if(q.pl===pl)MP.peers.delete(id);
   mpColor(pl,o.col);const p={name:o.name,pl,snap:{},n:0,tief:o.tief||1};MP.peers.set(o.von,p);const gm=games().find(x=>x.key===MP.key);if(gm){const m=new Set((gm.mit||"").split(", ").filter(Boolean));m.add(o.name);gm.mit=[...m].join(", ");gamesSet()}
   MP.wish.set(pl,{v:.1,t:Date.now()});mpAs(pl,()=>{p.snap=mpKopie(S);mpSend({an:o.von,typ:"willkommen",pl,mode:MP.mode,s:S})});save();draw(true);
-  toast(`${o.name} spielt mit.`);sfx("bell",.5);if(MP.halt&&MP.wish.get(0)?.v===0)MP.wish.set(0,{v:.1,t:Date.now()});MP.halt=false;mpTakt();return}
+  toast(`${o.name} spielt mit.`);sfx("bell",.5);if(MP.halt&&MP.wish.get(0)?.v===0)MP.wish.set(0,{v:MP.vor||.1,t:Date.now()});MP.halt=false;mpTakt();return}
  if(!p)return;
  if(o.typ==="hab"){p.hab=o.n;return}
  // Auch wenn ein Befehl schiefgeht, bekommt der Gast eine Antwort, sonst wartet sein Knopf ewig
  if(o.typ==="cmd"){const n0=DONE.length;let r;try{r=mpRun(p.pl,()=>runCmd(o.n,o.a||[],p.pl))}catch(e){console.error(e)}const neu=DONE.splice(n0);mpPush();if(neu.length)mpSend({an:o.von,typ:"fertig",list:neu});mpSend({an:o.von,typ:"antw",k:o.k,r:r??null});save();draw();return}
- if(o.typ==="tempo"){const w=MP.wish.get(p.pl)||{};MP.wish.set(p.pl,{...w,v:o.v,t:Date.now(),since:o.v===0?Date.now():0,follow:false});MP.wait.delete(p.pl);if(o.lift&&MP.pause)MP.wish.set(MP.pause.pl,{...MP.wish.get(MP.pause.pl),v:.1,follow:true});mpTakt();return}
- if(o.typ==="aktiv"){const w=MP.wish.get(p.pl);if(w)w.t=Date.now();w&&(w.follow=!!o.follow);return}
+ if(o.typ==="tempo"){const w=MP.wish.get(p.pl)||{};MP.wish.set(p.pl,{...w,v:o.v,t:Date.now(),since:o.v===0?Date.now():0,follow:false});if(o.lift&&MP.pause)MP.wish.set(MP.pause.pl,{...MP.wish.get(MP.pause.pl),v:.1,follow:true});mpTakt();return}
+ if(o.typ==="aktiv"){const w=MP.wish.get(p.pl);if(!w)return;const now=Date.now(),neu=(w.wo??null)!==(o.wo??null);if(o.wo||!("wo"in o))w.t=now;w.follow=!!o.follow;if("wo"in o){w.wo=o.wo;w.woT=now}if(neu)mpTakt();return}
  if(o.typ==="kampf"){mpRun(p.pl,()=>{const s=byId(o.sid);if(s)for(const m of members(s))m.fight=!!o.on});mpTakt();return}
  if(o.typ==="voll"){mpAs(p.pl,()=>{p.snap=mpKopie(S);mpSend({an:o.von,typ:"stand",d:S,full:1})});return}}
 
@@ -144,19 +151,18 @@ let mpMalt=0;const mpMal=()=>{mpMalt||=requestAnimationFrame(()=>{mpMalt=0;if(MP
 function mpGuestMsg(o){
  if(o.typ==="willkommen"){MP.pl=o.pl;MP.mode=o.mode||"koop";MP.hostId=o.von;S=o.s;ownSync();
   // Wieder da nach einem Abriss: Stadt und Blätter bleiben offen. Offene Antworten kommen nicht mehr, ein laufendes Gefecht meldet sich neu an
-  if(MP.dabei){MP.ab=0;for(const k of[...MP.wait.keys()])if(typeof k==="string")MP.wait.delete(k);enc=[];mpApply({});if(war&&!war.over)mpSend({typ:"kampf",sid:war.units?.find(u=>u.me)?.ref?.id,on:true});toast("Die Verbindung ist wieder da.");draw(true);mpBar();return}
+  if(MP.dabei){MP.ab=0;for(const k of[...MP.wait.keys()])if(typeof k==="string")MP.wait.delete(k);enc=[];mpApply({});if(war&&!war.over)mpSend({typ:"kampf",sid:war.units?.find(u=>u.me)?.ref?.id,on:true});MP.wo=null;mpSend({typ:"tempo",v:MP.wish.get(MP.pl)?.v||.1});toast("Die Verbindung ist wieder da.");draw(true);mpBar();return}
   MP.dabei=true;try{localStorage.setItem("kz-mp-raum",MP.room)}catch{}resetDesk();enc=[];draft={};part="";const mine=S.ships.findIndex(s=>mpOwner(s)===MP.pl);cur=Math.max(0,mine);
   if(cityOn>=0)leaveTown();shut();centre(pos(ship()));mpStatus("");$("mpd")?.open&&$("mpd").close();{const gc=S.players?.[MP.pl]?.col;toast(`Du spielst mit ${S.players?.[0]?.name||"dem Gastgeber"}.${gc!=null&&gc!==MP.col?` ${SEGEL[MP.col]?.[0]||"Deine Farbe"} war schon vergeben, deine Segel sind ${SEGEL[gc][0]}.`:""}`)}sfx("bell",.5);draw(true);mpBar();return}
  if(o.typ==="stand"){if(o.n%4===0)mpSend({typ:"hab",n:o.n});if(MP.hold)return;if(o.full){S=o.d;mpApply({})}else mpApply(o.d);mpMal();return}
  if(o.typ==="antw"){const f=MP.wait.get("k"+o.k);MP.wait.delete("k"+o.k);f?.(o.r??undefined);return}
- if(o.typ==="takt"){MP.eff=o.eff;speed=o.eff;MP.pause=o.pause;MP.note=o.note||"";MP.others=o.w;
-  // Nach einer Begegnung setzt der Gastgeber alle Wünsche auf 1×. Der eigene Wunsch hier muss mit, sonst fehlt der Knopf „Mitgehen“
+ if(o.typ==="takt"){MP.eff=o.eff;speed=o.eff;MP.pause=o.pause;MP.grund=o.g;MP.others=o.w;
   {const m=o.w?.find(x=>x.pl===MP.pl);if(m)MP.wish.set(MP.pl,{...MP.wish.get(MP.pl),v:m.v})}mpMal();mpBar();return}
  if(o.typ==="meld"){toast(o.text);return}
  if(o.typ==="fertig"){DONE.push(...o.list);return}
  if(o.typ==="enc"){for(const x of o.list){const s=byId(x.sid),f=x.typ==="p"?S.pir.find(p=>p.id===x.fid):x.typ==="n"?S.nests.find(n=>n.id===x.fid):S.riv.find(r=>r.id===x.fid);
    if(s&&f)enc.push({s,[x.typ]:f,mine:x.mine})}showEnc();return}
- if(o.typ==="ankunft"){const s=byId(o.sid);if(s){cur=Math.max(0,S.ships.indexOf(s));arrived(s)}}}
+ if(o.typ==="ankunft"){const s=byId(o.sid);if(s)mpAnkunft(s)}}
 
 // Gast: Befehl an den Gastgeber, Antwort kommt mit fertig(ergebnis)
 function mpCmd(n,a,done){const k=++MP.k;if(done)MP.wait.set("k"+k,done);mpSend({typ:"cmd",n,a,k})}
@@ -166,7 +172,7 @@ function mpWar(on,s){if(!mpGuest()){if(MP.on&&s)for(const m of members(s))m.figh
 function mpOpen(host,url,room,name,home,col=0){
  if(!url)return mpStatus("Keine Vermittler-Adresse. Spiel über „npm start“ öffnen oder die Cloudflare-Adresse eintragen.");
  try{localStorage.setItem("kz-mp-name",name);if(!/^wss?:\/\/(localhost|127\.|\d+\.\d+\.\d+\.\d+)/.test(url)||location.protocol!=="http:")localStorage.setItem("kz-mp-url",url)}catch{}
- Object.assign(MP,{url,host,room,name,home,col,pl:0,peers:new Map(),wish:new Map(),wait:new Map(),hold:false,pause:null,note:"",ab:0,dabei:false,halt:false,still:false,puls:Date.now()});
+ Object.assign(MP,{url,host,room,name,home,col,pl:0,peers:new Map(),wish:new Map(),wait:new Map(),hold:false,pause:null,grund:null,wo:null,actF:0,los:0,sanft:0,ab:0,dabei:false,halt:false,still:false,puls:Date.now()});
  if(!mpLeitung())return mpStatus("Diese Adresse geht nicht.");MP.on=true;
  if(host){S.players??={};S.players[0]={name,home:S.players[0]?.home??HOME,col:S.players[0]?.col??col};if(S.fams)S.famName=name;kampfFrei();for(const s of S.ships)s.pl??=0;MP.wish.set(0,{v:speed||.1,t:Date.now()});
   NET={host:true,did:()=>{}}}
@@ -183,15 +189,14 @@ function mpClose(){if(!MP.on)return;clearTimeout(MP.uhr);mpSend({typ:"ende"});co
 function mpBar(){let b=$("mpbar");if(!MP.on){if(b)b.hidden=true;return}
  if(!b){b=document.createElement("div");b.id="mpbar";$("rcol").after(b);b.onclick=e=>{const x=e.target.closest("[data-mpv]");if(x){const v=+x.dataset.mpv;if(x.dataset.lift){mpSend({typ:"tempo",v:last||.1,lift:1});if(MP.host){MP.wish.set(MP.pause.pl,{...MP.wish.get(MP.pause.pl),v:.1,follow:true});mpTakt()}}else setSpeed(v)}if(e.target.closest("[data-mpx]"))mpBox()}}
  b.hidden=false;const nm=v=>v===0?"Pause":v===.1?"1×":v===.5?"5×":v===2?"20×":v===5?"50×":v+"×";
- const others=MP.host?[...MP.wish.entries()].filter(([pl])=>pl!==0).map(([pl,w])=>({pl,v:w.v,wait:MP.wait.get(pl),follow:w.follow||Date.now()-(w.t||0)>=15000})):(MP.others||[]).filter(w=>w.pl!==MP.pl);
- const mine=MP.wish.get(MP.pl)?.v??speed;
- const ask=others.filter(w=>w.v>mine&&!w.follow&&!w.wait);
- const pz=MP.pause,pzOther=pz&&pz.pl!==MP.pl,long=pz&&Date.now()-pz.since>60000;
+ const others=MP.host?[...MP.wish.entries()].filter(([pl])=>pl!==0).map(([pl,w])=>({pl,v:w.v})):(MP.others||[]).filter(w=>w.pl!==MP.pl);
+ // Der eigene Wunsch bekommt einen goldenen Rand auf den Tempoknöpfen, wenn gerade etwas anderes gilt
+ const mine=MP.wish.get(MP.pl)?.v??speed,g=MP.grund,ich=g?.pl===MP.pl,wer=g&&(ich?"du bist":mpName(g.pl)+" ist"),ask=g?.art==="wunsch"&&ich?others.filter(w=>w.v>mine):[];
+ for(const x of $("speed").querySelectorAll("button"))x.classList.toggle("wunsch",+x.dataset.s===mine&&mine!==speed);
+ const pz=MP.pause,pzOther=pz&&pz.pl!==MP.pl,long=pz&&Date.now()-pz.since>60000,tx=pz?pzOther?`Pause von ${mpName(pz.pl)}`:"Du machst Pause":nm(speed)+(!g?others.length?` mit ${others.map(w=>mpName(w.pl)).join(", ")}`:`, allein in Raum ${MP.room}`
+  :g.art==="kampf"?ich?": deine Begegnung":`: Begegnung bei ${mpName(g.pl)}`:g.art==="tut"?`: ${g.s==null&&others.length?"ihr habt beide zu tun":`${wer} ${g.wo}${g.s!=null?` (${g.s} s)`:""}`}`:g.art==="noch"?`: ${wer} noch ${g.wo.replace(/^noch /,"")}`:g.art==="da"?": ein Schiff ist da":ich?"":`: Wunsch von ${mpName(g.pl)}`);
  if(MP.ab||MP.still){b.innerHTML=`<span class="mpdot" style="background:#d8382a"></span><b>${MP.ab?"Verbindung weg, ich verbinde neu …":"Der Gastgeber antwortet gerade nicht."}</b> <button data-mpx aria-label="Mehrspieler">☰</button>`;return}
- b.innerHTML=`<span class="mpdot" style="background:${plCol(MP.pl)}"></span><b>${MP.host?"Gastgeber":"Gast"}</b> · ${others.length?others.map(w=>`${mpName(w.pl)}: ${w.wait?"wartet":w.follow?"folgt":nm(w.v)}`).join(", "):"allein"}
- ${pzOther?` · <b>Pause von ${mpName(pz.pl)}</b>${long?` <button data-mpv="0" data-lift="1">Weiter</button>`:""}`:""}
- ${ask.map(w=>` · ${mpName(w.pl)} möchte ${nm(w.v)} <button data-mpv="${w.v}">Mitgehen</button>`).join("")}
- <button data-mpv="5" title="Schnell, bis irgendwo etwas passiert">Bis zum Ereignis</button><button data-mpx aria-label="Mehrspieler">☰</button>`}
+ put(b,`<span class="mpdot" style="background:${plCol(MP.pl)}"></span><b>${ask.length?`${ask.map(w=>mpName(w.pl)).join(" und ")} ${ask.length>1?"möchten":"möchte"} ${nm(Math.max(...ask.map(w=>w.v)))}`:tx}</b>${pzOther&&long?` <button data-mpv="0" data-lift="1">Weiter</button>`:""}${ask.length?`<button data-mpv="${Math.max(...ask.map(w=>w.v))}">Mitgehen</button>`:""}<button data-mpx aria-label="Mehrspieler">☰</button>`)}
 
 // Spielerzeichen auf der Karte (mapview.js ruft das für eigene Schiffe auf)
 function mpMark(cx,v,p){if(!MP.on||v.pl==null||!S.players)return;const c=plCol(v.pl);cx.save();cx.fillStyle=c;cx.strokeStyle="#0008";cx.lineWidth=3;cx.font="bold 13px sans-serif";cx.textAlign="center";
@@ -243,5 +248,6 @@ ${famPactHtml()}
  $("mpjoin").onclick=()=>{const r=$("mproom").value.trim().toUpperCase();if(!r)return mpStatus("Bitte den Raum-Code eingeben.");mpOpen(false,url(),r,who(),+$("mphome").value,col())}}
 
 // Aktivität melden (wer 15 Sekunden nichts tut, folgt dem Tempo der anderen)
-addEventListener("pointerdown",()=>{if(!MP.on)return;const now=Date.now();if(MP.host){const w=MP.wish.get(0);if(w)w.t=now}else if(now-MP.act>5000)mpSend({typ:"aktiv",follow:mpFollow()});MP.act=now},true);
-addEventListener("keydown",()=>{if(MP.on&&MP.host){const w=MP.wish.get(0);if(w)w.t=Date.now()}},true);
+// Eingaben in Fenstern und Städten zählen dazu als „hat zu tun“ (mpTut), Ziehen und Tippen auf der Karte nicht
+const mpEin=e=>{if(!MP.on)return;const now=Date.now();if(e.target.closest?.("#sheet,#town,#karten,#war,dialog"))MP.actF=now;if(MP.host){const w=MP.wish.get(0);if(w)w.t=now}else if(now-(MP.actS||0)>4e3){MP.actS=now;mpSend({typ:"aktiv",follow:mpFollow()})}MP.act=now};
+addEventListener("pointerdown",mpEin,true);addEventListener("keydown",mpEin,true);

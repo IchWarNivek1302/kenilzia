@@ -144,7 +144,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.growbiz!=null)cmd("improveBiz",[t,+d.growbiz],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(bizUpgradeBlock(t,S.lots[t][+d.growbiz]))});
  if(d.improve!=null)cmd("improveHouse",[t,+d.improve],ok=>{if(!ok)toast("Baurecht, Rang oder Geld fehlt.")});
  if(d.tear!=null){const lot=+d.tear,old=S.lots[t][lot];return askBox("Gebäude wirklich abreißen? Nur der Bauplatz wird frei, du bekommst kein Geld zurück.",()=>{if(S.lots[t][lot]===old)cmd("tearDown",[t,lot]);save();draw(true)},"Abbrechen","Abreißen")}
- if(d.fd==="4"||d.wd||d.mk)bauP="f:4";if(d.fd!=null)cmd("found",[t,+d.fd],r=>{if(r){sfx("build");toast(S.log[0][1])}else toast(whyNot(t,"f",+d.fd)||"Das geht gerade nicht.");save();draw(true)});if(d.mk)cmd("mauerMarkt",[t],()=>{sfx("click",.4);save();draw(true)});
+ if(d.wd||d.ms)bauP="f:4";if(d.ms)cmd("mauerSpende",[t,+d.ms,+d.n],n=>{if(n)sfx("build");toast(n?S.log[0][1]:"Das geht gerade nicht.");save();draw(true)});
  if(d.stopp!=null){const lot=+d.stopp,l=S.lots[t][lot];return askBox(`Bau wirklich abbrechen? ${S.t-l.b<1?"Heute bekommst du noch alles zurück":"Du bekommst die Hälfte zurück"}: <b>${f(stoppGeld(l))} Taler</b>.${l.lv>1||l.um?" Die alte Stufe bleibt stehen.":""}`,()=>cmd("bauStopp",[t,lot],r=>{if(r){sfx("coin");toast(`Bau abgebrochen, ${f(r[1])} Taler zurück.`)}save();draw(true);if(cityOn===t)cityRefresh(true)}),"Weiterbauen","Abbrechen")}
  if(d.tw!=null)cmd("buildTower",[t,+d.tw],r=>r&&sfx("build"));if(d.wd)cmd("requestWall",[t],r=>{if(r){sfx("build");toast(S.log[0][1])}else toast(wideNo(t)||"Das geht gerade nicht.");save();draw(true)});if(d.fs)cmd("feast",[t],r=>r&&sfx("ach"));
  if(d.rk!=null)fit.r=+d.rk;if(d.fir!=null){fit.i=+d.fir;sfx("page",.4)}
@@ -225,7 +225,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.act==="redit")return rAuf(s);
  if(d.act==="rfertig"){rEdit=-1;rSuch="";draw(true);$("body").scrollTop=0;return}
  if(d.act==="end")return askBox(`Die Route der <b>${s.name}</b> ganz löschen? Zum Anhalten reicht „Pausieren“.`,()=>cmd("routeAus",[s.id],()=>{delete draft[s.id];rEdit=-1;save();draw(true)}),"Nein","Löschen");
- if(d.act==="go"&&D)return cmd("routeStart",[s.id,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]}))],r=>{if(r!=="ok"){if(r)toast(r);return}rEdit=-1;rOffen=null;delete draft[s.id];save();shut();setSpeed(speed||last)});
+ if(d.act==="go"&&D)return cmd("routeStart",[s.id,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]}))],r=>{if(r!=="ok"){if(r)toast(r);return}rEdit=-1;rOffen=null;delete draft[s.id];save();shut();MP.on?mpLos(.1):setSpeed(speed||last)});
  if(d.df){const[k,v]=d.df.split(":");cmd("schwierig",[k,+v]);carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
  if(d.act==="lay"){shut();layEdit(true);return}
  if(d.act==="snd"){carUI("einstellung");try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}

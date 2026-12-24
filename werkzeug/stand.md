@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-156
+- Stadtmauer: Die Stadt baut. Die Stadtkasse zahlt den Lohn und kauft Ziegel und Holz jeden Tag am Markt. Als Bürgermeister gibst du den Auftrag, ohne Amt baut der Rat, sobald du den Lohn spendest. Geld, Ziegel und Holz kann man spenden und bekommt dafür Ansehen. Die erste Mauer wächst sichtbar um die Altstadt, bei Mangel wird langsamer gebaut, und ruht der Bau, steht der Grund dabei.
+- Mehrspieler-Tempo: Kommt ein Schiff an, wird nur noch gefragt, wem es gehört. Der eigene Tempowunsch bleibt stehen, bis man ihn selbst ändert. Wer handelt oder ein Fenster offen hat, bremst alle auf 1×, aber höchstens 40 Sekunden am Stück, dann geht es mit 5× weiter. Oben steht immer, warum es gerade nicht schneller geht. Ist man gerade in einer anderen Stadt, meldet sich das Schiff mit einer Karte am Rand.
+- Fristen sind im Mehrspieler anderthalbmal so lang (Aufträge, Karriere, Bitten, Duelle, Vorhaben).
+- Entern: Ein heiles Schiff wehrt sich anderthalbmal so stark. Erst schießen, dann entern. Entermesser zählen etwas weniger und kosten 80 statt 50 Taler.
+- Duelle: Die Gegner sind jetzt wirklich etwa gleich stark. Mit Frachtern verlor man vorher fast immer, mit Orlogkoggen gewann man fast immer.
+- Karteneinstellungen gelten im Mehrspieler nur für den, der sie einstellt. Preise und Ansehen stehen mit Komma statt Punkt.
+
 ## 24.12.2026 · kz-155
 - Mehrspieler, Verbindung neu gebaut: Es gehen nur noch echte Änderungen über die Leitung, etwa die Hälfte weniger. Ein langsames Handy läuft nicht mehr minutenlang hinterher (im Test vorher bis zu 500 Spieltage).
 - Reißt die Verbindung ab (Handy gesperrt, WLAN gewechselt), verbinden sich beide von allein neu. Der Raum-Code bleibt für jedes Spiel gleich und steht beim Mitspieler schon im Feld. Legt der Gastgeber sein Fenster in den Hintergrund, läuft die Welt weiter.

@@ -4,7 +4,7 @@ let war=null;
 // Große See: wer fliehen will, muss weit segeln. AGR: so weit außerhalb liegt der Rand, wer sie überquert, ist aus dem Gefecht
 const AW=5200,AH=3600,AGR=60,BALL=300;
 // Piraten halten im Gefecht mehr aus und treffen härter, je stärker dein Verband ist (sonst gewinnt ein Kriegsschiff immer)
-const PIREDGE=.35,PIRTOUGH=1.1,NESTT=1.3,NESTD=1.15,DUEDGE=.8;
+const PIREDGE=.35,PIRTOUGH=1.1,NESTT=1.3,NESTD=1.15;
 // Stadttürme je Stufe: Geschütze (Reihenfolge wie WPN) und Zähigkeit. Wenige Türme, dafür ist jeder ein Brocken
 const TURMW={1:[[0,2,1,0,0],1.6],2:[[0,3,1,0,1],2.4],3:[[0,4,2,0,2],3.3]};
 // Gegner zielen sichtbar: So lange vorher steht fest, wohin die Salve geht. Wer dann Kurs oder Tempo ändert, weicht aus.
@@ -24,7 +24,7 @@ function startBattle(kind,s,foe,kurs){speed=.1;mpWar(true,s);if(MP.on&&foe&&type
  if(kind==="vorstoss"){them=pirs(foe,1300);for(const [i,k,nm] of [[0,7,"Hulk Margarethe"],[1,1,"Kogge Anna"]])us.push(Object.assign(unitOf({k,name:nm,arms:NOARMS(),crew:KINDS[k][5],hp:100},0),{x:640+i*40,y:470+i*200,a:Math.PI,ally:true}))}
  if(kind==="handel")them=[Object.assign(unitOf(foe,1),{x:980,y:540,a:Math.PI,flee:true}),...(foe.esc||[]).map((e,i,a)=>Object.assign(unitOf({...e,name:e.cargo?"Frachter":"Begleitschiff",hp:100-(e.dmg||0)},1),{ei:i,x:910,y:400+i*(a.length>2?220:280),a:Math.PI,flee:!!e.cargo}))];
  // Duell: ihre Schiffe stehen in einer Reihe, entern auch und fliehen erst, wenn sie fast sinken
- if(kind==="duell")them=foe.L.map((e,i)=>Object.assign(unitOf(e,1),{x:1080+i*70,y:540+(i%2?-1:1)*Math.ceil(i/2)*115,a:Math.PI,duell:true,brave:R()<.6,knives:Math.round(e.crew*PKNIFE*.6),tough:tough(e)*(1+(edge-1)*DUEDGE),df:1+(edge-1)*DUEDGE}));
+ if(kind==="duell")them=foe.L.map((e,i)=>Object.assign(unitOf(e,1),{x:1080+i*70,y:540+(i%2?-1:1)*Math.ceil(i/2)*115,a:Math.PI,duell:true,brave:R()<.6,knives:Math.round(e.crew*PKNIFE*.6)}));
  // Versteck: vier Türme und Schanzen mit je vier Geschützen, zwei auf den Landzungen, zwei am Strand. So zäh und wuchtig, wie das Versteck stark ist, dazu ein bis drei Wachschiffe, die auch entern
  if(kind==="nest"){land=KUESTE;const PL=NESTPL[nestBurg(foe)?1:0],nb=PL.length,q=(pstr(foe)/nb/80)**.75,G=foe.arms.flatMap((c,i)=>Array(c).fill(i));them=PL.map(([d,tief,bau,name],i)=>{const a=NOARMS();for(let k=0;k<4&&G.length;k++)a[G[Math.floor((i*4+k+.5)/(nb*4)*G.length)]]++;return Object.assign(battery(NESTM+d,KUESTE+bucht(NESTM+d)-tief,a,name),{bau,tief,fest:true,tough:NESTT*q,df:NESTD*q})});
   const g=foe.crew>200?3:foe.crew>90?2:foe.crew>30?1:0,cr=Math.round(Math.min(60,foe.crew*.4/Math.max(1,g)));for(let i=0;i<g;i++)them.push(Object.assign(unitOf({k:cr>30?8:6,arms:kit(cr*.5,8),crew:cr,q:0},1),{x:900+i*160,y:380+(i%2)*110,a:Math.PI,name:g>1?"Wachschiff "+(i+1):"Wachschiff",pir:true,brave:R()<.6,knives:Math.round(cr*PKNIFE)}))}
@@ -67,7 +67,7 @@ function steerAI(u,dt,T0){const foes=war.units.filter(o=>o.side!==u.side&&alive(
  // Entern: gezählt wird, was gemeinsam herankommt. Eigene Schiffe entern bei klarer Übermacht, ohne Waffen oder auf Befehl; mutige Piraten auch. Wer kämpft, bekommt Hilfe.
  const own=u.side===0&&!u.ally,free=own&&(war.auto||u!==sel()||!!u.ord),can=(own?free:(u.pir||u.duell)&&(u.brave||t.mel)&&u.hp>=22)&&!t.still&&!u.flee&&!(u.bcool>war.t);
  if(can){const mates=war.units.filter(o=>o.side===u.side&&!o.ally&&!o.still&&!o.flee&&alive(o)&&(o===u||(o.mel?o.mel===t.mel:Math.hypot(o.x-t.x,o.y-t.y)<520&&(own?war.auto||o!==sel()||o.ord||o.armed:o.pir||o.duell)))),
-   force=sum(mates.map(melee)),need=t.mel?gPow(u.side?t.mel.a:t.mel.b):melee(t);
+   force=sum(mates.map(melee)),need=t.mel?gPow(t.mel,u.side?0:1):wehrt(t);
   const ram=own?ordOf(u)==="e"&&(!war.auto||!!u.ord)||(t.mel?force>=need*.5:force>=need*(sum(u.arms)?1.6:1.25)):t.mel?force>=need*.6:war.t>12&&force>=need*1.45&&d<300;u.armed=ram;
   if(ram&&(d<300||t.mel||!sum(u.arms)||own&&ordOf(u)==="e")){if(!t.mel)aimAll(u,to,d,t);u.go={x:t.x,y:t.y};steerGo(u);u.go=null;u.sail=1;
    // Ist der Gegner schneller, jagen ihm die eigenen Schiffe nicht ewig nach, sondern schießen wieder
@@ -141,17 +141,19 @@ function hit(u,b){const before=u.hp;sfx("hit",u.me||b.side===0?.9:.5);if(b.side=
  }if(R()<b.dmg/18)u.crew=Math.max(0,u.crew-1);if(b.fx==="crew")u.crew=Math.max(0,u.crew-(R()<.7?1+Math.floor(R()*2):0));if(b.fx==="sails")u.slow=Math.max(u.slow,3);if(b.fx==="fire")u.burn=Math.min(8,u.burn+3);war.fx.push({x:b.x,y:b.y-(u.still?rohrH(u)*(.2+R()*.75):0),t:0,k:"hit"});if(u.hp<=15&&u.side===1&&deins(u)){u.hp=15;streicht(u);return}if(u.hp<=0&&!u.dead){u.dead=.01;u.hp=0;sfx(u.still?"boom":"sink");truemmer(u);war.msg=u.turm!=null?`Der ${u.name} stürzt ein! Er bleibt eine Ruine.`:`${u.name} ${u.still?"ist zerstört":"sinkt"}!`}}
 // Kampfkraft beim Entern: jeder Mann zählt, mit Entermesser zählt er mehr
 const melee=u=>u.crew+KNIFE*Math.min(u.knives||0,u.crew);
+// Gegenwehr: Wer geentert wird, kämpft auf dem eigenen Deck. Ab 80 % Rumpf zählt dort jeder anderthalbfach, bei 30 % nur noch einfach. Also erst schießen, dann entern
+const DECK=.5,wehrt=u=>melee(u)*(1+DECK*clamp((u.hp-30)/50,0,1));
 
 const SHOUT=["Entern!","Hurra!","Für die Hanse!","Ergebt euch!","Haut sie!","Klar zum Entern!","Aaargh!","Die Taue fest!"];
 /* Enterkampf in Runden: Gruppe g mit eigenen (a) und fremden Schiffen (b). Jede Runde fallen auf beiden Seiten Leute.
    Wer ein kämpfendes Schiff oder einen Verbündeten längsseits berührt, macht mit (über das Deck des Nachbarn). by: Seite des Angreifers */
-const gPow=L=>sum(L.map(melee)),gMen=L=>sum(L.map(u=>u.crew)),FRONT=3,CUT=.05;
+const gPow=(g,i)=>sum((i?g.b:g.a).map(g.by===i?melee:wehrt)),gMen=L=>sum(L.map(u=>u.crew)),FRONT=3,CUT=.05;
 function boardIt(o,m){
  if(!o||!m||!alive(o)||!alive(m)||m.mel||o.still||(m.bcool||0)>war.t)return;
  sfx("board");m.armed=false;m.tele=o.tele=null;
  if(o.mel){const g=o.mel;(m.side?g.b:g.a).push(m);g.n[m.side]+=m.crew;m.mel=g;m.v=0;war.msg=m.side?`${m.name} kommt seinen Leuten zu Hilfe!`:`Die ${m.name} legt mit an: ${m.crew} Mann mehr!`;return}
  sfx("horn",.4);const g={a:[m.side?o:m],b:[m.side?m:o],by:m.side,t0:war.t,next:war.t+1,n:[0,0],f:[0,0],dead:[0,0]};g.n=[gMen(g.a),gMen(g.b)];m.mel=o.mel=g;m.v=o.v=0;(war.mel??=[]).push(g);
- war.msg=m.side?`${m.name} entert die ${o.name}! Wehrt euch!`:`Enterkampf! ${Math.round(melee(m))} gegen ${Math.round(melee(o))}.`}
+ war.msg=m.side?`${m.name} entert die ${o.name}! Wehrt euch!`:`Enterkampf! ${Math.round(melee(m))} gegen ${Math.round(wehrt(o))}.${o.hp>=65?` Die ${o.name} ist noch heil und wehrt sich kräftig.`:""}`}
 function meleeStep(dt){if(!war.mel?.length)return;for(const g of war.mel){
   for(const k of["a","b"])g[k]=g[k].filter(u=>{if(alive(u))return true;u.mel=null;return false});
   if(!g.a.length||!g.b.length){meleeFree(g);continue}
@@ -163,7 +165,7 @@ function meleeStep(dt){if(!war.mel?.length)return;for(const g of war.mel){
 function meleeFree(g){g.end=true;for(const u of[...g.a,...g.b])if(u.mel===g){u.mel=null;u.armed=false}}
 function meleeRound(g){
  // Auf dem Deck ist wenig Platz: höchstens dreifache Übermacht zählt, darum kostet auch ein sicherer Sieg Leute. Verteidiger kennen ihr Schiff
- const L=[g.a,g.b],P=[gPow(g.a)*(war.s?capFight(war.s):1),gPow(g.b)],E=[Math.min(P[0],P[1]*FRONT),Math.min(P[1],P[0]*FRONT)];
+ const L=[g.a,g.b],P=[gPow(g,0)*(war.s?capFight(war.s):1),gPow(g,1)],E=[Math.min(P[0],P[1]*FRONT),Math.min(P[1],P[0]*FRONT)];
  for(const i of[0,1]){g.f[i]+=E[1-i]*CUT*(.5+R())*(g.by===i?1:.85);let n=0;
   while(g.f[i]>=1){g.f[i]--;const c=L[i].filter(u=>u.crew>0);if(!c.length)break;let r=R()*gMen(c),k=0;while(k<c.length-1&&(r-=c[k].crew)>0)k++;c[k].crew--;c[k].knives=Math.min(c[k].knives||0,c[k].crew);n++}
   if(n){g.dead[i]+=n;const u=pick(L[i]);war.fx.push({x:u.x+(R()-.5)*30,y:u.y-20,t:0,k:"shout",s:"−"+n+" Mann",c:i?"#ffd98a":"#ff9b8c"})}}
@@ -370,7 +372,7 @@ function paintAim(c,u,z){const w=u.tele;if(!w)return;const k=clamp(1-(w.t-war.t)
 function paintRuf(c,u,z){const w=u.tele;if(!w)return;const k=clamp(1-(w.t-war.t)/AIMT,0,1);
  c.fillStyle="#ff6a4a";c.strokeStyle="#2a0d06";c.lineWidth=4/z;c.font="bold "+20/z+"px sans-serif";c.textAlign="center";c.globalAlpha=.4+k*.6;const y=u.still?u.y-(KBAU[u.bau]?.[0]||100)*kMass(war.kueste)-(war.kueste.stadt?30:58):u.y-u.len*1.9-22/z;c.strokeText("!",u.x,y);c.fillText("!",u.x,y);c.globalAlpha=1}
 // Enterkampf: Tauziehen-Balken über den Schiffen, gold deine Leute, rot die anderen
-function paintMelee(c,g,z){const L=[...g.a,...g.b];if(!L.length)return;const x=sum(L.map(u=>u.x))/L.length,y=Math.min(...L.map(u=>u.y-u.len*1.9))-30/z,a=gMen(g.a),b=gMen(g.b),pa=gPow(g.a),pb=gPow(g.b),w=150/z,h=12/z,q=pa/Math.max(1,pa+pb);
+function paintMelee(c,g,z){const L=[...g.a,...g.b];if(!L.length)return;const x=sum(L.map(u=>u.x))/L.length,y=Math.min(...L.map(u=>u.y-u.len*1.9))-30/z,a=gMen(g.a),b=gMen(g.b),pa=gPow(g,0),pb=gPow(g,1),w=150/z,h=12/z,q=pa/Math.max(1,pa+pb);
  c.fillStyle="#1b0f08e0";c.fillRect(x-w/2-2/z,y-2/z,w+4/z,h+4/z);c.fillStyle="#f0b429";c.fillRect(x-w/2,y,w*q,h);c.fillStyle="#d8382a";c.fillRect(x-w/2+w*q,y,w*(1-q),h);
  c.font="bold "+13/z+"px Alegreya Sans,sans-serif";c.lineWidth=3/z;c.strokeStyle="#1b0f08";c.fillStyle="#fff";c.textAlign="left";c.strokeText(a+" Mann",x-w/2,y-6/z);c.fillText(a+" Mann",x-w/2,y-6/z);c.textAlign="right";c.strokeText(b+" Mann",x+w/2,y-6/z);c.fillText(b+" Mann",x+w/2,y-6/z);c.textAlign="center"}
 const ANFAHRT=3.5;
@@ -471,7 +473,7 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
 // Ist ein sichtbarer Gegner im Feuerbereich dieser Seite?
 const inArc=(u,sd,range)=>war.units.some(t=>t.side===1&&alive(t)&&seen(t,u)&&Math.abs(ang(Math.atan2(t.y-u.y,t.x-u.x)-u.a-(sd?1:-1)*Math.PI/2))<.38&&Math.hypot(t.x-u.x,t.y-u.y)<=range+fern(u,t));
 function whud(){const m=sel();if(!m)return;const t=m.tgt||war.units.filter(u=>u.side===1&&alive(u)&&seen(u,m)).sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y))[0];
- const bar=(u)=>`<div class="wb"><b>${u.name}${u.mel?" · im Enterkampf":u.armed?" · Entern ✓":""}</b><span>${Math.round(u.hp)} % · ${u.crew} Mann${u.knives?` (${Math.min(u.knives,u.crew)} mit Messer)`:""} · Enterkraft ${Math.round(melee(u))}</span><i style="width:${clamp(u.hp,0,100)}%"></i></div>`;
+ const bar=(u)=>`<div class="wb"><b>${u.name}${u.mel?" · im Enterkampf":u.armed?" · Entern ✓":""}</b><span>${Math.round(u.hp)} % · ${u.crew} Mann${u.knives?` (${Math.min(u.knives,u.crew)} mit Messer)`:""} · ${u.side?`Gegenwehr ${Math.round(wehrt(u))}`:`Enterkraft ${Math.round(melee(u))}`}</span><i style="width:${clamp(u.hp,0,100)}%"></i></div>`;
  const ww=windWord(m.a);put($("warhud"),bar(m).replace('</span>',` · <b style="color:${ww[1]}">${ww[0]}</b></span>`)+(t&&seen(t,m)?bar(t):""));if(war.lastMsg!==war.msg){war.lastMsg=war.msg;war.until=war.t+4}
  put($("warmsg"),war.t<war.until?war.msg:"");
  for(const sd of [0,1]){

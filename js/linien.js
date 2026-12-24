@@ -42,7 +42,7 @@ const tipStops=p=>[[p.a,p.y,p.x],[p.b,p.x,p.y]].map(([t,sell,buy])=>({t,items:[.
 const VTMAX=2,VTMON=12,VTMISS=2;
 const vtPay=v=>Math.round((v.n*VTMON*G[v.g][1]*.35+lohn(1500,3))/100)*100;
 function vtMake(t){const c=T[t][4].filter(g=>baseT(t,g)>=25);if(!c.length)return null;const g=pick(c);
- return{id:S.nid++,t,g,n:Math.max(15,Math.round(Math.min(baseT(t,g)*.6,20+15*S.rank)/5)*5),end:S.t+45}}
+ return{id:S.nid++,t,g,n:Math.max(15,Math.round(Math.min(baseT(t,g)*.6,20+15*S.rank)/5)*5),end:S.t+frist(45)}}
 function vtTake(t){const V=S.vtr,v=V?.off[t];if(!v)return"Hier gibt es gerade keinen Vertrag.";if(!present(t))return`Verträge unterschreibst du persönlich: Leg in ${T[t][0]} an oder eröffne ein Kontor.`;if(V.act.length>=VTMAX)return`Mehr als ${VTMAX} Verträge auf einmal vertraut man dir nicht an.`;
  delete V.off[t];V.act.push({id:v.id,t,g:v.g,n:v.n,pay:vtPay(v),b:Math.floor(S.t),m:0,c:0,miss:0});ev("vertrag",t);say(`Liefervertrag mit ${T[t][0]}: ${VTMON} Monate lang je ${v.n} ${G[v.g][0]}.`);return""}
 function vtDay(){const V=S.vtr;for(const t in V.off)if(V.off[t].end<S.t)delete V.off[t];
@@ -57,7 +57,7 @@ const LIND=90,CUSTP=.03;
 const lineShip=W=>S.riv.find(r=>r.id===W.rid);
 function linieNew(){const c=S.ships.filter(s=>s.route&&!s.lead&&(s.route.laps||0)>=3),s=c.length?pick(c):null;if(!s)return;const r=s.route,ts=[...new Set(r.stops.filter(x=>x.halt!=="aus"&&x.halt!=="werft").map(x=>x.t))],av=ts.filter(t=>!S.cust[t]&&!isOwn(t)&&t!==HOME);if(!av.length||ts.length<2)return;
  const hs=S.houses.map((_,i)=>i).filter(i=>!S.houses[i].ally&&S.riv.some(x=>x.house===i&&!x.rich&&!x.silver&&!x.esc?.length));if(!hs.length)return;const h=pick(hs),t=pick(av),x=pick(S.riv.filter(x=>x.house===h&&!x.rich&&!x.silver&&!x.esc?.length)),laps=LIND/Math.max(8,(S.t-r.since)/r.laps);
- S.linie={id:S.nid++,h,t,o:ts.find(q=>q!==t),rid:x.id,goal:Math.max(40,Math.round(sum(members(s).map(room))*laps/Math.max(1,ts.length-1)*(.45+.4*R()))),me:0,you:0,st:"neu",end:S.t+14}}
+ S.linie={id:S.nid++,h,t,o:ts.find(q=>q!==t),rid:x.id,goal:Math.max(40,Math.round(sum(members(s).map(room))*laps/Math.max(1,ts.length-1)*(.45+.4*R()))),me:0,you:0,st:"neu",end:S.t+frist(14)}}
 function linieDo(yes){const W=S.linie;if(!W||W.st!=="neu")return"";if(!yes){fame(W.t,-1);S.linT=S.t+150;S.linie=null;return"Du lässt sie fahren. In den Schenken wird ein wenig gelacht."}
  W.st="an";W.b=Math.floor(S.t);W.end=S.t+LIND;const r=lineShip(W);if(r)r.line=[W.t,W.o];ev("linie",W.t);say(`Linie gegen Linie: ${LIND} Tage lang zählt jedes Fass nach ${T[W.t][0]}.`);return`Der Wettstreit läuft bis ${dstr(W.end)}.`}
 function linieDay(){const W=S.linie;if(!W){if(S.t>=(S.linT??=S.t+60)&&S.rank>=1&&R()<.04)linieNew();return}
