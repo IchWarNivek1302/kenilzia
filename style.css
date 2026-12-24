@@ -1098,7 +1098,7 @@ dialog .fx{position:sticky;top:0;float:right;z-index:3;width:38px;min-height:38p
 .sbf>summary small{font:15px/1.2 "Alegreya Sans",system-ui,sans-serif}.fold{margin:4px 0 8px;border-bottom:1px solid var(--line)}.fold>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;font:600 20px/1.1 "Grenze Gotisch",Georgia,serif}
 .ihead{display:flex;align-items:center;gap:2px;margin:0;font-size:14px;color:var(--soft)}
 /* Kapitänskarten: zu nur Bild, Name und Zeichen */
-.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:6px;margin-bottom:8px;align-items:start}
+.lehr{flex:1 1 100%}.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:6px;margin-bottom:8px;align-items:start}
 details.cap{margin:0;padding:0;border:1px solid var(--line)}details.cap[open]{grid-column:1/-1;padding-bottom:8px}details.cap>summary{list-style:none;cursor:pointer;display:flex;gap:8px;align-items:center;padding:5px 8px;min-height:60px}details.cap>summary::-webkit-details-marker{display:none}details.cap>:not(summary){margin-inline:10px}
 .cap summary .face{float:none;width:50px;height:50px;margin:0;flex:none}.capn{min-width:0;flex:1}.capn b{display:block;line-height:1.1}.skr{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:1px 9px;margin-top:3px;font-size:14px;font-weight:700}.skr>span{display:inline-flex;align-items:center;gap:2px}.skr .nix{opacity:.35}.ski{flex:none;vertical-align:-3px}
 /* Verwalter: je Ware Kaufen und Verkaufen, Zahlen mit Holzknöpfen */

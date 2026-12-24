@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-150
+- Kapitäne: höchstens zwei Lehren je Kapitän in 360 Tagen (`LEHRMAX`, `lehrAb`, `c.lehr`). In der Schenke steht, ab wann er wieder darf.
+- Wappen der Handelshäuser auf der Karte kleiner und direkt am Schiff.
+- Nachfrage, bevor ein Klick auf die Karte ein Schiff von seiner Handelsroute abbringt (`wegVonRoute`), auch bei mehreren gewählten Schiffen.
+
 ## 24.12.2026 · kz-149
 - Sabotage in der Dunklen Ecke jeder Schenke (`SAB`, `sabStart`, `sabDay`, `sabBox`): Speicher anzünden (−8 bis 13 %), Werft lahmlegen (Neubauten weg, 120 Tage kein Schiff), Kapitän bestechen (bringt sein Schiff). Preis nach Hausvermögen, Chance mit Heimatstadt und Piraterie-Sternen, danach 60 Tage Wache und 20 Tage Pause. Auffliegen: Klage, Ruf, Sympathie −35. Schaden senkt `h.hf` für immer, gekaperte Schiffe auch ein wenig.
 - Obergrenze der Handelshäuser: das stärkste bis zum Zehnfachen deines Vermögens (`HAUSX`). Karriere F105 verlangt jetzt nur noch, reicher als jedes Haus zu sein.

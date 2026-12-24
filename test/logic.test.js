@@ -348,6 +348,7 @@ ok("alter Spielstand (Version 2) lädt weiter");
 fresh();{const s=S.ships[0],c=capOf(s);assert.ok(c,"Startschiff hat Kapitän");assert.ok(sk(s,4)<3);assert.equal(hoist(Object.assign(s,{guns:1})),false);
  const p=newCap(s.at,true);S.tav.push(p);S.gold=99999;if(capOf(s))landCap(capOf(s));assert.ok(hireCap(p,s));assert.equal(capOf(s),p);assert.ok(sk(s,4)>=3);assert(/Hafen/.test(hoistWhy(s)),"im Hafen keine Piratenflagge");{const at0=s.at;S.pir=[];S.riv.forEach(r=>r.at=0);s.at=-1;s.w=null;for(const i of free.keys()){if(!free[i])continue;s.anchor=xy(i);if(!seenBy(s))break}assert.ok(hoist(s));S.t+=60;tick();assert(s.jolly,"Flagge bleibt oben, bis man sie einholt");assert(hoist(s)&&!s.jolly);s.at=at0;s.anchor=null}s.jolly=false;
  assert.ok(seeR(s)>=PIRSEE&&seeR(s)<=PIRSEE*1.56);const i=CSK.findIndex((_,k)=>stars(p,k)<5),st=stars(p,i);assert.ok(train(p,i,s.at));assert.equal(capOf(s),undefined);S.t+=21;capDay();assert.equal(stars(p,i),st+1);
+ {const J=()=>CSK.findIndex((_,k)=>stars(p,k)<5),o=p.ship==null?p.t:s.at,g=S.gold;S.gold=1e6;p.sk[J()]=1;assert.ok(!lehrAb(p)&&train(p,J(),o));S.t+=21;capDay();p.sk[0]=1;const ab=lehrAb(p);assert.ok(ab>S.t&&!train(p,0,o),"dritte Lehre im Jahr");S.t=ab-1;assert.ok(!train(p,0,o));S.t=ab;assert.ok(!lehrAb(p)&&train(p,0,o)&&lehrAb(p)===ab+21);S.t+=21;capDay();S.gold=g}
  for(let k=0;k<400;k++)tick();assert.ok(S.loot.filter(l=>!l.rich).length<=2&&S.loot.filter(l=>l.rich).length<=1);assert.ok(S.tav.filter(c=>c.pir).length<=2)}
 ok("Kapitäne: anheuern, Piraterie ab 3 Sternen, Ausbildung, Sichtweite; Treibgut höchstens 2, ein Schatz");
 fresh();{const s=S.ships[0],t=s.at;S.gold=1e5;S.kon[t]=newKontor(t);S.kon[t].hold[5]=50;S.kon[t].hold[1]=50;const g0=S.gold;assert(forge(t,1,2),"Schmiede nimmt Auftrag");assert(S.kon[t].hold[5]===38&&S.gold<g0,"Eisen aus dem Kontor");
@@ -1274,7 +1275,7 @@ new Function("assert",src+`
  const g=S.gold,c0=s.cap,v0=s.spd,r0=tough(s);assert(ausbau(s)&&s.work.w==="a"&&S.gold===g-ausKost(1,0)&&!ausbau(s),"kostet Geld und dauert");FERTIG.length=0;S.t=s.work.end;yardWork();
  assert(s.aus===1&&s.cap===95&&s.cap>c0&&s.spd>v0&&tough(s)===r0&&grade(s)===147&&FERTIG.length===1,"mehr Laderaum und Tempo, Güte gleich");
  for(let i=0;i<2;i++){assert(ausbau(s));S.t=s.work.end;yardWork()}assert(s.aus===3&&ausWhy(s)&&!ausbau(s),"nach drei Stufen ist Schluss");
- const nach=ausNach(s,2);assert(nach>0&&umbauCost(s,2)>=nach);s.crew=20;S.rank=6;assert(!umbauWhy(s,2),umbauWhy(s,2));assert(umbau(s,2));S.t=s.work.end;yardWork();
+ const nach=ausNach(s,2);assert(nach>0&&umbauCost(s,2)>=nach);s.crew=20;S.rank=6;for(const[g]of umbauMat(s,2))S.stock[s.at][g]=500;assert(!umbauWhy(s,2),umbauWhy(s,2));assert(umbau(s,2));S.t=s.work.end;yardWork();
  assert(s.k===2&&grade(s)===147&&s.up.spd===47&&s.aus===3&&Math.abs(s.spd-KINDS[2][2]*(1+47/200)*1.09)<1e-9,"Umbau behält Güte 147, Meisterwerk und Ausbau");
  s.spd=.5;upgrade(JSON.parse(JSON.stringify(S)));assert(Math.abs(S.ships[0].spd-KINDS[2][2]*(1+47/200)*1.09)<1e-9,"alte Stände bekommen das neue Tempo beim Laden");
  S.gold=0;const x=newShip(0,s.at);S.ships.push(x);assert(!ausbau(x)&&x.aus===undefined,"ohne Geld kein Ausbau, alte Schiffe ohne Feld");
