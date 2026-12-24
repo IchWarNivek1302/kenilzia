@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-167
+- Mehrspieler mit zwei Familien: Jede Familie hat jetzt ihr Kassenbuch. Bisher blieb es leer, sobald die zweite Familie dabei war, und damit fehlten auch die Monatsabrechnung in der Glocke, „Woher das Geld kam“ und die Einnahmen im Jahresrückblick. In laufenden Spielen zählt es ab jetzt.
+
 ## 24.12.2026 · kz-166
 - Jede Stadt liegt jetzt im Bild so, wie sie auf der Karte liegt. In London ist die Stadt links und das Wasser rechts, in Hamburg die Stadt unten und das Wasser oben. Es gibt vier Blickrichtungen, auch selbst gegründete Städte haben ihre.
 - Mauer, Tore, Türme, Kai, Fischereien, Werft, Leute und Schiffe passen in jeder Richtung. Für die Mauer von außen kamen zehn Bilder dazu.

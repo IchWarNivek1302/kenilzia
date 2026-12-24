@@ -1627,6 +1627,8 @@ new Function("assert",src+`
  // Stiftungen stehen für beide Familien, nur gestiftet hat sie eine
  famUse(1);S.gold=1e6;S.rank=5;S.fwork[3]=[];assert(!has(3,0)&&found(3,0)&&!stifter(3));famUse(0);assert(building(3,"f",0)&&!has(3,0));famUse(1);S.t+=60;finishWork();assert(has(3,0)&&stifter(3));famUse(0);assert(has(3,0)&&!stifter(3)&&foundN(3)>=1&&!building(3,"f",0));S.t-=60;
  famUse(1);assert(S.ships[0].at>=0||moving(S.ships[0]));assert(S.gold!==herGold||S.cost===0);famUse(0);
+ // Jede Familie führt ihr eigenes Kassenbuch, auch nach dem Wechsel
+ {const kb=f=>{famUse(f);return JSON.stringify([S.cash,S.yr.q])},a=kb(0);famUse(1);postGold("Probe",700);assert(S.cash[0].parts.Probe[0]===700&&S.yr.q.Probe===700);assert.equal(kb(0),a);postGold("Probe",-50);assert.equal(S.cash[0].parts.Probe[1],50);famUse(1);assert.equal(S.cash[0].parts.Probe[1],0);famUse(0)}
  const saved=JSON.parse(JSON.stringify(S));upgrade(saved);assert(S.fams[1].gold!=null&&S.fi===0);
  assert(runCmd("kauf",[10,"s"+S.ships[0].id,T[10][3][0],3]).k===3);
 `)(assert);

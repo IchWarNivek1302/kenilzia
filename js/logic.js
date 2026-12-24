@@ -3267,7 +3267,7 @@ function handOver(){const w=handWhy();if(w)return w;const k=heir(),F=S.fam;F.gen
 
 // ---------- Zwei Familien (Mehrspieler) ----------
 // Alles im Spielstand gehört einer Familie, außer der Welt (FAMW). Die gerade aktive Familie liegt direkt in S,
-// die anderen in S.fams[i]. famUse(i) tauscht. advanceAll rechnet die Welt einmal (Familie 0) und jede weitere Familie ohne Welt (FAMX).
+// die anderen in S.fams[i]. famUse(i) tauscht und hängt das Kassenbuch wieder an das Geld. advanceAll rechnet die Welt einmal (Familie 0) und jede weitere Familie ohne Welt (FAMX).
 const FAMW=new Set(["cpos","v","world","t","nid","stock","loot","storms","fog","pir","nests","ev","yard","tow","wide","wbau","fest","pop","sail","wind","houses","riv","laws","offers","hanse","elder","tav","tav3","capInit","trf","pirNerf","lootNext","wallInit","ylv","yup","hbuild","leg","own","htag","map","diff","calm","players","fams","fi","fmode","careerCityName","hunger","kas","ktax","kasX","pb","wst","rigs","pact","fnote","rqs","flot","zwei","regW"]);
 let FAMX=false;
 // In der Welt liegen auch Teile, die je Familie verschieden sind: Stimmung der Häuser (HREL), Eldermann (me, vote, since), eigene Stimmen am Hansetag.
@@ -3277,7 +3277,7 @@ function famRelSet(f){(S.houses||[]).forEach((h,j)=>{const r=f.hrel?.[j]||{mood:
  if(S.elder){const e=f.erel||{};S.elder.me=!!e.me;if(e.vote!=null)S.elder.vote=e.vote;else delete S.elder.vote;if(e.since!=null)S.elder.since=e.since;else delete S.elder.since}
  if(S.htag)S.htag.vote=f.hvote&&f.hvote.d===S.htag.d?f.hvote.v||{}:{};delete S.hrel;delete S.erel;delete S.hvote}
 function famUse(i){if(!S.fams||i==null||i===S.fi||!S.fams[i]||S.fams[i].lite)return;const keep={};for(const k of Object.keys(S))if(!FAMW.has(k)){keep[k]=S[k];delete S[k]}
- Object.assign(keep,famRel());S.fams[S.fi]=keep;Object.assign(S,S.fams[i]);famRelSet(S);S.fams[i]=null;S.fi=i;HOME=S.home}
+ Object.assign(keep,famRel());S.fams[S.fi]=keep;Object.assign(S,S.fams[i]);famRelSet(S);S.fams[i]=null;S.fi=i;HOME=S.home;cashBook(S)}
 // Die anderen Familien (vollständig, nur beim Gastgeber; beim Gast nur Schiffe, Bauplätze und Ämter: lite)
 const famOthers=()=>S.fams?S.fams.filter((f,i)=>f&&i!==S.fi):[];
 const famDo=(i,fn)=>{const me=S.fi;if(!S.fams||i===(me||0))return fn();if(!S.fams[i]||S.fams[i].lite)return;famUse(i);try{fn()}finally{famUse(me)}};
