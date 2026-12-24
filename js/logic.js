@@ -198,9 +198,9 @@ function storyPrice(t,g){
 }
 // Bedarf vor Ort (Messe, dringender Bedarf) hebt Kauf und Verkauf gleich, sonst ließe sich an Ort und Stelle mit Gewinn zurückverkaufen.
 const demF=(t,g)=>(wanted(t,g)?WANTED:1)*(fairOn(t,g)?FAIRSELL:1);
-const buyP=(t,g,s=S.stock[t][g])=>{const p=Math.ceil(price(t,g,s)*storyPrice(t,g)*1.04*demF(t,g)*(icy(t)&&T[t][3].includes(g)?ICYBUY:1)*houseP(t,0)*lawP(t,0));return lawOn("korn")&&g===0?Math.min(p,Math.ceil(G[0][1]*KORNMAX)):p},
+const buyP=(t,g,s=S.stock[t][g])=>{const p=Math.ceil(price(t,g,s)*nachtP(t,g,0)*storyPrice(t,g)*1.04*demF(t,g)*(icy(t)&&T[t][3].includes(g)?ICYBUY:1)*houseP(t,0)*lawP(t,0));return lawOn("korn")&&g===0?Math.min(p,Math.ceil(G[0][1]*KORNMAX)):p},
 // Verkauf nie über SELLCAP mal dem Kaufpreis desselben Stücks (Lager eins höher), auch mit Kapitän: kein Gewinn durch Kaufen und sofort Zurückverkaufen
- SELLCAP=.97,sellRaw=(t,g)=>price(t,g,S.stock[t][g]+1)*.96*demF(t,g)*(icy(t)&&!T[t][3].includes(g)?ICYSELL:1)*houseP(t,1)*lawP(t,1),
+ SELLCAP=.97,sellRaw=(t,g)=>price(t,g,S.stock[t][g]+1)*nachtP(t,g,1)*.96*demF(t,g)*(icy(t)&&!T[t][3].includes(g)?ICYSELL:1)*houseP(t,1)*lawP(t,1),
  sellP=(t,g)=>Math.max(1,Math.floor(Math.min(sellRaw(t,g),buyP(t,g,S.stock[t][g]+1)*SELLCAP))),
  sellX=(t,g,x)=>{const d=capDeal(x);return d===1?sellP(t,g):Math.max(1,Math.min(Math.round(sellRaw(t,g)*(2-d)),Math.floor(Math.round(buyP(t,g,S.stock[t][g]+1)*d)*SELLCAP)))};
 // Eiszonen um die eisigen Städte: halbe Fahrt und etwa 5 % mehr Schaden pro Anreise
@@ -1828,7 +1828,7 @@ function renewLoot(){
  // Ein abgelaufener Fund darf umziehen, aber auch dabei gilt der globale Cooldown.
  for(const l of expired)if(driftReady(l.rich))drift(l.rich)
 }
-function tick(){if(S.storms.length){for(const s of S.ships)if(s.route)umfahren(s);if(!FAMX)for(const r of S.riv)umfahren(r)}for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)};const day=Math.floor(S.t);kaptTag();finishWork();mauerDay();shadyDay();sabDay();duellDay();dunkelDay();geleitDay();if(!FAMX)hausBuchDay();preisDay();suitsDue();if(!FAMX)wrecks();shortCrew();forgeDay();if(day%7===0&&!FAMX)wRestock();rentMood();lastMood();yardWork();elections();elderDay();S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id&&!n.found));loansDue();capDay();
+function tick(){if(S.storms.length){for(const s of S.ships)if(s.route)umfahren(s);if(!FAMX)for(const r of S.riv)umfahren(r)}for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)};const day=Math.floor(S.t);kaptTag();finishWork();mauerDay();shadyDay();sabDay();duellDay();dunkelDay();geleitDay();rennenDay();if(!FAMX)hausBuchDay();preisDay();suitsDue();if(!FAMX)wrecks();shortCrew();forgeDay();if(day%7===0&&!FAMX)wRestock();rentMood();lastMood();yardWork();elections();elderDay();S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id&&!n.found));loansDue();capDay();
  if(!FAMX){renewLoot();taverns();if(driftReady(true)&&R()<.012)drift(true);if(driftReady(false)&&R()<.1)drift();S.wind+=(R()-.5)*.25;
  // Andere bauen auch Schiffe: das zieht Holz, Pech, Seile und Segeltuch aus den Städten
  if(R()<.15)useUp(Math.floor(R()*T.length),shipMat(pick([0,1,2])));S.ev=S.ev.filter(e=>e.end>S.t);
@@ -2161,6 +2161,7 @@ function goalWhy(){const M=new Map(),add=(t,k,art,ti,l)=>{if(typeof t!=="number"
  {const o=S.zwei?.o;if(o?.t!=null)add(o.t,"zwei:"+o.id,o.art==="hilf"?"Gemeinsam":"Wettlauf",zwText(o),`${zwNeed(o)} im Rathaus abgeben`)}
  {const o=S.preis?.o,ti=o&&`Preiskampf gegen ${S.houses[o.h].n}`;if(o&&!o.ja)add(S.houses[o.h].t,"preis:"+o.id,"Hinweis",ti,"In der Schenke die Schreiber zu einer Runde einladen");if(o?.ja)for(const l of o.L)if(!preisFertig(l))add(l.t,"preis:"+o.id,"Unterbieten",ti,`${G[l.g][0]} unter ${l.p} Taler, jetzt ${sellP(l.t,l.g)}. ${l.z} von ${PREISTAGE} Tagen`)}
  {const o=S.truhe?.o,k=S.koeder?.o;if(o?.ja)add(o.st?o.b:o.a,"gel:"+o.id,"Geleit","Geleit für die "+o.nm,o.st?"Mit dem Schatzschiff hier ankommen":"Mit einem bewaffneten Schiff anlegen und das Schatzschiff abholen");if(k?.ja)add(k.st===1?k.a:k.b,"koe:"+k.id,"Falle","Der Köder: "+k.nm,k.st===1?"Einen beladenen Frachter und Kriegsschiffe bereitlegen":"Dorthin fährt der Frachter")}
+ {const o=S.regatta?.o,n=S.nacht?.o;if(o?.ja>0&&!o.st)add(REGT,"reg:"+o.y,"Regatta","Regatta um Bornholm",S.t<o.von?"Ab dem "+dstr(o.von)+" hier starten":"Jetzt hier starten, bis zum "+dstr(o.bis));if(n?.ja)add(n.a,"nac:"+n.id,"Nachtfahrt","Bei Nacht nach "+T[n.t][0],`Mit ${f0(n.n)} Fass ${G[n.g][0]} an Bord hier anlegen`)}
  if(S.linie?.st==="an")add(S.linie.t,"linie:"+S.linie.id,"Linie gegen Linie",`Du gegen ${S.houses[S.linie.h].n}`,"Hier mehr Ware abliefern");return M}
 const goalTowns=()=>new Set(goalWhy().keys());
 // ---------- Großvorhaben: schwere Aufgaben ab einem Vermögen, Lohn in Prozent der Schwelle ----------
@@ -3217,7 +3218,7 @@ function handOver(){const w=handWhy();if(w)return w;const k=heir(),F=S.fam;F.gen
 // ---------- Zwei Familien (Mehrspieler) ----------
 // Alles im Spielstand gehört einer Familie, außer der Welt (FAMW). Die gerade aktive Familie liegt direkt in S,
 // die anderen in S.fams[i]. famUse(i) tauscht. advanceAll rechnet die Welt einmal (Familie 0) und jede weitere Familie ohne Welt (FAMX).
-const FAMW=new Set(["cpos","v","world","t","nid","stock","loot","storms","fog","pir","nests","ev","yard","tow","wide","wbau","fest","pop","sail","wind","houses","riv","laws","offers","hanse","elder","tav","tav3","capInit","trf","pirNerf","lootNext","wallInit","ylv","yup","hbuild","leg","own","htag","map","diff","calm","players","fams","fi","fmode","careerCityName","hunger","kas","ktax","kasX","pb","wst","rigs","pact","fnote","rqs","flot","zwei"]);
+const FAMW=new Set(["cpos","v","world","t","nid","stock","loot","storms","fog","pir","nests","ev","yard","tow","wide","wbau","fest","pop","sail","wind","houses","riv","laws","offers","hanse","elder","tav","tav3","capInit","trf","pirNerf","lootNext","wallInit","ylv","yup","hbuild","leg","own","htag","map","diff","calm","players","fams","fi","fmode","careerCityName","hunger","kas","ktax","kasX","pb","wst","rigs","pact","fnote","rqs","flot","zwei","regW"]);
 let FAMX=false;
 // In der Welt liegen auch Teile, die je Familie verschieden sind: Stimmung der Häuser (HREL), Eldermann (me, vote, since), eigene Stimmen am Hansetag.
 const HREL=["mood","ally","feud","gift"];

@@ -129,6 +129,9 @@ const CMD={
  duellJa(){return duellJa()},duellNein(){return duellNein()},duellFordern(h,n){return duellFordern(+h,+n)},duellAuto(id){const s=byId(id);return s?duellAuto(convLead(s)):""},dunkelJa(){return dunkelJa()},dunkelNein(){return dunkelNein()},preisSpion(t){return preisSpion(+t)},preisNein(){return preisNein()},zweiGeben(g,n){return zwGeben(+g,+n,CMDPL)},
  // Geleit für einen Schatz und der Köder (geleit.js)
  truheJa(){return truheJa()},truheNein(){return truheNein()},truheLos(id){return truheLos(+id)},truheWahl(k){return truheWahl(String(k))},truheErp(k){return truheErp(+k)},koederJa(){return koederJa()},koederNein(){return koederNein()},koederLos(f,e,d){return koederLos(+f,+e,+d)},koederWeit(d){return koederWeit(+d)},koederStopp(){return koederStopp()},
+ // Regatta und Nachtfahrt (rennen.js)
+ regattaJa(k){return regattaJa(+k)},regattaWette(h,g){return regattaWette(+h,+g)},regattaLos(s,g){return regattaLos(+s,+g)},regattaZiel(s,p,z,h,r){return regattaZiel(+s,+p,+z,+h,r)},regattaAuto(s,g){return regattaAuto(+s,+g)},
+ nachtJa(){return nachtJa()},nachtNein(){return nachtNein()},nachtLos(s){return nachtLos(+s)},nachtEnde(s,r,h){return nachtEnde(+s,String(r),+h)},nachtAuto(s){return nachtAuto(+s)},
  // Begegnung auf See ohne Selbststeuern: typ "p" Pirat, "n" Versteck, "r" Händler; k: lenken und jagd (Kapitän entscheidet), auto, flee, yield, sink, leave
  begegnung(sid,typ,fid,k){const s=byId(sid),x=typ==="p"?S.pir.find(p=>p.id===fid):typ==="n"?S.nests.find(n=>n.id===fid):S.riv.find(r=>r.id===fid);
   if(s)for(const m of members(s))delete m.fight;if(x)delete x.fight;

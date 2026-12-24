@@ -17,8 +17,8 @@ Nicht das ganze Projekt lesen (rund 1,4 Mio Zeichen). Mit `grep -n` die Stelle s
 
 ## Dateien
 Klassische Skripte mit einem gemeinsamen globalen Scope, Reihenfolge in `index.html` wichtig. Zwei gleiche globale Namen brechen alles.
-- Ohne DOM (der Test lädt sie, dort kein `$()`, `toast()`): `world` Welt und Wege, `logic` Regeln, `career` Karriere, `befehle` Befehle, `glocke` Nachrichten, `linien` feste Linien, `eigen` eigene Städte, `duell` Duelle, `preis` Preiskampf, `zwei` Aufgaben für zwei, `geleit` Geleit für einen Schatz und Köder, `wehr` Piratenflotte vor der eigenen Stadt, `fahrt` Expeditions-Ereignisse, `stadtplan`
-- Oberfläche: `panels` Blätter und `draw()`, `carui` Aufgaben, `mapview` Karte zeichnen, `wetter` Gewitter und Nebel, `controls` Tippen und Ziehen, `city` Stadtansicht, `battle` Seegefecht, `duellui`/`preisui`/`zweiui`/`geleitui`/`wehrui` Fenster dazu, `glockui` Glocke, `texts` Texte und Ton, `art`/`icons` Bilder, `layout` Bedienelemente anordnen, `tiere` Deko, `state` Speichern und Spiele, `net` Mehrspieler, `main` Klicks, Spielschleife, Start
+- Ohne DOM (der Test lädt sie, dort kein `$()`, `toast()`): `world` Welt und Wege, `logic` Regeln, `career` Karriere, `befehle` Befehle, `glocke` Nachrichten, `linien` feste Linien, `eigen` eigene Städte, `duell` Duelle, `preis` Preiskampf, `zwei` Aufgaben für zwei, `geleit` Geleit für einen Schatz und Köder, `rennen` Regatta und Nachtfahrt, `wehr` Piratenflotte vor der eigenen Stadt, `fahrt` Expeditions-Ereignisse, `stadtplan`
+- Oberfläche: `panels` Blätter und `draw()`, `carui` Aufgaben, `mapview` Karte zeichnen, `wetter` Gewitter und Nebel, `controls` Tippen und Ziehen, `city` Stadtansicht, `battle` Seegefecht, `duellui`/`preisui`/`zweiui`/`geleitui`/`rennenui`/`wehrui` Fenster dazu, `glockui` Glocke, `texts` Texte und Ton, `art`/`icons` Bilder, `layout` Bedienelemente anordnen, `tiere` Deko, `state` Speichern und Spiele, `net` Mehrspieler, `main` Klicks, Spielschleife, Start
 - Erzeugt, nicht von Hand ändern: `js/welt.js` (`werkzeug/welt.py`), `js/deckprof.js` (`werkzeug/deckprofil.py`)
 
 ## Regeln, die immer gelten

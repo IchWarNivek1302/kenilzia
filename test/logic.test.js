@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","duell.js","preis.js","zwei.js","geleit.js","wehr.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","duell.js","preis.js","zwei.js","geleit.js","rennen.js","wehr.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -1428,10 +1428,11 @@ new Function("assert",src+`
  const mk=()=>{const a=newShip(4,t);S.ships.push(a);a.crew=KINDS[4][5]+6;const c=newCap(t);c.sk=[3,3,3,3,1,2];c.ship=a.id;S.caps.push(c);a.hold[23]=300;a.hold[4]=300;a.hold[1]=40;a.hold[17]=10;a.hold[32]=10;return a};
  const a=mk(),b=mk(),c=mk();
  assert.equal(xMaxRuns(),2);
- assert.equal(xStart([a.id],[{p:9,buy:[]}],0,0),"");assert.equal(xStart([b.id],[{p:12,buy:[]}],0,0),"");
+ assert.equal(xStart([a.id],[{p:9,buy:[]}],0,0,1),"");assert.equal(xStart([b.id],[{p:12,buy:[]}],0,0,1),"");
  assert(/Höchstens 2/.test(xStart([c.id],[{p:9,buy:[]}],0,0)),"Grenze nach Rang");
  assert.equal(xruns().length,2);assert(a.away&&b.away&&a.away!==b.away);
- for(let i=0;i<20;i++){S.t++;xDay()}assert(xruns().every(r=>xdist(r.pos,XSTART)>100),"beide Flotten segeln");
+ // Eine Flaute hält bis zu acht Tage auf, deshalb Zeit lassen. Die Kapitäne entscheiden selbst, sonst warten sie auf Antwort
+ for(let i=0;i<60&&!xruns().every(r=>xdist(r.pos,XSTART)>100);i++){S.t++;xDay()}assert(xruns().length===2&&xruns().every(r=>xdist(r.pos,XSTART)>100),"beide Flotten segeln");
  upgrade(JSON.parse(JSON.stringify(S)));assert.equal(xruns().length,2,"beide bleiben beim Speichern");
  const old=JSON.parse(JSON.stringify(S));old.exp.cur=old.exp.runs[0];delete old.exp.runs;upgrade(old);assert.equal(xruns().length,1,"alter Stand mit einer Expedition");
 `)(assert);
@@ -2011,6 +2012,33 @@ new Function("assert",src+`
  {const[o,F,E]=falle(100,2);runCmd("koederLos",[F.id,E.id,120]);lauf(()=>E.at<0,60);order(F,{t:13});lauf(()=>o.st===1,20);assert(o.st===1&&!F.kod&&!E.folg,"anderer Kurs hebt die Falle auf");S.t=o.bis+1;koederDay();assert(!S.koeder.o)}}
 `)(assert);
 ok("Geleit für einen Schatz: Überfall, Verrat, Falle, spätere Folgen. Der Köder: zu nah, zu weit, genau richtig");
+new Function("assert",src+`{
+ // Regatta: Einladung im Mai, Start im Juli in Kopenhagen, Preise, Wette, Blaues Band
+ fresh();S.gold=5000;S.t=60;S.regatta=regNeuS();S.nacht={...nachtNeuS(),nx:1e9};regattaDay();assert(!S.regatta.o,"im April noch keine Einladung");S.t=REGRUF-60+1;regattaDay();const o=S.regatta.o;assert(o&&o.L.length===6&&o.y===1400,"Einladung mit sechs Booten");assert(jahrTag(o.von)===REGVON,"Start im Juli");
+ const top=Math.max(...o.L.map(b=>b.spd));assert(top>1.15&&top<1.25,"im ersten Jahr ist das beste Haus noch zu schlagen: "+top);assert(regFeld(1412).reduce((m,b)=>Math.max(m,b.spd),0)>1.4,"später rüsten sie auf");assert(o.L.every(b=>b.qu>=1.1&&b.qu<=15),"Quoten");
+ assert(o.L.find(b=>b.spd===top).qu===Math.min(...o.L.map(b=>b.qu)),"das schnellste Boot hat die kleinste Quote");
+ const s=S.ships[0];s.at=s.from=s.to=REGT;s.dist=0;s.route=null;s.hp=100;s.crew=Math.max(s.crew,KINDS[s.k][5]);assert(regWhy(s).includes("erst ab"),"zu früh");S.t=o.von;assert(regWhy(s)==="","jetzt geht es: "+regWhy(s));
+ const g0=S.gold;assert(runCmd("regattaLos",[s.id,200],0)==="ok");assert(S.gold===g0-o.ein-200&&o.w.h===-1&&o.st===1,"Startgeld und Wette bezahlt");assert(runCmd("regattaLos",[s.id,200],0)==="ok"&&S.gold===g0-o.ein-200,"nach einer Unterbrechung kostenlos noch einmal");
+ const j0=S.jokers||0,qu=o.w.qu,tx=runCmd("regattaZiel",[s.id,1,83.4,91,o.L.map(b=>b.h)],0);assert(tx.includes("Blaue Band")&&S.jokers===j0+1&&!S.regatta.o&&S.regatta.s===1&&s.hp===91,"Sieg: "+tx);assert(S.gold===g0-o.ein-200+o.p[0]+Math.round(200*qu),"Preisgeld und Wette");assert(S.regatta.band.sid===s.id&&S.regatta.best===83.4,"Band und Bestzeit");
+ regattaDay();assert(!S.regatta.o,"nur einmal im Jahr");S.t+=360;S.t=Math.floor(S.t/360)*360+REGRUF-60+2;regattaDay();const p=S.regatta.o;assert(p&&p.y===1401,"nächstes Jahr wieder");
+ // Nur wetten: Nach dem letzten Tag wird ausgezahlt oder verloren
+ const h=p.L[0].h,g1=S.gold;assert(regattaWette(h,100).includes("100"));assert(S.gold===g1-100&&regattaWette(h,100)==="Du hast schon gewettet.","nur eine Wette");S.t=p.bis+1;DONE.length=0;regattaDay();assert(!S.regatta.o&&S.regatta.l.y===1401,"gelaufen");assert(S.gold===g1-100||S.gold===g1-100+Math.round(100*p.L[0].qu),"Wette abgerechnet");
+ // Steuermann: schnelle Schiffe kommen weiter nach vorn als langsame
+ const lauf=v=>{let q=0;for(let i=0;i<60;i++){S.regatta=regNeuS();S.t=Math.floor(S.t/360)*360+REGRUF-59;const o=regattaNeu(1403);S.t=o.von;s.spd=v;s.hp=100;S.gold=9999;regattaAuto(s.id,0);q+=S.regatta.l.platz}return q/60};const schnell=lauf(1.4),lahm=lauf(1);assert(schnell<2&&lahm>4,"Tempo entscheidet: "+schnell+" "+lahm)}`)(assert);
+ok("Regatta um Bornholm: Einladung, Start, Wette, Preise, Band, Steuermann, einmal im Jahr");
+new Function("assert",src+`{
+ // Nachtfahrt: abgeriegelter Hafen, Preise bei Tag, Losfahren nur mit der ganzen Ladung und allein, alle drei Ausgänge
+ fresh();S.gold=20000;S.rank=3;S.t=500;S.nacht=nachtNeuS();S.regatta={...regNeuS(),y:9999};let o=null;for(let i=0;i<40&&!o;i++)o=nachtNeu();assert(o&&o.t!==HOME&&way(o.a,o.t).len>=140&&o.n>=20&&o.lohn>0,"Auftrag");
+ const v0=sellP(o.t,o.g),k0=buyP(o.t,o.g);assert(nachtP(o.t,o.g,1)===1,"vor der Zusage normale Preise");assert(runCmd("nachtJa",[],0).includes("Fass"));assert(sellP(o.t,o.g)<v0*.4&&buyP(o.t,o.g)>k0*1.8,"bei Tag nehmen die Wachboote das meiste");
+ const s=S.ships[0];Object.assign(s,{at:o.a,from:o.a,to:o.a,dist:0,route:null,hp:100,crew:Math.max(s.crew,KINDS[s.k][5])});s.cap=400;assert(nachtWhy(s).includes("Es fehlen"),"Ladung fehlt");s.hold[o.g]=o.n;s.paid[o.g]=o.n*10;assert(nachtWhy(s)==="","bereit: "+nachtWhy(s));
+ assert(runCmd("nachtLos",[s.id],0)==="ok"&&o.lauf===s.id);assert(runCmd("nachtEnde",[s.id,"",88],0).includes("dreht ab")&&s.at===o.a&&s.hold[o.g]===o.n&&s.hp===88&&S.nacht.o,"umgekehrt: alles noch da");
+ runCmd("nachtLos",[s.id],0);const w=runCmd("nachtEnde",[s.id,"erwischt",70],0);assert(w.includes("Erwischt")&&s.hold[o.g]===0&&s.at===o.a&&S.nacht.o,"erwischt: Ladung weg, neuer Versuch möglich");
+ s.hold[o.g]=o.n;s.paid[o.g]=o.n*10;runCmd("nachtLos",[s.id],0);const g=S.gold,r=S.rep[o.t],d=runCmd("nachtEnde",[s.id,"da",66],0);assert(d.includes("Kai")&&s.at===o.t&&s.hold[o.g]===0&&S.gold===g+o.lohn&&S.rep[o.t]>r&&!S.nacht.o&&S.nacht.n===1,"da: "+d);
+ // Frist verpasst: Die Stadt gibt auf
+ o=null;for(let i=0;i<40&&!o;i++)o=nachtNeu();nachtJa();S.t=o.bis+1;DONE.length=0;const pop=S.pop[o.t];nachtDay();assert(!S.nacht.o&&S.nacht.l===1&&S.pop[o.t]<pop&&DONE.length===1,"aufgegeben");
+ // Alte Stände ohne die beiden Felder laden, ein Jahr lang läuft alles
+ delete S.nacht;delete S.regatta;for(let i=0;i<400;i++){S.t++;rennenDay()}assert(S.nacht&&S.regatta&&S.regatta.y>0,"wächst nach")}`)(assert);
+ok("Nachtfahrt durch die Blockade: Preise bei Tag, Ladung, drei Ausgänge, Frist, alte Stände");
 // Konten: Regeln des Servers (werkzeug/konto.mjs), wie sie bei Cloudflare und im Testserver laufen
 import("../werkzeug/konto.mjs").then(async M=>{
  const m=new Map(),st={get:async k=>structuredClone(m.get(k)),put:async(k,v)=>{m.set(k,structuredClone(v))},delete:async k=>m.delete(k),deleteAll:async()=>m.clear()};

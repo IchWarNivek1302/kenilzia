@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-162
+- Neu: Regatta um Bornholm. Jeden Mai kommt die Einladung, vom 10. bis 26. Juli startest du mit einem eigenen Schiff in Kopenhagen gegen je ein Boot der sechs Häuser. Du steuerst selbst, eine Runde dauert gut anderthalb Minuten: innen herum ist der Weg kürzer, aber dort liegen Schären. Die dunklen Flecken auf dem Wasser sind Böen und schieben. Die Häuser rüsten von Jahr zu Jahr auf, gewinnen kann also nur, wer sein Schiff auf Tempo umbaut und leer antritt. Vorher kann man auf sich oder auf ein Haus wetten. Der Sieger trägt ein Jahr das Blaue Band. Wer nicht steuern will, lässt den Steuermann fahren. Im Mehrspieler werden die Zeiten beider Familien verglichen.
+- Neu: Bei Nacht durch die Blockade. Ab Rang Händler wird ab und zu eine Stadt abgeriegelt. Bei Tag nehmen die Wachboote jedem die gesuchte Ware ab, bei Nacht kommst du mit einem einzelnen Schiff vielleicht durch. Die Boote sehen nur, was in ihr Licht kommt. Weniger Segel, Nebel und Inseln verstecken dich, nach gut zwei Minuten wird es hell. Erwischt heißt: Ladung weg, Schiff behalten, neuer Versuch möglich.
+- Beide Fahrten laufen in der Kampfansicht, nur ohne Kanonen: Finger aufs Wasser halten, das Schiff folgt ihm. Am PC mit A und D oder gehaltener Maustaste.
+- Inseln auf der kleinen Gefechtskarte haben jetzt ihre echte Form.
+
 ## 24.12.2026 · kz-161
 - Neu: Geleit für einen Schatz. Ab Rang Händler bittet dich ab und zu ein Handelshaus, das Schiff mit seinem Geld zu begleiten. Es fährt auf der Karte neben deinem her. Unterwegs kommt nachts jemand längsseits und bietet das Doppelte, wenn du wegschaust. Du kannst ablehnen, zum Schein annehmen und die Bande mit geladenen Kanonen erwarten, oder wegschauen. Beim Überfall kämpfst du neben dem Schatzschiff, das nach links flieht. Jede Antwort hat Folgen, die erst Monate später kommen: ein geschenktes Schiff, ein verratenes Versteck, Erpressung, die Rache der Bande oder gar nichts.
 - Neu: Der Köder. Ab Rang Kaufmann sucht der Rat jemanden für eine Falle. Ein voller Frachter fährt allein voraus, deine Kriegsschiffe folgen mit dem Abstand, den du oben in der kleinen Leiste einstellst. Zu nah, und keiner beißt an. Zu weit weg, und der Frachter ist ausgeraubt, bevor Hilfe da ist. Nebel hilft dir. Im Auftrag steht, wie schreckhaft die Bande ist und wie schnell sie umlädt, daraus ergibt sich der beste Abstand.
