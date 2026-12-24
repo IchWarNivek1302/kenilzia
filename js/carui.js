@@ -102,7 +102,7 @@ function carNews(start){const c=S.car,d=$("fin");if(!c||d.open)return;const ne=c
  for(const e of ne)if(e.late&&CARM[e.late])h+=`<p>Zu spät für „${CARM[e.late].ti}“. Sie liegt jetzt in der Mappe im Rathaus von ${T[HOME][0]}, ohne Nachteil.</p>`;
  const offers=()=>S.car.offer.length?`<h3>${start?"Deine ersten Aufgaben":S.car.offer.length>1?"Neue Aufgaben":"Neue Aufgabe"}</h3>${S.car.offer.map(x=>carCard(x,"pop")).join("")}`:dn.length&&!carMain().length?`<p><small>Mehr Kapitel kommen mit den nächsten Updates.</small></p>`:"";
  h+=`<div id="caroff">${offers()}</div><div class="row">${start?"":`<button id="cartab">Alle Aufgaben</button>`}<button class="go" id="carok"></button></div>`;
- d.innerHTML=`<button class="fx" id="carx" aria-label="Schließen">×</button>`+h;$("carx").onclick=()=>{d.close();save()};const lab=()=>$("carok").textContent=S.car.offer.length?start?"Los geht's":"Annehmen":"Weiter";lab();sfx("page",.6);d.showModal();
+ d.innerHTML=`<button class="fx" id="carx" aria-label="Schließen">×</button>`+h;$("carx").onclick=()=>{d.close();save()};const lab=()=>$("carok").textContent=S.car.offer.length?start?"Los geht's":"Annehmen":"Weiter";lab();sfx(S.car.offer.length?"aufgabe":"page",.7);d.showModal();
  d.onclick=e=>{const q=e.target.closest("[data-cardark]");if(q){e.stopPropagation();cmd("carDark",[q.dataset.cardark==="1"]);$("cardq").innerHTML=`<p>${S.car.dark?"Mette nickt: „Gut. Wir sehen uns in der Schenke.“":"Mette zuckt mit den Schultern: „Dann eben nicht. Du weißt, wo du mich findest.“"}</p>`;$("caroff").innerHTML=offers();lab();save();return}const b=e.target.closest("[data-carx]");if(b)cmd("carShelve",[b.dataset.carx],ok=>{if(ok){sfx("page",.5);$("caroff").innerHTML=offers();lab();save()}})};
  // Ein verspätetes „close“ vom vorigen Inhalt (z. B. der Geschichte) nicht mitzählen: nur wenn wirklich zu und noch dieses Fenster
  const gen=d._g=(d._g||0)+1;d.addEventListener("close",function h(){if(d._g!==gen||d.open)return;d.removeEventListener("close",h);d.onclick=null;draw(true)});
@@ -140,7 +140,7 @@ function carTick(){
  };
  const out=gast?carNeu():carStep(fort);if(gast)for(const id of carIds())if(!CARM[id].choice)fort(id,carProg(id));
  if(!out.length&&updates.length){questDraw();save();toast(dv(updates.join(" · ")));if(sheet&&mode==="book"&&tab==="karriere")draw(true)}
- if(out.length){const m=CARM[out[0]];toast(dv(`✓ ${m.opt?"Vertiefung":"Aufgabe"} geschafft: ${m.ti}${out.length>1?` und ${out.length-1} weitere`:""}. {{Tipp|Klick}} auf die Schriftrolle mit !`));{const big=out.some(id=>carTier(CARM[id])>=2)||c.news.some(e=>e.kap);sfx(big?"up":"mini",big?.55:.6)}save();draw()}
+ if(out.length){const m=CARM[out[0]];toast(dv(`✓ ${m.opt?"Vertiefung":"Aufgabe"} geschafft: ${m.ti}${out.length>1?` und ${out.length-1} weitere`:""}. {{Tipp|Klick}} auf die Schriftrolle mit !`));{const big=out.some(id=>carTier(CARM[id])>=2)||c.news.some(e=>e.kap);sfx(big?"gross":"mini",big?.9:.6)}save();draw()}
  if(c.intro&&!gast&&carDlgFree()){delete c.intro;save();carStory(0,()=>carNews(true))}}
 $("car").onclick=()=>{const c=S.car;if(c&&(c.offer.length||c.news.length))return carNews();sheet&&mode==="book"&&tab==="karriere"?shut():book("karriere")};
 // Knöpfe im Blatt (main.js speichert und zeichnet danach)

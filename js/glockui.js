@@ -62,7 +62,7 @@ $("bellbox").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d
 // Fertiges aus Werft und Bau kommt nur kurz oben und in die Glocke, das Fenster „Fertig!“ bleibt für Großes
 const BELLQ=new Set(["bau","werft","stock","kap","preis","klein","wetter"]);
 function bellQuiet(){const still=x=>BELLQ.has(thema(x))&&!MWERK.test(x),q=DONE.filter(still);if(!q.length)return;const r=DONE.filter(x=>!still(x));DONE.length=0;DONE.push(...r);
- const z=q.filter(x=>bellOn(thema(x)));if(z.length){toast(z[0]+(z.length>1?` · ${z.length-1} mehr in der Glocke`:""));sfx("mini",.6)}}
+ const z=q.filter(x=>bellOn(thema(x)));if(z.length){toast(z[0]+(z.length>1?` · ${z.length-1} mehr in der Glocke`:""));z.some(x=>/ vom Stapel /.test(x))?sfx("stapel",.8):sfx("mini",.6)}}
 /* Karten am Rand (S.abh aus logic.js): geschafft mit Knopf „Belohnung abholen“, geplatzt mit Grund. Geplatzte gehen nach KARTZ Sekunden von allein.
    Antippen des Textes klappt auf, worum es ging (karteAuf), so lange bleibt auch eine geplatzte stehen. */
 const KARTZ=12,karteZeit=new Map(),karteFort=new Set();let karteLast=0,karteSpiel="",karteAuf=null;
