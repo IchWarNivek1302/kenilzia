@@ -1,6 +1,16 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-163
+- Expeditionen einmal komplett durchgespielt, vom ersten Taler bis zur Heimkehr mit erbeutetem Schiff, und dabei aufgeräumt:
+- Fehler weg: Beim fremden Kauffahrer gab es ein Fenster ohne Ausweg, wenn alle Häfen bekannt und die Reisekasse klein war. Jetzt kann man immer winken und weitersegeln. Entschied der Kapitän, blieb der ganze Spieltag stehen, auch das ist weg.
+- Die Flotte dreht nicht mehr um, wenn sie im nächsten bekannten Hafen Fisch und Wasser bekommt und das Geld dafür in der Reisekasse liegt. Auch der Heimweg führt über einen bekannten Hafen, wenn die Vorräte sonst nicht bis London reichen. Mit viel Mannschaft kam man vorher nie bis zu den Korsaren. Im Plan steht jetzt, bis zu welchem Hafen die Vorräte reichen.
+- An Orten mit Wasser füllt die Flotte freie Laderäume mit Fässern: bis zu 90 statt immer 30 Tage. Der Kapitän kauft erst Essen mit etwas Reserve, dann Waren. Kurz vor dem Ziel hält er nicht mehr extra an.
+- „Fehlenden Proviant laden“ verteilt knappen Platz: Essen und Trinken reichen gleich lang. Vorher lag der Laderaum voll Hering und es gab kaum etwas zu trinken.
+- Die Schätzung vor der Abfahrt ist ehrlich: Sie rechnet 300 Probefahrten mit deinen Schiffen. Vorher stand bei weiten Reisen „81 % glatt“, in Wirklichkeit war es jede fünfte. Dazu eine Warnung vor Skorbut bei langen Strecken ohne Halt.
+- Ist die Flotte voll, sagt der Plan vorher, dass ihr kein Schiff erobern könnt, und im Tagebuch steht, dass ihr eins treiben lassen musstet.
+- Mehr Zahlen mit Tausenderpunkt.
+
 ## 24.12.2026 · kz-162
 - Neu: Regatta um Bornholm. Jeden Mai kommt die Einladung, vom 10. bis 26. Juli startest du mit einem eigenen Schiff in Kopenhagen gegen je ein Boot der sechs Häuser. Du steuerst selbst, eine Runde dauert gut anderthalb Minuten: innen herum ist der Weg kürzer, aber dort liegen Schären. Die dunklen Flecken auf dem Wasser sind Böen und schieben. Die Häuser rüsten von Jahr zu Jahr auf, gewinnen kann also nur, wer sein Schiff auf Tempo umbaut und leer antritt. Vorher kann man auf sich oder auf ein Haus wetten. Der Sieger trägt ein Jahr das Blaue Band. Wer nicht steuern will, lässt den Steuermann fahren. Im Mehrspieler werden die Zeiten beider Familien verglichen.
 - Neu: Bei Nacht durch die Blockade. Ab Rang Händler wird ab und zu eine Stadt abgeriegelt. Bei Tag nehmen die Wachboote jedem die gesuchte Ware ab, bei Nacht kommst du mit einem einzelnen Schiff vielleicht durch. Die Boote sehen nur, was in ihr Licht kommt. Weniger Segel, Nebel und Inseln verstecken dich, nach gut zwei Minuten wird es hell. Erwischt heißt: Ladung weg, Schiff behalten, neuer Versuch möglich.

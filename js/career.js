@@ -317,7 +317,7 @@ const CARON={
  erbe:()=>{say("Ein Notar aus Ribe schreibt: Der alte Kaufmann Hennig Ohlsen ist tot und hat dir sein Kontor vermacht. Was darin liegt, weiß niemand. Erst müssen seine Schulden beglichen sein.")},
  erbeAus:()=>{const t=15,v=pick([8000,15000,15000,30000,30000,30000,60000,60000,120000]);if(!S.kon[t])S.kon[t]=newKontor(t);const k=S.kon[t];let left=v,n=0;
   for(let i=0;i<40&&left>200;i++){const g=Math.floor(R()*NG),f=fits(k,g),m=Math.min(f,Math.ceil(Math.min(left,v/4)/G[g][1]));if(m<=0)continue;k.hold[g]+=m;left-=m*G[g][1];n+=m}const cash=Math.max(0,Math.round(left));postGold("Karriere",cash);
-  say(`Das Erbe gehört dir: das Kontor in Ribe${n?` mit ${n} Fass Ware`:""}${cash?` und ${cash} Taler in der Truhe`:""}. Alles zusammen etwa ${v} Taler wert.`)},
+  say(`Das Erbe gehört dir: das Kontor in Ribe${n?` mit ${n} Fass Ware`:""}${cash?` und ${cash} Taler in der Truhe`:""}. Alles zusammen etwa ${f0(v)} Taler wert.`)},
  hunger:()=>{S.hunger={ts:[2,12,15],end:S.t+120};say("Ein Hungerwinter kommt: In Stockholm, Stettin und Ribe ist das Korn aus. Wer Getreide bringt, kann es teuer verkaufen oder spenden.")},
  pest:()=>{S.pest={t:9,end:S.t+150};say("In Königsberg ist die Pest ausgebrochen. Wer dort war, muss zehn Tage in Quarantäne.")},
  verraeter:()=>{const cs=S.caps.filter(c=>c.ship!=null);if(!cs.length||S.trait)return;S.trait={id:pick(cs).id,asked:{},clues:[]};say("Deine Fahrten werden verraten. Piraten wissen, wann deine Schiffe kommen. Einer deiner Kapitäne steckt dahinter.")},

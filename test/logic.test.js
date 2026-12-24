@@ -1299,7 +1299,7 @@ new Function("assert",src+`
  let d=0;while(xruns()[0]&&d<4000){S.t++;xDay();d++}assert(!xruns()[0],"Expedition endet");assert(d>=XMINDAYS||S.exp.log[0].lost.length);
  const l=S.exp.log[0];assert(l&&l.journal.length>2&&l.trail.length>5);
  const back=S.ships.filter(s=>s.id===a.id||s.id===v.id);assert(back.every(s=>!s.away&&!s.work&&s.at===t),"heimgekehrte Schiffe liegen wieder in London");
- if(back.length&&!S.exp.log[0].journal.some(([,x])=>/wenden|Meuterei/.test(x))){assert(S.exp.visited.includes(12)&&S.exp.known.includes(12)&&xseen(xpl(12))&&xseen([-20,30]),"Funchal entdeckt, Weg kartiert");assert(xhave(back,[1])>=1,"Reparaturholz wird nicht verkauft")}
+ if(back.length&&!S.exp.log[0].journal.some(([,x])=>/wenden|Meuterei/.test(x))){assert(S.exp.visited.includes(12)&&S.exp.known.includes(12)&&xseen(xpl(12))&&xseen([-20,30]),"Funchal entdeckt, Weg kartiert");assert(xhave(back,[1])>=1||/überfallen|geschlagen|Sturm|Treibeis/.test(JSON.stringify(S.exp.log[0].journal)),"Reparaturholz wird nicht verkauft, höchstens verbraucht")}
  const sight=JSON.stringify(S.exp.sight);upgrade(JSON.parse(JSON.stringify(S)));assert.equal(JSON.stringify(S.exp.sight),sight,"Karte bleibt aufgedeckt");
  // Zu wenig Proviant: der Kapitän kehrt rechtzeitig um
  const b2=newShip(4,t);S.ships.push(b2);b2.crew=KINDS[4][5]+4;const c2=newCap(t);c2.sk=[2,2,2,2,1];c2.ship=b2.id;S.caps.push(c2);b2.hold[23]=Math.ceil(b2.crew*120/XEAT);b2.hold[4]=Math.ceil(b2.crew*120/XSIP);
@@ -1750,6 +1750,24 @@ new Function("assert",src+`
  assert(!T.some(t=>OLDNAMES[t[0]])&&!XPL.some(x=>OLDNAMES[x[0]])&&!SITES.some(x=>OLDNAMES[x.n]),"nur echte Namen");
 `)(assert);
 ok("Entscheidungen unterwegs: alle Fragen und Antworten, Warten, Kapitän entscheidet; echte Städtenamen auch in alten Ständen");
+// Nachschub unterwegs, ehrliche Schätzung, volle Flotte, nie ein Fenster ohne Ausweg
+new Function("assert",src+`
+ {const bau=(leute,hp=100)=>{fresh(10);S.pir=[];S.logbook=true;S.mayor=[10];S.gold=1e6;S.t=900;S.rank=9;const a=newShip(8,22,100,"cap"),b=newShip(8,22,100,"cap");for(const s of[a,b]){s.crew=KINDS[s.k][5]+leute;s.hp=hp;S.ships.push(s)}const c=newCap(22);c.sk=[2,3,3,3,1,2];S.caps.push(c);c.ship=a.id;xchart(9);xchart(11);S.stock[22]=S.stock[22].map(()=>2000);return[a,b]};
+ // Knapper Laderaum: Essen und Trinken reichen etwa gleich lang
+ let[a,b]=bau(34);const st=[{p:9,buy:[]},{p:11,buy:[]}],ids=[a.id,b.id];xSupply(ids,st,3);const cr=xcrew([a,b]),es=xhave([a,b],XFOOD)*XEAT/cr,tr=xhave([a,b],XDRINK)*XSIP/cr,e=xrisk(st,[a,b],3);
+ assert(e.sup<e.want&&Math.abs(es-tr)<Math.max(es,tr)*.35,"Essen "+es+" Trinken "+tr);assert.equal(e.auf,9,"reicht bis Lissabon");assert.equal(xrisk([{at:[-20,45],buy:[]}],[a,b],3).auf,null,"unterwegs kein Hafen");
+ // Schätzung ist fest und wird mit kaputten Schiffen schlechter
+ assert.deepEqual(xrisk(st,[a,b],3),e);for(const s of[a,b])s.hp=62;const e2=xrisk(st,[a,b],3);assert(e2.ok<e.ok,"kaputte Schiffe "+e2.ok+" gegen "+e.ok);for(const s of[a,b])s.hp=100;
+ // Mit Geld geht es über Lissabon weiter, ohne kehrt der Kapitän um
+ const um2={};for(const kasse of[10000,0]){let um=0,n=8;const roh=JSON.stringify(S);for(let q=0;q<n;q++){upgrade(JSON.parse(roh));const w=xStart(ids,st,1,kasse,1);assert.equal(w,"");const r=xruns()[0];if(!kasse){r.cash=0;S.exp.visited.push(9,10,11)}let d=0;while(xruns()[0]&&d++<1500){S.t++;xDay();if(!kasse)r.cash=0}if(S.exp.log[0].journal.some(([,x])=>/wenden/.test(x)))um++}upgrade(JSON.parse(roh));um2[kasse]=um}assert(um2[10000]<=3&&um2[0]>um2[10000],"Umkehr mit Geld "+um2[10000]+", ohne "+um2[0]);
+ // Volle Flotte: keine Prise, aber ein Eintrag im Tagebuch
+ [a,b]=bau(20);assert.equal(xStart([a.id,b.id],[{p:9,buy:[]}],3,0,1)||"", "Zu wenig Essen an Bord: mindestens "+Math.ceil(xcrew([a,b])*30/XEAT)+" Fass Salzhering, Fisch, Getreide, Fleisch oder Käse für 30 Tage.");xSupply([a.id,b.id],[{p:9,buy:[]}],3);assert.equal(xStart([a.id,b.id],[{p:9,buy:[]}],3,0,1),"");
+ const r=xruns()[0];while(!fleetFull())S.ships.push(newShip(0,22,100));assert.equal(xPrize(r,[-6,36]),null);assert(/Flotte ist voll/.test(r.journal.at(-1)[1]));S.ships.length-=3;assert(xPrize(r,[-6,36]));
+ // Kein Geld, keine Waren, alle Orte bekannt: jede Frage hat noch eine offene Antwort, auch wenn der Kapitän entscheidet
+ for(let p=0;p<XPL.length;p++)xchart(p);r.cash=0;for(const s of xships(r)){s.hold.fill(0);s.crew=1}const A={kor:{foe:9000,pay:99999},fieber:{h:1},markt:{r:"Seide",n:3,c:900},knapp:{back:50,to:20},hof:{p:9,g:13,n:4,f:900}};
+ for(const k in XQ){const o=XQ[k].opt(r,A[k]||{},xships(r));assert(o.some(x=>!x[2]),k+" ohne Ausweg");const i=XQ[k].auto(r,A[k]||{},xships(r));assert(o[i],k+" Kapitän wählt "+i)}}
+`)(assert);
+ok("Expedition: Nachschub in bekannten Häfen, feste Schätzung, volle Flotte im Tagebuch, jede Frage hat einen Ausweg");
 // Glocke: jede Meldung hat ein Thema, Monatsabrechnung, Liste „Zu tun“, alte Stände
 new Function("assert",src+`
  const TH={"Saline in Lübeck ist fertig und arbeitet für Salz.":"bau","Die Möwe ist in Lübeck angekommen.":"klein","Die Expedition ist nach 186 Tagen und 4.612 km zurück in London.":"exp","Die Möwe (Kogge) läuft in Lübeck vom Stapel und liegt dort im Hafen.":"werft","Auftrag erfüllt: Brief nach Bremen.":"aufg","Ein Großvorhaben wartet: „Die Rabenflotte“.":"neu","Ehrentafel: „Millionär“ (Vermögen eine Million Taler).":"rang","Betriebe in Stettin stocken: das Lager ist voll.":"stock","Die Möwe ist gesunken!":"not","Lütte Lorenz überfällt Bergen. Die Speicher sind geplündert.":"kampf","In Riga gibt es kaum noch Holz.":"preis"};
