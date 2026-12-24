@@ -97,7 +97,15 @@ const run=new Function("assert","ok",src+`
  assert.equal(townLabor(t).beds,5);assert(improveHouse(t,lot));S.t+=18;finishWork();assert.equal(townLabor(t).beds,12);
  const gold=S.gold;assert(tearDown(t,lot));assert.equal(S.gold,gold);assert(lotOk(t,lot));
  for(const g of T[t][4])S.stock[t][g]=0;
- const kh=S.kon[t].hold;kh.fill(0);assert(requestWall(t)&&!requestWall(t));for(let i=0;i<5;i++){S.t++;mauerDay()}assert(!S.wide[t]&&S.wbau[t].p===0&&S.wbau[t].w,"ohne Ziegel ruht der Bau");kh[10]=100;kh[1]=100;for(let i=0;i<60;i++){S.t++;mauerDay()}assert(!S.wide[t]&&S.wbau[t].p>.5&&S.wbau[t].p<.8);S=JSON.parse(JSON.stringify(S));defaults();S.kon[t].hold[10]+=60;const vor=plots(t);for(let i=0;i<30;i++){S.t++;mauerDay()}assert(S.wide[t]===1&&!S.wbau[t]&&plots(t)>=vor+15);assert.equal(S.kon[t].hold[10],10);assert.equal(S.kon[t].hold[1],60);assert(buildHouse(t,0,WL0));
+ const kh=S.kon[t].hold;kh.fill(0);S.found[t]=[];assert(!requestWall(t)&&wideNo(t),"erst die Mauer um die Altstadt");assert(!stifter(t));S.found[t].push(4);assert(requestWall(t)&&!requestWall(t));assert(mauerMarkt(t)&&S.wbau[t].x,"Zukauf aus");for(let i=0;i<5;i++){S.t++;mauerDay()}assert(!S.wide[t]&&S.wbau[t].p===0&&S.wbau[t].w,"ohne Ziegel ruht der Bau");kh[10]=100;kh[1]=100;for(let i=0;i<60;i++){S.t++;mauerDay()}assert(!S.wide[t]&&S.wbau[t].p>.5&&S.wbau[t].p<.8);S=JSON.parse(JSON.stringify(S));defaults();S.kon[t].hold[10]+=60;const vor=plots(t);for(let i=0;i<30;i++){S.t++;mauerDay()}assert(S.wide[t]===1&&!S.wbau[t]&&plots(t)>=vor+15);assert.equal(S.kon[t].hold[10],10);assert.equal(S.kon[t].hold[1],60);assert(buildHouse(t,0,WL0));
+ // Fehlt etwas im Kontor, kaufen die Maurer am Markt. Erst wenn es dort auch nichts gibt, ruht der Bau
+ {const k=S.kon[t],n=freeLot(t);k.hold.fill(0);S.gold=1e5;S.stock[t][10]=S.stock[t][1]=100;assert(requestWall(t));const g0=S.gold,z0=S.stock[t][10];for(let i=0;i<5;i++){S.t++;mauerDay()}const b=S.wbau[t];
+  assert(b.p>.05&&!b.w&&b.g>0&&S.gold===g0-b.g&&S.stock[t][10]<z0,"Zukauf am Markt");S.stock[t][10]=0;S.t++;mauerDay();assert(b.w&&b.p<.13,"leerer Markt");
+  // Alte Stände, die ohne Mauer erweitert haben, bekommen sie nachgetragen
+  delete S.wbau[t];S.found[t]=[];defaults();assert(S.wide[t]>0&&has(t,4),"Mauer nachgetragen");
+  // Bau abbrechen: am selben Tag alles zurück, später die Hälfte, ein Ausbau fällt auf die alte Stufe zurück
+  k.hold[1]=k.hold[10]=50;S.gold=1e5;const h=()=>JSON.stringify([S.gold,k.hold.map(x=>Math.round(x)),S.stock[t].map(x=>Math.round(x)),S.homes[t]]),v=h();assert(buildHouse(t,1,n)&&h()!==v);assert.equal(bauStopp(t,n)[1],HOUSE[1][1]);assert.equal(h(),v);assert(!S.lots[t][n]&&!bauStopp(t,n));
+  assert(buildHouse(t,0,n));S.t+=3;const g=S.gold;assert(bauStopp(t,n)&&S.gold===g+Math.round(HOUSE[0][1]/2)&&!S.lots[t][n]);assert(buildHouse(t,0,n));S.t+=10;finishWork();const o=JSON.stringify(S.homes[t]);assert(improveHouse(t,n)&&S.lots[t][n].i===1);assert(bauStopp(t,n));assert.equal(JSON.stringify(S.homes[t]),o);assert.equal(JSON.stringify(S.lots[t][n]),'{"w":"h","i":0}')}
  assert(canBiz(t,2));ok("Leere Schiffe, Wohnraum, Abriss und Mauerbau mit Ziegeln aus dem Kontor")
 }
 {
@@ -461,7 +469,7 @@ freshCareer();{const c=S.car;for(const m of CAR)if(m.kap<8)c.done[m.id]=1;c.act=
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=10)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;carFill();assert(c.offer[0]==="F01","Kapitel 11 beginnt mit der Wahl");
  c.offer=[];for(const id of["F01","F03","F04","F05"])carBegin(id);S.mayor.push(HOME);S.gold=1e5;S.kon[HOME]=S.kon[HOME]||newKontor(HOME);S.ships[0].at=HOME;assert(carMet("F01"),"Gewählt zählt");
  assert(feast(HOME)&&carMet("F03"),"Fest zählt");for(const g of T[HOME][4])S.stock[HOME][g]=baseT(HOME,g);
- S.kon[HOME].hold[10]=S.kon[HOME].hold[1]=300;assert(requestWall(HOME));for(let n=0;n<45;n++)mauerDay();assert(carMet("F04"),"Erweitern zählt");ev("haus",HOME,1);ev("haus",HOME,1);assert(carMet("F05"),"Zwei Bürgerhäuser zählen");
+ S.kon[HOME].hold[10]=S.kon[HOME].hold[1]=300;if(!has(HOME,4))S.found[HOME].push(4);assert(requestWall(HOME));for(let n=0;n<45;n++)mauerDay();assert(carMet("F04"),"Erweitern zählt");ev("haus",HOME,1);ev("haus",HOME,1);assert(carMet("F05"),"Zwei Bürgerhäuser zählen");
  ok("Karriere Kapitel 11: Bürgermeister, Fest, Erweitern, Bürgerhäuser")}
 // Kapitel 12: Bernstein kaufen zählt, Treibgut vor Memel erscheint
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;const l0=S.loot.length;carFill();assert(c.offer[0]==="F11","Kapitel 12 beginnt mit Bernstein");
@@ -1555,6 +1563,8 @@ new Function("assert",src+`
  assert(S.stock[t][g]<st);
  const t0=S.t;for(let k=0;k<100;k++)advanceAll(.1);assert(Math.abs(S.t-(t0+10))<1e-6);
  assert(famShips().some(s=>s.id===her.id&&s.pl===1));
+ // Stiftungen stehen für beide Familien, nur gestiftet hat sie eine
+ famUse(1);S.gold=1e6;S.rank=5;S.fwork[3]=[];assert(!has(3,0)&&found(3,0)&&!stifter(3));famUse(0);assert(building(3,"f",0)&&!has(3,0));famUse(1);S.t+=60;finishWork();assert(has(3,0)&&stifter(3));famUse(0);assert(has(3,0)&&!stifter(3)&&foundN(3)>=1&&!building(3,"f",0));S.t-=60;
  famUse(1);assert(S.ships[0].at>=0||moving(S.ships[0]));assert(S.gold!==herGold||S.cost===0);famUse(0);
  const saved=JSON.parse(JSON.stringify(S));upgrade(saved);assert(S.fams[1].gold!=null&&S.fi===0);
  assert(runCmd("kauf",[10,"s"+S.ships[0].id,T[10][3][0],3]).k===3);

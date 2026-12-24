@@ -168,7 +168,7 @@ const CMD={
  auftragZeigen(id){const j=S.jobs.find(o=>o.id===+id);if(j)delete j.hiddenQuest;return true},
  // Regeln, die schon nur einfache Werte nehmen (Stadt, Nummer, Menge)
  ownFound,ownQuestSet,ownBau,ownTax,ownMore,vtTake,linieDo,stowDo,stowPost,maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,
- xPost,xGuard,xAnswer,xAuto,xSkip,xSupply,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,found,buildTower,requestWall,feast,extraTax,kasSet,forge,paySuit,bribeJudge,
+ xPost,xGuard,xAnswer,xAuto,xSkip,xSupply,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,bauStopp,found,buildTower,requestWall,mauerMarkt,feast,extraTax,kasSet,forge,paySuit,bribeJudge,
  lend,seize,defer,buildHouse,drink,buyTip,askLookouts,runElder,hireInf,buyShip,sponsorArc,arcAction,letterAction,donate,borrow,repay,
  carDark,carShelve,quickVoyage,carAcceptAll,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carKenner,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
  rmPruef,rmKauf,rmNimm,

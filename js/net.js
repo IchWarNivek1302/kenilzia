@@ -15,7 +15,7 @@ const mpGuest=()=>MP.on&&!MP.host;
 // Zwei Familien: beim Gastgeber kurz die Familie eines Mitspielers einsetzen (famUse in logic.js), danach zurück
 function mpRun(pl,fn){if(!S.fams||pl==null)return fn();const me=S.fi;famUse(pl);try{return fn()}finally{famUse(me)}}
 // Sicht eines Mitspielers: seine Familie aktiv, von den anderen nur Name, Heimat, Schiffe, Bauplätze und Ämter (keine Kasse)
-function mpAs(pl,fn){return mpRun(pl,()=>{if(!S.fams)return fn();const real=S.fams;S.fams=real.map(f=>f&&{lite:1,famName:f.famName,home:f.home,ships:f.ships,lots:f.lots,mayor:f.mayor});try{return fn()}finally{S.fams=real}})}
+function mpAs(pl,fn){return mpRun(pl,()=>{if(!S.fams)return fn();const real=S.fams;S.fams=real.map(f=>f&&{lite:1,famName:f.famName,home:f.home,ships:f.ships,lots:f.lots,mayor:f.mayor,found:f.found,fwork:f.fwork});try{return fn()}finally{S.fams=real}})}
 function mpTo(id,p,full){mpAs(p.pl,()=>{const d=mpDiff(full,p.snap);if(Object.keys(d).length)mpSend({an:id,typ:"stand",d,full:full?1:0})})}
 
 // Stand als Änderung: je oberstem Feld nur geänderte Einträge (zwei Ebenen tief)

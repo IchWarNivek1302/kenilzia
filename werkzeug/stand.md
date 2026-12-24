@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-154
+- Stadtmauer: Zuerst kommt die Mauer um die Altstadt (12.000 Taler, ab Kaufmann), danach Viertel für Viertel nach außen. Vorher konnte man eine Stadt ohne Mauer erweitern, und die neue Mauer verschwand nach dem Bau wieder. Alte Stände bekommen die fehlende Mauer.
+- Die Mauer steht jetzt als Karte im Baumenü unter „Stadt“, mit kleinem Plan: was steht, was kommt als Nächstes, wie viele Bauplätze es bringt. Fehlen Ziegel oder Holz im Kontor, kaufen die Maurer am Markt (15 % teurer, abschaltbar). Vorher stand der Bau dann einfach still.
+- Baumenü: Auf jeder Betriebskarte steht der Gewinn pro Woche, oben die Zahl deiner Betriebe. Nach dem Bauen gibt es „Noch einmal“. Baustellen kann man abbrechen: am selben Tag kommt alles zurück, später die Hälfte.
+- Kontor, Betriebe: statt drei fast gleicher Bilder je Betrieb eine kurze Karte mit Menge, Auslastung, Gewinn zum Aufklappen und Ausbau je Bauplatz.
+- Kurze Meldungen liegen am Handy nicht mehr auf dem Titel des Blattes.
+- Behoben: Die Reiter oben im Blatt reagierten in schmalen Fenstern nicht auf Maus und Stift. Im Mehrspieler zählten Brunnen, Kran, Leuchtturm, Spital und Mauer nur für die Familie, die sie gebaut hat, die Stadt der anderen sah sie nicht. Die sechs Mauern, die es von Anfang an gibt, zählten als eigene Stiftungen.
+
 ## 24.12.2026 · kz-153
 - Duell mit einem Handelshaus: Ab und zu fordert dich ein Haus heraus (oder du forderst selbst, Knopf bei den Handelshäusern im Kontorbuch). Treffpunkt auf See, höchstens 1 bis 4 Schiffe je Seite, beide setzen Geld, der Sieger bekommt alles und darf Geentertes behalten. Wer abdreht oder nicht kommt, verliert den Einsatz. Die Gegner sind etwa so stark wie deine besten Schiffe.
 - Dunkler Auftrag: Hat ein Haus achtmal so viel Vermögen wie du, bietet dir jemand Geld, wenn du fünf seiner Schiffe verschwinden lässt (Begleitschiffe zählen mit). Seine Schiffe sind so lange auf der Karte rot umrandet.

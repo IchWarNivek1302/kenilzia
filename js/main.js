@@ -27,9 +27,10 @@ addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("d
  if(e.code==="Escape"){if(kvZu())return;mark=null;if(!$("foe").hidden){$("foe").hidden=true;return}if(bauWahl){bauEnde();return}if(!sheet&&cityOn>=0)leaveTown();else{if(!sheet||mode==="ship")abwahl();shut()}return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===5?.1:5);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
 $("tabs").onclick=e=>{const t=e.target.closest("[data-tab]")?.dataset.tab;if(t){tab=t;postSide=false;if(mode==="book")carUI("buch."+t);$("body").scrollTop=0;draw(true);limit()}};
 $("close").onclick=shut;
-{let y0=null;const g=$("grip");g.onpointerdown=e=>{if(e.target.id==="close"||wide())return;y0=e.clientY;g.setPointerCapture(e.pointerId);$("sheet").style.transition="none"};
- g.onpointermove=e=>{if(y0!==null)$("sheet").style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`};
- const end=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;$("sheet").style.transition=$("sheet").style.transform="";if(d>70)shut()};g.onpointerup=end;g.onpointercancel=end}
+// Blatt am Kopf herunterziehen. Festgehalten wird erst nach ein paar Pixeln, sonst käme bei Maus und Stift kein Tippen auf den Reitern im Kopf an
+{let y0=null,zieht=false;const g=$("grip");g.onpointerdown=e=>{if(e.target.id==="close"||wide())return;y0=e.clientY;zieht=false};
+ g.onpointermove=e=>{if(y0===null)return;if(!e.buttons){y0=null;return}const d=e.clientY-y0;if(!zieht){if(Math.abs(d)<7)return;zieht=true;g.setPointerCapture(e.pointerId);$("sheet").style.transition="none"}$("sheet").style.transform=`translateY(${Math.max(0,d)}px)`};
+ const end=e=>{if(y0===null)return;const d=zieht?e.clientY-y0:0;y0=null;$("sheet").style.transition=$("sheet").style.transform="";if(d>70)shut()};g.onpointerup=end;g.onpointercancel=end}
 // Leiste mit dem Mausrad seitlich schieben, Übersicht schließt bei Klick daneben
 $("fleet").addEventListener("wheel",e=>{if(fleetGrid||!e.deltaY)return;e.preventDefault();$("fleet").scrollLeft+=e.deltaY},{passive:false});
 document.addEventListener("pointerdown",e=>{if(fleetGrid&&!$("dock").contains(e.target)){fleetGrid=false;draw(true)}},true);
@@ -143,7 +144,8 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.growbiz!=null)cmd("improveBiz",[t,+d.growbiz],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(bizUpgradeBlock(t,S.lots[t][+d.growbiz]))});
  if(d.improve!=null)cmd("improveHouse",[t,+d.improve],ok=>{if(!ok)toast("Baurecht, Rang oder Geld fehlt.")});
  if(d.tear!=null){const lot=+d.tear,old=S.lots[t][lot];return askBox("Gebäude wirklich abreißen? Nur der Bauplatz wird frei, du bekommst kein Geld zurück.",()=>{if(S.lots[t][lot]===old)cmd("tearDown",[t,lot]);save();draw(true)},"Abbrechen","Abreißen")}
- if(d.fd!=null)cmd("found",[t,+d.fd],r=>r&&sfx("ach"));
+ if(d.fd==="4"||d.wd||d.mk)bauP="f:4";if(d.fd!=null)cmd("found",[t,+d.fd],r=>{if(r){sfx("build");toast(S.log[0][1])}else toast(whyNot(t,"f",+d.fd)||"Das geht gerade nicht.");save();draw(true)});if(d.mk)cmd("mauerMarkt",[t],()=>{sfx("click",.4);save();draw(true)});
+ if(d.stopp!=null){const lot=+d.stopp,l=S.lots[t][lot];return askBox(`Bau wirklich abbrechen? ${S.t-l.b<1?"Heute bekommst du noch alles zurück":"Du bekommst die Hälfte zurück"}: <b>${f(stoppGeld(l))} Taler</b>.${l.lv>1||l.um?" Die alte Stufe bleibt stehen.":""}`,()=>cmd("bauStopp",[t,lot],r=>{if(r){sfx("coin");toast(`Bau abgebrochen, ${f(r[1])} Taler zurück.`)}save();draw(true);if(cityOn===t)cityRefresh(true)}),"Weiterbauen","Abbrechen")}
  if(d.tw!=null)cmd("buildTower",[t,+d.tw],r=>r&&sfx("build"));if(d.wd)cmd("requestWall",[t],r=>{if(r){sfx("build");toast(S.log[0][1])}else toast(wideNo(t)||"Das geht gerade nicht.");save();draw(true)});if(d.fs)cmd("feast",[t],r=>r&&sfx("ach"));
  if(d.rk!=null)fit.r=+d.rk;if(d.fir!=null){fit.i=+d.fir;sfx("page",.4)}
  if(d.ys){const ds=docked(t);if(ds.length){const i=ds.indexOf(ship()),n=ds[((i<0?0:i)+ +d.ys+ds.length)%ds.length];cur=S.ships.indexOf(n);part="s"+n.id}}
@@ -197,7 +199,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.dl){cmd("abgeben",[+d.dl,d.src],r=>{if(r){sfx("ach");abFenster(r)}else toast("Abgabe nicht möglich. Prüfe Auftrag, Hafen und Warenmenge.");save();draw(true)})}
  if(d.dn)cmd("donate",[t,+d.dn],ok=>{if(ok){sfx("coin");toast(S.log[0][1])}});if(d.lo){const v=d.lo==="x"?Math.round(+($("loanamt")?.value||0)/100)*100:+d.lo;if(v>0)cmd("borrow",[v],ok=>{if(ok)sfx("coin");else toast(`So viel leiht dir niemand. Höchstens ${f(loanMax())} Taler.`)});else toast(`So viel leiht dir niemand. Höchstens ${f(loanMax())} Taler.`)}if(d.rpay){const v=d.rpay==="x"?+($("loanamt")?.value||0):S.gold;cmd("repay",[v])}
  if(d.sel!=null){cur=+d.sel;mark=null;part="";centre(pos(ship()));return open(-1)}
- if(d.ko!=null&&+d.ko>=0){if(d.tab==="bauen"){buildAt=-1;if(d.rub)bauK=d.rub}if(d.tab==="rathaus"&&cityOn!==+d.ko)enterTown(+d.ko);return open(+d.ko,d.tab||"kontor")}
+ if(d.ko!=null&&+d.ko>=0){if(d.tab==="bauen"){buildAt=-1;if(d.rub)bauK=d.rub;if(d.bau)bauP=d.bau}if(d.tab==="rathaus"&&cityOn!==+d.ko)enterTown(+d.ko);return open(+d.ko,d.tab||"kontor")}
  if(d.kb){const[t,g,n]=d.kb.split(":").map(Number);return cmd("behalten",[t,g,n],()=>{save();draw(true)})}
  if(d.rq){rQ=+d.rq;lss("kz-rschritt",rQ);return draw(true)}
  if(d.rkop&&D){const[i,a]=d.rkop.split(":"),n=rKopie(rNorm(D),+i,a==="v"),p=D[(+i+D.length-1)%D.length];toast(n?`${n} ${n>1?"Waren":"Ware"} wie in ${T[p.t][0]} eingestellt.`:"Nichts zu übernehmen.");return draw(true)}
@@ -266,7 +268,7 @@ function codeIn(){const g=$("ask");g.innerHTML=`<p><b>Spielstand-Code einfügen<
  $("xno").onclick=()=>g.close();
  $("xload").onclick=()=>unpackState(ta.value).then(o=>{if(!o)return err(codeCut(ta.value)?`Der Code ist unvollständig, das Ende fehlt. Angekommen sind ${f(ta.value.trim().length)} Zeichen. Schick dir den Stand vom anderen Gerät als Datei und tippe hier auf „Datei wählen“.`:"Dieser Code passt nicht. Bitte ganz kopieren, er beginnt mit KZ1.");g.close();askBox(`Stand vom <b>${standOf(o)}</b> laden?<br><small>Dein jetziger Stand (${standOf(S)}) wird ersetzt.</small>`,()=>useState(o),"Abbrechen","Laden")})}
 function useState(o){resetDesk();upgrade(o);if(cityOn>=0)leaveTown();cur=0;part="";enc=[];draft={};save();shut();centre(pos(ship()));draw(true);toast("Spielstand geladen.")}
-function firstTip(){let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast(dv("{{Stadt halten öffnet sie. Doppeltippen startet die Schnellreise. Einmal auf den roten Punkt tippen segelt mit 1×.|Stadtbild anklicken öffnet die Stadt. Linksklick auf den Punkt segelt mit 1×, Rechtsklick im Zeitraffer.}}"))}
+function firstTip(){let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t&&!sheet)toast(dv("{{Stadt halten öffnet sie. Doppeltippen startet die Schnellreise. Einmal auf den roten Punkt tippen segelt mit 1×.|Stadtbild anklicken öffnet die Stadt. Linksklick auf den Punkt segelt mit 1×, Rechtsklick im Zeitraffer.}}"))}
 function newGame(car,gold,home){const first=$("purse").style.visibility==="hidden";$("purse").style.visibility="";resetDesk();$("dlg").close();if(cityOn>=0)leaveTown();if(car){freshCareer();if(car===2){S.gold=3000;carKenner()}}else{fresh(home);if(gold)S.gold=gold;S.cash=[]}S.col=sailNew;S.colFix=1;sailPick=HOME;cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;bellFresh();save();shut();centre(pos(ship()));if(first)setTimeout(firstTip,500)}
 $("no").onclick=()=>$("dlg").close();$("dlgkonto").onclick=()=>KO.act("an");$("dlgkneu").onclick=()=>KO.act("neu");$("dlgkohne").onclick=()=>pickTeil(false);$("yescar").onclick=()=>newGame(true);$("yeskenn").onclick=()=>newGame(2);
 // Segelfarbe für das neue Spiel, gewählt im Startfenster
