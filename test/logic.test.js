@@ -288,7 +288,15 @@ ok("Aufträge: persönlich abholen, in der Zielstadt abliefern");
  assert(w.sieg>40&&w.flucht>60&&w.beraubt>5,"Kapitän siegt, flieht oder wird beraubt: "+JSON.stringify(w));ok("Piraten an Handelswegen, Kapitän entscheidet beim Überfall")}
 fresh();S.rank=1;S.t=100;assert(newNest());const sh=S.ships[0];sh.arms=[0,2,0,0,0,0,0,0];sh.guns=2;sh.crew=14;const pp=spawnPirate();assert(pp&&S.pir.length===1);const nn=S.nests[0];
 const top=armPow(sh)+sh.crew;assert(pstr(pp)>=top*.3&&pstr(pp)<=top*1.6,"Piraten sind etwas schwächer als du (Güte eingerechnet)");sh.arms=[0,4,12,0,0,0,0,0];sh.guns=16;sh.crew=80;sh.k=4;let won=false;for(let i=0;i<20&&S.nests.length;i++){S.ships=[sh];sh.hp=100;raid(sh,nn)}assert(!S.nests.length,"Versteck lässt sich ausheben");
-S.mayor=[HOME];S.gold=1e6;S.kas[HOME]=0;assert(!buildTower(HOME),"leere Kasse baut nicht");S.kas[HOME]=1e6;assert(buildTower(HOME)&&!buildTower(HOME));S.t+=TOWERDAYS+1;tick();assert.equal(S.tow[HOME].lv,1);{const w=S.tow[HOME];assert.equal(sum(w.at),1);for(let i=0;i<23;i++){assert(buildTower(HOME,w.at.findIndex(x=>x<3)));towerDone(HOME)}assert(w.lv===5&&!buildTower(HOME)&&towerStr(HOME)>200,"alle Türme voll");delete w.at;w.lv=3;towFix();assert.equal(towLv(towPts(w)),3,"alter Stand");w.at=[1,0,0,0,0,0,0,0];w.lv=1}
+S.mayor=[HOME];S.gold=1e6;S.kas[HOME]=0;assert(!buildTower(HOME),"leere Kasse baut nicht");S.kas[HOME]=1e6;assert(buildTower(HOME)&&!buildTower(HOME));S.t+=TOWERDAYS+1;tick();assert.equal(S.tow[HOME].lv,1);{const w=S.tow[HOME];assert.equal(sum(w.at),1);for(let i=0;i<11;i++){assert(buildTower(HOME,w.at.findIndex(x=>x<3)));towerDone(HOME)}assert(w.at.length===4&&w.lv===5&&!buildTower(HOME)&&towerStr(HOME)>200,"alle Türme voll");
+ // Alte Stände: ohne Plätze oder mit acht Türmen. Mehr als vier Plätze gibt es nicht mehr
+ delete w.at;w.lv=3;towFix();assert(w.at.length===4&&towLv(towPts(w))===3,"alter Stand");w.at=[3,3,3,3,3,3,3,3];w.lv=5;towFix();assert(w.at.length===4&&w.lv===5,"alter Stand mit acht Türmen");
+ // Was fällt, bleibt eine Ruine, auch wenn der Angreifer flieht. Beschossene Türme erholen sich langsam, Wachschiffe fehlen eine Weile
+ w.at=[0,1,2,3];w.r={};w.d={};towNeu(w);const n0=guardN(HOME),k0=towerStr(HOME);assert.deepEqual(wehrSchaden(HOME,[[1,0],[2,40],[3,100]],1),["Eckturm Nordost"]);assert.deepEqual(w.at,[0,0,2,3]);
+ assert(w.r[1]===Math.floor(S.t)&&Math.abs(turmHp(w,2)-.4)<.02&&turmHp(w,3)===1&&towerStr(HOME)<k0&&guardN(HOME)===Math.max(0,n0-1),"Schaden bleibt");S.t+=30;assert(Math.abs(turmHp(w,2)-.7)<.02,"erholt sich langsam");S.t+=WACHNEU;assert.equal(guardN(HOME),n0);
+ assert(buildTower(HOME,1)&&w.b===Math.floor(S.t)+TOWERDAYS*2,"Wiederaufbau dauert doppelt so lang");towerDone(HOME);assert(w.at[1]===1&&w.r[1]==null,"Ruine ist weg");
+ {const t=T.findIndex((_,t)=>t!==HOME&&!mayor(t)&&towZahl(t)>1),q=S.tow[t],k=towReihe(t)[0];q.at=[0,0,0,0];q.at[k]=1;q.r={};wehrSchaden(t,[[k,0]]);const t0=S.t;assert(towNext(t)!==k&&!q.at[k],"Städte bauen die Ruine lange nicht wieder auf");S.t=t0+RUINE+1;assert.equal(towNext(t),k);S.t=t0;q.r={}}
+ w.at=[1,0,0,0];w.r={};w.d={};towNeu(w)}
 ok("Piratenverstecke, Stärke wie der Spieler, Wehrtürme");
 fresh();{const s=S.ships[0];S.gold=1e6;s.hold[32]=200;s.hold[33]=200;let ok2=0;for(let i=0;i<10;i++){upgradeShip(s,0,0);assert(s.work&&!order(s,{t:0})&&s.at>=0,"in der Werft fährt keiner los");S.t=s.work.end;yardWork();if(s.up.spd>0)ok2++}assert(ok2>0&&s.spd>KINDS[0][2],"Veredelung macht schneller");assert(plus(s)<=100);
  const n=newShip(1,HOME,100,"cap");assert.equal(n.cap,180);assert(label(n).endsWith(" 200"))}
@@ -340,7 +348,7 @@ T.forEach((_,t)=>G.forEach((_,g)=>assert(Number.isFinite(S.stock[t][g])&&S.stock
 const ps=T.map((_,t)=>price(t,0));
 fresh();S.rank=3;S.gold=20000;{const s=S.ships[0];s.jolly=true;s.arms=[0,2,0,0,0,0,0,0];s.guns=2;startRoute(s,[{t:10,load:[3],mode:"sell"},{t:14,load:[12],mode:"sell"}])}
 let seenP=0;for(let i=0;i<6000;i++){const out=advance(.25);seenP=Math.max(seenP,S.pir.length);for(const e of out){if(e.p&&S.pir.includes(e.p))fight(e.s,e.p);if(e.n&&S.nests.includes(e.n))raid(e.s,e.n);if(e.r)board(e.s,e.r)}}
-assert(Number.isFinite(worth())&&S.ships.length>=1&&S.pir.length<=4);assert(S.tow.some(w=>w.lv>0),"Städte bauen im Spätspiel Türme");ok("1000 Tage Welt laufen stabil, Getreide kostet "+Math.round(Math.min(...ps))+" bis "+Math.round(Math.max(...ps))+" Taler, "+seenP+" Piraten gleichzeitig, "+S.tow.filter(w=>w.lv).length+" Städte mit Türmen");
+assert(Number.isFinite(worth())&&S.ships.length>=1&&S.pir.length<=4);assert(S.tow.some(w=>w.lv>0)&&S.tow.every((w,t)=>w.at.filter(x=>x).length<=Math.max(1,towZahl(t))),"Städte bauen im Spätspiel ein paar Türme, je nach Größe");ok("1000 Tage Welt laufen stabil, Getreide kostet "+Math.round(Math.min(...ps))+" bis "+Math.round(Math.max(...ps))+" Taler, "+seenP+" Piraten gleichzeitig, "+S.tow.filter(w=>w.lv).length+" Städte mit Türmen");
 
 const old={v:2,loot:[],t:50,gold:900,nid:3,ships:[{id:1,name:"Möwe",k:0,cap:40,spd:1.15,val:540,hold:Array(16).fill(1),paid:Array(16).fill(10),at:3,from:3,to:3,dist:0,route:{stops:[{t:3,g:2},{t:5,g:-1}],i:0,earn:0,since:0}}],ev:[],stock:T.map(()=>Array(16).fill(50)),wind:1,log:[],known:[],riv:[{at:0,from:0,to:0,dist:0,n:0,g:0,spd:.9}]};
 upgrade(JSON.parse(JSON.stringify(old)));assert.equal(S.v,3);assert.equal(S.ships[0].hold.length,NG);assert.equal(S.stock[0].length,NG);assert.deepEqual(S.ships[0].route.stops[0].load,[2]);for(let i=0;i<40;i++)advance(.25);
@@ -721,7 +729,10 @@ run(assert,(...a)=>console.log("ok  "+a.join(" ")));
  assert(order.length>10,"Skriptliste in index.html gefunden");
  try{new Function(order.map(f=>fs.readFileSync(path.join(__dirname,"../js",f+".js"),"utf8")).join("\n;\n"))}catch(e){assert.fail("Skripte zusammen: "+e.message)}
  {const all=order.map(f=>fs.readFileSync(path.join(__dirname,"../js",f+".js"),"utf8")).join("\n"),seen={},dup=[];for(const m of all.matchAll(/^function (\w+)\(/gm)){if(seen[m[1]])dup.push(m[1]);seen[m[1]]=1}assert(!dup.length,"doppelte Funktionen: "+dup.join(", "))}
- ok("alle Skripte zusammen ohne doppelte Namen ("+order.length+" Dateien)")}
+ // Offline-Speicher: alle Skripte und alles, was aus Ordnern kommt, die nur aus dem Speicher bedient werden, muss in sw.js stehen
+ {const q=fs.readFileSync(path.join(__dirname,"../sw.js"),"utf8"),F=new Set(new Function("self",q.slice(0,q.indexOf("self.addEventListener"))+";return FILES")()),da=f=>fs.existsSync(path.join(__dirname,"..",f)),L=[],w=d=>{for(const f of fs.readdirSync(path.join(__dirname,"..",d),{withFileTypes:true}))f.isDirectory()?w(d+"/"+f.name):L.push(d+"/"+f.name)};["stadt","fauna","waren"].forEach(d=>w("img/"+d));
+  assert.deepEqual([...order.map(f=>"js/"+f+".js"),...L].filter(f=>!F.has(f)),[],"fehlt in sw.js");assert.deepEqual([...F].filter(f=>f!=="./"&&!da(f)),[],"steht in sw.js, gibt es aber nicht")}
+ ok("alle Skripte zusammen ohne doppelte Namen ("+order.length+" Dateien), Offline-Liste vollständig")}
 
 // Werft: je Stufe ein Drittel schneller, laufende Arbeiten werden beim Ausbau kürzer
 new Function("assert",src+`
@@ -742,9 +753,13 @@ ok("Werftausbau beschleunigt alle Arbeiten je Stufe um ein Drittel, auch laufend
  function addEventListener(){}
  const TW=128,TH=64,TOP=300,isoX=(P,i,j)=>(i-j)*TW/2+P.n*TW/2,isoY=(P,i,j)=>(i+j)*TH/2+TOP;
  fresh();const t=17,P=cityPlan(t);
- for(const at of[[1,0,0,0,0,0,0,0],[0,0,2,0,0,0,0,0],[3,2,2,2,1,1,1,1]]){S.tow[t].at=at;const L=stadtTuerme(t);
+ for(const at of[[1,0,0,0],[0,0,2,0],[3,2,2,1]]){S.tow[t].at=at;const L=stadtTuerme(t);
   assert.deepEqual(L.map(q=>[q.k,q.st]),at.flatMap((n,k)=>n?[[k,n]]:[]));
   for(const q of L){const p=P.tow[q.k],w=sWelt(P,p[0],p[1]);assert(q.x===w[0]&&q.y===w[1]&&q.tief>0);assert(q.y<ufer(q.x,SY,.5),"Turm steht an Land")}}
+ // Buchten: am Kai ist das Ufer gerade, alle Türme stehen im Trockenen, und auch die Piraten bauen an Land
+ for(let t=0;t<T.length;t++){const P=cityPlan(t),[a,b]=kaiVon(P);bucht=stadtBucht(t);for(let x=a;x<=b;x+=40)assert(bucht(x)===0);for(let x=0;x<AW;x+=30)assert(Math.abs(bucht(x)-bucht(x+30))<40&&Math.abs(bucht(x))<260,"Ufer ohne Sprünge");for(const[i,j]of P.tow){const[x,y]=sWelt(P,i,j);assert(y<ufer(x,SY,.5)-20,"Turmplatz an Land "+t+" "+i+" "+j)}}
+ for(let k=0;k<40;k++){const foe={x:R()*3000,y:R()*3000};bucht=nestBucht(foe);for(const L of NESTPL)for(const[d,tief]of L){assert(tief>30&&KBAU[L[0][2]]);assert(Math.abs(NESTM+d)<AW)}}
+ bucht=()=>0;
  `)(assert);ok("Stadtgefecht zeigt die echten Türme der Stadt");
  new Function("assert",src+"\n"+battle+`
  function $(){return {addEventListener(){},getContext(){}}}

@@ -32,4 +32,4 @@ const KZWETTER=(()=>{
     // Zackige Spur bis aufs Wasser, jede zweite Entladung bleibt in der Wolke
     if(bl.n%2===0){cx.globalAlpha=f*bl.a;cx.lineJoin="miter";for(const[c,w]of[["#aebfff80",7],["#fdfcff",2.2]]){cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();let x=bx,y=by;cx.moveTo(x,y);for(let i=1;i<8;i++){x+=(q(bl.n*3+i)-.5)*o.r*.2;y+=o.r*.085;cx.lineTo(x,y);if(i===4){cx.lineTo(x+(q(bl.n+31)-.3)*o.r*.22,y+o.r*.16);cx.moveTo(x,y)}}cx.stroke()}cx.lineJoin="round"}}
    cx.globalAlpha=1}}
- return{unten,oben}})();
+ return{unten,oben,bild}})();

@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-152
+- Türme: nur noch vier Plätze je Stadt (zwei am Hafen, zwei hinten), kleine Städte haben höchstens einen. Dafür ist jeder Turm deutlich stärker. Was fällt, bleibt eine Ruine, in der Stadt und im nächsten Gefecht, auch nach Flucht oder Abbruch. Fremde Städte bauen frühestens nach zwei Jahren wieder auf, Schaden an stehenden Türmen heilt 1 % am Tag, versenkte Wachschiffe fehlen 60 Tage. Alte Spielstände werden umgestellt.
+- Kampf vor Stadt und Piratenversteck neu gemalt: geschwungene Küste mit Buchten, weiches Flachwasser, Brandung, Kaimauer. Verstecke liegen in einer Bucht mit zwei Landzungen, dort stehen Klippenturm, Schanzen und Ausguck, dahinter Lager mit Feuern, Höhle, Stegen und Wrack. Festungen bekommen Mauer, Tor und Bergfried. Winter und Herbst passen jetzt auch bei Inseln und Bäumen.
+- Türme stürzen in Staub und Trümmern ein, Schiffe hinterlassen Treibgut, Kugeln fliegen im Bogen, Pulverdampf und Rauch sind weich, Nebelbänke sehen aus wie Nebel. Die Kamera bleibt näher dran.
+- Begleiter kämpfen besser: Sie gehen auf Schussweite ihrer Kanonen ran statt nur mit den Langrohren zu schießen, jagen schnelleren Schiffen nicht mehr endlos nach und feuern auch auf Türme.
+- Offline-Speicher: `rechner.js`, `wetter.js` und mehrere Bilder fehlten in `sw.js`, die installierte App konnte ohne Netz hängen bleiben. Der Test prüft die Liste jetzt. Busch hat endlich ein Winter- und ein Herbstbild.
+
 ## 24.12.2026 · kz-151
 - Wappen auf der Karte: ein Drittel so groß, blasser und halb durchsichtig. In Listen und Fenstern wie gehabt.
 

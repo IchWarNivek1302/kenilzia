@@ -87,7 +87,7 @@ const CMD={
  give(t,g,n){return abErg(t,g,()=>give(t,g,n))},
  // Seegefecht zum Selbststeuern: läuft beim Kämpfer, hier nur das Ergebnis.
  // own: [[id, Rumpf, Mannschaft, 1 gesunken / 2 überwältigt, aber wieder da / 4 gekapert, Name]], pir: [[id, Rumpf]], mehr: weitere geenterte Schiffe [{k,q,tr,arms}], lead: id des Schiffs, das zuletzt geführt hat, vor: Werte für den Vorstoß
- gefechtEnde(kind,sid,fid,res,own,pir,lead,vor,mehr,frei){const s=byId(sid);if(!s)return"";
+ gefechtEnde(kind,sid,fid,res,own,pir,lead,vor,mehr,frei,wehr){const s=byId(sid);if(!s)return"";
   const foe=kind==="pirat"?S.pir.find(p=>p.id===fid):kind==="nest"?S.nests.find(n=>n.id===fid):kind==="handel"?S.riv.find(x=>x.id===fid):kind==="stadt"?fid:vor?.foe;
   if(foe==null)return"Der Gegner ist nicht mehr da.";
   for(const[id,hp]of pir||[]){const p=S.pir.find(x=>x.id===id);if(p)p.hp=Math.max(15,hp)}
@@ -107,7 +107,7 @@ const CMD={
   if(kind==="pirat"&&(res==="won"||take))ev("selbstsieg");
   if(kind==="pirat")r=res==="won"||take?pirateWon(sl,foe,take):res==="lost"?pirateLost(sl,foe,weg):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):res==="aufgabe"?yieldTo(sl,foe):res==="abbruch"?(foe.cool=S.t+4,`Die ${sl.name} lässt von ${foe.name} ab.`):(foe.cool=S.t+3,`Die ${sl.name} ist entkommen.`);
   if(kind==="nest")r=res==="won"||take?nestWon(sl,foe):res==="lost"?nestLost(sl,foe):(foe.cool=S.t+3,`Die ${sl.name} zieht sich vor ${foe.name} zurück.`);
-  if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),delete sl.vor,`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
+  if(kind==="stadt"){const aus=turmTx(wehrSchaden(foe,wehr?.[0],wehr?.[1]));r=(res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),delete sl.vor,`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`))+aus}
   if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):res==="abbruch"?(foe.cool=S.t+4,`Die ${sl.name} lässt die Händler ziehen.`):rivalLost(sl,foe);
   // Mehrere Schiffe geentert: Jedes zählt, nicht nur das erste
   if(take&&mehr?.length&&r&&S.ships.includes(sl))r+=mehrPrisen(sl,mehr,kind==="handel"?`einem Händler von ${S.houses[foe.house||0]?.n}`:kind==="stadt"?`der Stadtwache von ${T[foe][0]}`:foe.name,kind==="handel"?{g:foe.g,n:foe.rest}:null);

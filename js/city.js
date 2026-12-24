@@ -111,7 +111,7 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  // Dinge sammeln: [Tiefe, svg]
  const L=[];const add=(i,j,svg,dz=0)=>L.push([i+j+dz+i*.001,svg]);
  // Neben Wehrtürmen im Umland nichts hinstellen
- const TPOS=P.tow.filter((_,k)=>S.tow[t].at[k]||S.tow[t].b&&S.tow[t].bk===k),nearT=(i,j)=>TPOS.some(([a,b])=>Math.abs(a-i)<=1&&Math.abs(b-j)<=1);
+ const TPOS=P.tow.filter((_,k)=>S.tow[t].at[k]||S.tow[t].r?.[k]!=null||S.tow[t].b&&S.tow[t].bk===k),nearT=(i,j)=>TPOS.some(([a,b])=>Math.abs(a-i)<=1&&Math.abs(b-j)<=1);
  // Mauerbau: die neue Linie wächst Stück für Stück, vorn stehen Gerüst und Maurer
  const wb=S.wbau?.[t],neu=wb?mauerNeu(P,wb.k):[],fertig=wb?Math.floor(wb.p*neu.length):0,neuK=new Set(neu.map(q=>q[0]+","+q[1]));
  for(const[i,j,img]of P.out)if(!nearT(i,j)&&!neuK.has(i+","+j)&&!neuK.has(i-1+","+j)&&!neuK.has(i+","+(j-1)))add(i,j,spr(weide(img),X(i,j),Y(i,j)+TH/2,TW*1.02));
@@ -148,10 +148,11 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  if(wall)stoneWall(P,X,Y,add,sn);
  if((S.fwork[t]||[]).some(f=>f.i===4))s+=pin(X(P.mi,P.c-1),Y(P.mi,P.c-1)-TW*1.2,"Stadtmauer im Bau","site");
  neu.forEach(([i,j,n],k)=>{const x=X(i,j),y=Y(i,j);if(P.g[i]?.[j]?.o)return;if(k<fertig){if(n)add(i,j,stein(n,x,y,sn))}else if(k<fertig+2)add(i,j,spr("bau/bau"+(k===fertig?2:1),x,y+TH/2,TW*.9)+(k===fertig?person(x-22,y+TH/2-6,"#6b3a7a","work")+pin(x,y-TW,`Stadtmauer ${Math.floor(wb.p*100)} %${wb.w?" · Ziegel und Holz fehlen":""}`,"site"):""));else add(i,j,`<path d="M${x-9} ${y}v-12M${x+9} ${y}v-12M${x-11} ${y-9}h22" stroke="#6b4a28" stroke-width="3" fill="none"/>`)});
- // Türme: mit Mauer stehen an Ecken und Hafen immer einfache Mauertürme, der Rest kommt durch den Bürgermeister dazu
- P.tow.forEach(([i,j],k)=>{const st=tw.at[k],x=X(i,j),y=Y(i,j),bau=tw.b&&tw.bk===k;if(!st&&!bau&&!(wall&&k<4))return;
-  const art=st||wall&&k<4?stein("t"+st,x,y,sn):spr("bau/bau2",x,y+TH/2,TW),say=`${TOWN[k]}: ${st?`${TSTAGE[st][0]}, Stufe ${st} von 3`:"einfacher Mauerturm"}.${bau?` Der Ausbau ist am ${dstr(tw.b)} fertig.`:mayor(t)?st<3?" Ausbauen kannst du ihn im Rathaus.":"":" Ausbauen lässt ihn der Bürgermeister."}`,hh=TW*(st?1.15:.75);
-  add(i,j,hitBox("info",TOWN[k],x-TW*.24,y-hh,TW*.48,hh+TH*.3,art,`data-say="${say}"`)+(bau?pin(x,y-hh-14,"Ausbau bis "+dstr(tw.b),"site"):""),.02)});
+ // Türme an den vier Ecken. Wo keiner steht, hat die Mauer nur eine niedrige runde Ecke. Zerschossene Türme bleiben als Ruine liegen, bis jemand sie neu baut
+ P.tow.forEach(([i,j],k)=>{const st=tw.at[k],x=X(i,j),y=Y(i,j),bau=tw.b&&tw.bk===k,ru=tw.r?.[k];if(!st&&!bau&&ru==null&&!wall)return;
+  const heil=Math.floor(turmHp(tw,k)*100),art=st?stein("t"+st,x,y,sn):bau?(wall?stein("e0",x,y,sn):"")+spr("bau/bau2",x,y+TH/2,TW):stein(ru!=null?"r0":"e0",x,y,sn),
+   say=`${TOWN[k]}: ${st?`${TSTAGE[st][0]}, Stufe ${st} von 3${heil<100?`, zerschossen auf ${heil} %, die Maurer flicken ihn`:""}`:ru!=null?`Ruine, zerstört am ${dstr(ru)}`:bau?"Baustelle":"Hier steht kein Turm, nur die Mauer"}.${bau?` Fertig am ${dstr(tw.b)}.`:mayor(t)?st<3?` ${st?"Ausbauen":ru!=null?"Neu bauen":"Bauen"} kannst du ihn im Rathaus.`:"":ru!=null?" Bis die Stadt ihn wieder aufbaut, vergehen Jahre.":st?" Ausbauen lässt ihn der Bürgermeister.":""}`,hh=TW*(st?1.15:.75);
+  add(i,j,hitBox("info",TOWN[k],x-TW*.24,y-hh,TW*.48,hh+TH*.3,art,`data-say="${say}"`)+(bau?pin(x,y-hh-14,(ru!=null?"Wiederaufbau bis ":st?"Ausbau bis ":"Bau bis ")+dstr(tw.b),"site"):""),.02)});
  // Alles im Wasser liegt immer vor dem Kai und seinen Leuten, untereinander nach Tiefe. Schiffe setzt hafen.js dazu
  let wl="";const wasser=(y,h)=>wl+=`<g data-y="${y}">${h}</g>`;
  if(!hideLots&&has(t,2)){const[i,j]=P.light,x=X(i,j),y=Y(i,j)+TH/2;wasser(y,hitBox("info","Leuchtturm",x-TW*.3,y-TW*1.6,TW*.6,TW*1.6,spr("geb/leuchtturm",x,y,TW*.9),`data-say="Leuchtturm von ${T[t][0]}: ${FOUND[2][3]}"`)+pin(x,y-TW*1.7,"Leuchtturm"))}
@@ -381,7 +382,8 @@ function warmHarbour(){
 
 // Mauer, Tore und Türme aus werkzeug/mauer.py: [links, oben, breit, hoch] um die Mitte des Feldes
 const STEINBOX={m:[-50,-78,100,112],tor:[-60,-152,172,196],t:[-40,-184,128,216]};
-const stein=(name,x,y,sn)=>{const[a,b,w,h]=STEINBOX[/^tor/.test(name)?"tor":name[0]==="t"?"t":"m"];return`<image href="img/stadt/stein/${sn?"w_":""}${name}.webp" x="${x+a}" y="${y+b}" width="${w}" height="${h}" pointer-events="none"/>`};
+// t0 bis t3 Türme, e0 niedrige Mauerecke, r0 Ruine
+const stein=(name,x,y,sn)=>{const[a,b,w,h]=STEINBOX[/^tor/.test(name)?"tor":/^[ter]/.test(name)?"t":"m"];return`<image href="img/stadt/stein/${sn?"w_":""}${name}.webp" x="${x+a}" y="${y+b}" width="${w}" height="${h}" pointer-events="none"/>`};
 // Kacheln 0 und 1 wechseln sich ab, 2 und 3 sind halbe Stücke, die in Ecktürme und Hafentürme laufen
 // Neue Mauerlinie der k-ten Erweiterung: [i, j, Bild], vom Kai oder von links her. Leer bleibt der Weg vor dem Tor
 function mauerNeu(P,k){const m=stadtMass(P.h,k),s=(k-1)%3,o=[],c=P.Q-m.top;if(s<2){const i=s?P.mi-m.bl-1:P.mi+m.br+1;for(let j=P.Q-1;j>=c;j--)o.push([i,j,j===P.mj?"":(s?"w":"o")+(j&1)])}

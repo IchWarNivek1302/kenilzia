@@ -89,8 +89,8 @@ function cityPlan(t){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringif
  if(isOwn(t))ownPlan(t,P);
  // Mauer, Tore, Plätze der Wehrtürme (neben Straßen, damit nichts verdeckt wird)
  P.wall=[];for(let i=a-1;i<=b+1;i++)P.wall.push([i,c-1,"x"]);for(let j=c;j<Q;j++){P.wall.push([a-1,j,"y"]);P.wall.push([b+1,j,"y"])}
- P.gates=[[mi,c-1],[a-1,mj],[b+1,mj]];// Turmplätze: Ecken, Hafen, Seiten, neben dem Landtor. Reihenfolge fest, S.tow[t].at zählt danach
- P.tow=[[a-1,c-1],[b+1,c-1],[a-1,Q-1],[b+1,Q-1],[a-1,Q-8],[b+1,Q-8],[mi-3,c-1],[mi+3,c-1]];
+ P.gates=[[mi,c-1],[a-1,mj],[b+1,mj]];// Turmplätze: die vier Ecken der Mauer, 2 und 3 am Hafen. Reihenfolge fest, S.tow[t].at zählt danach
+ P.tow=[[a-1,c-1],[b+1,c-1],[a-1,Q-1],[b+1,Q-1]];
  // Wege vor den Toren
  P.roads=[[[a,mj],[-34,mj]],[[b,mj],[n+34,mj]],[[mi,c],[mi,-38]]];
  // Ausschnitt der Kamera, dann das Umland darin: Felder in Blöcken, am Rand Wald
