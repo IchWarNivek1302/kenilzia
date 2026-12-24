@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-153
+- Duell mit einem Handelshaus: Ab und zu fordert dich ein Haus heraus (oder du forderst selbst, Knopf bei den Handelshäusern im Kontorbuch). Treffpunkt auf See, höchstens 1 bis 4 Schiffe je Seite, beide setzen Geld, der Sieger bekommt alles und darf Geentertes behalten. Wer abdreht oder nicht kommt, verliert den Einsatz. Die Gegner sind etwa so stark wie deine besten Schiffe.
+- Dunkler Auftrag: Hat ein Haus achtmal so viel Vermögen wie du, bietet dir jemand Geld, wenn du fünf seiner Schiffe verschwinden lässt (Begleitschiffe zählen mit). Seine Schiffe sind so lange auf der Karte rot umrandet.
+- Piraten: Das reichste Handelshaus wird jetzt am häufigsten überfallen, vorher war das reiner Zufall und selten. In der Hauskarte steht, wie oft es im letzten Jahr geplündert wurde.
+- Der große Suchkreis um gesichtete Piraten bleibt nur noch, wenn du danach gefragt hast, sie jagst oder die Karten-Einstellung an ist. Sonst verblasst nur ein kleines Zeichen.
+- Schiffe der Konkurrenz sind verschieden gut (etwa 80 bis 135) statt alle gleich. Alte Spielstände werden einmal gemischt.
+- Behoben: versenkte Begleitschiffe eines Händlers kamen zurück, wenn der Rest entkam. Im Mehrspieler blieben Gegner und Schiffe gesperrt, wenn jemand mitten im Gefecht die Verbindung verlor. Warenbilder in den Karten der Handelshäuser waren riesig.
+
 ## 24.12.2026 · kz-152
 - Türme: nur noch vier Plätze je Stadt (zwei am Hafen, zwei hinten), kleine Städte haben höchstens einen. Dafür ist jeder Turm deutlich stärker. Was fällt, bleibt eine Ruine, in der Stadt und im nächsten Gefecht, auch nach Flucht oder Abbruch. Fremde Städte bauen frühestens nach zwei Jahren wieder auf, Schaden an stehenden Türmen heilt 1 % am Tag, versenkte Wachschiffe fehlen 60 Tage. Alte Spielstände werden umgestellt.
 - Kampf vor Stadt und Piratenversteck neu gemalt: geschwungene Küste mit Buchten, weiches Flachwasser, Brandung, Kaimauer. Verstecke liegen in einer Bucht mit zwei Landzungen, dort stehen Klippenturm, Schanzen und Ausguck, dahinter Lager mit Feuern, Höhle, Stegen und Wrack. Festungen bekommen Mauer, Tor und Bergfried. Winter und Herbst passen jetzt auch bei Inseln und Bäumen.

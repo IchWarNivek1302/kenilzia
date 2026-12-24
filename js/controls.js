@@ -112,6 +112,7 @@ const size=new ResizeObserver(()=>{const b=cv.getBoundingClientRect(),d=Math.min
 
 // Zollturm und Messezelte auf der Karte: antippen zeigt, was sie bedeuten
 function mapSign(x,y){const r=Math.max(26,22/V.z);
+ if(duellHit(x,y,r)){duellInfo();return true}
  if(ownSeek()&&V.z>.32){const k=SITES.findIndex((q,i)=>siteFree(i)&&Math.hypot(q.x-x,q.y-8-y)<r);if(k>=0){siteBox(k);return true}}
  if(ZOLLP&&Math.hypot(ZOLLP[0]-x,ZOLLP[1]-12-y)<r){toast(`Zollturm am Sund: Wer hier durchsegelt, zahlt ${Math.round(ZOLL*zollF()*100)} % vom Wert der Ladung.`);return true}
  const i=FAIRS.findIndex(f=>{const p=DECOR_FAIR[f[0]];return p&&fairLive(FAIRS.indexOf(f))&&Math.hypot(p[0]-x,p[1]-14-y)<r});

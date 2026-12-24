@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","career.js","duell.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -145,7 +145,7 @@ ok("Sechs Szenen im Vorspann");
  S.t=60;routeEntry(v,-7);assert.equal(v.route.books[0].net,-7);assert.equal(v.route.books.length,2);
  ok("Monatswechsel, Fahrtengewinn und Kassenbuch nach Laden");
  fresh();const h={name:"Test",x:T[HOME][1]+300,y:T[HOME][2],id:777};S.pir=[h];
- assert(!recentReport(h));askLookouts(HOME);assert(recentReport(h));assert(askLookouts(HOME).includes("wieder"),"sagt, ab wann man wieder fragen kann");const pos=h.report.x;h.x+=120;assert.equal(h.report.x,pos);S.t+=8;assert(!recentReport(h));
+ assert(!recentReport(h));askLookouts(HOME);assert(recentReport(h)&&h.report.q);{const g={...h,id:778,report:{...h.report}};S.pir.push(g);g.x=T[HOME][1];g.y=T[HOME][2];if(sighted(g)){tick();assert(recentReport(g)&&!g.report.q,"selbst gesichtet: kein Suchkreis danach")}S.pir=[h]}assert(askLookouts(HOME).includes("wieder"),"sagt, ab wann man wieder fragen kann");const pos=h.report.x;h.x+=120;assert.equal(h.report.x,pos);S.t+=8;assert(!recentReport(h));
  const first=S.ships[0],second=newShip(0,HOME);S.ships.push(second);second.work={};
  fleetOrder([first.id,second.id],13);assert.equal(first.to,13);assert.equal(second.at,HOME);
  ok("Sichtungen veralten, Sammelbefehl lässt Werftschiffe in Ruhe");
@@ -1497,9 +1497,12 @@ new Function("assert",src+`
  legendDay();assert.equal(S.leg.won,1);assert(S.leg.next>S.t+200);assert(!legendObj());
  const hh=HON.find(h=>h[0]==="h52");assert(hh[3]());
  // D: reiche Häuser bessern nach, aber nie zur Pracht
- const r=newRival(0,HOME);r.up={};r.q=0;S.houses[0].w=5e5;for(let i=0;i<50;i++)rivUp(r);assert.equal(plus(r),35);assert(r.spd>=.9||r.tr!=="spd");
+ const r=newRival(0,HOME);r.up={};r.q=0;S.houses[0].w=5e5;for(let i=0;i<50;i++)rivUp(r);assert.equal(plus(r),Math.max(0,rivTop(r)));assert(r.spd>=.9||r.tr!=="spd");
+ {const L=[];for(let k=0;k<200;k++){r.id=5000+k;L.push(rivTop(r))}assert(Math.max(...L)<=35&&new Set(L).size>15&&L.filter(x=>x===35).length<20&&L.filter(x=>x<0).length>15,"Güte streut")}
+ // Piraten haben es auf das reichste Haus abgesehen
+ {const w=S.houses.map(h=>h.w);S.houses.forEach((h,i)=>h.w=i===2?4e5:8e4);const Z=reizL(),p={arms:[0,4],crew:30,hp:70},o={house:2,k:1,arms:[0,6],crew:30},q={...o,house:1};assert(Z[2]===1&&Z[1]<.1&&pirTraut(p,o,Z[2])&&!pirTraut({...p,arms:[0,1],crew:8},{...q,arms:[0,9]},Z[1]));S.houses.forEach((h,i)=>h.w=w[i])}
  S.houses[0].w=1000;const r2=newRival(0,HOME);r2.up={};r2.q=0;rivUp(r2);assert.equal(plus(r2),0);
- upgrade(JSON.parse(JSON.stringify(S)));assert(S.leg);
+ {const c=JSON.parse(JSON.stringify(S));delete c.rqs;c.layers={danger:true,routes:true};upgrade(c);assert(S.rqs&&!S.layers.danger&&S.layers.routes)}upgrade(JSON.parse(JSON.stringify(S)));assert(S.leg);
 `)(assert);
 ok("Güte fremder Schiffe: Tempo, Rumpf, Laderaum; Prachtschiffe, Legenden, Häuser bessern nach");
 new Function("assert",src+`
@@ -1797,6 +1800,32 @@ new Function("assert",src+`
  S.ships.forEach(x=>{x.at=t;x.route=null});S.inf=[];S.kon[7]=null;S.phoch=[];see(7);assert.equal(preisHoch(7,3),0,"ohne Informant nichts gemerkt");S.inf=[7];S.stock[7][3]=1;see(7);const h=S.known[7].p[3];S.stock[7][3]=500;see(7);assert(preisHoch(7,3)===h&&S.known[7].p[3]<h);
  S.t+=60;assert.equal(preisHoch(7,3),h);S.t+=40;assert.equal(preisHoch(7,3),0,"nach 90 Tagen vorbei");
  S=JSON.parse(JSON.stringify(S));delete S.phoch;defaults();assert(Array.isArray(S.phoch)&&S.phoch.length===T.length,"alter Stand")}
+{// Duell mit einem Handelshaus und dunkler Auftrag (duell.js)
+ fresh();S.car=null;S.rank=3;S.gold=2e5;const s=S.ships[0],W=(k,n)=>{for(let i=0;i<n;i++){const v=newShip(k,HOME);v.crew=30;v.arms=[0,4,2,0,2,0,0,0];v.guns=8;S.ships.push(v)}};
+ assert(duellFordWhy(0).includes("später")||S.duell.nx>S.t,"am Anfang noch kein Duell");S.duell.nx=0;assert(duellFordWhy(0).includes("bewaffnetes"));W(8,4);assert.equal(duellFordWhy(0),"");
+ for(let h=0;h<6;h++)for(let i=0;i<4;i++){const q=duellOrt(h);assert(q&&isFree([q.x,q.y])&&!nearPort(q.x,q.y,60)&&T[q.t],"Treffpunkt auf offener See")}
+ const o=duellNeu(1,3,0);assert(o.L.length===3&&o.L.every(e=>KINDS[e.k]&&e.k<11&&e.crew>=KINDS[e.k][5]&&armPow(e)>0&&e.name)&&new Set(o.L.map(e=>e.name)).size===3&&o.geld>=400);
+ {const a=duellStark(o),b=sum(S.ships.map(duellKraft).sort((x,y)=>y-x).slice(0,3));assert(a>b*.6&&a<b*1.5,"etwa so stark wie die drei besten: "+a+" "+b)}
+ const g0=S.gold,h=S.houses[1],w0=h.w;S.gold=0;assert(CMD.duellJa().includes("fehlen")&&!o.ja);S.gold=g0;assert(CMD.duellJa().includes("Angenommen")&&o.ja&&S.gold===g0-o.geld&&h.w===w0-o.geld&&!CMD.duellNein());
+ assert(todo().some(x=>x.x.includes("Duell gegen")));const F=S.ships.slice(1),A=F[0];for(const v of F){v.at=-1;v.w=null;v.anchor=[o.x+5,o.y];v.lead=v===A?null:A.id}
+ assert(duellDa(A)&&!duellDa(s)&&duellWhy(A).includes("höchstens 3"),duellWhy(A));F[3].lead=null;assert.equal(duellWhy(A),"");
+ const own=members(A).map(v=>[v.id,70,20,0,v.name]);let r=CMD.gefechtEnde("duell",A.id,o.id,"taken",own,[],A.id,null,[{k:8,q:5,tr:"cap",arms:[0,3,0,0,0,0,0,0]}],[],null);
+ assert(r.includes("Sieg im Duell")&&r.includes("gehört jetzt dir")&&S.gold===g0+o.geld&&!S.duell.o&&S.duell.w===1&&S.duell.nx>S.t+200,r);assert(duellFordWhy(1).includes("wieder"));
+ // Abdrehen kostet den Einsatz, nicht die Ladung; nicht erscheinen auch
+ S.duell.nx=0;assert(CMD.duellFordern(2,2).includes("höchstens 2"));let d=S.duell.o,g1=S.gold;A.anchor=[d.x,d.y];F[1].anchor=[d.x,d.y];F[2].lead=null;A.hold[0]=9;r=CMD.gefechtEnde("duell",A.id,d.id,"fled",members(A).map(v=>[v.id,50,9,v===F[1]?2:0,v.name]),[],A.id,null,[],[],null);
+ assert(r.includes("verloren")&&S.gold===g1&&A.hold[0]===9&&S.duell.l===1&&!S.duell.o,r);
+ S.duell.nx=0;duellNeu(3,1,0);CMD.duellJa();g1=S.gold;S.t=S.duell.o.bis+1;duellDay();assert(!S.duell.o&&S.duell.f===1&&S.gold===g1&&DONE.some(x=>x.includes("nicht zum Duell")));DONE.length=0;
+ S.duell.nx=0;d=duellNeu(4,3,0);assert(CMD.duellNein()&&!S.duell.o&&S.duell.nx>S.t);S.duell.nx=0;d=duellNeu(0,3,0);S.t=d.end+1;duellDay();assert(!S.duell.o,"ohne Antwort zurückgezogen");
+ S.duell.nx=0;CMD.duellFordern(0,2);d=S.duell.o;A.anchor=[d.x,d.y];A.crew=30;A.hp=100;F[1].lead=null;r=CMD.duellAuto(A.id);assert(/Duell/.test(r)&&!S.duell.o&&S.duell.w+S.duell.l===3,r);
+ // Dunkler Auftrag: ab dem Achtfachen, jedes Schiff zählt samt Begleitern, danach lange Pause
+ assert.equal(dunkelOpfer(),-1);S.houses[5].w=worth()*9;assert.equal(dunkelOpfer(),5);S.houses[5].ally=true;assert.equal(dunkelOpfer(),-1);S.houses[5].ally=false;
+ S.t+=200;S.dunkel.nx=0;for(let i=0;i<400&&!S.dunkel.o;i++)dunkelDay();const z=S.dunkel.o;assert(z&&z.h===5&&z.n===5&&z.mal>=8&&dunkelText(z).includes(S.houses[5].n));assert(!dunkelAn()&&CMD.dunkelJa().includes("Abgemacht")&&dunkelAn()===z&&!CMD.dunkelNein());
+ const R1=()=>{const v=newRival(5,0);v.at=-1;v.esc=[{k:1,q:0,tr:"cap",arms:NOARMS(),crew:9},{k:1,q:0,tr:"cap",arms:NOARMS(),crew:9}];S.riv.push(v);return v};
+ let v=R1();g1=S.gold;CMD.gefechtEnde("handel",A.id,v.id,"abbruch",[[A.id,90,20,0,A.name]],[],A.id,{esc:[1],weg:1},[],[],null);assert(z.z===1&&v.esc.length===1&&S.gold===g1+z.geld,"versenkter Begleiter zählt und bleibt weg");
+ v=R1();S.houses[4].w=5e4;dunkelZahl(4,3);assert.equal(z.z,1);g1=S.gold;rivalWon(A,v,false);assert(z.z===4&&S.gold>=g1+3*z.geld);v=R1();const w5=S.houses[5].w;rivalWon(A,v,false);assert(!S.dunkel.o&&S.dunkel.n===1&&S.dunkel.nx>S.t+700&&S.houses[5].w<w5*.9&&DONE.some(x=>x.includes("Das letzte Schiff")));DONE.length=0;
+ S=JSON.parse(JSON.stringify(S));delete S.duell;delete S.dunkel;defaults();assert(S.duell.o===null&&S.dunkel.o===null&&!FAMW.has("duell")&&!FAMW.has("dunkel"),"alte Stände, je Familie eigene Duelle");
+ // Kampfmarken: verschwindet ein Spieler mitten im Gefecht, wird der Gegner wieder frei
+ S.pir=[];spawnPirate();S.pir[0].fight=2;S.riv[0].fight=1;kampfFrei(1);assert(!S.pir[0].fight&&S.riv[0].fight===1);kampfFrei();assert(!S.riv[0].fight);S.ships[0].fight=true;CMD.gefechtEnde("pirat",S.ships[0].id,-5,"won",[],[],null,null,[],[],null);assert(!S.ships[0].fight)}
 {// Auslastung der Betriebe: weniger spart Leute und Geld, mehr kostet Ansehen, alte Stände laufen normal
  const t=10,g=2;S.kon[t]=newKontor(t);const k=S.kon[t];k.biz[g]=4;delete k.last;const w=()=>[bizFull(k,g,1),bizWoche(k,g),bizLeute(k,g),kontorCost(k)],n=w();assert(n[1]===4*bizWeek(g),"normal wie früher");
  assert(runCmd("auslastung",[t,g,1]));const h=w();assert(Math.abs(h[0]-n[0]/2)<1e-9&&h[1]<n[1]&&h[2]===Math.ceil(n[2]/2)&&h[3]<n[3]&&lastDruck(t,4)===0,"gedrosselt");
@@ -1805,6 +1834,7 @@ new Function("assert",src+`
  assert(!runCmd("auslastung",[t,g,9])&&!runCmd("auslastung",[t,3,1])&&runCmd("auslastung",[t,g,3])&&k.last[g]===undefined)}
 `)(assert);
 ok("Hafenzettel mit Gründen, Höchstpreis in 90 Tagen, Routen bleiben je Schiff getrennt")
+ok("Duell mit einem Handelshaus, dunkler Auftrag, Kampfmarken")
 // Konten: Regeln des Servers (werkzeug/konto.mjs), wie sie bei Cloudflare und im Testserver laufen
 import("../werkzeug/konto.mjs").then(async M=>{
  const m=new Map(),st={get:async k=>structuredClone(m.get(k)),put:async(k,v)=>{m.set(k,structuredClone(v))},delete:async k=>m.delete(k),deleteAll:async()=>m.clear()};

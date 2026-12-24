@@ -88,8 +88,8 @@ const CMD={
  // Seegefecht zum Selbststeuern: läuft beim Kämpfer, hier nur das Ergebnis.
  // own: [[id, Rumpf, Mannschaft, 1 gesunken / 2 überwältigt, aber wieder da / 4 gekapert, Name]], pir: [[id, Rumpf]], mehr: weitere geenterte Schiffe [{k,q,tr,arms}], lead: id des Schiffs, das zuletzt geführt hat, vor: Werte für den Vorstoß
  gefechtEnde(kind,sid,fid,res,own,pir,lead,vor,mehr,frei,wehr){const s=byId(sid);if(!s)return"";
-  const foe=kind==="pirat"?S.pir.find(p=>p.id===fid):kind==="nest"?S.nests.find(n=>n.id===fid):kind==="handel"?S.riv.find(x=>x.id===fid):kind==="stadt"?fid:vor?.foe;
-  if(foe==null)return"Der Gegner ist nicht mehr da.";
+  const foe=kind==="pirat"?S.pir.find(p=>p.id===fid):kind==="nest"?S.nests.find(n=>n.id===fid):kind==="handel"?S.riv.find(x=>x.id===fid):kind==="stadt"?fid:kind==="duell"?duellAn():vor?.foe;
+  if(foe==null){for(const m of members(s))delete m.fight;return"Der Gegner ist nicht mehr da."}
   for(const[id,hp]of pir||[]){const p=S.pir.find(x=>x.id===id);if(p)p.hp=Math.max(15,hp)}
   for(const[id,hp,crew,dead]of own||[]){const x=byId(id);if(!x)continue;x.hp=Math.max(dead===1?0:1,hp);x.crew=Math.max(0,crew);x.knives=Math.min(x.knives||0,x.crew)}
   for(const[id,hp,,dead,name]of own||[]){const c=capOf(byId(id)||{});if(!c)continue;
@@ -108,15 +108,20 @@ const CMD={
   if(kind==="pirat")r=res==="won"||take?pirateWon(sl,foe,take):res==="lost"?pirateLost(sl,foe,weg):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):res==="aufgabe"?yieldTo(sl,foe):res==="abbruch"?(foe.cool=S.t+4,`Die ${sl.name} lässt von ${foe.name} ab.`):(foe.cool=S.t+3,`Die ${sl.name} ist entkommen.`);
   if(kind==="nest")r=res==="won"||take?nestWon(sl,foe):res==="lost"?nestLost(sl,foe):(foe.cool=S.t+3,`Die ${sl.name} zieht sich vor ${foe.name} zurück.`);
   if(kind==="stadt"){const aus=turmTx(wehrSchaden(foe,wehr?.[0],wehr?.[1]));r=(res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),delete sl.vor,`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`))+aus}
-  if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):res==="abbruch"?(foe.cool=S.t+4,`Die ${sl.name} lässt die Händler ziehen.`):rivalLost(sl,foe);
+  if(kind==="duell")r=duellEnde(sl,res);
+  // Versenkte und geenterte Begleiter sind weg, auch wenn der Rest des Zugs entkommt
+  if(kind==="handel"&&vor?.esc?.length&&!(res==="won"||take)){foe.esc=(foe.esc||[]).filter((_,i)=>!vor.esc.includes(i));dunkelZahl(foe.house||0,vor.weg)}
+  if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take,vor?.weg):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):res==="abbruch"?(foe.cool=S.t+4,`Die ${sl.name} lässt die Händler ziehen.`):rivalLost(sl,foe);
   // Mehrere Schiffe geentert: Jedes zählt, nicht nur das erste
-  if(take&&mehr?.length&&r&&S.ships.includes(sl))r+=mehrPrisen(sl,mehr,kind==="handel"?`einem Händler von ${S.houses[foe.house||0]?.n}`:kind==="stadt"?`der Stadtwache von ${T[foe][0]}`:foe.name,kind==="handel"?{g:foe.g,n:foe.rest}:null);
+  if(take&&mehr?.length&&r&&S.ships.includes(sl))r+=mehrPrisen(sl,mehr,kind==="handel"?`einem Händler von ${S.houses[foe.house||0]?.n}`:kind==="stadt"?`der Stadtwache von ${T[foe][0]}`:kind==="duell"?S.houses[foe.h].n:foe.name,kind==="handel"?{g:foe.g,n:foe.rest}:null);
   // Überwältigte Schiffe (2): geplündert, wenn die Piraten davonkommen
-  if(kind!=="pirat"&&(res==="fled"||res==="escaped")){const p=(own||[]).filter(u=>u[3]===2).map(u=>byId(u[0])).filter(Boolean),n=sum(p.map(x=>loot(x,.7)));if(n)r+=` Geplündert: ${n} Fässer von ${p.map(x=>"der "+x.name).join(" und ")}.`}
+  if(kind!=="pirat"&&kind!=="duell"&&(res==="fled"||res==="escaped")){const p=(own||[]).filter(u=>u[3]===2).map(u=>byId(u[0])).filter(Boolean),n=sum(p.map(x=>loot(x,.7)));if(n)r+=` Geplündert: ${n} Fässer von ${p.map(x=>"der "+x.name).join(" und ")}.`}
   if(r)r+=kaptTx(heim);
   if(r&&gek.length){const da=gek.filter(x=>S.ships.includes(x)&&S.pir.includes(foe)).map(x=>"die "+kaptNimm(foe,x));if(da.length)r+=` ${foe.name} hat ${da.join(" und ")} gekapert und segelt damit weiter. Besiegst du ihn, bekommst du ${da.length>1?"sie":"das Schiff"} zurück. Auf der Karte ist sein Gebiet rot eingekreist.`}
   if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>lose(x));if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
   if(r)say(r);for(const m of members(s))delete m.fight;if(foe&&typeof foe==="object")delete foe.fight;return r||""},
+ // Duell und dunkler Auftrag (duell.js)
+ duellJa(){return duellJa()},duellNein(){return duellNein()},duellFordern(h,n){return duellFordern(+h,+n)},duellAuto(id){const s=byId(id);return s?duellAuto(convLead(s)):""},dunkelJa(){return dunkelJa()},dunkelNein(){return dunkelNein()},
  // Begegnung auf See ohne Selbststeuern: typ "p" Pirat, "n" Versteck, "r" Händler; k: lenken und jagd (Kapitän entscheidet), auto, flee, yield, sink, leave
  begegnung(sid,typ,fid,k){const s=byId(sid),x=typ==="p"?S.pir.find(p=>p.id===fid):typ==="n"?S.nests.find(n=>n.id===fid):S.riv.find(r=>r.id===fid);
   if(s)for(const m of members(s))delete m.fight;if(x)delete x.fight;

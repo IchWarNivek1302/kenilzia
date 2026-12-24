@@ -6,7 +6,7 @@ const STILL=new Set(["rmPruef","routeSichern","umbenennen","segel","schwierig","
 CMDWATCH={vor:n=>!speed&&!MP.on&&!askHalt&&!STILL.has(n)?JSON.stringify(S):null,nach:v=>{if(v!=null&&!speed&&v!==JSON.stringify(S)){speed=.1;draw()}}};
 const learned=()=>{try{localStorage.setItem("bk-tipp","1")}catch{}};
 function jump(s){if(MP.on)return setSpeed(2);let week=Math.floor(S.t/7);for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p||o.n||o.r);if(Math.floor(S.t/7)>week){week++;weekBackup()}if(e.length){enc.push(...e);break}}speed=.1;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();arrived(s)}
-const arrived=s=>{save();capToast(s,"arrive",.35);if(s.at>=0&&cityOn>=0&&cityOn!==s.at){draw(true);return}if(s.at>=0)open(s.at,"markt");else{shut();near(pos(s));if(s.vor!=null&&s.jolly)stadtBox(s)}};
+const arrived=s=>{save();capToast(s,"arrive",.35);if(s.at>=0&&cityOn>=0&&cityOn!==s.at){draw(true);return}if(s.at>=0)open(s.at,"markt");else{shut();near(pos(s));if(s.vor!=null&&s.jolly)stadtBox(s);else if(duellDa(convLead(s)))duellBox(s)}};
 // Unter schwarzer Flagge vor einer Stadt: angreifen, Flagge einholen und einlaufen oder abdrehen
 // Was vor der Stadt wartet: Türme mit Stufe und Schaden, Wachschiffe, Ruinen
 function wehrTx(t){const w=S.tow[t],L=TOWN.flatMap((n,k)=>{const h=turmHp(w,k);return w.at[k]?[`${n} (${TSTAGE[w.at[k]][0]}${h<.97?`, nur noch ${Math.round(h*100)} % heil`:""})`]:[]}),R=TOWN.filter((_,k)=>!w.at[k]&&w.r?.[k]!=null),g=guardN(t),wach=g?g===1?"ein Wachschiff":g+" Wachschiffe":"kein Wachschiff mehr";
@@ -45,7 +45,7 @@ const rWieder=id=>cmd("routeWieder",[id],r=>{const s=byId(id);if(r&&r!=="ok")ret
 $("acts").onclick=e=>{const mk=e.target.closest("[data-mw]")?.dataset.mw;if(mk==="aus"){mehrAus();return draw(true)}if(mk==="konvoi")return konvoiBox(ship());
  if(mk==="stop"){const L=mehrS().filter(s=>moving(s));L.forEach((s,i)=>cmd("anhalten",[s.id],()=>{if(i===L.length-1){save();toast(L.length===1?`Die ${s.name} ankert.`:`${L.length} Schiffe ankern.`);draw(true)}}));return}
  const w=e.target.closest("[data-rwied]");if(w)return rWieder(+w.dataset.rwied);const j=e.target.closest("[data-jn]");if(j){const s=ship(),L=byId(j.dataset.jn);if(L)cmd("anschliessen",[s.id,L.id],r=>{if(r&&r!=="ok")return toast(r);if(r){toast(`Die ${s.name} gehört jetzt zum Konvoi der ${L.name}.`);sfx("bell",.4);cur=S.ships.indexOf(L);save()}draw(true)});return}const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,s=ship();
- if(a==="vor")return stadtBox(s);if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="";return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
+ if(a==="vor")return stadtBox(s);if(a==="duell")return duellBox(s);if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="";return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
  if(a==="stop"&&moving(s))return cmd("anhalten",[s.id],()=>{carUI("anhalten");save();draw(true)});if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
 // Feld geändert und gleich auf einen Knopf gedrückt: erst nach dem Klick neu zeichnen, sonst ist der Knopf mitten im Klick weg
 let druck=false,druckZ=null;addEventListener("pointerdown",e=>{druck=!!e.target.closest?.("#body button")},true);
@@ -74,11 +74,11 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.act==="sail")return sailTo({t:+d.to});
  if(d.act==="jumpto"&&s.lead)return sailTo({t:+d.to},true);if(d.act==="jumpto"&&!s.route)return cmd("segeln",[s.id,{t:+d.to}],r=>r==="ok"||r==="route"?jump(s):toast(r));
  if(d.act==="town"){shut();return enterTown(+d.to)}
- if(d.lookout){cmd("askLookouts",[t],x=>{(S.layers??={}).danger=true;lookTx={t,x};sfx("page",.6);save();draw(true)});return}
+ if(d.lookout){cmd("askLookouts",[t],x=>{lookTx={t,x};sfx("page",.6);save();draw(true)});return}
  if(d.layer){const a=S.layers??={};a[d.layer]=!a[d.layer];dirty=true}
  if(d.showmap||d.report){
   const report=S.pir.find(p=>p.id===+d.report);
-  if(report)(S.layers??={}).danger=true;
+  if(report)suchId=report.id;
   save();if(cityOn>=0)leaveTown();else shut();if(report&&recentReport(report))centre(report.report);dirty=true;return
  }
  if(d.sendfleet){if(fleetChosen.size)cmd("flotte",[[...fleetChosen],fleetDest],r=>{fleetNote=r;draw(true)});else fleetNote=["Wähle zuerst ein Schiff."];fleetChosen.clear()}
@@ -328,7 +328,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-t0)/1
  if(DONE.length&&!war)bellQuiet();
  if(FERTIG.length&&!war){const a=FERTIG.splice(0),halt=!MP.on&&speed>.1;if(halt){speed=.1;save();draw()}if(halt||cityOn<0)toast(a[0]+(a.length>1?` · ${a.length-1} mehr in der Glocke`:"")+(halt?" Zeitraffer aus.":""))}
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
- carTick();bellTick(now);kartenTick(now);yrPop();linPop();warnHull();
+ carTick();bellTick(now);kartenTick(now);yrPop();linPop();duellPop();warnHull();
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("rang",.9);toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
  if(war)return;// Im Gefecht sieht man Karte und Stadt nicht, also ruhen sie
  cityStep(dt);KZTIERE.step(dt);KZLEUTE.step(dt);REGUNG.step(dt);if(cityOn>=0&&innerWidth>=800&&now-CV.drag>220&&now-painted>600){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}}

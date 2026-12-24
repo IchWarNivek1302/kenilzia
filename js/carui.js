@@ -234,7 +234,7 @@ function questDraw(){
   const step=j.bulk&&local>0&&local<j.n?"Teillieferung im Rathaus abgeben":local>=j.n?"Rathaus öffnen und abliefern":have>=j.n?`Roten Punkt von ${T[t][0]} wählen`:`Kaufe noch ${j.n-have} ${G[j.g][0]} im Markt`;
   return `<div class="questRow"><button data-delivery="${j.id}"><b>${jobText(j)}</b>${step} · ${due(j.due)}</button><button data-quest-hide="delivery" data-hidejob="${j.id}" aria-label="Lieferung ausblenden">×</button></div>`
  }).join("");
- const ziele=zielRows(),gross=gvRows(),story=storyRows(),leer=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
+ const ziele=duellRows()+zielRows(),gross=gvRows(),story=storyRows(),leer=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
  box.hidden=leer&&!story&&!gross;
  if(box.hidden)return;
  for(const[a,b,x]of[["questToggle","questRows",leer],["storyToggle","storyRows",!story],["bigToggle","bigRows",!gross]])$(a).style.display=$(b).style.display=x?"none":"";

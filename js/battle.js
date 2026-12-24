@@ -4,7 +4,7 @@ let war=null;
 // Große See: wer fliehen will, muss weit segeln. AGR: so weit außerhalb liegt der Rand, wer sie überquert, ist aus dem Gefecht
 const AW=5200,AH=3600,AGR=60,BALL=300;
 // Piraten halten im Gefecht mehr aus und treffen härter, je stärker dein Verband ist (sonst gewinnt ein Kriegsschiff immer)
-const PIREDGE=.35,PIRTOUGH=1.1,NESTT=1.3,NESTD=1.15;
+const PIREDGE=.35,PIRTOUGH=1.1,NESTT=1.3,NESTD=1.15,DUEDGE=.8;
 // Stadttürme je Stufe: Geschütze (Reihenfolge wie WPN) und Zähigkeit. Wenige Türme, dafür ist jeder ein Brocken
 const TURMW={1:[[0,2,1,0,0],1.6],2:[[0,3,1,0,1],2.4],3:[[0,4,2,0,2],3.3]};
 // Gegner zielen sichtbar: So lange vorher steht fest, wohin die Salve geht. Wer dann Kurs oder Tempo ändert, weicht aus.
@@ -16,13 +16,15 @@ function unitOf(x,side,o={}){const k=x.k??1,K=KINDS[k];return{x:0,y:0,a:0,v:0,si
  spd:(x.spd||K[2]*npcSpdF(x))*loadF(x),turn:1.9/(.7+K[1]/220),rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30+K[1]/6,wid:11+K[1]/25,glow:Math.min(100,plus(x)),col:K[4],sail:1,steer:0,dead:0,gone:false,still:false,...o}}
 function battery(x,y,arms,name){return{x,y,a:0,v:0,side:1,still:true,name,hp:100,tough:1.4,pool:90,arms,crew:20,min:0,rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30,wid:30,dead:0,gone:false,glow:0}}
 
-function startBattle(kind,s,foe,kurs){speed=.1;mpWar(true,s);if(MP.on&&foe&&typeof foe==="object")foe.fight=true;const W=S.wind,us=[s,...flock(s)].map((m,i)=>Object.assign(unitOf(m,0),{x:420-i*60,y:560+i*90,a:0,me:i===0}));let them=[],land=null,schr=0;bucht=kind==="stadt"?stadtBucht(foe):kind==="nest"?nestBucht(foe):()=>0;
+function startBattle(kind,s,foe,kurs){speed=.1;mpWar(true,s);if(MP.on&&foe&&typeof foe==="object")foe.fight=(MP.pl||0)+1;const W=S.wind,us=[s,...flock(s)].map((m,i)=>Object.assign(unitOf(m,0),{x:420-i*60,y:560+i*90,a:0,me:i===0}));let them=[],land=null,schr=0;bucht=kind==="stadt"?stadtBucht(foe):kind==="nest"?nestBucht(foe):()=>0;
  const edge=kind==="vorstoss"?1:1+PIREDGE*clamp((fleetStr(s)-40)/160,0,1);const pirs=(foe,x0=1150)=>{const n=foe.n||1,part=(a,i)=>a.map(c=>Math.floor(c/n)+(i<c%n?1:0));return Array.from({length:n},(_,i)=>{const u=Object.assign(unitOf(foe,1),{x:x0+i*70,y:540+(i%2?-1:1)*i*110,a:Math.PI,pir:true,brave:R()<.5});if(i){u.ref={k:foe.k,arms:part(foe.arms,i),crew:Math.round(foe.crew/n),hp:foe.hp};u.name=foe.name+" ("+(i+1)+")";u.k=foe.k??1}u.arms=WPN.map((_,j)=>part(foe.arms,i)[j]||0);u.crew=Math.max(4,Math.round(foe.crew/n));u.knives=Math.round(u.crew*PKNIFE);u.tough*=edge*PIRTOUGH;u.df=edge*PIRTOUGH;return u})};
  // Gekaperte eigene Schiffe fahren beim Piraten mit (kid = Schiffs-id)
  if(kind==="pirat")them=[...pirs(foe),...kaptOf(foe).map((e,i)=>Object.assign(unitOf(e.s,1),{x:1240+i*70,y:540+(i%2?1:-1)*(170+i*60),a:Math.PI,pir:true,brave:R()<.5,kid:e.s.id,knives:Math.round(e.s.crew*PKNIFE)}))];
  // Der Vorstoß: drei Piraten weit rechts, zwei Händler der Hanse in der Mitte fliehen nach links aus dem Bild
  if(kind==="vorstoss"){them=pirs(foe,1300);for(const [i,k,nm] of [[0,7,"Hulk Margarethe"],[1,1,"Kogge Anna"]])us.push(Object.assign(unitOf({k,name:nm,arms:NOARMS(),crew:KINDS[k][5],hp:100},0),{x:640+i*40,y:470+i*200,a:Math.PI,ally:true}))}
- if(kind==="handel")them=[Object.assign(unitOf(foe,1),{x:980,y:540,a:Math.PI,flee:true}),...(foe.esc||[]).map((e,i,a)=>Object.assign(unitOf({...e,name:e.cargo?"Frachter":"Begleitschiff",hp:100-(e.dmg||0)},1),{x:910,y:400+i*(a.length>2?220:280),a:Math.PI,flee:!!e.cargo}))];
+ if(kind==="handel")them=[Object.assign(unitOf(foe,1),{x:980,y:540,a:Math.PI,flee:true}),...(foe.esc||[]).map((e,i,a)=>Object.assign(unitOf({...e,name:e.cargo?"Frachter":"Begleitschiff",hp:100-(e.dmg||0)},1),{ei:i,x:910,y:400+i*(a.length>2?220:280),a:Math.PI,flee:!!e.cargo}))];
+ // Duell: ihre Schiffe stehen in einer Reihe, entern auch und fliehen erst, wenn sie fast sinken
+ if(kind==="duell")them=foe.L.map((e,i)=>Object.assign(unitOf(e,1),{x:1080+i*70,y:540+(i%2?-1:1)*Math.ceil(i/2)*115,a:Math.PI,duell:true,brave:R()<.6,knives:Math.round(e.crew*PKNIFE*.6),tough:tough(e)*(1+(edge-1)*DUEDGE),df:1+(edge-1)*DUEDGE}));
  // Versteck: vier Türme und Schanzen mit je vier Geschützen, zwei auf den Landzungen, zwei am Strand. So zäh und wuchtig, wie das Versteck stark ist, dazu ein bis drei Wachschiffe, die auch entern
  if(kind==="nest"){land=KUESTE;const PL=NESTPL[nestBurg(foe)?1:0],nb=PL.length,q=(pstr(foe)/nb/80)**.75,G=foe.arms.flatMap((c,i)=>Array(c).fill(i));them=PL.map(([d,tief,bau,name],i)=>{const a=NOARMS();for(let k=0;k<4&&G.length;k++)a[G[Math.floor((i*4+k+.5)/(nb*4)*G.length)]]++;return Object.assign(battery(NESTM+d,KUESTE+bucht(NESTM+d)-tief,a,name),{bau,tief,fest:true,tough:NESTT*q,df:NESTD*q})});
   const g=foe.crew>200?3:foe.crew>90?2:foe.crew>30?1:0,cr=Math.round(Math.min(60,foe.crew*.4/Math.max(1,g)));for(let i=0;i<g;i++)them.push(Object.assign(unitOf({k:cr>30?8:6,arms:kit(cr*.5,8),crew:cr,q:0},1),{x:900+i*160,y:380+(i%2)*110,a:Math.PI,name:g>1?"Wachschiff "+(i+1):"Wachschiff",pir:true,brave:R()<.6,knives:Math.round(cr*PKNIFE)}))}
@@ -34,9 +36,9 @@ function startBattle(kind,s,foe,kurs){speed=.1;mpWar(true,s);if(MP.on&&foe&&type
  else{const dx=kind==="vorstoss"?800:(AW-1600)/2,dy=land?KUESTE+90:(AH-1100)/2;for(const u of[...us,...them])if(!u.fest){u.x+=dx-(land&&!u.side?150:0);u.y+=dy;if(land&&!u.side){u.y+=130;u.a=-.3}}}
  // Eingeholt: Lage und Kurs wie auf der Seekarte, beide mit Fahrt. Wer frontal erwischt wird, dreht anfangs nur schwer (u.traeg Sekunden)
  if(kurs&&(kind==="pirat"||kind==="handel")){const[b,f]=kurs,cx=AW/2-50,cy=AH/2,c=Math.cos(b),n=Math.sin(b),v=Math.max(0,frontal(kurs));for(const u of[...us,...them]){const x=u.x-cx,y=u.y-cy;u.x=cx+x*c-y*n;u.y=cy+x*n+y*c;u.a=u.side?f:b;u.v=70*u.spd*wf(u.a)*.7;if(u.side)u.traeg=WENDE*v}}
- war={kind,s,foe,sn:here(s)[1]<950?[10,11,0,1,2,3].includes(month()):season()===3,units:[...us,...them],treib:[],isles:isles(land,[...us,...them],schr),fog:fogs(land,[...us,...them],schr),balls:[],fx:[],t:0,land,schr,kueste:null,msg:kind==="vorstoss"?"Bring die Händler nach links aus dem Bild. Schick ein schnelles Schiff vor!":kurs?kursTx(kurs):kind==="stadt"&&them.some(u=>u.turm!=null)?"Türme schießen weit und hart. Was du zerstörst, bleibt zerstört, auch wenn du abdrehst.":kind==="nest"?"Nimm dir erst einen Turm auf den Landzungen vor, dann die Bucht.":"Schiff ziehen oder Wasser wählen. Selbst feuern.",keys:{},auto:false,over:null,zm:1,sel:null,ord:"a",first:null};
+ war={kind,s,foe,sn:here(s)[1]<950?[10,11,0,1,2,3].includes(month()):season()===3,units:[...us,...them],treib:[],isles:isles(land,[...us,...them],schr),fog:fogs(land,[...us,...them],schr),balls:[],fx:[],t:0,land,schr,kueste:null,msg:kind==="vorstoss"?"Bring die Händler nach links aus dem Bild. Schick ein schnelles Schiff vor!":kurs?kursTx(kurs):kind==="stadt"&&them.some(u=>u.turm!=null)?"Türme schießen weit und hart. Was du zerstörst, bleibt zerstört, auch wenn du abdrehst.":kind==="nest"?"Nimm dir erst einen Turm auf den Landzungen vor, dann die Bucht.":kind==="duell"?"Ein Duell nach Regeln: Wer abdreht oder untergeht, hat verloren.":"Schiff ziehen oder Wasser wählen. Selbst feuern.",keys:{},auto:false,over:null,zm:1,sel:null,ord:"a",first:null};
  if(land)war.kueste=kind==="stadt"?stadtKueste(foe):kueste(foe);// erst jetzt, die Uferlinie steht in war
- $("war").hidden=false;$("warname").textContent=kind==="stadt"?`Überfall auf ${T[foe][0]}`:kind==="nest"?`Angriff auf ${foe.name}`:kind==="handel"?"Kaperfahrt":kind==="vorstoss"?"Der Vorstoß":`Gefecht gegen ${foe.name}`;
+ $("war").hidden=false;$("warname").textContent=kind==="stadt"?`Überfall auf ${T[foe][0]}`:kind==="nest"?`Angriff auf ${foe.name}`:kind==="handel"?"Kaperfahrt":kind==="vorstoss"?"Der Vorstoß":kind==="duell"?`Duell gegen ${S.houses[foe.h].n}`:`Gefecht gegen ${foe.name}`;
  war.contacts=new Set();war.points=new Map();warQNeu();wsize();warT0=performance.now();requestAnimationFrame(wframe)}
 // Uferlinie an der Stelle x: vor Verstecken waagrecht (schr 0), vor Städten schräg wie in der Stadtansicht. bucht(x) legt je Gefecht Buchten und Landzungen dazu (kueste.js)
 let bucht=()=>0;
@@ -63,8 +65,8 @@ function wirkt(u){const k=u.arms.map((n,i)=>n*WPN[i][4]/WPN[i][5]),ges=sum(k);if
 function steerAI(u,dt,T0){const foes=war.units.filter(o=>o.side!==u.side&&alive(o)&&(u.side===0||seen(o,u)));if(!T0&&!foes.length){u.steer=Math.sin(war.t*.3+u.x)*.3;u.sail=.5;return}const t=T0||foes.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
  const d=Math.hypot(t.x-u.x,t.y-u.y),to=Math.atan2(t.y-u.y,t.x-u.x);
  // Entern: gezählt wird, was gemeinsam herankommt. Eigene Schiffe entern bei klarer Übermacht, ohne Waffen oder auf Befehl; mutige Piraten auch. Wer kämpft, bekommt Hilfe.
- const own=u.side===0&&!u.ally,free=own&&(war.auto||u!==sel()||!!u.ord),can=(own?free:u.pir&&(u.brave||t.mel)&&u.hp>=22)&&!t.still&&!u.flee&&!(u.bcool>war.t);
- if(can){const mates=war.units.filter(o=>o.side===u.side&&!o.ally&&!o.still&&!o.flee&&alive(o)&&(o===u||(o.mel?o.mel===t.mel:Math.hypot(o.x-t.x,o.y-t.y)<520&&(own?war.auto||o!==sel()||o.ord||o.armed:o.pir)))),
+ const own=u.side===0&&!u.ally,free=own&&(war.auto||u!==sel()||!!u.ord),can=(own?free:(u.pir||u.duell)&&(u.brave||t.mel)&&u.hp>=22)&&!t.still&&!u.flee&&!(u.bcool>war.t);
+ if(can){const mates=war.units.filter(o=>o.side===u.side&&!o.ally&&!o.still&&!o.flee&&alive(o)&&(o===u||(o.mel?o.mel===t.mel:Math.hypot(o.x-t.x,o.y-t.y)<520&&(own?war.auto||o!==sel()||o.ord||o.armed:o.pir||o.duell)))),
    force=sum(mates.map(melee)),need=t.mel?gPow(u.side?t.mel.a:t.mel.b):melee(t);
   const ram=own?ordOf(u)==="e"&&(!war.auto||!!u.ord)||(t.mel?force>=need*.5:force>=need*(sum(u.arms)?1.6:1.25)):t.mel?force>=need*.6:war.t>12&&force>=need*1.45&&d<300;u.armed=ram;
   if(ram&&(d<300||t.mel||!sum(u.arms)||own&&ordOf(u)==="e")){if(!t.mel)aimAll(u,to,d,t);u.go={x:t.x,y:t.y};steerGo(u);u.go=null;u.sail=1;
@@ -237,7 +239,7 @@ function abbruchArt(){const U=war.units.filter(u=>u.side===0&&!u.ally&&alive(u))
 const ABNAH=450;
 function warAb(){if(!war||war.over)return;const a=abbruchArt(),k=war.kind,f=war.units.filter(u=>k==="pirat"&&u.side===1&&(u.lost||u.kid!=null)).map(u=>"die "+u.name),beute=war.units.some(u=>u.side===1&&u.taken);
  if(a==="mel"){war.msg="Erst aus dem Enterkampf lösen: Rückzug.";return}
- askBox(`<b>Kampf abbrechen?</b><br>${a==="aufgabe"?`Der Gegner ist zu nah, um einfach wegzufahren. Er nimmt sich ${war.units.some(u=>u.side===0&&u.ref?.hold&&load(u.ref))?"die halbe Ladung":"Lösegeld, höchstens 800 Taler"}, dann lässt er euch ziehen.`:k==="stadt"?"Der Überfall ist dann gescheitert, und die Stadt ächtet dich 90 Tage. Zerstörte Türme bleiben zerstört.":k==="vorstoss"?"Die Händler sind dann verloren.":k==="nest"?"Ihr zieht euch zurück.":"Ihr lasst den Gegner ziehen. Das kostet nichts."}${f.length?`<br>Er behält ${f.join(" und ")}.`:""}${beute&&k==="handel"?"<br>Was ihr geentert habt, gehört euch.":beute&&k==="pirat"?"<br>Geenterte Piratenschiffe lasst ihr zurück.":""}`,()=>war&&!war.over&&end(k==="handel"&&beute?"taken":k==="pirat"||k==="handel"?a:"fled"),"Weiterkämpfen","Abbrechen")}
+ askBox(`<b>Kampf abbrechen?</b><br>${a==="aufgabe"?`Der Gegner ist zu nah, um einfach wegzufahren. Er nimmt sich ${war.units.some(u=>u.side===0&&u.ref?.hold&&load(u.ref))?"die halbe Ladung":"Lösegeld, höchstens 800 Taler"}, dann lässt er euch ziehen.`:k==="stadt"?"Der Überfall ist dann gescheitert, und die Stadt ächtet dich 90 Tage. Zerstörte Türme bleiben zerstört.":k==="vorstoss"?"Die Händler sind dann verloren.":k==="nest"?"Ihr zieht euch zurück.":k==="duell"?`Das Duell ist dann verloren, und der Einsatz von ${f(war.foe.geld)} Talern geht an ${S.houses[war.foe.h].n}.`:"Ihr lasst den Gegner ziehen. Das kostet nichts."}${f.length?`<br>Er behält ${f.join(" und ")}.`:""}${beute&&k==="handel"?"<br>Was ihr geentert habt, gehört euch.":beute&&k==="pirat"?"<br>Geenterte Piratenschiffe lasst ihr zurück.":""}`,()=>war&&!war.over&&end(k==="handel"&&beute?"taken":k==="pirat"||k==="handel"?a:"fled"),"Weiterkämpfen","Abbrechen")}
 $("waus").onclick=warAb;
 /* Ergebnis an die Spielregeln geben */
 function end(res){if(war.over)return;war.over=res;const{kind,s,foe}=war;
@@ -248,6 +250,8 @@ function end(res){if(war.over)return;war.over=res;const{kind,s,foe}=war;
   pir=war.units.filter(u=>u.side===1&&u.ref&&S.pir?.includes(u.ref)).map(u=>[u.ref.id,Math.round(u.hp)]),lead=war.units.find(u=>u.me&&alive(u))?.ref?.id??null;
  let vor=null;if(kind==="vorstoss"){const mine=war.units.filter(u=>u.side===0&&!u.ally),pz=war.units.filter(u=>u.side===1);
   vor={lostA:war.units.filter(u=>u.ally&&(u.dead||u.lost)).length,fast:!!(war.first&&!war.first.ally&&war.first.side===0&&war.first.spd>=Math.max(...mine.map(u=>u.spd))-1e-9),share:pz.filter(u=>u.dead||u.taken).length/Math.max(1,pz.length),foe:{...foe}}}
+ // Kaperfahrt: Welche Begleiter sind weg (vor.esc), und wie viele Schiffe des Zugs insgesamt (vor.weg)
+ if(kind==="handel"){const L=war.units.filter(u=>u.side===1&&(u.dead||u.taken));vor={esc:L.filter(u=>u.ei!=null).map(u=>u.ei),weg:L.length}}
  const fid=kind==="stadt"?foe:kind==="vorstoss"?null:foe.id;
  // Weitere geenterte Schiffe: Beim Verband und Händlerzug steckt das erste schon im normalen Sieg, Wachschiffe zählen alle
  const zu=kind==="vorstoss"?[]:war.units.filter(u=>u.side===1&&u.taken).slice(kind==="pirat"||kind==="handel"?1:0),mehr=zu.map(u=>({k:u.k,q:u.ref===foe?0:u.ref?.q||0,tr:u.ref?.tr||"cap",arms:u.arms})),alt=new Set(S.ships.map(x=>x.id));

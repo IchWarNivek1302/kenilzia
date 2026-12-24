@@ -64,7 +64,7 @@ function mpSlow(text){for(const[pl,w]of MP.wish)MP.wish.set(pl,{...w,v:w.v===0?0
 function mpPush(){for(const[id,p]of MP.peers)mpTo(id,p,false)}
 function mpEvents(w){mpPush();
  for(const e of w){const s=e.s,pl=S.fams&&e.f!=null?e.f:mpOwner(s);
-  if(e.p||e.n||e.r){mpRun(pl,()=>{for(const m of members(s))m.fight=true});const x=e.p||e.n||e.r;x.fight=true;
+  if(e.p||e.n||e.r){mpRun(pl,()=>{for(const m of members(s))m.fight=true});const x=e.p||e.n||e.r;x.fight=pl+1;
    const who=pl===0?(S.players?.[0]?.name||"Gastgeber"):S.players?.[pl]?.name||"Mitspieler";mpSlow(S.fams?`${who} hat eine Begegnung auf See. Alle segeln mit 1×.`:`${e.p?"Piraten":e.n?"Ein Versteck":"Eine Prise"} bei der ${s.name} (${who}). Alle segeln mit 1×.`);
    if(pl===0){enc.push(e);showEnc()}else mpSend({an:mpPeer(pl),typ:"enc",list:[{sid:s.id,typ:e.p?"p":e.n?"n":"r",fid:x.id,mine:!!e.mine}]})}
   else{if((MP.wish.get(pl)?.v||0)>.1)MP.wait.set(pl,true);
@@ -83,7 +83,7 @@ function mpMsg(o){
  if(o.typ==="hallo"){MP.id=o.id;if(MP.host){mpStatus("Raum offen. Warte auf Mitspieler …")}else{if(!o.leute.length){mpStatus("Kein Gastgeber in diesem Raum. Code prüfen.");return mpClose(true)}mpSend({typ:"komme",name:MP.name,home:MP.home,col:MP.col});mpStatus("Verbunden. Warte auf den Spielstand …")}return}
  if(o.typ==="da"){if(MP.host)mpStatus(`${o.name} ist da.`);return}
  if(o.typ==="weg"){const p=MP.peers.get(o.id);
-  if(MP.host&&p){MP.peers.delete(o.id);MP.wish.delete(p.pl);MP.wait.delete(p.pl);mpRun(p.pl,()=>{for(const s of S.ships)if(mpOwner(s)===p.pl)delete s.fight});toast(`${p.name} hat das Spiel verlassen. Du spielst allein weiter, ${p.name} kann mit demselben Code zurückkommen.`);setSpeed(0);mpBar()}
+  if(MP.host&&p){MP.peers.delete(o.id);MP.wish.delete(p.pl);MP.wait.delete(p.pl);mpRun(p.pl,()=>{for(const s of S.ships)if(mpOwner(s)===p.pl)delete s.fight});kampfFrei(p.pl);toast(`${p.name} hat das Spiel verlassen. Du spielst allein weiter, ${p.name} kann mit demselben Code zurückkommen.`);setSpeed(0);mpBar()}
   else if(!MP.host&&o.id===MP.hostId){toast("Der Gastgeber hat das Spiel verlassen.");mpClose(true)}return}
  if(MP.host)return mpHostMsg(o);mpGuestMsg(o)}
 
@@ -125,7 +125,7 @@ function mpOpen(host,url,room,name,home,col=0){
  try{localStorage.setItem("kz-mp-name",name);if(!/^wss?:\/\/(localhost|127\.|\d+\.\d+\.\d+\.\d+)/.test(url)||location.protocol!=="http:")localStorage.setItem("kz-mp-url",url)}catch{}
  let ws;try{ws=new WebSocket(url+(url.includes("?")?"&":"?")+"raum="+encodeURIComponent(room)+"&name="+encodeURIComponent(name))}catch{return mpStatus("Diese Adresse geht nicht.")}
  Object.assign(MP,{ws,host,room,name,home,col,on:true,pl:0,peers:new Map(),wish:new Map(),wait:new Map(),snap:{},full:0,hold:false,pause:null,note:""});
- if(host){S.players??={};S.players[0]={name,home:S.players[0]?.home??HOME,col:S.players[0]?.col??col};if(S.fams)S.famName=name;for(const s of S.ships){delete s.fight;s.pl??=0}MP.wish.set(0,{v:speed||.1,t:Date.now()});
+ if(host){S.players??={};S.players[0]={name,home:S.players[0]?.home??HOME,col:S.players[0]?.col??col};if(S.fams)S.famName=name;kampfFrei();for(const s of S.ships)s.pl??=0;MP.wish.set(0,{v:speed||.1,t:Date.now()});
   NET={host:true,did:()=>{}}}
  else NET={host:false,send:mpCmd};
  ws.onmessage=e=>{let o;try{o=JSON.parse(e.data)}catch{return}mpMsg(o)};
@@ -133,7 +133,7 @@ function mpOpen(host,url,room,name,home,col=0){
  ws.onerror=()=>mpStatus("Keine Verbindung zum Vermittler.");
  mpStatus("Verbinde …");mpBar()}
 // Ende: der Gastgeber sichert sein Mehrspieler-Spiel (MP.key, Liste in state.js), dann laden beide ihr Einzelspiel neu
-function mpClose(){if(!MP.on)return;const ws=MP.ws;MP.ws=null;if(MP.host){for(const s of [...S.ships,...famShips()])delete s.fight;save()}MP.on=false;NET=null;try{ws?.close()}catch{}mpBar();setTimeout(()=>location.reload(),2500)}
+function mpClose(){if(!MP.on)return;const ws=MP.ws;MP.ws=null;if(MP.host){kampfFrei();save()}MP.on=false;NET=null;try{ws?.close()}catch{}mpBar();setTimeout(()=>location.reload(),2500)}
 
 // Leiste unter dem Tempo: was der andere möchte, Pause, Mitgehen
 function mpBar(){let b=$("mpbar");if(!MP.on){if(b)b.hidden=true;return}
