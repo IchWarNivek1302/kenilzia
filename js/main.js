@@ -151,7 +151,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||!she
  if(d.tear!=null){const lot=+d.tear,old=S.lots[t][lot];return askBox("Gebäude wirklich abreißen? Nur der Bauplatz wird frei, du bekommst kein Geld zurück.",()=>{if(S.lots[t][lot]===old)cmd("tearDown",[t,lot]);save();draw(true)},"Abbrechen","Abreißen")}
  if(d.wd||d.ms)bauP="f:4";if(d.ms)cmd("mauerSpende",[t,+d.ms,+d.n],n=>{if(n)sfx("build");toast(n?S.log[0][1]:"Das geht gerade nicht.");save();draw(true)});
  if(d.stopp!=null){const lot=+d.stopp,l=S.lots[t][lot];return askBox(`Bau wirklich abbrechen? ${S.t-l.b<1?"Heute bekommst du noch alles zurück":"Du bekommst die Hälfte zurück"}: <b>${f(stoppGeld(l))} Taler</b>.${l.lv>1||l.um?" Die alte Stufe bleibt stehen.":""}`,()=>cmd("bauStopp",[t,lot],r=>{if(r){sfx("coin");toast(`Bau abgebrochen, ${f(r[1])} Taler zurück.`)}save();draw(true);if(cityOn===t)cityRefresh(true)}),"Weiterbauen","Abbrechen")}
- if(d.tw!=null)cmd("buildTower",[t,+d.tw],r=>r&&sfx("build"));if(d.wd)cmd("requestWall",[t],r=>{if(r){sfx("build");toast(S.log[0][1])}else toast(wideNo(t)||"Das geht gerade nicht.");save();draw(true)});if(d.fs)cmd("feast",[t],r=>r&&sfx("ach"));
+ if(d.tw!=null)cmd("buildTower",[t,+d.tw],r=>r&&sfx("build"));if(d.wd)cmd("requestWall",[t],r=>{if(r){sfx("build");toast(S.log[0][1])}else toast(wideNo(t)||"Das geht gerade nicht.");save();draw(true)});if(d.fs)cmd("feast",[t],r=>r&&sfx("fest",.9));
  if(d.rk!=null)fit.r=+d.rk;if(d.fir!=null){fit.i=+d.fir;sfx("page",.4)}
  if(d.ys){const ds=docked(t);if(ds.length){const i=ds.indexOf(ship()),n=ds[((i<0?0:i)+ +d.ys+ds.length)%ds.length];cur=S.ships.indexOf(n);part="s"+n.id}}
  if(d.fn)forgeN=+d.fn;if(d.fg!=null)cmd("forge",[t,+d.fg,forgeN],ok=>{if(ok){sfx("build");toast(S.log[0][1])}else toast(forgeWhy(t,+d.fg,forgeN)||"Das geht gerade nicht.")});
@@ -342,7 +342,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-t0)/1
  if(DONE.length&&!war)bellQuiet();
  if(FERTIG.length&&!war){const a=FERTIG.splice(0),halt=!MP.on&&speed>.1;if(halt){speed=.1;save();draw()}if(halt||cityOn<0)toast(a[0]+(a.length>1?` · ${a.length-1} mehr in der Glocke`:"")+(halt?" Zeitraffer aus.":""))}
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
- askAlt();xTon();carTick();bellTick(now);kartenTick(now);yrPop();linPop();flotPop();duellPop();preisPop();zwPop();gelPop(now);rennPop();warnHull();
+ askAlt();xTon();hafenTon();carTick();bellTick(now);kartenTick(now);yrPop();linPop();flotPop();duellPop();preisPop();zwPop();gelPop(now);rennPop();warnHull();
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("rang",.9);toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
  if(war)return;// Im Gefecht sieht man Karte und Stadt nicht, also ruhen sie
  cityStep(dt);KZTIERE.step(dt);KZLEUTE.step(dt);REGUNG.step(dt);if(cityOn>=0&&innerWidth>=800&&now-CV.drag>220&&now-painted>600){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}}

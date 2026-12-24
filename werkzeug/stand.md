@@ -4,7 +4,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 ## 25.12.2026 · kz-171
 - Neue Töne: Alle 20 Tiere haben echte Laute statt der gebrummten, und die neun Figuren in der Stadt rufen beim Antippen etwas. Wo man dich nicht mag, kommt nur ein knappes „Hm“ oder „Was gibt's?“.
 - Expeditionen klingen jetzt: Auslaufen, Heimkehr, niemand kehrt zurück, Land in Sicht, Schatz, Frage des Kapitäns, Meuterei, Treibeis, Korsaren, fremder Hafen, neue Niederlassung.
-- Eigene Töne für neue Aufgabe, Auftrag abgeliefert, große Aufgabe, Großvorhaben, Hochzeit, Piraten in Sicht, gewonnenes Gefecht, Stapellauf, großen Einkauf (ab 40 Fass) und großen Verkauf (ab 3.000 Taler). Im Winter klingen Karte und verschneite Stadt anders.
+- Eigene Töne für neue Aufgabe, Auftrag abgeliefert, große Aufgabe, Großvorhaben, Hochzeit, Piraten in Sicht, gewonnenes Gefecht, Stapellauf, Stadtfest, Gründung und Aufstieg der eigenen Stadt, den ersten Besuch in einem Hafen, großen Einkauf (ab 40 Fass) und großen Verkauf (ab 3.000 Taler). Im Winter klingen Karte und verschneite Stadt anders. Die Schenke hat ein eigenes Lied.
 
 ## 24.12.2026 · kz-170
 - Mehrspieler: Beim Geleit für einen Schatz wartet das Schiff jetzt, bis du dem Fremden geantwortet hast. Bei hohem Tempo war es vorher schon im Hafen, bevor man die Frage lesen konnte. Die Wartezeit zählt nicht zur Frist, nach 45 Tagen geht es ohne Antwort weiter.

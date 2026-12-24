@@ -61,8 +61,12 @@ $("bellbox").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d
  if("bcash"in d){openD.add("cash");bellGo({b:"lage"})}};
 // Fertiges aus Werft und Bau kommt nur kurz oben und in die Glocke, das Fenster „Fertig!“ bleibt für Großes
 const BELLQ=new Set(["bau","werft","stock","kap","preis","klein","wetter"]);
+// Die Gründung klingt schon beim Klick (panels.js), hier bleibt sie still
+const GROSST=[[/ ist gegründet!/,""],[/ist jetzt (ein Dorf|ein Marktflecken|eine Stadt|eine Hansestadt|die Perle der See)!/,"aufstieg"],[/ vom Stapel /,"stapel"]];
 function bellQuiet(){const still=x=>BELLQ.has(thema(x))&&!MWERK.test(x),q=DONE.filter(still);if(!q.length)return;const r=DONE.filter(x=>!still(x));DONE.length=0;DONE.push(...r);
- const z=q.filter(x=>bellOn(thema(x)));if(z.length){toast(z[0]+(z.length>1?` · ${z.length-1} mehr in der Glocke`:""));z.some(x=>/ vom Stapel /.test(x))?sfx("stapel",.8):sfx("mini",.6)}}
+ const z=q.filter(x=>bellOn(thema(x)));if(z.length){toast(z[0]+(z.length>1?` · ${z.length-1} mehr in der Glocke`:""));const k=GROSST.find(([r])=>z.some(x=>r.test(x)));k?sfx(k[1],.8):sfx("mini",.6)}}
+// Zum ersten Mal in einem Hafen: S.been ist gewachsen. Beim Laden oder Wechseln des Spiels bleibt es still
+let beenK="",beenN=0;function hafenTon(){const k=bellGame(),n=S.been?.length||0;if(k===beenK&&n>beenN&&!war&&!ownMine().includes(S.been.at(-1)))sfx("neuhafen",.8);beenK=k;beenN=n}
 /* Karten am Rand (S.abh aus logic.js): geschafft mit Knopf „Belohnung abholen“, geplatzt mit Grund. Geplatzte gehen nach KARTZ Sekunden von allein.
    Antippen des Textes klappt auf, worum es ging (karteAuf), so lange bleibt auch eine geplatzte stehen. */
 const KARTZ=12,karteZeit=new Map(),karteFort=new Set();let karteLast=0,karteSpiel="",karteAuf=null;

@@ -45,8 +45,8 @@ let toastT;function toastPos(){const e=$("toast"),H=e.offsetParent?.getBoundingC
 const toast=x=>{const e=$("toast");e.innerHTML="";const i=document.createElement("span");i.textContent=x;e.append(i);toastPos();e.classList.remove("off");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.add("off"),Math.min(6000,2600+String(x).length*25))};
 
 /* Ton: Klänge aus snd/ (mehrere Varianten je Ton), Umgebung und Musik je nach Ort */
-const SNDN={"01":4,"02":2,"03":2,"04":4,"05":3,"06":3,"07":4,"08":4,"09":4,"10":4,"11":4,"12":2,"13":6,"14":3,"15":3,"16":5,"17":5,"18":2,"19":2,"20":6,"21":4,"22":5,"23":3,"24":1,"25":2,"26":3,"27":4,"28":3,"29":3,"30":3,"31":3,"32":3,"33":4,"34":3,"35":4,"46":4,"48":5,"49":4,"51":3,"57":2,"62":2,"63":3,"68":4,"70":3,"71":3,"77":2,"78":1};
-const SND={coin:"01",sell:"02",bell:"03",boom:"04",hit:"05",splash:"06",sail:"07",sink:"08",board:"09",horn:"10",up:"11",ach:"12",build:"13",click:"14",page:"15",gull:"16",storm:"17",ground:"18",mini:"23",rang:"24",xheim:"25",xweg:"26",xlos:"27",xland:"28",xschatz:"29",xfrage:"30",xmeut:"31",xeis:"32",xkors:"33",xhafen:"34",xpost:"35",aufgabe:"46",liefer:"48",gross:"49",triumph:"51",hochzeit:"57",pirsicht:"62",seesieg:"63",stapel:"68",ladung:"70",geld:"71"};
+const SNDN={"01":4,"02":2,"03":2,"04":4,"05":3,"06":3,"07":4,"08":4,"09":4,"10":4,"11":4,"12":2,"13":6,"14":3,"15":3,"16":5,"17":5,"18":2,"19":2,"20":6,"21":4,"22":5,"23":3,"24":1,"25":2,"26":3,"27":4,"28":3,"29":3,"30":3,"31":3,"32":3,"33":4,"34":3,"35":4,"36":2,"37":4,"38":2,"40":4,"46":4,"48":5,"49":4,"51":3,"57":2,"62":2,"63":3,"68":4,"70":3,"71":3,"77":2,"78":1};
+const SND={coin:"01",sell:"02",bell:"03",boom:"04",hit:"05",splash:"06",sail:"07",sink:"08",board:"09",horn:"10",up:"11",ach:"12",build:"13",click:"14",page:"15",gull:"16",storm:"17",ground:"18",mini:"23",rang:"24",xheim:"25",xweg:"26",xlos:"27",xland:"28",xschatz:"29",xfrage:"30",xmeut:"31",xeis:"32",xkors:"33",xhafen:"34",xpost:"35",gegruendet:"36",aufstieg:"37",neuhafen:"38",fest:"40",aufgabe:"46",liefer:"48",gross:"49",triumph:"51",hochzeit:"57",pirsicht:"62",seesieg:"63",stapel:"68",ladung:"70",geld:"71"};
 const muted=()=>{try{return localStorage.getItem("bk-ton")==="0"}catch{return false}};
 let VOL={fx:.5,amb:.4,mus:.01,sig:.2};try{Object.assign(VOL,JSON.parse(localStorage.getItem("kz-vol2")||"{}"))}catch{}
 // Einmalig leiser starten, spätere Anpassungen und Stummschaltung behalten.
@@ -68,7 +68,7 @@ const SIGS=new Set(["bell","sail","click"]);
 function sfx(k,v=1){const vv=SIGS.has(k)?VOL.sig:VOL.fx;if(muted()||!vv)return;const n=SND[k];if(!n)return;const now=performance.now();if(now-(sndLast[k]||0)<(k==="boom"?90:60))return;sndLast[k]=now;
  try{const a=new Audio(sndUrl(n));a.volume=Math.min(1,vv*v*.45);a.play().catch(()=>{})}catch{}}
 // Zwei Spuren: Umgebung (wechselnde Varianten) und Musik (Schleife), sanft überblendet
-const AMB={karte:"19",karteW:"78",stadt:"20",stadtW:"77",schenke:"21",gefecht:"22"},MUS={karte:"karte",karteW:"karte",stadt:"stadt",stadtW:"stadt",schenke:"stadt",gefecht:"gefecht"};
+const AMB={karte:"19",karteW:"78",stadt:"20",stadtW:"77",schenke:"21",gefecht:"22"},MUS={karte:"karte",karteW:"karte",stadt:"stadt",stadtW:"stadt",schenke:"schenke",gefecht:"gefecht"};
 const track={amb:{el:null,key:""},mus:{el:null,key:""}};let audioOk=false;
 function fadeTo(el,v,ms=1200,end){if(!el)return;const v0=el.volume,t0=performance.now();clearInterval(el._f);el._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);el.volume=Math.max(0,Math.min(1,v0+(v-v0)*k));if(k>=1){clearInterval(el._f);end?.()}},50)}
 function play(ch,key,src,vol,loop){const t=track[ch];if(t.key===key&&t.el){fadeTo(t.el,vol,400);return}const old=t.el;if(old)fadeTo(old,0,1200,()=>{old.pause();old.src=""});t.key=key;t.el=null;if(!key||!vol)return;
