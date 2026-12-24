@@ -68,12 +68,12 @@ const SIGS=new Set(["bell","sail","click"]);
 function sfx(k,v=1){const vv=SIGS.has(k)?VOL.sig:VOL.fx;if(muted()||!vv)return;const n=SND[k];if(!n)return;const now=performance.now();if(now-(sndLast[k]||0)<(k==="boom"?90:60))return;sndLast[k]=now;
  try{const a=new Audio(sndUrl(n));a.volume=Math.min(1,vv*v*.45);a.play().catch(()=>{})}catch{}}
 // Zwei Spuren: Umgebung (wechselnde Varianten) und Musik (Schleife), sanft überblendet
-const AMB={karte:"19",karteW:"78",stadt:"20",stadtW:"77",schenke:"21",gefecht:"22"},MUS={karte:"karte",karteW:"karte",stadt:"stadt",stadtW:"stadt",schenke:"schenke",gefecht:"gefecht"};
+const AMB={karte:"19",karteW:"78",stadt:"20",stadtW:"77",schenke:"21",fern:"20",fernW:"77",gefecht:"22"},MUS={karte:"karte",karteW:"karte",stadt:"stadt",stadtW:"stadt",schenke:"schenke",fern:"expedition",fernW:"expedition",gefecht:"gefecht"};
 const track={amb:{el:null,key:""},mus:{el:null,key:""}};let audioOk=false;
 function fadeTo(el,v,ms=1200,end){if(!el)return;const v0=el.volume,t0=performance.now();clearInterval(el._f);el._f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);el.volume=Math.max(0,Math.min(1,v0+(v-v0)*k));if(k>=1){clearInterval(el._f);end?.()}},50)}
 function play(ch,key,src,vol,loop){const t=track[ch];if(t.key===key&&t.el){fadeTo(t.el,vol,400);return}const old=t.el;if(old)fadeTo(old,0,1200,()=>{old.pause();old.src=""});t.key=key;t.el=null;if(!key||!vol)return;
  const el=new Audio(src());el.loop=loop;el.volume=0;if(!loop)el.onended=()=>{if(t.el===el){t.key="";play(ch,key,src,vol,loop)}};t.el=el;el.play().then(()=>fadeTo(el,vol)).catch(()=>{})}
-function audioScene(force){if(!audioOk)return;const off=muted(),sc=war?"gefecht":cityOn>=0?(sheet&&mode==="town"&&tab==="schenke"?"schenke":snowy()?"stadtW":"stadt"):season()===3?"karteW":"karte";
+function audioScene(force){if(!audioOk)return;const off=muted(),sc=war?"gefecht":cityOn>=0?(sheet&&mode==="town"&&tab==="schenke"?"schenke":(sheet&&mode==="town"&&tab==="rathaus"&&document.querySelector('#sheet [data-dt="seaDesk"][open]')?"fern":"stadt")+(snowy()?"W":"")):season()===3?"karteW":"karte";
  if(!force&&audioScene.sc===sc)return;audioScene.sc=sc;
  play("amb",off?"":AMB[sc],()=>sndUrl(AMB[sc]),VOL.amb*.3,false);play("mus",off?"":MUS[sc],()=>`snd/musik/${MUS[sc]}.mp3`,VOL.mus*.25,true)}
 addEventListener("pointerdown",()=>{if(!audioOk){audioOk=true;audioScene(true)}},{capture:true});
