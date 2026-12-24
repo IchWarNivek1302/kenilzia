@@ -18,7 +18,7 @@ function flotFenster(){const p=flotAn(),g=$("ask");if(!p||g.open&&!flotFertig)re
  g.innerHTML=`${flotKopf(p,da?`${p.name} liegt vor ${T[t][0]}`:`${p.name} hält auf ${T[t][0]} zu`,da?`in ${flotTage(da)} stürmen sie die Stadt`:`in ${flotTage(p.flot.an)} sind sie da, am ${dstr(p.flot.an)}`)}
  <p>${da?L.length?"Lauf aus und kämpf vor deinen eigenen Türmen. Was du versenkst, kommt nicht an Land.":no==="Dort wird schon gekämpft."?no:`${no} Ohne Hilfe müssen Türme und Stadtwache allein damit fertig werden.`:"Hol bewaffnete Schiffe in den Hafen, oder fang die Flotte auf See ab. Kommt niemand, stehen Türme und Stadtwache allein."}</p>${flotDaten(p)}${da&&L.length&&!no?knopf+flotRufe(p):flotRufe(p)}
  <p class="ph">Gelingt der Überfall, sind Speicher und Stadtkasse geplündert, ein Turm liegt in Trümmern${S.kon[t]?", und aus deinem Kontor fehlt Ware":""}.</p>${da&&L.length&&!no?"":knopf}`;
- const zu=()=>{const f=flotFertig;flotFertig=null;f?.();g.close()};
+ const id=p.id;askGilt(g,()=>flotAn()?.id===id||(flotFertig=null,false));const zu=()=>{const f=flotFertig;flotFertig=null;f?.();g.close()};
  g.querySelectorAll("[data-fl]").forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.fl.split(":");
   if(k==="ruf")return cmd("segeln",[+v,{t}],r=>{if(r==="ok"||r==="route"){sfx("bell",.4);save();draw(true);if(flotFertig)flotFenster()}else toast(r)});
   zu();if(k==="karte")return flotKarte();if(k==="steer")return flotKaempf();

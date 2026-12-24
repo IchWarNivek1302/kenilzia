@@ -1249,13 +1249,18 @@ let askSeen=0;
 // Fenster mit Pflichtantwort: hält das Spiel allein an. Wird es ohne Antwort geschlossen, kommt es wieder (fertig() nach der Antwort aufrufen)
 let askHalt=0;
 function askHold(g){const was=speed;let ok=0;askHalt=1;if(!MP.on)speed=0;g.oncancel=e=>e.preventDefault();g.onclose=()=>{g.onclose=g.oncancel=null;askHalt=0;if(!ok)askSeen=0;if(!MP.on&&!speed)speed=was||(ok?.1:0)};return()=>{ok=1}}
+// Im Mehrspieler läuft die Welt weiter, während ein Fenster offen ist: Im Koop antwortet der andere, oder die Frist läuft ab. askGilt(g,fn) hängt an den
+// Inhalt des Fensters eine Prüfung, ob die Frage noch offen ist. Nach einem eigenen Klick wartet askAlt kurz, denn die Antwort kann noch unterwegs sein
+let askKlick=0;$("ask").addEventListener("click",()=>{askKlick=Date.now()},true);
+const askGilt=(g,fn)=>{if(g.firstElementChild)g.firstElementChild.gilt=fn};
+function askAlt(){if(!MP.on||!$("ask").open||Date.now()-askKlick<3e3)return;const fn=$("ask").firstElementChild?.gilt;if(!fn||fn())return;$("ask").close();toast("Das hat sich gerade erledigt.")}
 // Frage einer Expedition: hält das Spiel allein an, im Mehrspieler wartet nur die Flotte
 function xPop(){const c=xruns().find(x=>x.ask&&!ximKampf(x.ask,MP.pl||0)),q=c?.ask,Q=q&&XQ[q.k];if(!Q)return false;const id="x"+c.id+q.k+q.d+(q.a.zu?"z":"");if(id===askSeen||$("ask").open||$("fin").open||$("dlg").open||$("enc").open||war||enc.length)return true;const ships=xships(c);if(!ships.length)return true;
  askSeen=id;sfx("page",.6);const g=$("ask"),fertig=askHold(g),fr=Q.bild??(q.a.boss>=0?q.a.boss:-1),se=Q.selbst?.(c,q.a,ships);
  g.innerHTML=`<div class="xqh${fr>=0?" xqf":""}">${fr>=0?`<img src="${rarePortrait(nativeCount+fr)}" alt="">`:kzTile("sea",Q.pic,84)}<p><b>${Q.ti}</b><small>Expedition · Tag ${Math.floor(S.t)-c.b} · bei ${xwhere(c.pos)}</small></p></div><p>${Q.tx(c,q.a,ships)}</p><p class="xqs">Stimmung ${Math.round(c.mor)} · Kasse ${f(c.cash)} · Proviant ${xsupDays(ships,c.water)} Tage · Zustand ${Math.round(sum(ships.map(s=>s.hp))/ships.length)} %</p><div class="lpb">${se?`<button class="go" id="lpself">${se[0]}<small>${se[1]}</small></button>`:""}${Q.opt(c,q.a,ships).map((o,i)=>`<button data-lp="${i}" ${o[2]?"disabled":""}>${o[0]}<small>${o[2]||o[1]}</small></button>`).join("")}</div>`;
  g.querySelectorAll("[data-lp]").forEach(b=>b.onclick=()=>cmd("xAnswer",[c.id,+b.dataset.lp],r=>{fertig();g.innerHTML=`<p>${r||"Der Kapitän hat schon entschieden."}</p><div class="row"><button class="go" id="lpok">Weiter</button></div>`;$("lpok").onclick=()=>g.close();$("lpok").focus();save();draw(true)}));
  if(se)$("lpself").onclick=()=>cmd("xKampf",[c.id],r=>{fertig();g.close();if(r)korsarStart(r);else{toast("Der Kapitän hat schon entschieden.");draw(true)}});
- g.showModal();return true}
+ const qk=q.k,qd=q.d;askGilt(g,()=>{const x=xruns().find(x=>x.id===c.id)?.ask;return!!x&&x.k===qk&&x.d===qd&&!ximKampf(x,MP.pl||0)});g.showModal();return true}
 const xAutoChips=(v,k)=>`<div class="chips" role="group" aria-label="Entscheidungen unterwegs">${["Frag mich","Kapitän entscheidet"].map((x,i)=>`<button data-xauto="${k}:${i}" ${pr(v?1:0,i)}>${x}</button>`).join("")}</div>`;
 // Was der blinde Passagier bewirkt hat, dazu die Karte des Kapitäns vorher und nachher
 const halbe=v=>(Math.min(10,Math.floor(v*2+1e-6))/2).toLocaleString("de-DE"),plusM=v=>(v>0?"+":"−")+f(Math.abs(v));
@@ -1268,7 +1273,7 @@ function linPop(){if(xPop())return;const Q=S.stow?.post?.[0],w=Q?null:S.stow?.cu
   g.querySelectorAll("[data-lq]").forEach(b=>b.onclick=()=>cmd("stowPost",[Q.id,b.dataset.lq?+b.dataset.lq:null],r=>{if(r?.k)return end(r);fertig();g.close();save();draw(true)}))}
  else if(w){g.innerHTML=`<p><b>Blinder Passagier auf der ${byId(w.s)?.name||"See"}</b></p><p>${stowText(w)}</p><div class="lpb">${stowAnt(w).map((x,i)=>`<button data-lp="${i}" ${x.ok?"":"disabled"}>${x.l}${x.m?`<small>kostet ${f(x.m)} Taler${x.ok?"":", so viel hast du nicht"}</small>`:""}</button>`).join("")}</div><small>Wie es ausgeht, weiß vorher keiner. Manches zahlt sich erst Monate später aus, manches nie.</small>`;g.querySelectorAll("[data-lp]").forEach(b=>b.onclick=()=>cmd("stowDo",[+b.dataset.lp],r=>end(r||"Er ist schon von Bord.")))}
  else{g.innerHTML=`<p><b>Linie gegen Linie</b></p><p>${S.houses[W.h].n} schickt ein Schiff auf deine Strecke und will ${T[W.t][0]} als festen Kunden. Wer in ${LIND} Tagen mehr dorthin liefert, bekommt den Hafen.</p><p><small>Gewinnst du, zahlt dir ${T[W.t][0]} beim Verkauf für immer 3 % mehr. Verlierst du, kostet es 4 Ansehen. Deine Route zählt von selbst mit.</small></p><div class="lpb"><button class="go" data-lp="1">Annehmen</button><button data-lp="0">Lieber nicht</button></div>`;g.querySelectorAll("[data-lp]").forEach(b=>b.onclick=()=>cmd("linieDo",[+b.dataset.lp],r=>end(r||"Das hat sich erledigt.")))}
- g.showModal()}
+ const k=(Q||W)?.id,ws=w?.s,ww=w?.w;askGilt(g,()=>Q?S.stow?.post?.[0]?.id===k:w?S.stow?.cur?.w===ww&&S.stow.cur.s===ws:S.linie?.id===k&&S.linie.st==="neu");g.showModal()}
 
 // ---------- Eigene Städte (Regeln in eigen.js) ----------
 // Blätter von Gebäuden, die in der eigenen Stadt noch nicht stehen. Rathaus-Blatt ohne Rathaus: nur der Stadtbau

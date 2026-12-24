@@ -206,7 +206,7 @@ const GEBETEN=new Map(),beimHost=(n,...a)=>{if(!NET||NET.host)return false;const
 // Von der Oberfläche gesetzt: {vor(name), nach(wert)} um jeden eigenen Befehl herum
 let CMDWATCH=null;
 // Wer ein Schiff zuletzt losgeschickt hat, dem gehört es auf der Karte (Farbe, Begegnungen gehen an ihn)
-const OWNCMD=new Set(["segeln","routeStart","routeWieder","verfolgen","anhalten"]);
+const OWNCMD={segeln:1,routeStart:1,routeWieder:1,verfolgen:1,anhalten:1,flaggeRein:1,zurWerft:1,flotte:1,truheLos:1,koederLos:2,regattaLos:1,nachtLos:1};
 /* Mehrspieler: Welches Tempo gilt gerade? Es gibt eine Uhr für alle. Jeder wünscht ein Tempo, das kleinste gilt, und ein Wunsch bleibt, bis man ihn selbst ändert.
    W=[[Spieler, {v Wunsch, t letzte Eingabe, vt zuletzt selbst gewählt, since Beginn der Pause, follow Haken „Immer mitgehen“, wo er gerade etwas tut, woT zuletzt gemeldet, ruhe Vorrat in Sekunden, leer}], …]
    Mit dem Haken „Immer mitgehen“ bestimmt man nicht mit: Der eigene Wunsch zählt nicht, und wer zu tun hat, bremst trotzdem niemanden. Nur Pause und Kampf gelten weiter. Haben ihn alle, gilt der zuletzt gewählte Wunsch.
@@ -225,6 +225,6 @@ function tempoGilt(W,now,{kampf=null,sanft=false}={}){const pz=W.find(([,w])=>w.
 function tempoRuhe(W,g,dt,now){for(const[,w]of W){const an=g?.art==="tut"&&g.s!=null&&tutWas(w,now)&&!w.leer&&!w.follow;w.ruhe=clamp((w.ruhe??RUHE)+(an?-dt:dt/2),0,RUHE);if(!w.ruhe)w.leer=true;else if(w.ruhe>=15)delete w.leer}}
 // Wer den Befehl gegeben hat (Nummer des Spielers), für Regeln im Koop
 let CMDPL=0;
-function runCmd(n,a,who=0){CMDPL=who;const c=CMD.hasOwnProperty(n)&&CMD[n];if(!c)return undefined;const r=c(...a.map(x=>x===null?undefined:x));if(OWNCMD.has(n)&&S.players){const s=byId(a[0]);if(s)for(const m of members(s))m.pl=who}return r}
+function runCmd(n,a,who=0){CMDPL=who;const c=CMD.hasOwnProperty(n)&&CMD[n];if(!c)return undefined;const r=c(...a.map(x=>x===null?undefined:x));if(OWNCMD[n]&&S.players)for(const id of a.slice(0,OWNCMD[n]).flat()){const s=byId(id);if(s)for(const m of members(s))m.pl=who}return r}
 function cmd(n,a=[],done){if(NET&&!NET.host){NET.send(n,a,done);return undefined}
  const v=CMDWATCH?.vor(n),r=runCmd(n,a,0);CMDWATCH?.nach(v);NET?.did?.(n,a,r,0);done?.(r);return r}

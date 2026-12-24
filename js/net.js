@@ -156,7 +156,7 @@ function mpHostMsg(o){const p=MP.peers.get(o.von);
  if(o.typ==="cmd"){const n0=DONE.length;let r;try{r=mpRun(p.pl,()=>runCmd(o.n,o.a||[],p.pl))}catch(e){console.error(e)}const neu=DONE.splice(n0);mpPush();if(neu.length)mpSend({an:o.von,typ:"fertig",list:neu});mpSend({an:o.von,typ:"antw",k:o.k,r:r??null});save();draw();return}
  if(o.typ==="tempo"){const w=MP.wish.get(p.pl)||{};MP.wish.set(p.pl,{...w,v:o.v,t:Date.now(),vt:Date.now(),since:o.v===0?Date.now():0,follow:!!o.follow});if(o.lift&&MP.pause)MP.wish.set(MP.pause.pl,{...MP.wish.get(MP.pause.pl),v:.1});mpTakt();return}
  if(o.typ==="aktiv"){const w=MP.wish.get(p.pl);if(!w)return;const now=Date.now(),neu=(w.wo??null)!==(o.wo??null);if(o.wo||!("wo"in o))w.t=now;w.follow=!!o.follow;if("wo"in o){w.wo=o.wo;w.woT=now}if(neu)mpTakt();return}
- if(o.typ==="kampf"){mpRun(p.pl,()=>{const s=byId(o.sid);for(const m of Array.isArray(o.ids)?o.ids.map(byId).filter(Boolean):s?members(s):[])m.fight=!!o.on});mpTakt();return}
+ if(o.typ==="kampf"){mpRun(p.pl,()=>{const s=byId(o.sid);for(const m of Array.isArray(o.ids)?o.ids.map(byId).filter(Boolean):s?members(s):[]){m.fight=!!o.on;if(o.on)m.pl=p.pl}});mpTakt();return}
  if(o.typ==="voll"){mpAs(p.pl,()=>{p.snap=mpKopie(S);mpSend({an:o.von,typ:"stand",d:S,full:1})});return}}
 
 // Gemalt wird höchstens einmal je Bild, egal wie viele Nachrichten kommen. Sonst staut sich auf einem langsamen Handy alles auf
@@ -181,7 +181,7 @@ function mpGuestMsg(o){
 function mpCmd(n,a,done){const k=++MP.k;if(done)MP.wait.set("k"+k,done);mpSend({typ:"cmd",n,a,k})}
 // Gast im Gefecht: Stand anhalten, damit die Schiffe im Gefecht dieselben bleiben; danach alles neu holen
 // L: alle Schiffe, die mitkämpfen, wenn es nicht nur der Konvoi ist (Verteidigung der Stadt)
-function mpWar(on,s,L){if(!mpGuest()){if(MP.on&&s)for(const m of L||members(s))m.fight=on;return}MP.hold=on;mpSend({typ:"kampf",sid:s?.id,on,...(L?{ids:L.map(x=>x.id)}:{})});if(!on)mpSend({typ:"voll"})}
+function mpWar(on,s,L){if(!mpGuest()){if(MP.on&&s)for(const m of L||members(s)){m.fight=on;if(on)m.pl=MP.pl||0}return}MP.hold=on;mpSend({typ:"kampf",sid:s?.id,on,...(L?{ids:L.map(x=>x.id)}:{})});if(!on)mpSend({typ:"voll"})}
 
 function mpOpen(host,url,room,name,home,col=0){
  if(!url)return mpStatus("Keine Vermittler-Adresse. Spiel über „npm start“ öffnen oder die Cloudflare-Adresse eintragen.");

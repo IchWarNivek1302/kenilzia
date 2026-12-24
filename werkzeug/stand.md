@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-169
+- Koop: Eure Fahrten stören sich nicht mehr. Schlich sich einer bei Nacht durch die Blockade, brach das Fenster des anderen die Fahrt sofort ab, und der Lohn war weg. Bei der Regatta bekam der andere mitten im Rennen die Frage „Zurück an den Start?“ mit dem Knopf „Aufgeben“.
+- Koop: Den Kampf aus der Köder-Falle bekommt, wer sie gestellt hat, und nicht, wer das Schiff davor gesteuert hat. Dasselbe gilt fürs Geleit und wenn du mehrere Schiffe auf einmal losschickst.
+- Mehrspieler: Fragen, die der andere schon beantwortet hat oder deren Frist vorbei ist, gehen von selbst zu.
+- Reißt die Verbindung mitten im Gefecht ab, bleibt kein Schiff mehr gesperrt, auch nicht, wenn es vorher der andere gesteuert hat.
+
 ## 24.12.2026 · kz-168
 - Glocke und Tagebuch sind nicht mehr voll mit derselben Meldung. Standen in einem Kontor zwei Betriebe still, meldeten sich beide jeden Tag, in großen Spielen waren das drei von vier Nachrichten. Jetzt meldet sich jeder Betrieb einmal, und zwar mit Namen („Brauerei in Danzig stockt“ statt „Betriebe in Danzig stocken“), und erst wieder, wenn er zwischendurch 20 Tage lief.
 - Das Fenster „Kontor voll“ springt nicht mehr alle paar Tage auf, wenn der Verwalter zwischendurch ein paar Fass verkauft.
