@@ -299,7 +299,7 @@ def lies(k, u, z, fein):
 def gemalt(b, hit):
     """Gemaltes Bild deckungsgleich zum Modell: Mitte je Bild fest, unten bündig, Grün am Rand aufgefüllt"""
     from scipy import ndimage
-    turm_ = b[0] == "t" and b[1:].isdigit(); n, mitte = ("tuerme", 192+384*int(b[1:])) if turm_ else ("tore", 256+512*"nwo".index(b[3]))
+    turm_ = b[0] == "t" and b[1:].isdigit(); n, mitte = ("tuerme", 192+384*int(b[1:])) if turm_ else ("tore", 256+512*("nwos".index(b[3]) % 3))
     a = np.asarray(Image.open(os.path.join(NEU, n+".png")).convert("RGB")).astype(f32); g = (a[..., 1]-np.maximum(a[..., 0], a[..., 2])) > 14
     g = ndimage.binary_dilation(g, iterations=1); a = a[tuple(ndimage.distance_transform_edt(g, return_distances=False, return_indices=True))]
     a = a+(a.mean(-1, keepdims=True)-a)*.12            # etwas gedeckter, passend zu den Häusern
@@ -392,11 +392,11 @@ def bau(b):
     if b in PIRAT:                     # Türme, Tor und Mauer der Piratenfestung: dieselben Bilder in Feldstein, auch im Winter
         for v in ("", "w_"): im = grau(Image.open(os.path.join(ZIEL, v+b[2:]+".webp")).convert("RGBA")); im.save(os.path.join(ZIEL, v+b+".webp"), quality=84, method=6, alpha_quality=88)
         return b, im.size
-    if art in ("n", "w", "o"):          # Mauer Norden (entlang i), Westen, Osten (entlang j), Kachel 0 oder 1; 2 und 3: halbe Stücke bis in den Turm
-        sz = Szene(swap=art != "n", flip=art == "o"); mauer(sz); v = int(b[1:]); eps = .012; lo, hi = (v-.5, v+.5) if v < 2 else (0, .5) if v == 2 else (-.5, 0)
+    if art in ("n", "w", "o", "s"):     # Mauer Norden, Süden (entlang i, s von außen gesehen), Westen, Osten (entlang j), Kachel 0 oder 1; 2 und 3: halbe Stücke bis in den Turm
+        sz = Szene(swap=art in "wo", flip=art in "os"); mauer(sz); v = int(b[1:]); eps = .012; lo, hi = (v-.5, v+.5) if v < 2 else (0, .5) if v == 2 else (-.5, 0)
         im = render(Versatz(sz, v if v < 2 else 0), *BOX["mauer"], lambda l: (l > lo-eps) & (l < hi+eps), 2)
     elif art.startswith("tor"):
-        r = b[3:]; sz = Szene(swap=r != "n", flip=r == "o"); mauer(sz, -.52, -.30); mauer(sz, .30, .52); wand = Szene(swap=r != "n", flip=r == "o"); wand.o = sz.o[:]; tor(sz)
+        r = b[3:]; sz = Szene(swap=r in "wo", flip=r in "os"); mauer(sz, -.52, -.30); mauer(sz, .30, .52); wand = Szene(swap=r in "wo", flip=r in "os"); wand.o = sz.o[:]; tor(sz)
         im = render(sz, *BOX["tor"], lambda l: np.abs(l) < .512, 2, False, b, wand)
     elif art in NEUBAU: sz = Szene(); NEUBAU[art](sz); im = render(sz, *BOX["turm"], None, 0)
     else: sz = Szene(); turm(sz, int(b[1:])); im = render(sz, *BOX["turm"], None, 0, True, b)
@@ -409,7 +409,7 @@ def grau(q):
     a = np.asarray(q).astype(f32); c = a[..., :3] @ np.array([[.44, .417, .373], [.634, .596, .483], [.142, .177, .266]], f32)+np.array([-5.6, -7.2, -10.4], f32)
     return Image.fromarray(np.dstack([np.clip(c, 0, 255), a[..., 3]]).astype(np.uint8), "RGBA")
 PIRAT = ["p_t0", "p_t2", "p_torn", "p_o0"]
-ALLE = ["n0", "n1", "w0", "w1", "o0", "o1", "n2", "n3", "w2", "w3", "o2", "o3", "torn", "torw", "toro", "t0", "t1", "t2", "t3", "e0", "r0", "p_r0", "p_h0", "p_s0", "p_b0"]
+ALLE = ["n0", "n1", "w0", "w1", "o0", "o1", "s0", "s1", "n2", "n3", "w2", "w3", "o2", "o3", "s2", "s3", "torn", "torw", "toro", "tors", "t0", "t1", "t2", "t3", "e0", "r0", "p_r0", "p_h0", "p_s0", "p_b0"]
 if __name__ == "__main__":
     L = sys.argv[1:] or ALLE
     with Pool(min(4, len(L))) as P:

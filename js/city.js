@@ -1,14 +1,11 @@
 // Stadt in Iso-Ansicht (Rauten 2:1): füllt die ganze Seite, ziehen und zoomen zum Umschauen, Gebäude antippen öffnet die Bereiche.
-// Jede Stadt hat einen festen Plan (cityPlan in stadtplan.js). Hafen unten links, Marktplatz mit Rathaus und Kirche in der Mitte.
+// Jede Stadt hat einen festen Plan (cityPlan in stadtplan.js) und eine Blickrichtung, damit das Wasser dort liegt, wo es auch auf der Karte ist.
 /* Stadt */
 const ROOF=["#b5482f","#8e2415","#5d6b78","#7a4a2a","#9a3b5a"];
 // Wappen: Schild in Stadtfarben mit der wichtigsten Ware
 const crest=t=>{const r=seeded(t*131+7),a=ROOF[Math.floor(r()*ROOF.length)],b=["#f0b429","#f4ead2","#1d6b74"][Math.floor(r()*3)];
  return`<svg class="crest" viewBox="0 0 28 32" aria-hidden="true"><path d="M2 2H26V16Q26 27 14 31Q2 27 2 16Z" fill="${a}" stroke="#2a1b12" stroke-width="1.500"/><path d="M2 2H14V31Q2 27 2 16Z" fill="${b}" opacity=".55"/><g transform="translate(6 8) scale(.67)">${ICON[T[t][3][0]]}</g></svg>`};
 
-/* Raster: Spalte i läuft nach rechts unten, Zeile j nach links unten. Wasser ab Zeile WT, Kai davor. */
-const TW=128,TH=64,TOP=300;
-const isoX=(P,i,j)=>(i-j)*TW/2+P.n*TW/2,isoY=(P,i,j)=>(i+j)*TH/2+TOP;
 const HOUSEIMG=["haus/kate","haus/haus_fach","haus/patrizier"];
 const W3=new Set(["geb/bad","geb/brunnen","geb/kirche","geb/kontor","geb/kran","geb/lager","geb/leuchtturm","geb/markt","geb/pfand","geb/rathaus","geb/schenke","geb/schule","geb/tor","geb/werft","geb/zunft","haus/brauerei","haus/eck","haus/fischer","haus/haus_back","haus/haus_blau","haus/haus_creme","haus/haus_ocker","haus/haus_rot","haus/kate","haus/muehle","haus/patrizier","haus/schmiede","haus/weberei","haus/raeucherei","haus/saege","haus/werkstatt","haus/ziegelei","land/gemuese","land/hanf","land/hof","land/kuehe","land/kuehe_leer","land/obst","land/schafe","land/schafe_leer","land/wein","land/weizen","werk/bernstein","werk/boettcher","werk/flachs","werk/gerber","werk/glas","werk/gold","werk/hering","werk/imker","werk/kaese","werk/kerzen","werk/kuerschner","werk/lehm","werk/leinen","werk/met","werk/metzger","werk/mine","werk/pech","werk/salz","werk/schneider","werk/seiler"]);
 const WINTER={"haus/haus_fach":"winter2/creme"};
@@ -22,7 +19,7 @@ let hideLots=false;
 // Umbau-Modus: an, gewähltes Ding (Kennung), letzte Schritte zum Zurücknehmen
 let cityEdit=false,cityMv=null,cityUndo=[];
 
-/* Zeichnen als SVG: Boden hinten zuerst, dann alle Dinge nach i+j sortiert */
+/* Zeichnen als SVG: Boden hinten zuerst, dann alle Dinge nach Tiefe (isoT) sortiert */
 let snowT=-1;const snowy=()=>{const m=month();return snowT>=0&&T[snowT][2]<950?[10,11,0,1,2,3].includes(m):season()===3};
 // Bodenmuster (nahtlos), in die Rautenebene gedreht
 const GROUND={gras:["stadt/boden/gras","stadt/boden/schnee","karte/boden/grasland"],pflaster:["stadt/boden/pflaster","stadt/boden/pflaster_w"],kai:["stadt/boden/planken","stadt/boden/planken"],wasser:["stadt/boden/wasser","stadt/boden/eis"]};
@@ -84,38 +81,41 @@ function spr(p,x,y,w){const sn=snowy(),own=/^baum\//.test(p),win=sn&&(W3.has(p)?
 // Stadtbild als Teile: base (Boden), L (Dinge nach Tiefe), tail (Umbau, Schilder). cityBild tauscht nur, was sich geändert hat
 // Fischerei am Ufer: Hütte auf dem Kai, davor ein Steg auf Pfählen und das Boot. In Betrieb fährt es hinaus und kommt zurück (regung.js)
 const fischLauf=t=>{const k=S.kon[t];return!!k?.biz[2]&&bizStats(k,2).now>0};
-function fischerei(P,o,lv,lauf){const X=(i,j)=>isoX(P,i,j),Y=(i,j)=>isoY(P,i,j),x=X(o.i,o.j),y=Y(o.i,o.j)+TH/2,p=(i,j,h=0)=>`${X(i,j)} ${Y(i,j)-h}`,a=o.i+.12,b=o.i+(lv>1?.5:.42),u=o.j+.42,v=o.j+(lv>1?1.55:1.3);
- const pf=[[a,v],[b,v],[b,(u+v)/2]].map(([i,j])=>`<path d="M${p(i,j,3)}V${Y(i,j)+13}" stroke="#4a3420" stroke-width="5" stroke-linecap="round"/>`).join("");
- KZTIERE.mark(X(o.i,o.j+4)-TW/2,y-TW*.9,x+TW/2,Y(o.i,o.j+4)+TH/2);
- return spr(lv>2?"haus/raeucherei":"haus/fischer",x,y,TW*1.02)
-  +pf+`<path d="M${p(a,u,4)}L${p(b,u,4)}L${p(b,v,4)}L${p(a,v,4)}Z" fill="url(#pk)" stroke="#3d2b1a" stroke-width="1.5"/><path d="M${p(a,v,4)}L${p(b,v,4)}v6L${p(a,v,-2)}Z" fill="#4f3822"/>`
-  +(lv>1?spr("bau/faesser",X(o.i+.3,o.j+.95),Y(o.i+.3,o.j+.95)+8,TW*.24):"")+(lv>2?spr("gasse/netze",X(o.i+.32,o.j+1.4),Y(o.i+.32,o.j+1.4)+7,TW*.34):"")
-  +`<g class="${lauf?"fang":"bob"}" style="animation-delay:-${o.i*17%60}s">${spr("gasse/ruderboot",X(o.i-.22,o.j+1.05),Y(o.i-.22,o.j+1.05)+TH*.3,TW*.5)}</g>`}
-function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>isoX(P,i,j),Y=(i,j)=>isoY(P,i,j),r=seeded(P.seed),sea=season(),iced=snowy()&&ICY.includes(t);
- const sn=snowy(),E=P.E,dia=(i,j)=>{const x=X(i,j),y=Y(i,j);return`M${x} ${y-TH/2}l${TW/2} ${TH/2}l${-TW/2} ${TH/2}l${-TW/2} ${-TH/2}z`};
- const pat=(id,src,k)=>`<pattern id="${id}" patternUnits="userSpaceOnUse" width="256" height="256" patternTransform="matrix(${k} ${k/2} ${-k} ${k/2} 0 0)"><image href="img/${src}.webp" width="256" height="256" preserveAspectRatio="none"/></pattern>`;
+function fischerei(P,o,lv,lauf){const X=(i,j)=>isoX(P,i,j),Y=(i,j)=>isoY(P,i,j),x=X(o.i,o.j),y=Y(o.i,o.j)+TH/2,p=(i,j,h=0)=>`${X(i,j)} ${Y(i,j)-h}`,um=P.um,a=o.i+.12,b=o.i+(lv>1?.5:.42),u=o.j+.42,v=o.j+(um?lv>1?2.7:2.4:lv>1?1.55:1.3),fx=X(o.i,o.j+4),fy=Y(o.i,o.j+4);
+ const pf=(um?[[b,v],[b,(u+v)/2],[b,(u+3*v)/4]]:[[a,v],[b,v],[b,(u+v)/2]]).map(([i,j])=>`<path d="M${p(i,j,3)}V${Y(i,j)+13}" stroke="#4a3420" stroke-width="5" stroke-linecap="round"/>`).join("");
+ KZTIERE.mark(Math.min(x,fx)-TW/2,Math.min(y-TW*.9,fy-TH),Math.max(x,fx)+TW/2,Math.max(y,fy+TH/2));
+ const haus=spr(lv>2?"haus/raeucherei":"haus/fischer",x,y,TW*1.02),bx=o.i-(um?.3:.22),bj=o.j+(um?2.2:1.05),
+  boot=`<g class="${lauf?"fang":"bob"}" style="animation-delay:-${o.i*17%60}s">${spr("gasse/ruderboot",X(bx,bj),Y(bx,bj)+TH*.3,TW*.5)}</g>`,kram=(p,i,j,h,w)=>spr(p,X(o.i+i,o.j+j),Y(o.i+i,o.j+j)+h,TW*w);
+ // Wasser oben: Boot und Steg liegen hinter der Hütte, der Steg reicht weiter hinaus
+ return(um?boot:haus)
+  +pf+`<path d="M${p(a,u,4)}L${p(b,u,4)}L${p(b,v,4)}L${p(a,v,4)}Z" fill="url(#pk)" stroke="#3d2b1a" stroke-width="1.5"/><path d="M${p(um?b:a,um?u:v,4)}L${p(b,v,4)}v6L${p(um?b:a,um?u:v,-2)}Z" fill="#4f3822"/>`
+  +(um&&lv>2?kram("gasse/netze",.32,2.5,7,.34):"")+(lv>1?kram("bau/faesser",.3,um?1.9:.95,8,.24):"")+(!um&&lv>2?kram("gasse/netze",.32,1.4,7,.34):"")
+  +(um?haus:boot)}
+function cityScene(t,v){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(t,v),{n,g,um}=P,X=(i,j)=>isoX(P,i,j),Y=(i,j)=>isoY(P,i,j),r=seeded(P.seed),sea=season(),iced=snowy()&&ICY.includes(t);
+ const sn=snowy(),E=P.E,dia=(i,j)=>{const x=Math.round(X(i,j)),y=Math.round(Y(i,j));return`M${x} ${y-TH/2}l${TW/2} ${TH/2}l${-TW/2} ${TH/2}l${-TW/2} ${-TH/2}z`};
+ const pat=(id,src,k,m=1)=>`<pattern id="${id}" patternUnits="userSpaceOnUse" width="256" height="256" patternTransform="matrix(${m*k} ${k/2} ${-m*k} ${k/2} 0 0)"><image href="img/${src}.webp" width="256" height="256" preserveAspectRatio="none"/></pattern>`;
  const gsrc=GROUND.gras[sn?1:sea===2?2:0],wsrc=GROUND.wasser[iced?1:0];
- let s=`<defs>${pat("pg",gsrc,1)}${pat("pp",GROUND.pflaster[sn?1:0],.5)}${pat("pk",GROUND.kai[0],.5)}${schotter(sn)}${pat("pw",wsrc,1.2)}</defs>`;
+ let s=`<defs>${pat("pg",gsrc,1)}${pat("pp",GROUND.pflaster[sn?1:0],.5)}${pat("pk",GROUND.kai[0],.5,P.sp?-1:1)}${schotter(sn)}${pat("pw",wsrc,1.2)}</defs>`;
  // große Flächen: Land bis weit hinaus, Meer ab der Wasserzeile
  const corner=(i,j)=>`${X(i,j)} ${Y(i,j)}`;
  s+=`<path d="M${corner(-E-30,-E-30)}L${corner(n+E+30,-E-30)}L${corner(n+E+30,P.WT-.5)}L${corner(-E-30,P.WT-.5)}Z" fill="url(#pg)"/>`;
  s+=`<path d="M${corner(-E-30,P.WT-.5)}L${corner(n+E+30,P.WT-.5)}L${corner(n+E+30,n+E+30)}L${corner(-E-30,n+E+30)}Z" fill="url(#pw)"/>`;
  // Straßen, Platz und Kai als je ein Pfad, damit keine Fugen entstehen
  const bebaut=o=>o&&!o.tree&&!o.ufer&&(o.lot==null||S.lots[t][o.lot]||!lotDa(t,o.lot)||lotTaken(t,o.lot))&&(o.found==null||has(t,o.found));
- let dp="",dk="";for(let i=P.i0;i<P.i1;i++)for(let j=P.j0;j<n;j++){const c=g[i][j];if(c.k==="pflaster"||bebaut(c.o)&&i>=P.a&&i<=P.b&&j>=P.c)dp+=dia(i,j);else if(c.k==="kai")dk+=dia(i,j)}
+ let dp="",dk="";for(let i=P.i0;i<P.i1;i++)for(let j=P.j0;j<n;j++){const c=g[i][j];if(c.k==="kai")for(let k=um?1:1+KB;k<=1+KB;k++)dk+=dia(i,P.Q-1+k/(1+KB));else if(c.k==="pflaster"||bebaut(c.o)&&i>=P.a&&i<=P.b&&j>=P.c)dp+=dia(i,j)}// Wasser oben: der Kai ist im Bild breiter
  // Feldwege vor den Toren
  const rd=P.roads.map(q=>"M"+q.map(([i,j])=>corner(i,j)).join("L")).join("");
  for(const w of [[58,sn?"#cfd3d6":"#6f6a3c",.35,"3 5 6 4"],[52,sn?"#c9c6c0":"#8b7a57",.75,"9 2 5 3 12 2"],[46,"url(#ps)",1]])s+=`<path d="${rd}" fill="none" stroke="${w[1]}" stroke-width="${w[0]}" opacity="${w[2]}"${w[3]?` stroke-dasharray="${w[3]}"`:""}/>`;
  s+=`<path d="${dk}" fill="url(#pk)"/><path d="${dp}" fill="url(#pp)"/>`;
  // Dinge sammeln: [Tiefe, svg]
- const L=[];const add=(i,j,svg,dz=0)=>L.push([i+j+dz+i*.001,svg]);
+ const L=[];const add=(i,j,svg,dz=0)=>L.push([isoT(P,i,j)+dz+i*.001,svg]);
  // Neben Wehrtürmen im Umland nichts hinstellen
  const TPOS=P.tow.filter((_,k)=>S.tow[t].at[k]||S.tow[t].r?.[k]!=null||S.tow[t].b&&S.tow[t].bk===k),nearT=(i,j)=>TPOS.some(([a,b])=>Math.abs(a-i)<=1&&Math.abs(b-j)<=1);
  // Mauerbau: die neue Linie wächst Stück für Stück, vorn stehen Gerüst und Maurer
  const wb=S.wbau?.[t],neu=wb?mauerNeu(P,wb.k):[],fertig=wb?Math.floor(wb.p*neu.length):0,neuK=new Set(neu.map(q=>q[0]+","+q[1]));
- for(const[i,j,img]of P.out)if(!nearT(i,j)&&!neuK.has(i+","+j)&&!neuK.has(i-1+","+j)&&!neuK.has(i+","+(j-1)))add(i,j,spr(weide(img),X(i,j),Y(i,j)+TH/2,TW*1.02));
+ for(const[i,j,img]of P.out)if(!nearT(i,j)&&[[0,0],[-1,0],[0,-1]].every(([a,b])=>!neuK.has(isoNeben(P,i,j,a,b).join())))add(i,j,spr(weide(img),X(i,j),Y(i,j)+TH/2,TW*1.02));
  const lotsOk=!!S.kon[t];
- for(const o of P.objs){const add=(i,j,svg)=>L.push([i+j+i*.001,cityEdit&&o.mv?`<g data-mv="${o.key}">${svg}</g>`:svg]);const x=X(o.i,o.j),y=Y(o.i,o.j)+TH/2,w=(o.big?TW*1.9:TW*(o.w||1.02))*(o.deco?.62:1);
+ for(const o of P.objs){const vf=vornFeld(P,o),tz=(um&&o.j>=P.WT?-902:isoT(P,...vf))+o.i*.001,add=(i,j,svg)=>L.push([tz,cityEdit&&o.mv?`<g data-mv="${o.key}">${svg}</g>`:svg]);const x=X(...vf),y=Y(...vf)+TH/2,w=(o.big?TW*1.9:TW*(o.w||1.02))*(o.deco?.62:1);
   if(hideLots&&o.found!=null)continue;
   if(o.found!=null&&!has(t,o.found)){if(building(t,"f",o.found))add(o.i,o.j,spr("bau/bau2",x,y,TW)+pin(x,y-TW*1.1,FOUND[o.found][0]+" im Bau","site"));continue}
   const fam=o.lot!=null&&famOthers().find(f=>f.lots?.[t]?.[o.lot]),fl=fam&&fam.lots[t][o.lot];
@@ -130,7 +130,7 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
     add(o.i,o.j,lotsOk?hitBox("lot",o.ufer?"Freier Uferplatz für eine Fischerei":"Freier Bauplatz",x-TW*.36,y-TH*.86,TW*.72,TH*.72,art,`data-lot="${o.lot}"`):art);continue}
    if(l.end){const k=clamp((S.t-(l.b??S.t-1))/Math.max(1,l.end-(l.b??l.end-1)),0,1);add(o.i,o.j,hitBox("lot","Baustelle",x-TW/2,y-TW*1.2,TW,TW*1.2,spr("bau/bau"+(1+Math.min(2,Math.floor(k*3))),x,y,TW)+person(x-20,y-10,"#6b3a7a","work")+pin(x,y-TW*1.35,`Fertig am ${dstr(l.end)}`,"site"),`data-lot="${o.lot}"`));continue}
    const img=l.w==="h"?HOUSEIMG[l.i]:l.w==="b"?BIZIMG[l.i]:"geb/schule";
-   add(o.i,o.j,hitBox(l.w==="b"?"betrieb":"stadt",whatName(l.w,l.i),x-TW*.45,y-TW*1.3,TW*.9,TW*1.3,(o.ufer?fischerei(P,o,l.lv||1,!iced&&fischLauf(t)):estateArt(img,x,y,TW,l.w==="b"?(l.lv||1)-1:0))+ownFlag(x+TW*.18,y-TW*1.05),l.w==="b"?`data-biz="${l.i}" data-lot="${o.lot}"`:"")+pin(x,y-TW*1.4,whatName(l.w,l.i)+(l.w==="b"?" · "+(l.lv||1):l.w==="h"?" · "+(l.i+1):""),"own"));continue}
+   add(o.i,o.j,hitBox(l.w==="b"?"betrieb":"stadt",whatName(l.w,l.i),x-TW*.45,y-TW*1.3,TW*.9,TW*1.3,(o.ufer?fischerei(P,o,l.lv||1,!iced&&fischLauf(t)):estateArt(img,x,y,TW,l.w==="b"?(l.lv||1)-1:0))+ownFlag(x+TW*.18,y-TW*(!o.ufer?1.05:l.lv>2?.66:.5)),l.w==="b"?`data-biz="${l.i}" data-lot="${o.lot}"`:"")+pin(x,y-TW*1.4,whatName(l.w,l.i)+(l.w==="b"?" · "+(l.lv||1):l.w==="h"?" · "+(l.i+1):""),"own"));continue}
   let img=o.img;
   if(o.house&&img!=="haus/fischer")img=homeImg(t,o.s,img);
   if(o.house)r(); // Zufallsfolge für Personen und Dekoration beibehalten
@@ -146,30 +146,33 @@ function cityScene(t){KZTIERE.sceneStart();pinLayer="";snowT=t;const P=cityPlan(
  const wall=has(t,4),tw=S.tow[t];
  if(wall)stoneWall(P,X,Y,add,sn);
  if(!wb&&building(t,"f",4))s+=pin(X(P.mi,P.c-1),Y(P.mi,P.c-1)-TW*1.2,"Stadtmauer im Bau","site");
- neu.forEach(([i,j,n],k)=>{const x=X(i,j),y=Y(i,j);if(P.g[i]?.[j]?.o)return;if(k<fertig){for(const q of[].concat(n||[]))add(i,j,stein(q,x,y,sn))}else if(k<fertig+2)add(i,j,spr("bau/bau"+(k===fertig?2:1),x,y+TH/2,TW*.9)+(k===fertig?person(x-22,y+TH/2-6,"#6b3a7a","work")+pin(x,y-TW,`Stadtmauer ${Math.floor(wb.p*100)} %${wb.w?" · der Bau ruht":""}`,"site"):""));else add(i,j,`<path d="M${x-9} ${y}v-12M${x+9} ${y}v-12M${x-11} ${y-9}h22" stroke="#6b4a28" stroke-width="3" fill="none"/>`)});
+ neu.forEach(([i,j,n],k)=>{const x=X(i,j),y=Y(i,j);if(P.g[i]?.[j]?.o)return;if(k<fertig){for(const q of[].concat(n||[]))add(i,j,stein(steinName(P,q),x,y,sn))}else if(k<fertig+2)add(i,j,spr("bau/bau"+(k===fertig?2:1),x,y+TH/2,TW*.9)+(k===fertig?person(x-22,y+TH/2-6,"#6b3a7a","work")+pin(x,y-TW,`Stadtmauer ${Math.floor(wb.p*100)} %${wb.w?" · der Bau ruht":""}`,"site"):""));else add(i,j,`<path d="M${x-9} ${y}v-12M${x+9} ${y}v-12M${x-11} ${y-9}h22" stroke="#6b4a28" stroke-width="3" fill="none"/>`)});
  // Türme an den vier Ecken. Wo keiner steht, hat die Mauer nur eine niedrige runde Ecke. Zerschossene Türme bleiben als Ruine liegen, bis jemand sie neu baut
  P.tow.forEach(([i,j],k)=>{const st=tw.at[k],x=X(i,j),y=Y(i,j),bau=tw.b&&tw.bk===k,ru=tw.r?.[k];if(!st&&!bau&&ru==null&&!wall)return;
   const heil=Math.floor(turmHp(tw,k)*100),art=st?stein("t"+st,x,y,sn):bau?(wall?stein("e0",x,y,sn):"")+spr("bau/bau2",x,y+TH/2,TW):stein(ru!=null?"r0":"e0",x,y,sn),
-   say=`${TOWN[k]}: ${st?`${TSTAGE[st][0]}, Stufe ${st} von 3${heil<100?`, zerschossen auf ${heil} %, die Maurer flicken ihn`:""}`:ru!=null?`Ruine, zerstört am ${dstr(ru)}`:bau?"Baustelle":"Hier steht kein Turm, nur die Mauer"}.${bau?` Fertig am ${dstr(tw.b)}.`:mayor(t)?st<3?` ${st?"Ausbauen":ru!=null?"Neu bauen":"Bauen"} kannst du ihn im Rathaus.`:"":ru!=null?" Bis die Stadt ihn wieder aufbaut, vergehen Jahre.":st?" Ausbauen lässt ihn der Bürgermeister.":""}`,hh=TW*(st?1.15:.75);
-  add(i,j,hitBox("info",TOWN[k],x-TW*.24,y-hh,TW*.48,hh+TH*.3,art,`data-say="${say}"`)+(bau?pin(x,y-hh-14,(ru!=null?"Wiederaufbau bis ":st?"Ausbau bis ":"Bau bis ")+dstr(tw.b),"site"):""),.02)});
- // Alles im Wasser liegt immer vor dem Kai und seinen Leuten, untereinander nach Tiefe. Schiffe setzt hafen.js dazu
+   say=`${turmName(t,k)}: ${st?`${TSTAGE[st][0]}, Stufe ${st} von 3${heil<100?`, zerschossen auf ${heil} %, die Maurer flicken ihn`:""}`:ru!=null?`Ruine, zerstört am ${dstr(ru)}`:bau?"Baustelle":"Hier steht kein Turm, nur die Mauer"}.${bau?` Fertig am ${dstr(tw.b)}.`:mayor(t)?st<3?` ${st?"Ausbauen":ru!=null?"Neu bauen":"Bauen"} kannst du ihn im Rathaus.`:"":ru!=null?" Bis die Stadt ihn wieder aufbaut, vergehen Jahre.":st?" Ausbauen lässt ihn der Bürgermeister.":""}`,hh=TW*(st?1.15:.75);
+  add(i,j,hitBox("info",turmName(t,k),x-TW*.24,y-hh,TW*.48,hh+TH*.3,art,`data-tk="${k}" data-say="${say}"`)+(bau?pin(x,y-hh-14,(ru!=null?"Wiederaufbau bis ":st?"Ausbau bis ":"Bau bis ")+dstr(tw.b),"site"):""),.02)});
+ // Alles im Wasser liegt vor dem Kai und seinen Leuten, bei Wasser oben dahinter, untereinander nach Tiefe. Schiffe setzt hafen.js dazu
  let wl="";const wasser=(y,h)=>wl+=`<g data-y="${y}">${h}</g>`;
  if(!hideLots&&has(t,2)){const[i,j]=P.light,x=X(i,j),y=Y(i,j)+TH/2;wasser(y,hitBox("info","Leuchtturm",x-TW*.3,y-TW*1.6,TW*.6,TW*1.6,spr("geb/leuchtturm",x,y,TW*.9),`data-say="Leuchtturm von ${T[t][0]}: ${FOUND[2][3]}"`)+pin(x,y-TW*1.7,"Leuchtturm"))}
  else if(!hideLots&&building(t,"f",2)){const[i,j]=P.light;wasser(Y(i,j)+TH/2,spr("bau/bau1",X(i,j),Y(i,j)+TH/2,TW*.9)+pin(X(i,j),Y(i,j)-TW,"Leuchtturm im Bau","site"))}
- const boote=Math.min(P.h+1,docked(t).length+S.riv.filter(v=>v.at===t).length);for(let k=0;k<boote;k++){const i=P.mi-P.h+liegeplatz(P,k)*2,x=X(i,P.WT),y=Y(i,P.WT)+TH*.7;KZTIERE.mark(x-TW*.6,y-TW*1.3,x+TW*.6,y)}
- L.push([900,`<g id="cwasser">${wl}</g>`]);
+ const boote=Math.min(P.h+1,docked(t).length+S.riv.filter(v=>v.at===t).length);for(let k=0;k<boote;k++){const i=P.mi-P.h+liegeplatz(P,k)*2,x=X(i,P.WT),y=Y(i,P.WT)+liegFuss(P);KZTIERE.mark(x-TW*.6,y-TW*1.3,x+TW*.6,y)}
+ L.push([um?-900:900,`<g id="cwasser">${wl}</g>`]);if(um)L.push([901,'<g id="cnamen" pointer-events="none"></g>']);
  // Laufende Leute und Tiere setzt leute.js zwischen die Tiefenmarken. Hier stehen nur die, die etwas zu tun haben
  const idle=h=>`<g class="idle" style="animation-delay:-${(r()*3).toFixed(1)}s">${h}</g>`;
  const im=(p,x,y,w,h,ex="")=>`<image href="img/stadt/${p}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${ex}/>`,pk=a=>a[Math.floor(r()*a.length)];
  const kai=[];for(let i=0;i<n;i++)if(g[i][P.Q].k==="kai"&&!g[i][P.Q].o&&Math.abs(i-P.mi)<=P.h)kai.push([i,P.Q]);
- const near=(o,p)=>{if(!o)return;const q=[[1,0],[0,1],[1,1],[-1,1]].map(([a,b])=>[o.i+a,o.j+b]).find(([i,j])=>{const c=g[i]?.[j];return c&&!c.o&&c.k==="pflaster"});if(!q)return;const x=X(...q)-14,y=Y(...q)+2;KZTIERE.mark(x-20,y-60,x+20,y);add(q[0],q[1],idle(im("arbeit/"+p,x,y,40,62)),-.2)},ob=x=>P.objs.find(o=>o.img===x);
+ const near=(o,p)=>{if(!o)return;const q=[[1,0],[0,1],[1,1],[-1,1]].map(([a,b])=>isoNeben(P,...vornFeld(P,o),a,b)).find(([i,j])=>{const c=g[i]?.[j];return c&&!c.o&&c.k==="pflaster"});if(!q)return;const x=X(...q)-14,y=Y(...q)+2;KZTIERE.mark(x-20,y-60,x+20,y);add(q[0],q[1],idle(im("arbeit/"+p,x,y,40,62)),-.2)},ob=x=>P.objs.find(o=>o.img===x);
  near(ob("geb/kirche"),"prediger");near(ob("geb/schenke"),"laute");near(ob("gasse/st_gemuese"),"stand");
- if(has(t,4))for(const[i,j]of P.gates){const q=j===P.c-1?[i+.42,j+.55]:[i+(i<P.mi?.55:-.6),j+.42];add(...q,idle(im("arbeit/wache",X(...q),Y(...q),36,56)),0)}
+ // Wachen stehen innen am Tor, vor dem Betrachter: Lage im Bild je Mauerseite
+ if(has(t,4))for(const[i,j]of P.gates){const q=isoNeben(P,i,j,...{n:[.42,.55],w:[.55,.42],o:[-.6,.42],s:[.42,-.6]}[steinName(P,"tor"+(j===P.c-1?"n":i<P.mi?"w":"o")).at(-1)]);add(...q,idle(im("arbeit/wache",X(...q),Y(...q),36,56)),0)}
  for(const p of["fisch","netz","kiste"].slice(0,Math.floor(kai.length/3))){const[i,j]=kai.splice(Math.floor(r()*kai.length),1)[0],x=X(i,j)+(r()-.5)*24,y=Y(i,j)+TH*.3;KZTIERE.mark(x-20,y-60,x+20,y);add(i,j,idle(im("arbeit/"+p,x,y,40,62)),.25)}
  // Möwen ziehen übers Wasser hinter den Segeln, Schwäne und Enten schwimmen, Möwen sitzen am Kai
- for(let k=0;k<5;k++){const x=r()*P.W,y=Y(0,P.WT)+r()*220-60;L.push([899,`<g class="gull" style="--d:${10+r()*8}s;animation-delay:${-r()*10}s"><g class="flap" style="animation-delay:-${r().toFixed(2)}s"><g class="f1">${im("voegel/m1",x,y,34,26)}</g><g class="f2">${im("voegel/m3",x,y,34,26)}</g></g></g>`])}
- for(let k=0;k<3;k++){const i=P.mi-P.h+r()*2*P.h,j=P.WT+2.6+r(),x=X(i,j),y=Y(i,j);L.push([0,`<g class="swim">${im(r()<.5?"voegel/schwan":"voegel/ente",x,y,r()<.5?30:22,26)}</g>`])}
+ for(let k=0;k<5;k++){const x=r()*P.W,y=Y(um?P.mi-2:0,P.WT)+r()*220-60;L.push([899,`<g class="gull" style="--d:${10+r()*8}s;animation-delay:${-r()*10}s"><g class="flap" style="animation-delay:-${r().toFixed(2)}s"><g class="f1">${im("voegel/m1",x,y,34,26)}</g><g class="f2">${im("voegel/m3",x,y,34,26)}</g></g></g>`])}
+ for(let k=0;k<3;k++){const i=P.mi-P.h+r()*2*P.h,j=P.WT+2.6+r(),x=X(i,j),y=Y(i,j);L.push([um?-901:0,`<g class="swim">${im(r()<.5?"voegel/schwan":"voegel/ente",x,y,r()<.5?30:22,26)}</g>`])}
  for(let k=0;k<Math.min(3,kai.length/4);k++){const[i,j]=pk(kai);KZTIERE.mark(X(i,j)+9,Y(i,j)+TH*.5-26,X(i,j)+31,Y(i,j)+TH*.5);add(i,j,im(r()<.5?"voegel/pfahl":"voegel/moewe",X(i,j)+20,Y(i,j)+TH*.5,22,26),.4)}
+ // Auf dem breiten Kai liegt Kram
+ if(um)for(let i=P.mi-P.h;i<=P.mi+P.h;i++)if(r()<.45){const j=P.Q-1+(r()<.5?1:2)/(1+KB);add(i,j,spr(pk(["bau/faesser","gasse/saecke","gasse/netze","bau/faesser","gasse/anker"]),X(i,j),Y(i,j)+TH*.4,TW*.44))}
  // Tiefenmarken und Platz für den seltenen Gast (tiere.js setzt ihn in die passende Ebene und prüft, dass nichts davor steht)
  for(let d=-2*E-2;d<=2*n+2*E+2;d++)L.push([d-.005,`<g class="kzz" data-z="${d}"></g>`]);
  L.sort((p,q)=>p[0]-q[0]);const base=s;s="";
@@ -193,10 +196,10 @@ const ownFlag=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 0V-21" str
 
 /* Bedienung: Kamera ziehen und zoomen, Gebäude antippen */
 // Klick oder Tippen in der Stadt: Lage im Raster (j ab P.WT ist Hafenwasser)
-function cityXY(e){const P=cityPlan(cityOn),b=$("town").getBoundingClientRect(),k=CV.base*CV.z,ax=CV.x+(e.clientX-b.left)/k,ay=CV.y+(e.clientY-b.top)/k,a=(ax-P.n*TW/2)/(TW/2),c=(ay-TOP)/(TH/2);return{P,ax,ay,j:(c-a)/2}}
+function cityXY(e){const P=cityPlan(cityOn),b=$("town").getBoundingClientRect(),k=CV.base*CV.z,ax=CV.x+(e.clientX-b.left)/k,ay=CV.y+(e.clientY-b.top)/k,[i,j]=isoFeld(P,ax,ay);return{P,ax,ay,i,j}}
 // Ins Hafenwasser tippen holt das unten gewählte Schiff her, wenn es nicht schon hier liegt
 function cityCall(e){if(cityOn<0)return false;const{P,j,ax,ay}=cityXY(e),s=ship()&&convLead(ship());if(!s||j<P.WT+.3)return false;if(ohneWahl())return true;if(mehrS().length>1&&mehrS().some(v=>v.at!==cityOn))return sailAll({t:cityOn}),true;
- if(s.at===cityOn){const u=Math.max(0,P.WT+.7-j);if(!HAFEN.hin(s.id,ax-u*TW/2,ay+u*TH/2,j<P.WT+1.5))return false;sfx("sail",.5);return true}
+ if(s.at===cityOn){const u=Math.max(0,P.WT+.7-j);if(!HAFEN.hin(s.id,ax+P.see[0]*u*TW/2,ay+P.see[1]*u*TH/2,j<P.WT+1.5))return false;sfx("sail",.5);return true}
  if(s.at<0&&s.to===cityOn&&!s.anchor)return toast(`Die ${s.name} ist schon unterwegs hierher.`),true;
  const los=()=>sailTo({t:cityOn});if(s.route)askBox(`Die <b>${s.name}</b> fährt eine feste Route. Soll sie die Route unterbrechen und nach ${T[cityOn][0]} segeln?`,los,"Nein","Segel setzen");else los();return true}
 let cityOn=-1,citySig="",buildAt=-1,cityLeut="",cityWart="";
@@ -227,7 +230,7 @@ const sichtBox=()=>cBox().join(" ");
 function camBlatt(){const[,,bw,bh]=cBox();tsv.setAttribute("viewBox",sichtBox());tsv.style.width=bw+"px";tsv.style.height=bh+"px";tsv.classList.toggle("fern",CV.level<ZNAH);cityFern()}
 function cityFern(){const th=tsv.querySelector(".things");if(!th||CV.level>=ZNAH)return;const t=cityOn,P=cityPlan(t),[x0,y0,bw,bh]=CV.fern,key=[t,CV.fern,snowy(),season(),S.wide[t]||0].join("|");if(tsv.querySelector("#cfern0")?.dataset.k===key)return;
  tsv.querySelectorAll("#cfern0,#cfern1").forEach(e=>e.remove());const r=seeded(P.seed+5),A=["",""],H=T[t][2]<950?["fichte","kiefer","tanne_k","birke"]:["eiche","buche","linde","fichte"],D=[];
- for(let i=-44;i<P.n+44;i++)for(let j=-44;j<P.Q-1;j++){const x=isoX(P,i,j),y=isoY(P,i,j),q=r(),q2=r();if(q>.5||i===P.mi||j===P.mj||x<x0-70||x>x0+bw+70||y<y0-40||y>y0+bh+200||x>P.bx[0]-90&&x<P.bx[1]+90&&y>P.by[0]-60&&y<P.by[1]+200)continue;D.push([i+j,x,y,H[Math.floor(q2*4)]])}
+ for(let i=-44;i<P.n+44;i++)for(let j=-44;j<P.Q-1;j++){const x=isoX(P,i,j),y=isoY(P,i,j),q=r(),q2=r();if(q>.5||i===P.mi||j===P.mj||x<x0-70||x>x0+bw+70||y<y0-40||y>y0+bh+200||x>P.bx[0]-90&&x<P.bx[1]+90&&y>P.by[0]-60&&y<P.by[1]+200)continue;D.push([isoT(P,i,j),x,y,H[Math.floor(q2*4)]])}
  D.sort((a,b)=>a[0]-b[0]);for(const[,x,y,b]of D)A[y<P.by[1]?0:1]+=spr("baum/"+b,x,y+TH/2,TW);
  th.insertAdjacentHTML("beforebegin",`<g id="cfern0" pointer-events="none"></g>`);th.insertAdjacentHTML("afterend",`<g id="cfern1" pointer-events="none"></g>`);const g=tsv.querySelector("#cfern0");g.innerHTML=A[0].replaceAll('class="sway"','');tsv.querySelector("#cfern1").innerHTML=A[1].replaceAll('class="sway"','');g.dataset.k=key}
 function camSize(){
@@ -265,7 +268,8 @@ function cityRefresh(force){if(cityOn<0)return;
  tsv.classList.toggle("picking",!!cityMv)}
 // In der Stadt läuft die Zeit langsam weiter (0,1×), außer man hat selbst ein anderes Tempo gewählt
 function enterTown(t){if(cityOn!==t){bauEnde();editMode(false)}carUI("stadtrein");const fresh=cityOn!==t;if(fresh)sfx("gull",.5);if(fresh&&speed>.1&&!MP.on)setSpeed(.1);cityOn=t;view=t;citySig="";document.body.classList.add("intown");$("town").hidden=false;
- put($("tname"),`${crest(t)}${T[t][0]}`);if(fresh){CV.level=4;cityPinch=0}camSize();cityRefresh(true);if(fresh){const P=cityPlan(t);CV.x=isoX(P,P.mi,P.mj+.5)-vbW()/2;CV.y=isoY(P,P.mi,P.mj+.5)-vbH()*.45;camClamp()}dirty=true;draw()}
+ put($("tname"),`${crest(t)}${T[t][0]}`);if(fresh){CV.level=4;cityPinch=0}camSize();cityRefresh(true);if(fresh){// Blick auf Markt und Hafen, bei Wasser oben auf das Kontor am Kai, sonst verschwinden die Schiffe unter den Tafeln
+  const P=cityPlan(t),[i,j,h]=P.um?[P.mi-1,P.Q-1,.5]:[P.mi+.5,P.mj+1.5,.45];CV.x=isoX(P,i,j)-vbW()/2;CV.y=isoY(P,i,j)-vbH()*h;camClamp()}dirty=true;draw()}
 function leaveTown(){bauEnde();editMode(false);cityTicket++;KZTIERE.cityLeave();KZLEUTE.leave();bizShut();$("town").classList.remove("arriving");if(cityOn>=0)carUI("stadtraus");HAFEN.leer();cbTeile=null;cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
 // Die eigene Figur gibt es nicht mehr: Pfeiltasten verschieben die Ansicht
 function cityStep(dt){if(cityOn<0)return;const kx=(CV.keys.r?1:0)-(CV.keys.l?1:0),ky=(CV.keys.d?1:0)-(CV.keys.u?1:0);if(kx||ky){CV.x+=kx*700*dt;CV.y+=ky*700*dt;movingCity();camClamp()}}
@@ -276,7 +280,7 @@ function editMode(on){if(on&&!S.kon[cityOn])return toast("Umbauen kannst du nur,
 function cityShift(key,i,j,back){const t=cityOn,o=cityPlan(t).objs.find(x=>x.key===key);if(!o)return;const from=[key,o.i,o.j];
  cmd("stadtUmbau",[t,key,i,j],x=>{if(x!=="ok")return toast(x);if(!back)cityUndo.push(from);cityMv=null;sfx("build",.4);save();if(cityOn===t)cityRefresh(true)})}
 function cityEditTap(e){if(!cityMv){const el=pickHit(e.clientX,e.clientY,"[data-mv]");if(!el)return;cityMv=el.dataset.mv;cityRefresh(true);return}
- const{P,ax,ay}=cityXY(e),x=(ax-P.n*TW/2)/(TW/2),y=(ay-TOP)/(TH/2),i=Math.round((x+y)/2),j=Math.round((y-x)/2);
+ const q=cityXY(e),P=q.P,i=Math.round(q.i),j=Math.round(q.j);
  if(P.g[i]?.[j]?.o?.key===cityMv||!P.open(i,j)){cityMv=null;cityRefresh(true);return}cityShift(cityMv,i,j)}
 // Karte am angeklickten Betrieb: wem er gehört, was und wie viel er herstellt
 let bizEl=null;const bizShut=()=>{bizEl?.remove();bizEl=null};
@@ -388,10 +392,12 @@ function warmHarbour(){
 const STEINBOX={m:[-50,-78,100,112],tor:[-60,-152,172,196],t:[-40,-184,128,216]};
 // t0 bis t3 Türme, e0 niedrige Mauerecke, r0 Ruine
 const stein=(name,x,y,sn)=>{const[a,b,w,h]=STEINBOX[/^tor/.test(name)?"tor":/^[ter]/.test(name)?"t":"m"];return`<image href="img/stadt/stein/${sn?"w_":""}${name}.webp" x="${x+a}" y="${y+b}" width="${w}" height="${h}" pointer-events="none"/>`};
+// Mauerstück aus dem Plan (n, w, o) so, wie es in der gedrehten Stadt liegt (s: die Seite vorn links). Läuft die Zeile andersherum, tauschen die halben Stücke 2 und 3
+const steinName=(P,q)=>{const b=["nwo","wns","swo","ons"][(P.sp?1:0)+(P.um?2:0)],a=q.slice(0,-1),z=q.at(-1);return a==="tor"?a+b["nwo".indexOf(z)]:b["nwo".indexOf(a)]+(P.um&&a!=="n"&&z>1?5-z:z)};
 // Kacheln 0 und 1 wechseln sich ab, 2 und 3 sind halbe Stücke, die in Ecktürme und Hafentürme laufen
 // Neue Mauerlinie der k-ten Erweiterung: [i, j, Bild], vom Kai oder von links her. Leer bleibt der Weg vor dem Tor. k 0 ist die Mauer um die Altstadt, einmal rundherum
 function mauerNeu(P,k){if(!k){const W=(ax,f)=>P.wall.filter(q=>q[2]===ax&&f(q[0]));return[...W("y",i=>i<P.mi).reverse(),...W("x",()=>1),...W("y",i=>i>P.mi)].map(q=>[q[0],q[1],mauerBild(P,q)])}const m=stadtMass(P.h,k),s=(k-1)%3,o=[],c=P.Q-m.top;if(s<2){const i=s?P.mi-m.bl-1:P.mi+m.br+1;for(let j=P.Q-1;j>=c;j--)o.push([i,j,j===P.mj?"":(s?"w":"o")+(j&1)])}
  else for(let i=P.mi-m.bl;i<=P.mi+m.br;i++)o.push([i,c-1,i===P.mi?"":"n"+(i&1)]);return o}
 // Bilder für ein Feld der Mauer um die Altstadt
 function mauerBild(P,[i,j,ax]){const w=ax==="x"?"n":i<P.mi?"w":"o";return P.gates.some(([a,b])=>a===i&&b===j)?["tor"+w]:j===P.c-1&&i===P.a-1?["n2","w2"]:j===P.c-1&&i===P.b+1?["n3","o2"]:[j===P.Q-1?w+3:w+((ax==="x"?i:j)&1)]}
-function stoneWall(P,X,Y,add,sn){for(const q of P.wall)for(const n of mauerBild(P,q))add(q[0],q[1],stein(n,X(q[0],q[1]),Y(q[0],q[1]),sn))}
+function stoneWall(P,X,Y,add,sn){for(const q of P.wall)for(const n of mauerBild(P,q))add(q[0],q[1],stein(steinName(P,n),X(q[0],q[1]),Y(q[0],q[1]),sn))}

@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 24.12.2026 · kz-166
+- Jede Stadt liegt jetzt im Bild so, wie sie auf der Karte liegt. In London ist die Stadt links und das Wasser rechts, in Hamburg die Stadt unten und das Wasser oben. Es gibt vier Blickrichtungen, auch selbst gegründete Städte haben ihre.
+- Mauer, Tore, Türme, Kai, Fischereien, Werft, Leute und Schiffe passen in jeder Richtung. Für die Mauer von außen kamen zehn Bilder dazu.
+- Türme und neue Viertel heißen nach der Himmelsrichtung, in der sie wirklich liegen. Der kleine Mauerplan ist mitgedreht.
+- Im Gefecht vor einer Stadt und bei der Nachtfahrt liegt das Wasser auf derselben Seite wie in der Stadt, es bleibt dort nur immer unten.
+- Beim Betreten sind Markt, Kontor und die ersten Schiffe am Kai gleich im Bild. Liegt das Wasser oben, stehen die Namen der Schiffe vor allem anderen.
+- Der Hafen läuft flüssiger: Fahrende 3D-Schiffe werden nur noch gezeichnet, wenn man sie sieht, und reihum statt alle auf einmal.
+
 ## 24.12.2026 · kz-165
 - Korsaren auf Expeditionen kannst du jetzt selbst bekämpfen: „Selbst kämpfen“ steht als erste Antwort in der Frage. Du steuerst deine Expeditionsflotte wie in jedem Seegefecht, im Süden zwischen Palmeninseln in hellem Wasser, im Norden im Eismeer. Was du enterst, segelt danach mit, höchstens zwei Schiffe je Gefecht. Der Kapitän kann weiter allein kämpfen.
 - Manchmal führt ein Schiff fremder Bauweise die Korsaren an. Man sieht es schon in der Frage. Wer es entert, dem gehört es, auch wenn die Flotte sonst voll ist. So selten wie vorher.

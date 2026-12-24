@@ -806,7 +806,8 @@ function gossip(t){const day=Math.floor(S.t),a=[];
    Fällt ein Turm im Gefecht, ist er weg: r={Platz: Tag} ist eine Ruine. Bürgermeister bauen ihn gegen Geld neu, fremde Städte fangen erst nach RUINE Tagen wieder an.
    d={Platz: [Rest 0 bis 1, Tag]} ist ein beschossener Turm, er wird mit HEILT am Tag ausgebessert. w={n, t}: so viele Wachschiffe sind seit Tag t gesunken, Ersatz kommt nach WACHNEU Tagen */
 const TOWER=[["keine",0],["Wachturm",35],["Wehrturm",70],["Steinturm",105],["Bastion",145],["Festung",200]],TOWERDAYS=30,AITOWER=120,RUINE=720,HEILT=.01,WACHNEU=60;
-const TOWN=["Eckturm Nordwest","Eckturm Nordost","Hafenturm West","Hafenturm Ost"],TSTAGE=[["kein Turm",0],["Wachturm",6000],["Geschützturm",12000],["Bastion",20000]],TPTS=[0,1,3,5,8,11];
+// Türme und Viertel heißen nach der Himmelsrichtung, in der sie im Bild liegen (oben ist Norden), also je nach Blickrichtung der Stadt anders
+const turmName=(t,k)=>(k<2?"Eckturm ":"Hafenturm ")+[["Nord","Ost","West","Süd"],["Nord","West","Ost","Süd"],["West","Süd","Nord","Ost"],["Ost","Süd","Nord","West"]][blickVon(t)][k],TSTAGE=[["kein Turm",0],["Wachturm",6000],["Geschützturm",12000],["Bastion",20000]],TPTS=[0,1,3,5,8,11];
 const towPts=w=>sum(w.at),towLv=n=>TPTS.reduce((l,x,i)=>n>=x?i:l,0),towNeu=w=>{w.lv=towLv(towPts(w));return w};
 // So viele Türme leistet sich eine fremde Stadt: kleine einen, große ein paar. Zuerst die am Hafen. Höhere Stufen kommen mit den Jahren
 const towZahl=t=>S.pop[t]<4500?1:S.pop[t]<7000?2:S.pop[t]<14000?3:4,towReihe=t=>t%2?[2,3,1,0]:[3,2,0,1],towMaxSt=t=>clamp(Math.floor((S.t-180)/720)+1,0,S.pop[t]<5500?2:3);
@@ -818,12 +819,12 @@ function towFix(){let alt=false;S.tow.forEach((w,t)=>{if(w.at?.length===4)return
  if(alt)S.log?.unshift([S.t,"Die Städte haben ihre Wehranlagen neu geordnet: Statt acht kleiner Türme stehen jetzt höchstens vier starke an den Ecken."])}
 const turmHp=(w,k)=>{const d=w.d?.[k];return d?Math.min(1,d[0]+(S.t-d[1])*HEILT):1},towStr=n=>{const l=towLv(n);return Math.round(l<5?TOWER[l][1]+(TOWER[l+1][1]-TOWER[l][1])*(n-TPTS[l])/(TPTS[l+1]-TPTS[l]):200+(n-11)*25)};
 const towerStr=t=>{const w=S.tow[t],n=towPts(w);return n?Math.round(towStr(n)*sum(w.at.map((x,k)=>x*turmHp(w,k)))/n*(kasLeer(t)?.6:1)):0};
-function buildTower(t,k){const w=S.tow[t];k??=w.at.indexOf(Math.min(...w.at));if(!mayor(t)||w.b||!(w.at[k]<3))return false;const q=TSTAGE[w.at[k]+1],neu=w.r?.[k]!=null;if(!kasPay(t,q[1]))return false;w.b=Math.floor(S.t)+TOWERDAYS*(neu?2:1);w.bk=k;w.by=S.fi||0;say(`In ${T[t][0]} beginnt der Bau: ${TOWN[k]}, ${neu?"Wiederaufbau aus der Ruine":q[0]}. Fertig am ${dstr(w.b)}.`);return true}
-function towerDone(t){const w=S.tow[t],k=w.bk??w.at.indexOf(Math.min(...w.at));w.at[k]=Math.min(3,w.at[k]+1);w.b=0;delete w.bk;delete w.by;delete w.r?.[k];delete w.d?.[k];towNeu(w);return`${T[t][0]}: ${TOWN[k]} ist jetzt ${TSTAGE[w.at[k]][0]} (Stufe ${w.at[k]} von 3).`}
+function buildTower(t,k){const w=S.tow[t];k??=w.at.indexOf(Math.min(...w.at));if(!mayor(t)||w.b||!(w.at[k]<3))return false;const q=TSTAGE[w.at[k]+1],neu=w.r?.[k]!=null;if(!kasPay(t,q[1]))return false;w.b=Math.floor(S.t)+TOWERDAYS*(neu?2:1);w.bk=k;w.by=S.fi||0;say(`In ${T[t][0]} beginnt der Bau: ${turmName(t,k)}, ${neu?"Wiederaufbau aus der Ruine":q[0]}. Fertig am ${dstr(w.b)}.`);return true}
+function towerDone(t){const w=S.tow[t],k=w.bk??w.at.indexOf(Math.min(...w.at));w.at[k]=Math.min(3,w.at[k]+1);w.b=0;delete w.bk;delete w.by;delete w.r?.[k];delete w.d?.[k];towNeu(w);return`${T[t][0]}: ${turmName(t,k)} ist jetzt ${TSTAGE[w.at[k]][0]} (Stufe ${w.at[k]} von 3).`}
 // Ein Turm fällt: zurück bleibt eine Ruine, auch ein laufender Ausbau ist hin
 function turmFaellt(t,k){const w=S.tow[t];if(!w.at[k])return false;w.at[k]=0;(w.r??={})[k]=Math.floor(S.t);delete w.d?.[k];if(w.bk===k){w.b=0;delete w.bk}towNeu(w);return true}
 // Folgen eines Gefechts vor der Stadt: L=[[Platz, Rest in Prozent]], weg = gesunkene Wachschiffe. Gibt die gefallenen Türme zurück
-function wehrSchaden(t,L,weg=0){const w=S.tow[t],aus=[];for(const[k,hp]of L||[])if(!(hp>0)){if(turmFaellt(t,k))aus.push(TOWN[k])}else if(hp<100&&w.at[k])(w.d??={})[k]=[hp/100,Math.floor(S.t)];if(weg>0)w.w={n:wachWeg(t)+weg,t:Math.floor(S.t)};if(aus.length)say(T[t][0]+":"+turmTx(aus));return aus}
+function wehrSchaden(t,L,weg=0){const w=S.tow[t],aus=[];for(const[k,hp]of L||[])if(!(hp>0)){if(turmFaellt(t,k))aus.push(turmName(t,k))}else if(hp<100&&w.at[k])(w.d??={})[k]=[hp/100,Math.floor(S.t)];if(weg>0)w.w={n:wachWeg(t)+weg,t:Math.floor(S.t)};if(aus.length)say(T[t][0]+":"+turmTx(aus));return aus}
 const wachWeg=t=>{const q=S.tow[t].w;return q&&S.t<q.t+WACHNEU?q.n:0},turmTx=L=>L.length?` ${L.length>1?`${L.slice(0,-1).join(", ")} und ${L.at(-1)} sind`:`Der ${L[0]} ist`} nur noch ${L.length>1?"Ruinen":"eine Ruine"}, der Wiederaufbau dauert Jahre.`:"";
 // Weitere Vorhaben des Bürgermeisters
 /* Stadtmauer: Die Stadt baut. Als Bürgermeister gibst du den Auftrag, und die Stadtkasse zahlt den Lohn. Ohne Amt baut der Rat, sobald du den Lohn spendest.
@@ -831,7 +832,7 @@ const wachWeg=t=>{const q=S.tow[t].w;return q&&S.t<q.t+WACHNEU?q.n:0},turmTx=L=>
    k 0 ist die Mauer um die Altstadt (danach steht FOUND 4), 1 bis WIDEMAX die Viertel davor.
    S.wbau[t]={k, p Fortschritt 0 bis 1, z und h verbaute Ziegel und Holz, sp [Ziegel, Holz] gespendet und noch nicht verbaut, f Familie, w ruht seit, m letzte Meldung (höchstens alle 30 Tage), g Taler für Zugekauftes} */
 const FEAST=1500,wideK=t=>has(t,4)?(S.wide[t]||0)+1:0,wideCost=t=>8000*wideK(t)||FOUND[4][1],wideMat=k=>k?[150+100*(k-1),40+20*(k-1)]:[BUILD.f[4][2],BUILD.f[4][1]],wideTage=k=>k?30+10*k:BUILD.f[4][0],
- WSEITE=["Osten","Westen","Norden"],wideSeite=k=>WSEITE[(k-1)%3],MAUERG=[10,1],
+ WSEITE=[["Südosten","Nordwesten","Nordosten"],["Südwesten","Nordosten","Nordwesten"],["Südosten","Nordwesten","Südwesten"],["Südwesten","Nordosten","Südosten"]],wideSeite=(k,t)=>WSEITE[blickVon(t)][(k-1)%3],MAUERG=[10,1],
  // Neue Bauplätze durch die k-te Erweiterung: das Viertel selbst und bis zu 8 weitere in der Altstadt
  wideGain=(t,k)=>{const b=isOwn(t)?ownLots(t):6+Math.floor(S.pop[t]/1200),n=x=>Math.min(LOTSIN,b+8*x);return weitLots(halb(t),k).length+n(k)-n(k-1)},widePlus=t=>wideGain(t,wideK(t));
 const wideKasse=t=>mayor(t)&&!isOwn(t),wideGeld=t=>wideKasse(t)?kasOf(t):S.gold;
@@ -841,7 +842,7 @@ function wideNo(t){const k=wideK(t);if(k>WIDEMAX)return"Weiter lässt sich die M
 function requestWall(t){if(wideNo(t))return false;const k=wideK(t),c=wideCost(t);
  // Ohne Amt läuft der Lohn als Spende durch die Stadtkasse und bringt Ansehen wie jede Spende
  if(!wideKasse(t)&&!isOwn(t)&&!donate(t,c)||!kasPay(t,c))return false;
- (S.wbau??={})[t]={k,p:0,z:0,h:0,sp:[0,0],f:S.fi??0,w:0};say(`${T[t][0]} baut ${k?`die Stadtmauer weiter nach ${wideSeite(k)}`:"eine Stadtmauer um die Altstadt"}. ${isOwn(t)?"Ziegel und Holz holen die Maurer aus deinem Kontor, was fehlt, vom Markt.":"Ziegel und Holz kauft die Stadt am Markt."}`);return true}
+ (S.wbau??={})[t]={k,p:0,z:0,h:0,sp:[0,0],f:S.fi??0,w:0};say(`${T[t][0]} baut ${k?`die Stadtmauer weiter nach ${wideSeite(k,t)}`:"eine Stadtmauer um die Altstadt"}. ${isOwn(t)?"Ziegel und Holz holen die Maurer aus deinem Kontor, was fehlt, vom Markt.":"Ziegel und Holz kauft die Stadt am Markt."}`);return true}
 // Was heute verbaut wird: p neuer Fortschritt, L=[[Ware, gespendet, aus dem Kontor, vom Markt]], zu Taler. Fehlt etwas, geht es langsamer. no: Geld, Ziegel oder Holz, wenn gar nichts geht
 function mauerTag(t){const b=S.wbau[t],M=wideMat(b.k),da0=[b.z,b.h],ko=isMine(t)?S.kon[t]:null,sp=i=>b.sp?.[i]||0,im=i=>ko?Math.floor(ko.hold[MAUERG[i]]):0,da=[0,1].map(i=>sp(i)+im(i)+Math.floor(S.stock[t][MAUERG[i]]));
  const soll=p=>M.map((m,i)=>Math.round(m*p)-da0[i]);let p=Math.min(1,b.p+1/wideTage(b.k)),n=soll(p);const q=n.map((x,i)=>x>0?Math.min(1,da[i]/x):1),k=q[0]<=q[1]?0:1;
@@ -860,7 +861,7 @@ function mauerSpende(t,g,n){n=Math.floor(Math.min(+n||0,mauerFehlt(t,g),haveAt(t
  const r=isOwn(t)?0:civicGain(t,mauerLob(t,g,k));merit(t,Math.max(r,k*G[g][1]/500));ev("mauerspende",t,g,k);say(`Du spendest ${k} ${G[g][0]} für die Stadtmauer von ${T[t][0]}.${r>=.1?` Ansehen +${String(+r.toFixed(1)).replace(".",",")}.`:""}`);return k}
 function widen(t){const k=S.wbau[t].k,a=plots(t);delete S.wbau[t];if(!has(t,4))S.found[t].push(4);
  if(!k){ev("stiftung",t,4);civicGain(t,5);merit(t,30);finMsg(`Die Stadtmauer um die Altstadt von ${T[t][0]} steht. Alle wissen, wer das angestoßen hat.`);return}
- S.wide[t]=(S.wide[t]||0)+1;fame(t,4);merit(t,20);ev("erweitern",t);finMsg(`Die neue Stadtmauer von ${T[t][0]} steht! Im ${wideSeite(S.wide[t])} ist ein ganzes Viertel dazugekommen: ${plots(t)-a} neue Bauplätze.`)}
+ S.wide[t]=(S.wide[t]||0)+1;fame(t,4);merit(t,20);ev("erweitern",t);finMsg(`Die neue Stadtmauer von ${T[t][0]} steht! Im ${wideSeite(S.wide[t],t)} ist ein ganzes Viertel dazugekommen: ${plots(t)-a} neue Bauplätze.`)}
 function feast(t){if(!mayor(t)||(S.fest[t]||0)+FESTREST>S.t&&S.fest[t]>0||!kasPay(t,FEAST,"Stadtfest"))return false;S.fest[t]=S.t+FESTDAYS;fame(t,6);ev("fest",t);say(`Ganz ${T[t][0]} feiert dein Stadtfest. Neue Bürger strömen herbei, und die Standgelder füllen die Stadtkasse.`);return true}
 // Überfall auf eine Stadt: Türme gegen Piraten
 function assault(t,p){const a=towerStr(t)*(.8+R()*.4),b=pstr(p),w=S.tow[t];

@@ -94,7 +94,7 @@ const KZTIERE=(()=>{
   if(has(t,4))for(const[i,j]of P.wall)block.add(i+","+j);
   const cell=(i,j)=>{if(block.has(i+","+j))return null;const c=P.g[i]?.[j];if(c)return c.o?null:c.k;if(out.has(i+","+j))return null;return j>=P.WT?"wasser":j===P.Q&&Math.abs(i-P.mi)<=P.R?"kai":"gras"};
   return grid={t,P,X,Y,cell}};
- // Tiefenebenen der Stadt: leere Marken je ganzer Tiefe (i+j) aus cityScene; Bilder danach liegen davor
+ // Tiefenebenen der Stadt: leere Marken je ganzer Tiefe (isoT) aus cityScene; Bilder danach liegen davor
  let layers=null;
  const scr=r=>{const vb=tsv.viewBox?.baseVal,b=tsv.getBoundingClientRect();if(!vb||!vb.width||!b.width)return null;const s=b.width/vb.width;return[b.left+(r[0]-vb.x)*s,b.top+(r[1]-vb.y)*s,b.left+(r[2]-vb.x)*s,b.top+(r[3]-vb.y)*s]};
  const cityLayers=()=>{if(layers)return layers;const mk={},imgs=[];let n=0;
@@ -106,7 +106,6 @@ const KZTIERE=(()=>{
   for(const[n,e,b]of L.imgs){if(n<from||b.right<=a[0]||b.left>=a[2]||b.bottom<=a[1]||b.top>=a[3])continue;
    for(let x=Math.max(a[0],b.left)+1;x<Math.min(a[2],b.right);x+=st)for(let y=Math.max(a[1],b.top)+1;y<Math.min(a[3],b.bottom);y+=st)if(alphaAt(e,x,y)>40)return true}
   return false};
- const toCell=(P,x,y)=>{const a=(x-P.n*TW/2)/(TW/2),c=(y-TOP)/(TH/2);return[(a+c)/2,(c-a)/2]};
  // Zonen: Feld passt, wenn es selbst oder ein Nachbar das Gebäude, den Baum oder den Ort hat
  const ZONE={
   "Wohnhäuser":[["pflaster"],o=>o.house||o.lot!=null],"Kontor":[["pflaster","kai"],o=>o.kontor],"Schenke":[["pflaster"],o=>o.go==="schenke"],
@@ -125,8 +124,8 @@ const KZTIERE=(()=>{
  const cityBox=(sp,x,y)=>{const w=sp.width*TW/128,c=CITY.cell[0],ax=CITY.anchor[0]/c,ay=CITY.anchor[1]/c;return[x-w*ax*.8,y-w*ay*.85,x+w*(1-ax)*.8,y+w*(1-ay)]};
  // Ganzer Weg samt Spritebreite: freier Boden der passenden Art, nichts davor, keine anderen Figuren, sichtbar
  const cityPath=(G,sp,surf,x0,y0,dir,slope)=>{const P=G.P,D=sp.phases.reduce((s,p)=>s+Math.abs(p.dx),0)*TW/128,x1=x0+dir*D,y1=y0+slope*(x1-x0),w=sp.width*TW/128;
-  const zs=[[x0,y0],[x1,y1]].map(([x,y])=>{const[i,j]=toCell(P,x,y);return i+j}),z0=Math.min(...zs),z1=Math.max(...zs);
-  for(let u=-w*.4;u<=D+w*.4+.1;u+=4){const x=x0+dir*u,y=y0+slope*dir*u,[fi,fj]=toCell(P,x,y),k=G.cell(Math.round(fi),Math.round(fj));if(!k||!surf.includes(k))return null}
+  const zs=[[x0,y0],[x1,y1]].map(([x,y])=>{return isoT(P,...isoFeld(P,x,y))}),z0=Math.min(...zs),z1=Math.max(...zs);
+  for(let u=-w*.4;u<=D+w*.4+.1;u+=4){const x=x0+dir*u,y=y0+slope*dir*u,[fi,fj]=isoFeld(P,x,y),k=G.cell(Math.round(fi),Math.round(fj));if(!k||!surf.includes(k))return null}
   const b0=cityBox(sp,x0,y0),b1=cityBox(sp,x1,y1),r=[Math.min(b0[0],b1[0]),Math.min(b0[1],b1[1]),Math.max(b0[2],b1[2]),Math.max(b0[3],b1[3])];
   if(busy.some(o=>hit(r,o)))return null;
   return{x0,y0,x1,y1,dir,slope,r,z0,z1}};

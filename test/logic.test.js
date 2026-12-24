@@ -304,7 +304,7 @@ S.mayor=[HOME];S.gold=1e6;S.kas[HOME]=0;assert(!buildTower(HOME),"leere Kasse ba
  // Alte Stände: ohne Plätze oder mit acht Türmen. Mehr als vier Plätze gibt es nicht mehr
  delete w.at;w.lv=3;towFix();assert(w.at.length===4&&towLv(towPts(w))===3,"alter Stand");w.at=[3,3,3,3,3,3,3,3];w.lv=5;towFix();assert(w.at.length===4&&w.lv===5,"alter Stand mit acht Türmen");
  // Was fällt, bleibt eine Ruine, auch wenn der Angreifer flieht. Beschossene Türme erholen sich langsam, Wachschiffe fehlen eine Weile
- w.at=[0,1,2,3];w.r={};w.d={};towNeu(w);const n0=guardN(HOME),k0=towerStr(HOME);assert.deepEqual(wehrSchaden(HOME,[[1,0],[2,40],[3,100]],1),["Eckturm Nordost"]);assert.deepEqual(w.at,[0,0,2,3]);
+ w.at=[0,1,2,3];w.r={};w.d={};towNeu(w);const n0=guardN(HOME),k0=towerStr(HOME);assert.deepEqual(wehrSchaden(HOME,[[1,0],[2,40],[3,100]],1),[turmName(HOME,1)]);assert.deepEqual(w.at,[0,0,2,3]);
  assert(w.r[1]===Math.floor(S.t)&&Math.abs(turmHp(w,2)-.4)<.02&&turmHp(w,3)===1&&towerStr(HOME)<k0&&guardN(HOME)===Math.max(0,n0-1),"Schaden bleibt");S.t+=30;assert(Math.abs(turmHp(w,2)-.7)<.02,"erholt sich langsam");S.t+=WACHNEU;assert.equal(guardN(HOME),n0);
  assert(buildTower(HOME,1)&&w.b===Math.floor(S.t)+TOWERDAYS*2,"Wiederaufbau dauert doppelt so lang");towerDone(HOME);assert(w.at[1]===1&&w.r[1]==null,"Ruine ist weg");
  {const t=T.findIndex((_,t)=>t!==HOME&&!mayor(t)&&towZahl(t)>1),q=S.tow[t],k=towReihe(t)[0];q.at=[0,0,0,0];q.at[k]=1;q.r={};wehrSchaden(t,[[k,0]]);const t0=S.t;assert(towNext(t)!==k&&!q.at[k],"Städte bauen die Ruine lange nicht wieder auf");S.t=t0+RUINE+1;assert.equal(towNext(t),k);S.t=t0;q.r={}}
@@ -797,16 +797,30 @@ ok("Werftausbau beschleunigt alle Arbeiten je Stufe um ein Drittel, auch laufend
  new Function("assert",src+"\n"+battle+"\n"+kueste+`
  function $(){return {addEventListener(){},getContext(){},getBoundingClientRect(){return{}}}}
  function addEventListener(){}
- const TW=128,TH=64,TOP=300,isoX=(P,i,j)=>(i-j)*TW/2+P.n*TW/2,isoY=(P,i,j)=>(i+j)*TH/2+TOP;
- fresh();const t=17,P=cityPlan(t);
+ fresh();const t=17,P=kPlan(t);
  for(const at of[[1,0,0,0],[0,0,2,0],[3,2,2,1]]){S.tow[t].at=at;const L=stadtTuerme(t);
   assert.deepEqual(L.map(q=>[q.k,q.st]),at.flatMap((n,k)=>n?[[k,n]]:[]));
-  for(const q of L){const p=P.tow[q.k],w=sWelt(P,p[0],p[1]);assert(q.x===w[0]&&q.y===w[1]&&q.tief>0);assert(q.y<ufer(q.x,SY,.5),"Turm steht an Land")}}
+  for(const q of L){const p=P.tow[q.k],w=sWelt(P,p[0],p[1]);assert(q.x===w[0]&&q.y===w[1]&&q.tief>0);assert(q.y<ufer(q.x,SY,kSchr(t)),"Turm steht an Land")}}
  // Buchten: am Kai ist das Ufer gerade, alle Türme stehen im Trockenen, und auch die Piraten bauen an Land
- for(let t=0;t<T.length;t++){const P=cityPlan(t),[a,b]=kaiVon(P);bucht=stadtBucht(t);for(let x=a;x<=b;x+=40)assert(bucht(x)===0);for(let x=0;x<AW;x+=30)assert(Math.abs(bucht(x)-bucht(x+30))<40&&Math.abs(bucht(x))<260,"Ufer ohne Sprünge");for(const[i,j]of P.tow){const[x,y]=sWelt(P,i,j);assert(y<ufer(x,SY,.5)-20,"Turmplatz an Land "+t+" "+i+" "+j)}}
+ for(let t=0;t<T.length;t++){const P=kPlan(t),[a,b]=kaiVon(P);assert(a<b);bucht=stadtBucht(t);for(let x=a;x<=b;x+=40)assert(bucht(x)===0);for(let x=0;x<AW;x+=30)assert(Math.abs(bucht(x)-bucht(x+30))<40&&Math.abs(bucht(x))<260,"Ufer ohne Sprünge");for(const[i,j]of P.tow){const[x,y]=sWelt(P,i,j);assert(y<ufer(x,SY,kSchr(t))-20,"Turmplatz an Land "+t+" "+i+" "+j)}}
  for(let k=0;k<40;k++){const foe={x:R()*3000,y:R()*3000};bucht=nestBucht(foe);for(const L of NESTPL)for(const[d,tief]of L){assert(tief>30&&KBAU[L[0][2]]);assert(Math.abs(NESTM+d)<AW)}}
  bucht=()=>0;
  `)(assert);ok("Stadtgefecht zeigt die echten Türme der Stadt");
+ {// Blickrichtung: Jede Stadt hat eine, das Wasser liegt auf der richtigen Seite, Bild und Feld rechnen sich hin und zurück, alles liegt im Rahmen, jedes Mauerstück hat ein Bild, jedes Schiff seinen Platz
+ const lies=n=>fs.readFileSync(path.join(__dirname,"../js/"+n),"utf8"),ci=lies("city.js"),ha=lies("hafen.js");
+ new Function("assert","da",src+"\n"+ci.slice(ci.indexOf("const STEINBOX="),ci.indexOf("\n",ci.indexOf("function stoneWall("))+1)+ha.slice(ha.indexOf("const liegeplatz="),ha.indexOf("const hModell="))+`
+ fresh();assert.equal(BLICK.length,T0);assert.equal(SBLICK.length,SITES.length);assert(/^[0-3]+$/.test(BLICK+SBLICK));assert.equal(blickVon(22),1,"London: Wasser rechts");assert.equal(blickVon(19),3,"Hamburg: Wasser oben");
+ const wo=P=>JSON.stringify(P.objs.map(o=>[o.key||o.img,o.i,o.j]));
+ for(let t=0;t<T.length;t++)for(const w of[0,3,6]){S.wide[t]=w;const alt=wo(cityPlan(t,0));for(let v=0;v<4;v++){const P=cityPlan(t,v),X=(i,j)=>isoX(P,i,j),Y=(i,j)=>isoY(P,i,j);assert.equal(wo(P),alt,"gleicher Plan in jeder Richtung");
+  for(const[i,j]of[[0,0],[5,P.Q-1],[12,P.Q-.6],[20,P.Q],[7,P.Q+3.5],[-9,3]]){const[a,b]=isoFeld(P,X(i,j),Y(i,j));assert(Math.abs(a-i)+Math.abs(b-j)<1e-6)}
+  const see=[X(P.mi,P.WT+2)-X(P.mi,P.mj),Y(P.mi,P.WT+2)-Y(P.mi,P.mj)].map(Math.sign);assert.deepEqual(see,P.see);assert.deepEqual(see,[[-1,1],[1,1],[1,-1],[-1,-1]][v]);
+  for(const[du,dv]of[[1,0],[0,1],[-1,1]]){const q=isoNeben(P,9,9,du,dv);assert.equal(X(...q)-X(9,9),(du-dv)*TW/2);assert.equal(Y(...q)-Y(9,9),(du+dv)*TH/2)}
+  for(const o of P.objs)assert(X(o.i,o.j)>P.bx[0]+60&&X(o.i,o.j)<P.bx[1]-60&&Y(o.i,o.j)>P.by[0]+120&&Y(o.i,o.j)<P.by[1]-60,"im Rahmen");
+  for(const q of P.wall)for(const n of mauerBild(P,q)){const b=steinName(P,n);assert(da(b)&&da("w_"+b),b)}
+  const L=Array.from({length:P.h+1},(_,n)=>liegeplatz(P,n));assert.equal(new Set(L).size,P.h+1);assert(L.every(k=>k>=0&&k<=P.h))}S.wide[t]=0}
+ for(let t=0;t<T.length;t++)assert.equal(new Set([0,1,2,3].map(k=>turmName(t,k))).size,4);
+ `)(assert,n=>fs.existsSync(path.join(__dirname,"../img/stadt/stein/"+n+".webp")));
+ok("Jede Stadt liegt im Bild wie auf der Karte")}
  new Function("assert",src+"\n"+battle+`
  function $(){return {addEventListener(){},getContext(){}}}
  function addEventListener(){}
@@ -1797,8 +1811,8 @@ new Function("assert",src+`
 ok("Korsaren und Burg selbst bekämpfen: Gegner, Sperre, Prisen, Niederlage, Boot im Schlepp");
 // Glocke: jede Meldung hat ein Thema, Monatsabrechnung, Liste „Zu tun“, alte Stände
 new Function("assert",src+`
- const TH={"Saline in Lübeck ist fertig und arbeitet für Salz.":"bau","Die Möwe ist in Lübeck angekommen.":"klein","Die Expedition ist nach 186 Tagen und 4.612 km zurück in London.":"exp","Die Möwe (Kogge) läuft in Lübeck vom Stapel und liegt dort im Hafen.":"werft","Auftrag erfüllt: Brief nach Bremen.":"aufg","Ein Großvorhaben wartet: „Die Rabenflotte“.":"neu","Ehrentafel: „Millionär“ (Vermögen eine Million Taler).":"rang","Betriebe in Stettin stocken: das Lager ist voll.":"stock","Die Möwe ist gesunken!":"not","Lütte Lorenz überfällt Bergen. Die Speicher sind geplündert.":"kampf","In Riga gibt es kaum noch Holz.":"preis"};
- for(const x in TH)assert.equal(thema(x),TH[x],x);
+ const TMA={"Saline in Lübeck ist fertig und arbeitet für Salz.":"bau","Die Möwe ist in Lübeck angekommen.":"klein","Die Expedition ist nach 186 Tagen und 4.612 km zurück in London.":"exp","Die Möwe (Kogge) läuft in Lübeck vom Stapel und liegt dort im Hafen.":"werft","Auftrag erfüllt: Brief nach Bremen.":"aufg","Ein Großvorhaben wartet: „Die Rabenflotte“.":"neu","Ehrentafel: „Millionär“ (Vermögen eine Million Taler).":"rang","Betriebe in Stettin stocken: das Lager ist voll.":"stock","Die Möwe ist gesunken!":"not","Lütte Lorenz überfällt Bergen. Die Speicher sind geplündert.":"kampf","In Riga gibt es kaum noch Holz.":"preis"};
+ for(const x in TMA)assert.equal(thema(x),TMA[x],x);
  for(const[k]of NREGEL)assert(NTHEMA[k],k);for(const v of Object.values(NTHEMA))assert(NTAB.some(t=>t[0]===v[0]));
  fresh(10);assert(S.box.length>=1);const n=S.boxN;say("Probe");assert.equal(S.boxN,n+1);assert.equal(S.box.at(-1)[2],"Probe");
  for(let i=0;i<400;i++)say("Probe "+i);assert(S.box.length<=NBOX+40);assert.equal(S.box.at(-1)[0],n+401);

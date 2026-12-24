@@ -14,16 +14,18 @@ const nestBurg=foe=>!!foe.gv||!!foe.ma,nestBreit=foe=>foe.lager?430:NESTB;
 // Uferlinie vor dem Versteck: in der Mitte tritt der Strand zurück, an beiden Seiten schiebt sich eine Landzunge vor
 function nestBucht(foe){const q=kZufall(foe.x*7+foe.y*3+1),h=foe.lager?95:185,l=h+q()*50,r=h+q()*50,p1=q()*6,p2=q()*6,B=nestBreit(foe);
  return x=>{const u=x-NESTM;return l*kBerg((u+B)/190)+r*kBerg((u-B)/190)-(foe.lager?45:80)*kBerg(u/(foe.lager?270:380))+(12*Math.sin(x*.0107+p1)+7*Math.sin(x*.029+p2))*(1-.6*kBerg(u/500))}}
+// Im Gefecht liegt das Wasser immer unten, aber auf derselben Seite wie in der Stadtansicht: links (kSeite 0, das Ufer fällt nach rechts) oder rechts (1)
+const kSeite=t=>{const v=blickVon(t);return(v^v>>1)&1},kPlan=t=>cityPlan(t,kSeite(t)),kSchr=t=>kSeite(t)?-.5:.5;
 // Küste neben der Stadt: am Kai gerade, links und rechts davon Buchten und je eine Landzunge
-const kaiVon=P=>{const L=[];for(let i=P.i0;i<P.i1;i++)if(P.g[i]?.[P.Q]?.k==="kai")L.push(i);return[sWelt(P,L[0]-.5,P.WT-.5)[0],sWelt(P,L.at(-1)+.5,P.WT-.5)[0]]};
-function stadtBucht(t){const q=kZufall(t*37+11),[a,b]=kaiVon(cityPlan(t)),S2=[0,1].map(()=>[q()*6,q()*6,430+q()*420,80+q()*110,170+q()*90]);
+const kaiVon=P=>{const L=[];for(let i=P.i0;i<P.i1;i++)if(P.g[i]?.[P.Q]?.k==="kai")L.push(i);return[sWelt(P,L[0]-.5,P.WT-.5)[0],sWelt(P,L.at(-1)+.5,P.WT-.5)[0]].sort((a,b)=>a-b)};
+function stadtBucht(t){const q=kZufall(t*37+11),[a,b]=kaiVon(kPlan(t)),S2=[0,1].map(()=>[q()*6,q()*6,430+q()*420,80+q()*110,170+q()*90]);
  return x=>{if(x>=a&&x<=b)return 0;const s=x>b?1:0,d=s?x-b:a-x,[p1,p2,zu,zh,zb]=S2[s];return kWeich(d/240)*(20*Math.sin(d*.0098+p1)+9*Math.sin(d*.026+p2)+18)+zh*kBerg((d-zu)/zb)*kWeich(d/200)}}
-/* Die angegriffene Stadt: dieselbe Zeichnung wie in der Stadtansicht (cityScene) mit allen Bauten, Türmen und der Mauer, nur auf die Leinwand gemalt.
+/* Die angegriffene Stadt: dieselbe Zeichnung wie in der Stadtansicht (cityScene, aber immer mit dem Wasser unten) mit allen Bauten, Türmen und der Mauer, nur auf die Leinwand gemalt.
    SMASS: Größe, SY: Höhe des Ufers in der Mitte, Steigung ½ wie die Straßen. sWelt rechnet Felder der Stadt in Punkte des Gefechts um */
 const SMASS=1.1,SY=1300;
 const sWelt=(P,i,j)=>[AW/2+(isoX(P,i,j)-isoX(P,P.mi,P.WT-.5))*SMASS,SY+(isoY(P,i,j)-isoY(P,P.mi,P.WT-.5))*SMASS];
 // Türme der Stadt mit Platz k, Stufe st, Ort und Abstand zum Ufer (tief)
-const stadtTuerme=t=>{const P=cityPlan(t);return P.tow.flatMap(([i,j],k)=>{const st=S.tow[t].at[k];if(!st)return[];const[x,y]=sWelt(P,i,j);return[{k,st,x,y,tief:(P.WT-.5-j)*TW/Math.sqrt(5)*SMASS}]})};
+const stadtTuerme=t=>{const P=kPlan(t);return P.tow.flatMap(([i,j],k)=>{const st=S.tow[t].at[k];if(!st)return[];const[x,y]=sWelt(P,i,j);return[{k,st,x,y,tief:(P.WT-.5-j)*TW/Math.sqrt(5)*SMASS}]})};
 // Dinge am Ufer neben Kai und Lager: Felsen, Büsche, Bäume, angelandete Boote. frei(x) sagt, wo nichts stehen darf
 function kStrand(q,x0,x1,frei,cold,sn,baum){const L=[],b=n=>baumBild(n,sn),H=baum||(cold?["fichte","kiefer","tanne_k","birke"]:["eiche","buche","linde","fichte","birke"]),fels="stadt/land/fels"+(sn?"_w":"");
  for(let x=x0;x<x1;x+=26+q()*34){if(frei(x))continue;const y=ufer(x),r=q(),k=q();
@@ -32,12 +34,12 @@ function kStrand(q,x0,x1,frei,cold,sn,baum){const L=[],b=n=>baumBild(n,sn),H=bau
   if(q()<.62)L.push({p:sn||q()<.6?b(H[Math.floor(q()*H.length)]):b("busch"),x:x+q()*30,y:y-52-q()*70,w:48+q()*26});
   if(q()<.35)L.push({p:b("busch"),x:x+q()*24,y:y-38-q()*16,w:26+q()*16})}
  return L}
-function stadtKueste(t){const P=cityPlan(t),alt=[hideLots,cityEdit,cityMv,bauWahl],o=[AW/2-isoX(P,P.mi,P.WT-.5)*SMASS,SY-isoY(P,P.mi,P.WT-.5)*SMASS];let z;
- [hideLots,cityEdit,cityMv,bauWahl]=[false,false,null,null];try{z=cityScene(t)}finally{[hideLots,cityEdit,cityMv,bauWahl]=alt}citySig="";
+function stadtKueste(t){const P=kPlan(t),alt=[hideLots,cityEdit,cityMv,bauWahl],o=[AW/2-isoX(P,P.mi,P.WT-.5)*SMASS,SY-isoY(P,P.mi,P.WT-.5)*SMASS];let z;
+ [hideLots,cityEdit,cityMv,bauWahl]=[false,false,null,null];try{z=cityScene(t,kSeite(t))}finally{[hideLots,cityEdit,cityMv,bauWahl]=alt}citySig="";
  const sn=snowy(),L=[],NS="http://www.w3.org/2000/svg",lies=html=>{const g=document.createElementNS(NS,"svg");g.innerHTML=html;return g};
  const weg=".kzz,.gull,.swim,.lotfree,.geist,.pin,.idle,.person,defs,text",mat=e=>e.transform?.baseVal?.consolidate?.()?.matrix;
  // Zeichnung in eine Liste übersetzen: Bilder, Flächen und die Plätze der kämpfenden Türme
- const geh=(e,m)=>{if(e.matches?.(weg))return;const tk=e.dataset?.go==="info"?TOWN.indexOf(e.getAttribute("aria-label")):-1;if(tk>=0&&S.tow[t].at[tk]){L.push({k:tk});return}
+ const geh=(e,m)=>{if(e.matches?.(weg))return;const tk=+(e.dataset?.tk??-1);if(tk>=0&&S.tow[t].at[tk]){L.push({k:tk});return}
   const q=mat(e);if(q){const d=new DOMMatrix([q.a,q.b,q.c,q.d,q.e,q.f]);m=m?m.multiply(d):d}const a=n=>e.getAttribute(n),z=n=>+a(n)||0;
   if(e.tagName==="image"){const w=z("width"),h=z("height"),x=z("x"),y=z("y");L.push({p:a("href").slice(4,-5),x,y,w,h,m,l:(m?m.e+x*m.a+y*m.c:x)-w,o:(m?m.f+x*m.b+y*m.d:y),})}
   else if(e.tagName==="path"){const f=a("fill"),st=a("stroke");if(f==="transparent"||a("opacity")===".0")return;L.push({d:new Path2D(a("d")),f:f==="none"?null:f||"#000",s:st&&st!=="none"?st:null,b:z("stroke-width")||1,a:a("opacity")==null?1:z("opacity"),g:(a("stroke-dasharray")||"").split(" ").filter(Boolean).map(Number),c:a("stroke-linecap"),m})}
@@ -50,7 +52,7 @@ function stadtKueste(t){const P=cityPlan(t),alt=[hideLots,cityEdit,cityMv,bauWah
  return{stadt:true,t,sn,o,boden,L:[...fern,...L],strand,kai,sand:x=>x>kai[0]&&x<kai[1]?0:(26+9*Math.sin(x*.0091)+6*Math.sin(x*.031))*kWeich((x<kai[0]?kai[0]-x:x-kai[1])/90),weg:weg0,
   muster:{pg:[GROUND.gras[sn?1:season()===2?2:0],1],pp:[GROUND.pflaster[sn?1:0],.5],pk:[GROUND.kai[0],.5]}}}
 function sMuster(c,K,f){const id=f&&/^url\(#(\w+)\)/.exec(f)?.[1];if(!id)return f;const key="s_"+id+K.sn+K.t;if(wpat[key])return wpat[key];const[p,k]=K.muster[id]||[],i=id==="ps"?K.weg:p&&pic(p);if(!i?.complete||!i.naturalWidth)return id==="ps"?"#b29a70":id==="pg"?K.sn?"#e8edf0":"#7c9a45":id==="pp"?"#8d8574":"#8a6238";
- const q=c.createPattern(i,"repeat"),e=id==="ps"?.75:k*256/i.naturalWidth;q.setTransform(new DOMMatrix([e,e/2,-e,e/2,0,0]));return wpat[key]=q}
+ const q=c.createPattern(i,"repeat"),e=id==="ps"?.75:k*256/i.naturalWidth;const r=id==="pk"&&kSeite(K.t)?-1:1;q.setTransform(new DOMMatrix([r*e,e/2,-r*e,e/2,0,0]));return wpat[key]=q}
 
 /* Ufer malen, für Stadt und Versteck gleich: Flachwasser, Brandung, nasser und trockener Sand mit unruhigem Rand */
 // Sand als kleines gekörntes Muster

@@ -1,5 +1,5 @@
 // Stadtplan ohne DOM: feste Viertel statt Zufall. Zeichnung in city.js, Umbau durch den Spieler über cmd("stadtUmbau").
-// Raster 26 × 26 (große Städte mehr, auch mit negativen Nummern), Spalte i nach rechts unten, Zeile j nach links unten. Gerechnet wird mit u (Spalte ab der Hauptstraße) und d (Reihen ab dem Kai).
+// Raster 26 × 26 (große Städte mehr, auch mit negativen Nummern), Spalte i nach rechts unten, Zeile j nach links unten (so weit die Stadt nicht gedreht ist, siehe BLICK). Gerechnet wird mit u (Spalte ab der Hauptstraße) und d (Reihen ab dem Kai).
 // Alle Plätze sind fest: Wächst die Stadt, rückt nur die Mauer weiter, nichts springt.
 const seeded=n=>()=>(n=n*16807%2147483647)/2147483647,pick2=(r,a)=>a[Math.floor(r()*a.length)];
 // Bilder für Bürgerhäuser und Betriebe (Ware -> Bild)
@@ -9,6 +9,16 @@ const BIZIMG=["land/hof","haus/saege","haus/fischer","werk/salz","haus/brauerei"
 // Felder zu je 2 × 2 Flächen
 const FARMS=[["weizen","weizen","weizen","weizen"],["hof","gemuese","weizen","weizen"],["schafe","schafe","obst","obst"],["obst","obst","obst","obst"],["muehle","weizen","weizen","weizen"],["hof","kuehe","kuehe","gemuese"],["hanf","hanf","hanf","hanf"],["hof","schafe","gemuese","obst"],["wein","wein","wein","wein"]];
 const CP=new Map;
+/* Blickrichtung: Jede Stadt liegt im Bild so an der Küste wie auf der Karte. Eine Ziffer je Stadt, wo das Wasser ist: 0 unten links, 1 unten rechts, 2 oben rechts, 3 oben links.
+   BLICK gilt für T, SBLICK für die Bauorte SITES, beide nach Index (Neues hinten anhängen). Regeln, Bauplätze und Spielstand rechnen immer mit denselben Feldern i und j, nur das Bild
+   dreht sich: P.sp spiegelt es, P.um holt das Wasser nach oben. Dann ist der Kai im Bild KB Reihen breiter, sonst stünden die Häuser vor den Schiffen. P.see: Richtung aufs Wasser hinaus */
+const TW=128,TH=64,TOP=300,KB=2,BLICK="011010330022231010333312",SBLICK="2112133000331330301",blickVon=t=>+(isOwn(t)?SBLICK[own(t)?.s]:BLICK[t])||0;
+// Zeile im Bild, Mitte des Feldes im Bild, Tiefe (mehr = weiter vorn) und zurück vom Punkt zum Feld mit Nachkommastellen
+const isoV=(P,j)=>P.um?2*P.mj-(j<=P.Q-1?j:j<P.Q?P.Q-1+(j-P.Q+1)*(1+KB):j+KB):j,isoT=(P,i,j)=>i+isoV(P,j),
+ isoX=(P,i,j)=>((P.sp?-1:1)*(i-isoV(P,j))+P.n)*TW/2,isoY=(P,i,j)=>(i+isoV(P,j))*TH/2+TOP,
+ isoFeld=(P,x,y)=>{const a=(P.sp?-1:1)*(x/(TW/2)-P.n),c=(y-TOP)/(TH/2),v=(c-a)/2,j=2*P.mj-v;return[(a+c)/2,!P.um?v:j<=P.Q-1?j:j<P.Q+KB?P.Q-1+(j-P.Q+1)/(1+KB):j-KB]},
+ // Nachbarfeld im Bild: du Felder nach rechts unten, dv nach links unten. vornFeld: vorderstes Feld eines Gebäudes (die großen belegen 2 × 2)
+ isoNeben=(P,i,j,du,dv)=>{const[a,b]=P.sp?[dv,du]:[du,dv];return[i+a,P.um?j-b:j+b]},vornFeld=(P,o)=>o.big&&P.um?[o.i,o.j-1]:[o.i,o.j];
 // Stadtgebiet je Zahl der Erweiterungen w: Felder links (bl) und rechts (br) der Hauptstraße, Reihen ab dem Kai (top). Erst Osten, Westen, Norden je sechs Felder, dann noch einmal je drei
 const halb=t=>T[t][5]>=5000?7:6,stadtMass=(h,w)=>({bl:h+(w>1?6:0)+(w>4?3:0),br:h+(w>0?6:0)+(w>3?3:0),top:10+(w>2?6:0)+(w>5?3:0)});
 // Neue Bauplätze [u,d] der k-ten Erweiterung. Reihenfolge und Zahl (höchstens WLN) nie ändern, die Nummern stehen im Spielstand. Türme brauchen freie Ecken
@@ -19,12 +29,13 @@ const WLC=new Map,weitLots=(h,k)=>{const id=h*10+k;if(WLC.has(id))return WLC.get
  if(k===4||k===5)for(const u of[h+8,h+9])for(const d of D2)o.push([k===4?u:-u,d]);
  if(k===6)for(const d of[18,19])for(const u of ns)o.push([u,d]);
  const m=stadtMass(h,k),r=o.filter(([u,d])=>!((u===m.br||u===-m.bl)&&(d===1||d===m.top)));WLC.set(id,r);return r};
-function cityPlan(t){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringify(pos)+(isOwn(t)?ownKey(t):""),old=CP.get(t);if(old?.ck===ck&&old.S===S)return old.P;
+// v: Blickrichtung, sonst die der Stadt. Das Seegefecht nimmt immer 0
+function cityPlan(t,v=blickVon(t)){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringify(pos)+(isOwn(t)?ownKey(t):""),old=CP.get(t*4+v);if(old?.ck===ck&&old.S===S)return old.P;
  const r=seeded(t*977+31),n=26,mi=12,Q=18,WT=Q+1,h=halb(t);// h: halbe Breite der Altstadt
  // RL, RR und DR: dahinter beginnt links, rechts und oben das Umland. Die große Stadt braucht Felder mit negativen Nummern (i0, j0), so bleibt alles Alte an seinem Platz
  const{bl,br,top}=stadtMass(h,w),RL=Math.max(h+4,bl+1),RR=Math.max(h+4,br+1),R=Math.max(RL,RR),DR=Math.max(14,top+1),a=mi-bl,b=mi+br,c=Q-top,mj=Q-5,i0=Math.min(0,mi-RL-1),i1=Math.max(n,mi+RR+2),j0=Math.min(0,Q-DR-1);
  const g=[];for(let i=i0;i<i1;i++){g[i]=[];for(let j=j0;j<n;j++)g[i][j]={k:j>=WT?"wasser":j===Q&&i>=mi-RL&&i<=mi+RR?"kai":"gras"}}
- const P={n,g,i0,i1,j0,Q,WT,a,b,c,mi,mj,h,R,DR,objs:[],lots:[],seed:t*577+13};
+ const P={t,sp:v&1,um:v>>1,see:[v===1||v===2?1:-1,v>1?-1:1],n,g,i0,i1,j0,Q,WT,a,b,c,mi,mj,h,R,DR,objs:[],lots:[],seed:t*577+13};
  const at=(u,d)=>g[mi+u]?.[Q-d],mine=new Set(Object.values(pos).map(p=>p.join())),inside=(u,d)=>u>=-bl&&u<=br&&d>=1&&d<=top;
  // Straßen: drei Reihen, drei Spalten, dazu die alten Mauerlinien nach einer Erweiterung. Was du draußen aufgestellt hast, bleibt stehen
  const street=(u,d)=>{const x=at(u,d);if(x&&inside(u,d)&&!mine.has([mi+u,Q-d].join()))x.k="pflaster"};
@@ -93,11 +104,12 @@ function cityPlan(t){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringif
  // Wege vor den Toren
  P.roads=[[[a,mj],[-34,mj]],[[b,mj],[n+34,mj]],[[mi,c],[mi,-38]]];
  // Ausschnitt der Kamera, dann das Umland darin: Felder in Blöcken, am Rand Wald
- P.W=n*128;P.H=n*64+360;P.E=14+(w?6:0)+(w>3?6:0);
- {const x=(i,j)=>(i-j+n)*64,y=(i,j)=>(i+j)*32+300;P.bx=[Math.min((n-22)*64,x(mi-RL,Q)-256),Math.max((n+22)*64,x(mi+RR,Q-DR)+128)];P.by=[Math.min(236,y(mi-RL,Q-DR)-192),Math.max(1804,y(mi+RR,Q)+160)]}
+ P.W=n*128;P.H=n*64+360;P.E=14+(w?6:0)+(w>3?6:0)+(P.um?4:0);
+ {const E=[mi-RL,mi+RR].flatMap(i=>[Q,Q-DR].map(j=>[isoX(P,i,j),isoY(P,i,j)])),X=E.map(e=>e[0]),Y=E.map(e=>e[1]),li=P.see[0]<0;// oben mehr Luft, wenn dort die Schiffe liegen
+  P.bx=[Math.min((n-22)*64,Math.min(...X)-(li?256:128)),Math.max((n+22)*64,Math.max(...X)+(li?128:256))];P.by=[Math.min(236,Math.min(...Y)-(P.um?440:192)),Math.max(1804,Math.max(...Y)+160)]}
  P.out=[];const cold=T[t][2]<950,wood=cold?["fichte","fichte","kiefer","tanne_k","birke"]:["eiche","buche","fichte","linde","birke","kiefer"];
  const kinds=FARMS.filter(f=>!(cold&&/wein|hanf/.test(f[0]))),plan={};
- for(let i=-P.E;i<n+P.E;i++)for(let j=-P.E;j<Q;j++){const u=i-mi,d=Q-j,q=r(),q2=r(),x=(i-j+n)*64,y=(i+j)*32+300;
+ for(let i=-P.E;i<n+P.E;i++)for(let j=-P.E;j<Q;j++){const u=i-mi,d=Q-j,q=r(),q2=r(),x=isoX(P,i,j),y=isoY(P,i,j);
   if(u>=-RL&&u<=RR&&d<=DR||x<P.bx[0]-90||x>P.bx[1]+90||y<P.by[0]-60||y>P.by[1]+200)continue;
   if(d===5||u===0||g[i]?.[j]?.o)continue;
   const lv=Math.max(u-RR,-u-RL,d-DR);
@@ -105,7 +117,7 @@ function cityPlan(t){const w=S.wide[t]||0,pos=S.cpos?.[t]||{},ck=w+JSON.stringif
    const v=u>RR?u-RR-1:u<-RL?-u-RL-1:u+60,y0=d>5?d-6:d+2,bu=Math.floor(v/3)+(u>RR?50:u<-RL?100:0),bd=Math.floor(y0/3),mu=v%3,md=y0%3;
    if(mu===2||md===2)continue;const id=bu+","+bd,f=plan[id]??=kinds[Math.floor(q*kinds.length)],m=f[mu+md*2];P.out.push([i,j,m==="muehle"?"haus/muehle":"land/"+m]);continue}
   if(q<.66)P.out.push([i,j,q2<.07?"land/birken":q2<.1?"land/holz":q2<.13?"land/fels":"baum/"+wood[Math.floor(q2*wood.length)]])}
- CP.set(t,{ck,S,P});return P}
+ CP.set(t*4+v,{ck,S,P});return P}
 // Umbau: Ding mit Kennung key auf ein freies Feld setzen oder mit einem anderen tauschen. Gibt "ok" oder den Grund zurück
 function cityMove(t,key,i,j){if(!S.kon[t])return"Umbauen kannst du nur, wo du ein Kontor hast.";
  const P=cityPlan(t),o=P.objs.find(x=>x.mv&&x.key===key),q=P.g[i]?.[j]?.o,no=x=>x.lot!=null&&!S.lots[t][x.lot]&&lotTaken(t,x.lot);

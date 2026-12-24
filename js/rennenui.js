@@ -88,7 +88,7 @@ SONDER.nacht={selbst:true,rand:"Dahinter liegt das offene Meer. Dann ist die Nac
  name:o=>`Bei Nacht nach ${T[o.t][0]}`,
  msg:()=>"Kurs auf die Laternen am Kai. Bleib aus dem Licht der Wachboote!",
  ab:()=>"<b>Umkehren?</b><br>Die Ladung bleibt an Bord, und du kannst es in einer anderen Nacht noch einmal versuchen.",
- auf(us,s,o,land,schr){const[a,b]=kaiVon(cityPlan(o.t)),zx=(a+b)/2,U=x=>ufer(x,land,schr),zy=U(zx)+92,sd=R()<.5?-1:1,m=us[0];Object.assign(m,{x:zx+sd*(150+R()*750),y:AH-150,a:-Math.PI/2,farbe:"#fff",knives:0,randW:1});
+ auf(us,s,o,land,schr){const[a,b]=kaiVon(kPlan(o.t)),zx=(a+b)/2,U=x=>ufer(x,land,schr),zy=U(zx)+92,sd=R()<.5?-1:1,m=us[0];Object.assign(m,{x:zx+sd*(150+R()*750),y:AH-150,a:-Math.PI/2,farbe:"#fff",knives:0,randW:1});
   NF={o,zx,zy,d0:Math.hypot(m.x-zx,m.y-zy),ver:0,hell:0,z:0};const n=o.wb||4,tiefe=(x,f)=>{const y=U(x)+215;return y+f*(AH-620-y)},spd=KINDS[0][2];
   return Array.from({length:n},(_,i)=>{const f=i/n*.98,xc=i?zx+(R()-.5)*620:zx,W=i?430+R()*260:400,rl=R()<.5?-1:1,P=[[-1,0],[.1,.035],[1,.01],[.2,.075],[-.5,.06]].map(([x,d])=>{const X=clamp(xc+rl*x*W,120,AW-120);return[X,tiefe(X,f+d)]}),st=Math.floor(R()*P.length),q=P[st],z=P[(st+1)%P.length];
    return Object.assign(unitOf({k:0,name:"Wachboot",arms:NOARMS(),crew:14,hp:100},1),{x:q[0],y:q[1],a:Math.atan2(z[1]-q[1],z[0]-q[0]),v:NFRUNDE,spd,ki:wachKI,weg:P,i:(st+1)%P.length,farbe:"#ffb84a",jagd:0,sieht:0,wb:1})})},
