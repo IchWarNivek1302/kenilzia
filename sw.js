@@ -21,6 +21,7 @@ const PIC={"ui":"paper soot tavern gold wine green leather oak seal crown skull 
  "schiffe/seite":"schnigge kogge holk kraweel karacke ewer kaperjolle hulk orlog windlaeufer kriegsholk pirat",
  "schiffe/drei":"ewer holk hulk kaperjolle karacke kogge kraweel kriegsholk orlog pirat schnigge windlaeufer",
  "schiffe/dreh":"kogge kogge_s schnigge schnigge_s holk holk_s kraweel kraweel_s karacke karacke_s ewer ewer_s hulk hulk_s kaperjolle kaperjolle_s windlaeufer windlaeufer_s orlog orlog_s kriegsholk kriegsholk_s pirat",
+ "gefecht":"berg1 berg1_u berg1_w berg2 berg2_u berg2_w berg3 berg3_u berg3_w warte warte_u warte_w eis1 eis1_u eis2 eis2_u eis3 eis3_u eis4 eis4_u",
  "schiffe/kampf":"k0 k1 k2 k3 pirat kriegsholk sinkt feuer spritzer explosion kugel kette brandtopf",
  "stadt/bau":"bau1 bau2 bau3 bauplatz faesser karren",
  "stadt/gasse":"anker netze poller ruderboot saecke st_fisch st_gemuese st_tuch",
@@ -43,9 +44,9 @@ const PIC={"ui":"paper soot tavern gold wine green leather oak seal crown skull 
  "stadt/boden":"eis gras pflaster pflaster_w planken schnee wasser",
  "karte/meerestiere":"buckelwal seehund kegelrobbe riesenhai",
  "stadt/gaeste":"katze_schwarz katze_gefleckt hund gans eichhoernchen igel hausratte dohle"};
-const VERSION="kz-174",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="kz-175",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
- ...["wasser","world","welt","namen","logic","glocke","rechner","linien","eigen","fahrt","korsar","career","duell","preis","zwei","geleit","rennen","wehr","befehle","stadtplan","state","icons","art","wetter","mapview","texts","controls","city","hafen","regung","tiere","leute","deckprof","panels","schiff3d","battle","kueste","carui","duellui","preisui","zweiui","geleitui","rennenui","wehrui","korsarui","glockui","net","konto","main","layout"].map(n=>`js/${n}.js`)];
+ ...["wasser","world","welt","namen","logic","glocke","rechner","linien","eigen","fahrt","korsar","career","duell","preis","zwei","geleit","rennen","wehr","schauplatz","befehle","stadtplan","state","icons","art","wetter","mapview","texts","controls","city","hafen","regung","tiere","leute","deckprof","panels","schiff3d","battle","kueste","schauplatzui","carui","duellui","preisui","zweiui","geleitui","rennenui","wehrui","korsarui","glockui","net","konto","main","layout"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("kz-")&&n!==VERSION).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;

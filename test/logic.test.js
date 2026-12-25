@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","korsar.js","career.js","duell.js","preis.js","zwei.js","geleit.js","rennen.js","wehr.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","korsar.js","career.js","duell.js","preis.js","zwei.js","geleit.js","rennen.js","wehr.js","schauplatz.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -807,7 +807,7 @@ new Function("assert",src+`
 ok("Werftausbau beschleunigt alle Arbeiten je Stufe um ein Drittel, auch laufende");
 // Der Kollisionscode läuft mit Platzhaltern für die Browser-Ereignisse.
 {
- const battle=fs.readFileSync(path.join(__dirname,"../js/battle.js"),"utf8"),kueste=fs.readFileSync(path.join(__dirname,"../js/kueste.js"),"utf8");
+ const battle=["battle.js","schauplatzui.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n"),kueste=fs.readFileSync(path.join(__dirname,"../js/kueste.js"),"utf8");
  // Beim Angriff stehen genau die Türme da, die die Stadt hat: gleiche Zahl, gleicher Platz, gleiche Stufe, zusammen die Geschütze der Wehranlage
  new Function("assert",src+"\n"+battle+"\n"+kueste+`
  function $(){return {addEventListener(){},getContext(){},getBoundingClientRect(){return{}}}}
@@ -877,6 +877,28 @@ ok("Jede Stadt liegt im Bild wie auf der Karte")}
   const shots=dodge=>{let h=0;for(let q=0;q<30;q++){const A=mk(1,1000,1000,0,20,{me:true}),P=mk(1,1000,1220,1,20);P.arms=WPN.map((_,i)=>i===1?10:0);A.v=60;P.v=0;war={...war,units:[A,P],balls:[],mel:[],t:0,first:null};tele(P,0,220,A);assert(P.tele&&!war.balls.length);const hp=A.hp;for(let i=0;i<50;i++){war.t+=.05;if(P.tele&&war.t>=P.tele.t){const w=P.tele;P.tele=null;fire(P,w.sd,w.d,w.aim)}if(dodge)A.v=Math.max(0,A.v-6);A.x+=A.v*.05;for(const b of war.balls){b.x+=b.vx*.05;b.y+=b.vy*.05;const lx=b.x-A.x,ly=b.y-A.y;if(!b.d&&(lx/A.len)**2+(ly/A.wid)**2<1){b.d=1;h++}}}}return h};
   const a=shots(false),b=shots(true);assert(a>b*1.5,"Ausweichen lohnt sich: "+a+" gegen "+b)}
  `)(assert);
+ // Schauplätze (schauplatzui.js): jede Besonderheit einmal durchgespielt, niemand steckt im Berg, und was versprochen ist, stimmt
+ new Function("assert",src+"\n"+battle+`
+ function $(){return{addEventListener(){},getContext(){},setAttribute(){}}}function addEventListener(){}function sfx(){}function pic(){}
+ fresh();S.wind=.4;S.t=40;const mk=(k,x,y,side,g,o={})=>Object.assign(unitOf({k,arms:WPN.map((_,i)=>i===1?g:0),crew:24,hp:100},side),{x,y,a:side?Math.PI:0},o);
+ const los=(art,kind="pirat",U=[mk(3,2200,1800,0,8,{me:true}),mk(1,2150,1900,0,4),mk(3,2950,1800,1,6,{pir:kind==="pirat",flee:kind==="handel"}),mk(1,3020,1700,1,3,{pir:kind==="pirat"})])=>{war={kind,s:S.ships[0],units:U,isles:[],fog:[],treib:[],balls:[],fx:[],contacts:new Set(),t:0,auto:true,ord:"a",sel:null,keys:{},over:"test",mel:[]};spNur=art?[art]:[];spAuf();return war.sp};
+ for(const art of["","enge","eis","strom","boeen","gewitter","nacht","wal","geist"])for(const kind of["pirat","handel"]){const P=los(art,kind);assert(P.berge.length>=(art==="enge"?2:1),art);
+  for(let i=0;i<1400;i++){wstep(.05);if(i%50)continue;for(const u of war.units){assert(Number.isFinite(u.x+u.y+u.v+u.a+u.hp+u.crew),art+" "+kind);if(alive(u)&&!u.mel)for(const o of P.berge)assert(Math.hypot(u.x-o.x,u.y-o.y)>isleR(o,Math.atan2(u.y-o.y,u.x-o.x))-3,"im Berg: "+art)}}}
+ // Berg: hält Blicke und Kugeln auf, und der Weg führt darum herum
+ {const a=mk(3,1000,1000,0,4,{me:true}),b=mk(3,2000,1000,1,4),P=los("","pirat",[a,b]);war.isles=[];P.berge=[];const o=spStell(spDing("berg2",1500,1000,1,false,{berg:1}));P.netz=spNetz();assert(!spSieht(b,a)&&!spLinie(a,b));const[x,y]=spZu(a,b.x,b.y);assert(Math.abs(y-1000)>60&&x<1900,"außen herum: "+x+" "+y);b.y=1900;assert(spSieht(b,a));assert(spLee(1500+Math.cos(war.wind)*200,1000+Math.sin(war.wind)*200)<.75&&spLee(1000,1000)===1,"Windschatten")}
+ // Wer ein Ufer nur streift, gleitet daran entlang und dreht sich frei, wer frontal auffährt, steht fast
+ {const u={a:.15,steer:0,v:60},f={a:Math.PI/2,steer:0,v:60};for(let i=0;i<20;i++)streift(u,-Math.PI/2,.05,.3);streift(f,-Math.PI/2,.05,.3);assert(u.v>55&&Math.abs(u.a)<.08&&f.v<20,JSON.stringify([u,f]))}
+ // Eisberg: Kugeln sprengen ihn in Stücke, wer ihn rammt, hat ein Leck
+ {const a=mk(3,1000,1000,0,4,{me:true}),P=los("eis","pirat",[a,mk(3,3000,1000,1,4)]),o=P.eis.find(o=>o.art==="eis1"),n=P.eis.length;assert(n>=4);a.v=50;const hp=a.hp;assert(spAuflauf(a,o)&&a.leck>5&&a.hp<hp);for(let i=0;i<40&&P.eis.includes(o);i++)spTreffer(o,{x:o.x,y:o.y,dmg:9,side:0});assert(!war.isles.includes(o)&&P.eis.length===n+1,"zerbrochen")}
+ // Wrack: bleibt liegen, hält Kugeln auf, wer langsam daneben liegt, birgt genau einmal. Eigene Leute lassen sich retten
+ {const a=mk(3,1000,1000,0,4,{me:true}),b=mk(3,1180,1040,1,4),c=mk(1,820,1000,0,0),P=los("","pirat",[a,b,c,mk(1,4000,3000,1,0)]);war.isles=war.isles.filter(o=>o.berg&&(o.x=4000,o.y=600));war.auto=false;spSinkt(b,"");spSinkt(c,"");a.sail=0;a.crew=20;for(let i=0;i<80;i++)wstep(.05);assert(P.wracks.length===2&&b.wrack&&inIsle(b.x,b.y));
+  for(let i=0;i<160;i++){a.v=0;wstep(.05)}for(const o of P.wracks)if(!o.leer){a.x=o.x;a.y=o.y+o.rm+a.wid+16;for(let i=0;i<80;i++){a.v=0;wstep(.05)}}const F=spFund();assert(F&&F.n===1&&F.g>0&&F.w.length===1&&a.crew>20,JSON.stringify(F)+a.crew);for(let i=0;i<80;i++)wstep(.05);assert.equal(spFund().n,1)}
+ // Nacht: Laterne an, dann sieht man weiter und wird weiter gesehen
+ {const a=mk(3,1000,1000,0,4,{me:true}),b=mk(3,1400,1000,1,4),P=los("nacht","pirat",[a,b]);P.berge=[];P.hoch=[];P.nacht.fels=null;b.licht=false;spLicht(false);assert(!spSieht(b,a)&&!spSieht(a,b));spLicht(true);assert(spSieht(b,a)&&spSieht(a,b));spLicht(false);S.geist={n:1,l:1,t:1};assert(spSieht(b,a)&&!spSieht(a,b),"Laterne des Geisterschiffs");S.geist=null}
+ // Geisterschiff: Kugeln treffen nur, solange es leuchtet
+ {const a=mk(3,1000,1000,0,4,{me:true}),P=los("geist","pirat",[a,mk(3,3000,1000,1,4)]),g=P.geist;Object.assign(g,{x:1500,y:1500,a:0,ph:"weg",al:.5,t:9});const b={x:1500,y:1500,side:0,by:a,dmg:3},n=g.leben;assert(!spKugel(b)&&g.leben===n);g.ph="glut";g.al=1;for(let i=0;i<n;i++)assert(spKugel(b));assert(g.ph==="aus"&&spFund().geist===1&&!spKugel(b))}
+ `)(assert);
+ ok("Schauplätze: Berg, Enge, Eis, Wrack, Strömung, Böen, Gewitter, Nacht, Wal und Geisterschiff durchgespielt");
  ok("Entern erst beim neuen Rammstoß, zu fünft gegen einen, mit Gefallenen, Gegner entern und zielen sichtbar, Begleiter kämpfen im Handbetrieb, Auto entert ohne Waffen, Fliehende entkommen");
 }
 {
@@ -2007,6 +2029,33 @@ new Function("assert",src+`
  {vor();S.famName="Erste";famAdd("Zweite",11);flotNeu(11);const p=flotAn();assert(flotMein(11)===2&&!flotMeine(11));let m=0;famEach(()=>{if(flotMeine(11))m++});assert(m===1||S.fams.length<2);assert([...FAMW].includes("flot"));flotRettung(p,S.ships[0]);sinkPirate(p);assert(S.flot.w===1)}}
 `)(assert);
 ok("Piratenflotte vor der eigenen Stadt: Ansage, Sturm, Verteidigung, zwei Familien");
+// Schauplätze im Seegefecht (schauplatz.js): Auswahl, Bergegut mit Deckel und Platz, Geisterschiff, Ende des Gefechts
+new Function("assert",src+`
+{fresh();S.t=130;S.storms=[];
+ // Höchstens zwei Besonderheiten, nie zwei, die sich beißen, meistens gar keine. Eis nur bei Kälte, keine Enge, wenn eigene Händler fliehen
+ const zahl={},N=4000;let leer=0;for(let i=0;i<N;i++){const L=spWahl(1500,1400,{kind:"pirat"});assert(L.length<=2&&!(L.includes("geist")&&L.length>1)&&!SPNIE.some(n=>n.every(k=>L.includes(k))));if(!L.length)leer++;for(const k of L)zahl[k]=(zahl[k]||0)+1}
+ assert(leer>N*.35&&leer<N*.8,"nicht jedes Mal: "+leer/N);assert(!zahl.eis&&["enge","strom","boeen","gewitter","nacht","wal","geist"].every(k=>zahl[k]>0),JSON.stringify(zahl));assert(zahl.geist<N*.045,"ganz selten");
+ spLetzt=[];assert.equal(spChance("enge",1500,1400,{kind:"pirat",zug:true}),0);assert.equal(spChance("geist",1500,1400,{kind:"duell"}),0);assert.equal(spChance("geist",0,0,{kind:"korsar",fern:true}),0);
+ assert.equal(spChance("eis",0,0,{kind:"korsar",fern:true,sn:false}),0);assert(spChance("eis",0,0,{kind:"korsar",fern:true,sn:true})>0);
+ const e=spChance("wal",1500,1400);spLetzt=["wal"];assert(spChance("wal",1500,1400)<e*.5,"nicht zweimal nacheinander");spLetzt=[];
+ // Im Gewitter der Seekarte kämpft man auch im Gewitter
+ const st=inStorm;{const m=spChance("gewitter",1500,1400);assert(m<.2)}S.t=40;assert(spKalt(1500,400)&&!spKalt(1500,1600),"April");S.t=300;assert(spKalt(1500,400)===1&&spKalt(1500,1600)>0&&spKalt(1500,1600)<.5&&!spKalt(700,1600),"Januar");S.t=190;assert(!spKalt(1500,400)&&!spKalt(1500,1600),"September")}
+{fresh();const s=S.ships[0];s.at=-1;s.hold.fill(0);const g=S.gold;
+ // Gedeckelt, was vom Gerät des Kämpfers kommt, und nur so viel, wie in den Laderaum passt
+ assert.deepEqual(fundWerte({n:2,g:999999,w:[[1,500],[2,-4],["x",3]]}),{n:2,geld:1200,W:[[1,28],[0,3]]});assert.equal(fundWerte(null).n,0);
+ const r=fundRein([s],{n:1,g:200,w:[[2,5]],geist:0});assert(/Aus einem Wrack geborgen/.test(r)&&/Beute: /.test(r)&&s.hold[2]===5&&S.gold===g+200,r);
+ s.hold[1]+=fits(s,1);const v=s.hold[2];fundRein([s],{n:1,g:0,w:[[2,9]],geist:0});assert(s.hold[2]===v,"kein Platz");assert.equal(fundRein([],{n:1,g:100,w:[]}),"");
+ for(const k of[0,3,7]){const[t,w,n]=wrackFund(k);assert(t>0&&G[w]&&n>=1&&n<=14)}assert.equal(wrackFund(3,8)[1],8)}
+{fresh();S.gold=1e5;const s=S.ships[0],g=S.gold,j=S.jokers||0;assert(!HON.find(h=>h[0]==="h63")[3]());
+ const r=geistLohn();assert(/Geisterschiff ist erlöst/.test(r)&&/Laterne/.test(r)&&S.gold>g+700&&S.jokers===j+1&&S.geist.l&&S.geist.n===1);assert(!/Laterne/.test(geistLohn())&&S.geist.n===2);assert(HON.find(h=>h[0]==="h63")[3]());
+ const o=JSON.parse(JSON.stringify(S));delete o.geist;upgrade(o);assert.equal(S.geist,null)}
+{fresh();const s=S.ships[0];Object.assign(s,{at:-1,crew:5,hp:90});s.hold.fill(0);S.pir=[];spawnPirate();const p=S.pir[0],own=[[s.id,80,5,0,s.name]],f={n:2,g:300,w:[[2,3]],geist:0};
+ // Entkommen: Das Geborgene bleibt. Verloren: nichts
+ const a=CMD.gefechtEnde("pirat",s.id,p.id,"escaped",own,[[p.id,40]],null,null,null,null,null,f);assert(/entkommen\\. Aus 2 Wracks geborgen/.test(a)&&s.hold[2]===3,a);
+ const g=S.gold;const b=CMD.gefechtEnde("pirat",s.id,p.id,"lost",own,[[p.id,40]],null,null,null,null,null,f);assert(!/geborgen/.test(b)&&S.gold<=g,b);
+ assert(typeof CMD.gefechtEnde("pirat",s.id,p.id,"escaped",own,[[p.id,40]])==="string","ohne Fund geht es auch")}
+`)(assert);
+ok("Schauplätze im Seegefecht: Auswahl, Bergegut, Geisterschiff");
 // Mehrspieler-Tempo: kleinster Wunsch, wer still ist folgt, wer zu tun hat bremst nur, solange sein Vorrat reicht
 new Function("assert",src+`
 {const n=1e6,W=(a,b)=>[[0,{v:5,t:n,...a}],[1,{v:5,t:n,...b}]],g=(w,o)=>{const r=tempoGilt(w,n,o);return r.eff+" "+(r.grund?.art||"")+(r.grund?.pl??"")};
@@ -2042,8 +2091,8 @@ new Function("assert",src+`
  S.kon[l.t]??=newKontor(l.t);const K=S.kon[l.t];K.cap=2000;K.hold[l.g]=50;K.paid[l.g]=50*G[l.g][1];K.at=l.t;trade(K,l.g,-1);assert.equal(l.v,Math.floor(S.t),"Verkauf aus dem Kontor zählt");const w0=H.w;S.stock[l.t][l.g]=st+fehlt+5;preisDay();assert(l.z===1&&H.w<w0&&o.x===w0-H.w);S.stock[l.t][l.g]=st;preisDay();assert.equal(l.z,1);
  // Ein Markt fällt: Das Haus meidet ihn, seine Obergrenze sinkt
  const hf=H.hf,w1=H.w,unten=()=>{for(const l of o.L)if(!preisFertig(l)){l.v=Math.floor(S.t);S.stock[l.t][l.g]+=preisFehlt(l)+3}};l.z=PREISTAGE-1;l.v=Math.floor(S.t);S.stock[l.t][l.g]=st+fehlt+5;DONE.length=0;preisDay();assert(preisMal(3)===PREISMAL&&malSo({mal:7})==="7-mal so viel wie du"&&malSo({mal:1})==="mehr als du");{const c=S.car;S.car={act:{F21:1}};assert(preisMal(3)===1&&preisMal(0)===PREISMAL);S.car=c}assert(preisFertig(l)&&H.raus[l.t*100+l.g]>S.t+700&&H.hf<hf&&H.w<w1*.93&&DONE.some(x=>x.includes("Noch 4 von 5")),DONE.join());
- const hin=()=>{const a=l.t===13?11:13;let n=0;for(let i=0;i<60;i++){const v=newRival(0,a);Object.assign(v,{at:a,dock:1,stay:0,dmg:0,n:0,k:1});S.stock[a]=S.stock[a].map((x,g)=>g===l.g?900:3);S.stock[l.t][l.g]=1;rival(v);if(v.to===l.t&&v.g===l.g&&v.n>0)n++;S.riv=S.riv.filter(x=>x!==v)}return n};
- assert.equal(hin(),0,"das Haus fährt den verlorenen Markt nicht mehr an");{const x=H.raus;H.raus={};assert(hin()>5,"sonst schon");H.raus=x}T.forEach((_,t)=>S.stock[t]=G.map((_,g)=>natural(t,g)));
+ const hin=l=>{const a=l.t===13?11:13;let n=0;for(let i=0;i<60;i++){const v=newRival(0,a);Object.assign(v,{at:a,dock:1,stay:0,dmg:0,n:0,k:1});S.stock[a]=S.stock[a].map((x,g)=>g===l.g?900:3);S.stock[l.t][l.g]=1;rival(v);if(v.to===l.t&&v.g===l.g&&v.n>0)n++;S.riv=S.riv.filter(x=>x!==v)}return n};
+ assert.equal(hin(l),0,"das Haus fährt den verlorenen Markt nicht mehr an");{const x=H.raus;H.raus={};assert(sum(o.L.map(hin))>5,"sonst schon, manche Märkte wie Köln fährt es aber von sich aus kaum an");H.raus=x}T.forEach((_,t)=>S.stock[t]=G.map((_,g)=>natural(t,g)));
  // Alle Märkte: Das Haus ist danach ärmer als du
  S.jokers=0;S.cust={};DONE.length=0;for(let i=0;i<PREISTAGE+2&&S.preis.o;i++){unten();S.t++;preisDay()}assert(!S.preis.o&&S.preis.n===1&&H.w<worth()&&S.jokers===2&&Object.keys(S.cust).length===1&&S.preis.aus[0]>S.t+900&&DONE.some(x=>x.includes("ist am Ende")),DONE.join());assert.equal(preisOpfer(),-1);assert(hausMax(H)<worth()*4,"das Haus kommt nicht wieder ganz nach oben");
  // Absagen, verstreichen lassen, alte Stände

@@ -87,7 +87,7 @@ const CMD={
  give(t,g,n){return abErg(t,g,()=>give(t,g,n))},
  // Seegefecht zum Selbststeuern: läuft beim Kämpfer, hier nur das Ergebnis.
  // own: [[id, Rumpf, Mannschaft, 1 gesunken / 2 überwältigt, aber wieder da / 4 gekapert, Name]], pir: [[id, Rumpf]], mehr: weitere geenterte Schiffe [{k,q,tr,arms}], lead: id des Schiffs, das zuletzt geführt hat, vor: Werte für den Vorstoß
- gefechtEnde(kind,sid,fid,res,own,pir,lead,vor,mehr,frei,wehr){const s=byId(sid);if(!s)return"";
+ gefechtEnde(kind,sid,fid,res,own,pir,lead,vor,mehr,frei,wehr,fund){const s=byId(sid);if(!s)return"";
   const foe=kind==="pirat"?S.pir.find(p=>p.id===fid):kind==="wehr"?S.pir.find(p=>p.id===fid&&p.flot):kind==="nest"?S.nests.find(n=>n.id===fid):kind==="handel"?S.riv.find(x=>x.id===fid):kind==="stadt"?fid:kind==="duell"?duellAn():vor?.foe;
   for(const[id]of own||[]){const x=byId(id);if(x)delete x.fight}
   if(foe==null){for(const m of members(s))delete m.fight;return"Der Gegner ist nicht mehr da."}
@@ -122,6 +122,8 @@ const CMD={
   if(r)r+=kaptTx(heim);
   if(r&&gek.length){const da=gek.filter(x=>S.ships.includes(x)&&S.pir.includes(foe)).map(x=>"die "+kaptNimm(foe,x,V,uebrig()));if(da.length)r+=` ${foe.name} hat ${da.join(" und ")} gekapert und segelt damit weiter. Besiegst du ihn, bekommst du ${da.length>1?"sie":"das Schiff"} zurück. Auf der Karte ist sein Gebiet rot eingekreist.`}
   if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>{bergen(x,uebrig(),V);lose(x)});if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
+  // Aus Wracks Geborgenes und der Lohn vom Geisterschiff (schauplatz.js)
+  if(r&&res!=="lost")r+=fundRein(uebrig(),fund);
   // Was an eigener Ware weg ist und was es im Einkauf gekostet hat
   if(r)r+=verlTx(V);if(r)say(r);for(const m of members(s))delete m.fight;if(foe&&typeof foe==="object")delete foe.fight;return r||""},
  // Duell und dunkler Auftrag (duell.js)

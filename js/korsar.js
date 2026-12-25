@@ -32,7 +32,7 @@ const BURGK=1.05;
 /* Ergebnis des Gefechts. own: [[Schiffs-id, Rumpf, Leute, 0 da / 1 gesunken / 2 genommen]], foe: [[Platz in L, 1 gesunken / 2 geentert, Rumpf]].
    wach: an der Burg geenterte Wachschiffe {k,arms,hp}.
    Das letzte Schiff sinkt nie: Die Korsaren nehmen die Kasse und lassen es treiben */
-function xKampfEnde(id,res,own=[],foe=[],wach=[]){for(const[sid]of own){const s=byId(sid);if(s)delete s.fight}const c=xruns().find(x=>x.id===+id),q=c?.ask;if(!q||q.war==null)return"Die Korsaren sind schon fort.";
+function xKampfEnde(id,res,own=[],foe=[],wach=[],fund=null){for(const[sid]of own){const s=byId(sid);if(s)delete s.fight}const c=xruns().find(x=>x.id===+id),q=c?.ask;if(!q||q.war==null)return"Die Korsaren sind schon fort.";
  const a=q.a,burg=q.k==="burg",L=burg?wach.map(e=>({q:0,tr:"cap",name:"",...e})):a.L||[],mark=c.journal.at(-1),alle=xships(c),kampf=alle.filter(s=>own.some(x=>x[0]===s.id));if(burg)foe=wach.map((e,i)=>[i,2,e.hp]);c.ask=null;c.askT=Math.floor(S.t)+XASKGAP;S.fights++;
  for(const[sid,hp,crew]of own){const s=alle.find(x=>x.id===sid);if(!s)continue;s.hp=clamp(Math.round(hp),1,s.hp);s.crew=clamp(Math.round(crew),1,s.crew);s.knives=Math.min(s.knives||0,s.crew)}
  let weg=own.filter(x=>x[3]&&alle.some(s=>s.id===x[0]));if(kampf.length&&weg.length>=kampf.length){const r=kampf.find(s=>capOf(s))||kampf[0];r.hp=Math.max(8,r.hp);r.crew=Math.max(minCrew(r)+1,r.crew);weg=weg.filter(x=>x[0]!==r.id);res="lost"}
@@ -47,6 +47,8 @@ function xKampfEnde(id,res,own=[],foe=[],wach=[]){for(const[sid]of own){const s=
  if(["won","taken","escaped"].includes(res)){let n=0;for(const[i,w,hp]of[...foe].sort((x,y)=>x[0]-y[0])){const e=L[i];if(w!==2||!e)continue;const g=Math.round((400+R()*900)/10)*10;
    if(fleetFull()&&!foreign(e.k)){c.cash+=g;xlog(c,`Die ${e.name||"Prise"} müsst ihr treiben lassen, deine Flotte ist voll. Ihre Ladung bringt ${f0(g)} Taler.`)}
    else if(n>=XPRISMAX){c.cash+=g;xlog(c,`Für die ${e.name||"dritte Prise"} fehlen euch die Leute. Ihr räumt sie aus, das bringt ${f0(g)} Taler.`)}else{n++;xPrize(c,e.k,{...e,hp})}}}
+ // Während des Gefechts aus Wracks geborgen (schauplatz.js)
+ if(fund&&res!=="lost"&&xruns().includes(c)&&xships(c).length){const{n,geld,W}=fundWerte(fund);if(n&&(geld||W.length)){c.cash+=geld;for(const[g,m]of W)xput(xships(c),g,m,0);xlog(c,`Mitten im Gefecht habt ihr ${n===1?"ein Wrack":n+" Wracks"} geplündert: ${undTx([...W.map(([g,m])=>`${m} Fass ${G[g][0]}`),...(geld?[f0(geld)+" Taler"]:[])])}.`)}}
  // Holz und Pech aus den Wracks, dann flicken die Zimmerleute das Gröbste
  if(xruns().includes(c)&&xships(c).length){const F=xships(c);if(!burg&&["won","taken"].includes(res)&&foe.length){xput(F,1,6*foe.length,G[1][1]*.6);xput(F,17,2*foe.length,G[17][1]*.6)}const w=F.filter(s=>s.hp<65);if(w.length&&xmend(c,w,65))xlog(c,"Die Zimmerleute flicken die schlimmsten Löcher.")}
  if(!xships(c).length)xEnd(c,false);else if(xruns().includes(c)&&!c.stay)xest(c,xships(c));const n=mark?c.journal.lastIndexOf(mark)+1:0;return c.journal.slice(n).map(x=>x[1]).join(" ")}

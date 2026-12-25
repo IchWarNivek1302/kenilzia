@@ -1515,3 +1515,7 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 /* kz-174: Ergebnis nach dem Gefecht: lange Fenster lassen sich wischen, die Knöpfe bleiben unten stehen */
 #warend{max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y}#warend>.row:last-child{position:sticky;bottom:-16px;margin:8px -16px -16px;padding:8px 16px 16px;background:linear-gradient(#0000,var(--bg) 10px)}
 @media(max-width:379px){#body .kvlad button.shl{gap:6px;padding-inline:6px}#body .kvlad button.shl .rumpf{width:40px}.shn b{font-size:14px}.shn small{font-size:11.5px}}
+/* Nachtgefecht: Laterne an oder aus, unter der Übersicht */
+#wlicht{position:absolute;right:8px;top:calc(164px + min(170px,32vw)*.6923);min-height:40px;padding:0 12px;border-radius:10px;background:#0c414cee;color:#fff;font-size:14px;font-weight:700;border:1px solid #ffffff55;box-shadow:none}
+#wlicht[hidden]{display:none}#wlicht[aria-pressed=true]{background:#ffc447;color:#10272d}
+@media(max-height:500px){#wlicht{top:52px}}

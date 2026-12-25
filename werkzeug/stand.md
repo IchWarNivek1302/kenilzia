@@ -1,6 +1,22 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 25.12.2026 · kz-175
+Neue Schauplätze im Seegefecht. Berg, Wracks und die nähere Kamera gehören jetzt immer dazu, alles andere kommt nur ab und zu, höchstens zwei Dinge auf einmal. Etwa die Hälfte der Gefechte hat etwas Besonderes, die ersten drei bleiben schlicht.
+- Kamera: Einer gegen einen ist man bis zu doppelt so nah dran. Bei mehreren Schiffen geht sie von selbst so weit zurück, dass alle im Bild sind, auch neben der Übersicht und den Tafeln.
+- Berginsel: hält Kugeln auf und versperrt die Sicht. Was dahinter liegt, sieht man erst beim Herumfahren, und manchmal lauert dort noch ein Pirat. Im Windschatten ist man langsamer.
+- Enge: zwei Berge mit einer Lücke, durch die immer nur ein Schiff nach dem anderen passt.
+- Eisberge (im Winter, im Norden öfter): treiben mit dem Wind, brechen unter Beschuss in Stücke. Wer einen rammt, hat ein Leck.
+- Wracks: Ein gesunkenes Schiff bleibt halb unter Wasser liegen, hält Kugeln auf und ist im Weg. Antippen fährt hin: Taler, Ware, und aus eigenen Wracks werden Leute gerettet.
+- Strömung: ein helles Band. Mit ihr schnell, gegen sie langsam, quer treibt sie ab. Im Belt und im Kanal häufiger.
+- Böen und drehender Wind: Dunkle Flecken machen schneller. Fünf Sekunden bevor der Wind dreht, läutet eine Glocke.
+- Gewitter: Wer sich auf der Karte in einem Gewitter trifft, kämpft auch darin, mit Regen und wenig Sicht. Glimmt ein Mast, schlägt gleich der Blitz ein. Große Schiffe trifft es öfter, ohne Segel halb so schlimm.
+- Nacht am Leuchtturm: Man sieht nur, was nah ist, Licht hat oder im Lichtkegel liegt. Laterne an heißt weiter sehen und selbst gesehen werden (am PC Taste L).
+- Wale: Taucht einer auf, kippen kleine Schiffe fast um. Wer auf ihn schießt, wird gerammt. Wer ihn in Ruhe lässt, dem hilft er manchmal gegen die anderen.
+- Geisterschiff (ganz selten): Kugeln treffen nur, solange es leuchtet. Wer es erlöst, bekommt Gold, einen Meisterbrief und seine Laterne, dazu die Ehre „Geisterjäger“.
+- Behoben: Schiffe blieben an Inseln und Ufern kleben, manchmal über eine Minute. Jetzt gleiten sie daran entlang und drehen sich frei, nur frontal läuft man noch auf.
+- Hilfe: neuer Eintrag „Berge, Eis und Wetter im Gefecht“.
+
 ## 25.12.2026 · kz-174
 - Wahlen: Am Wahltag bleibt die Zeit stehen, auch im Zeitraffer und auf der Schnellreise. Man gibt seine Stimme ab (Bürgermeister, Eldermann, die drei Gesetze beim Hansetag) und sieht danach, wer gewonnen hat, mit allen Stimmen. Auch eine Abwahl steht jetzt groß da, samt Nachfolger.
 - Lieferaufträge fürs Rathaus: Was das Rathaus sucht, gibt es an diesem Markt solange nicht zu kaufen. Das gilt für angenommene Aufträge, offene Angebote, Briefe, Geschichten und Hauptaufgaben. Verkaufen geht weiter. Der Auftrag sagt, wo die Ware zuletzt günstig war, Frist und Lohn rechnen den Umweg mit.
