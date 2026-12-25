@@ -1476,7 +1476,7 @@ new Function("assert",src+`
  fresh();assert.equal(RANKS.length,11);assert.deepEqual(RANKS.slice(8).map(r=>[r[1],r[2],r[3]]),[[15e5,85,3],[3e6,90,5],[6e6,95,8]]);
  S.rank=7;S.rankSince=0;S.t=2000;S.gold=2e6;S.rep[HOME]=90;S.jokers=2;assert(!checkRank(),"Meisterbriefe fehlen");
  S.jokers=4;assert(checkRank());assert.equal(S.rank,8);assert.equal(S.jokers,1);assert.equal(maxShips(),20);assert.equal(maxKontor(),9);
- assert.equal(costPlan().pay,300+SALARY*S.mayor.length);const z=zollF();S.rank=7;assert(Math.abs(z/zollF()-.9)<1e-9,"Sundzoll 10 % billiger");
+ assert.equal(costPlan().pay,150+SALARY*S.mayor.length);const z=zollF();S.rank=7;assert(Math.abs(z/zollF()-.9)<1e-9,"Sundzoll 10 % billiger");
  S.rank=10;assert.equal(nextRank(),undefined);assert(!checkRank());
  assert(HON.some(h=>h[0]==="h50")&&HON.filter(h=>/der höchste Rang/.test(h[2])).length===1);
  // Werft Stufe 4 und 5 kosten Meisterbriefe

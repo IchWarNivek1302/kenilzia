@@ -1,16 +1,17 @@
-# Übergabe: Kenilzia (Stand kz-170, 24.12.2026)
+# Übergabe: Kenilzia (Stand kz-172, 25.12.2026)
 
 **Ab jetzt wird nur noch im Repo `IchWarNivek1302/kenilzia` gearbeitet** (Spiel: https://ichwarnivek1302.github.io/kenilzia/). Das alte Repo `bernsteinkurs` wird nicht mehr gebraucht: nichts mehr dort bauen, nichts mehr von dort holen. Alle Änderungen direkt hier, `VERSION` in `sw.js` als `kz-N` erhöhen, direkt auf `main` pushen.
 
-Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Repo-Zugriff gibt es die kürzere Fassung `UEBERGABE_ANDERE_KI.md`. Danach `CLAUDE.md` lesen (Regeln), Einzelheiten je Thema in `werkzeug/technik.md`. Mehrspieler: `werkzeug/mehrspieler.md`. Verlauf: `werkzeug/stand.md`. **Diese Datei beschreibt den Stand kz-46, alles danach steht in `werkzeug/stand.md`.**
+Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten. Für eine KI ohne Repo-Zugriff gibt es die kürzere Fassung `UEBERGABE_ANDERE_KI.md`. Danach `CLAUDE.md` lesen (Regeln), Einzelheiten je Thema in `werkzeug/technik.md`. Mehrspieler: `werkzeug/mehrspieler.md`. Verlauf: `werkzeug/stand.md`. **Abschnitt 0 nennt das Neueste in Kürze, der Rest beschreibt den Stand kz-46. Alles dazwischen steht in `werkzeug/stand.md`.**
 
 **Für ein neues Chatfenster** diesen Satz als erste Nachricht schicken:
 > Wir arbeiten am Browserspiel Kenilzia im Repo IchWarNivek1302/kenilzia (nur dort, bernsteinkurs brauchen wir nicht mehr). Halte dich an `CLAUDE.md` und lies nur, was du für die Aufgabe brauchst. Heute will ich: …
 
-## 0. Stand 24.12.2026 in Kürze
+## 0. Stand 25.12.2026 in Kürze
 - **Neu seit kz-152**, Einzelheiten in `werkzeug/stand.md`: zerstörte Türme bleiben weg, dafür wenige und starke; Städte in vier Blickrichtungen wie auf der Karte; Stadtmauer baut die Stadtkasse, Spenden helfen; Verbindung und Tempo im Mehrspieler neu; Expeditionen mit selbst gesteuerten Korsaren und 3D-Schiffen fremder Bauweise.
 - **Neue Quests:** Duell, dunkler Auftrag, Preiskampf, Räuberlager, Piratenflotte vor deiner Stadt, Geleit, Köder, Regatta, Nachtfahrt, Aufgaben für zwei.
-- **Wartet auf ein Ja oder Nein des Spielers:** Amtsgehalt ab Rang 8 halbieren; Anteile an Handelshäusern kaufen; Wettfahrt der Entdecker auf Expedition; Duell und Preiskampf auch im Handelskrieg zählen lassen.
+- **Amtsgehalt** ab Rang 8 ist seit kz-172 halbiert (`RANKPAY` 150/300/500).
+- **Ideen, noch nicht bestellt (nur auf Wunsch des Spielers bauen):** Anteile an Handelshäusern kaufen; Wettfahrt der Entdecker auf Expedition; Duell und Preiskampf auch im Handelskrieg zählen lassen.
 
 ## Stand 21.12.2026 in Kürze
 - **Mehrspieler läuft übers Internet:** Koop (eine Kasse) und Zwei Familien (eigene Kassen, gemeinsame Welt). Vermittler auf Cloudflare (`werkzeug/cloudflare-worker.js`, fest eingetragen als `MPRELAY` in `js/net.js`), läuft dauerhaft, Spiel-Updates brauchen kein neues Hochladen dorthin.

@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 25.12.2026 · kz-172
+- Amtsgehalt halbiert: Ab Herr der Ostsee zahlt die Hanse 150 Taler am Tag, als Fürst der Kaufleute 300, als Erster der Hanse 500 (vorher 300, 600 und 1.000). Gehalt als Bürgermeister (60) und als Eldermann (250) bleibt.
+- Gemessen in vier Testspielen über je 16 Jahre, jedes einmal mit altem und einmal mit neuem Gehalt: Im besten Spiel kamen 1415 vorher 36 % aller Einnahmen aus dem Amt, jetzt 20 %. Das Vermögen lag dort am Ende bei 4,0 statt 4,6 Mio, der Rang war derselbe. Bis Bundesvogt ändert sich nichts.
+- Behoben: „ernennt dich zum Fürst der Kaufleute“ heißt jetzt „zum Fürsten“, ebenso bei Ratsherr, Ratsältester, Herr der Ostsee und Erster der Hanse.
+
 ## 25.12.2026 · kz-171
 - Neue Töne: Alle 20 Tiere haben echte Laute statt der gebrummten, und die neun Figuren in der Stadt rufen beim Antippen etwas. Wo man dich nicht mag, kommt nur ein knappes „Hm“ oder „Was gibt's?“.
 - Expeditionen klingen jetzt: Auslaufen, Heimkehr, niemand kehrt zurück, Land in Sicht, Schatz, Frage des Kapitäns, Meuterei, Treibeis, Korsaren, fremder Hafen, neue Niederlassung.

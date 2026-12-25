@@ -89,7 +89,9 @@ const KNIFE=.5,KNIFEP=80,NOARMS=()=>WPN.map(()=>0),armRoom=s=>sum((s.arms||[]).m
 const RANKS=[["Hausierer",0,0],["Krämer",4000,8],["Händler",12000,15],["Kaufmann",35000,25],["Großkaufmann",90000,35],["Ratsherr",200000,50],["Ratsältester",400000,65],["Bundesvogt",800000,80],
  // Ab hier: Vermögen, Ansehen und Meisterbriefe [3]. Jeder Rang bringt +1 Kontor, +2 Schiffe, 10 % weniger Sundzoll und Rangsold (RANKPAY).
  ["Herr der Ostsee",1500000,85,3],["Fürst der Kaufleute",3000000,90,5],["Erster der Hanse",6000000,95,8]];
-const RANKPAY=[0,0,0,0,0,0,0,0,300,600,1000],rankBriefe=r=>r?.[3]||0;
+const RANKPAY=[0,0,0,0,0,0,0,0,150,300,500],rankBriefe=r=>r?.[3]||0;
+// „ernennt dich zum …“ braucht bei diesen Titeln eine andere Endung
+const RANKZUM={5:"Ratsherrn",6:"Ratsältesten",8:"Herrn der Ostsee",9:"Fürsten der Kaufleute",10:"Ersten der Hanse"};
 const SEASON=["Frühling","Sommer","Herbst","Winter"],FARM=[0,8,9,13,16,21,30];
 // Heimatstadt: im freien Spiel wählbar (S.home), die Karriere startet in CAREER_HOME
 let HOME=CAREER_HOME;const HIRE=15,WAGE=.4,KONTOR=3000,STOREUP=1500,MAXBIZ=10;
@@ -375,7 +377,7 @@ const rankDays=()=>30*(S.rank+2),rankLeft=()=>Math.max(0,rankDays()-(Math.floor(
 function checkRank(){const nx=nextRank();
  if(!nx||rankLeft()>0||worth()<nx[1]||S.rep[HOME]<nx[2]||(S.jokers||0)<rankBriefe(nx))return false;
  S.rank++;S.rankSince=Math.floor(S.t);if(rankBriefe(nx))S.jokers-=rankBriefe(nx);
- say(`Der Rat von ${T[HOME][0]} ernennt dich zum ${RANKS[S.rank][0]}. Du darfst jetzt ${maxShips()} Schiffe und ${maxKontor()} Kontore haben.${RANKPAY[S.rank]?` Rangsold ${RANKPAY[S.rank]} Taler am Tag, Sundzoll ${(S.rank-7)*10} % billiger. ${rankBriefe(nx)} Meisterbriefe gehen an die Zunft.`:""}`);return true}
+ say(`Der Rat von ${T[HOME][0]} ernennt dich zum ${RANKZUM[S.rank]||RANKS[S.rank][0]}. Du darfst jetzt ${maxShips()} Schiffe und ${maxKontor()} Kontore haben.${RANKPAY[S.rank]?` Rangsold ${RANKPAY[S.rank]} Taler am Tag, Sundzoll ${(S.rank-7)*10} % billiger. ${rankBriefe(nx)} Meisterbriefe gehen an die Zunft.`:""}`);return true}
 
 // Konvoi: im selben Hafen oder auf See dicht beieinander
 const closeTo=(s,L)=>s.at<0&&L.at<0&&Math.hypot(here(s)[0]-here(L)[0],here(s)[1]-here(L)[1])<40;
