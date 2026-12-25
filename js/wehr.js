@@ -65,7 +65,7 @@ const flotKraft=(t,L)=>{const d=defense(t);return Math.max((L.length?sum(L.map(s
 function flotAuto(t){const w=flotWhy(t);if(w)return w;const p=flotAn(),L=flotSchiffe(t),s=L[0],mein=flotKraft(t,L),b=pstr(p),win=R()<winChance(mein,b),q=b/(mein+b),W=S.tow[t];S.fights++;
  for(const m of L){m.hp=Math.round(m.hp-((win?6:22)+R()*(win?45:55)*q)/tough(m));m.crew=Math.max(1,m.crew-Math.ceil(m.crew*(win?.18:.35)*R()));m.knives=Math.min(m.knives||0,m.crew);loseArm(m)}
  // Schlecht gelaufen kann es auch bei einem Sieg ein Schiff kosten, das Flaggschiff kommt durch
- s.hp=Math.max(s.hp,win?5:2);const weg=L.filter(m=>m.hp<=0);for(const m of weg)lose(m);const tot=weg.length?` Verloren: ${weg.map(m=>"die "+m.name).join(", ")}.`:"";let r;
+ s.hp=Math.max(s.hp,win?5:2);const weg=L.filter(m=>m.hp<=0);const V=verlNeu();for(const m of weg){bergen(m,L.filter(x=>!weg.includes(x)),V);lose(m)}const tot=weg.length?` Verloren: ${weg.map(m=>"die "+m.name).join(", ")}.${verlTx(V)}`:"";let r;
  if(win){const aus=wehrSchaden(t,W.at.map((x,k)=>x?[k,Math.round(100-R()*70*q)]:null).filter(Boolean),R()<q*.6&&guardN(t)?1:0);r=flotSieg(p,s)+turmTx(aus)}else{flotRest(p,Math.floor(p.n*R()*.6*(1-q)));r=`Deine Schiffe können ${p.name} nicht aufhalten. `+flotRaub(p,t)}
  say(r+tot);return r+tot}
 /* Ergebnis des selbst gesteuerten Gefechts: weg Piratenschiffe sind gesunken oder geentert, hp ist der Zustand der übrigen.

@@ -110,14 +110,14 @@ function koederBiss(o,F,E){const q=here(F),aim=clamp(gelKraft(E,1),20,380),n=aim
  const p={n,id:S.nid++,name:o.nm,x:q[0]+20,y:q[1]+9,w:null,dist:0,hp:84,cool:0,k,q:0,tr:rollTr(),koe:o.id,...gang(aim,n,Math.round(KINDS[k][6]*1.1))};p.bounty=Math.round((200+armPow(p)*6+p.crew*5)/50)*50;p.hint=hintOf(p);S.pir.push(p);
  o.fd=F.dist;halt(F);o.st=3;o.p=p.id;o.tb=S.t;ev("koeder",nearest(q))}
 // So viel ist nach der Zeit x schon umgeladen: das Wertvollste zuerst
-function koederUm(p,F,x){const g=F.hold.reduce((b,n,i)=>n*G[i][1]>F.hold[b]*G[b][1]?i:b,0),n=Math.floor(F.hold[g]*clamp(x,0,1)*.85);if(n>0){F.paid[g]-=F.paid[g]/F.hold[g]*n;F.hold[g]-=n;p.ware=[g,n]}return n}
+function koederUm(p,F,x){const g=F.hold.reduce((b,n,i)=>n*G[i][1]>F.hold[b]*G[b][1]?i:b,0),n=Math.floor(F.hold[g]*clamp(x,0,1)*WEGMAX);if(n>0){wareWeg(F,g,n);p.ware=[g,n]}return n}
 function koederTreffen(o,F,E,out){const p=S.pir.find(p=>p.id===o.p);if(!p){koederFrei(o);o.st=1;return}koederUm(p,F,(S.t-o.tb)/o.zeit);halt(E);delete E.folg;o.st=4;p.cool=S.t+6;out.push({s:E,p,mine:1})}
-function koederZuSpaet(o,F,E){const D=S.koeder,p=S.pir.find(p=>p.id===o.p),n=loot(F,.8);F.hp=Math.max(12,F.hp-15);koederFrei(o);if(E.at<0&&!E.anchor)halt(E);D.o=null;D.l++;D.nx=koePause();if(p){delete p.koe;p.cool=S.t+4;p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)}}
- finMsg(`Zu spät! ${o.nm} hat ${n?n+" Fass aus der "+F.name+" umgeladen":"die "+F.name+" durchsucht"} und ist fort, bevor die ${E.name} da war. Mit weniger Abstand wäre es gereicht.`)}
+function koederZuSpaet(o,F,E){const D=S.koeder,p=S.pir.find(p=>p.id===o.p),V=verlNeu(),n=loot(F,WEGMAX,V);F.hp=Math.max(12,F.hp-15);koederFrei(o);if(E.at<0&&!E.anchor)halt(E);D.o=null;D.l++;D.nx=koePause();if(p){delete p.koe;p.cool=S.t+4;p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)}}
+ finMsg(`Zu spät! ${o.nm} hat ${n?n+" Fass aus der "+F.name+" umgeladen":"die "+F.name+" durchsucht"} und ist fort, bevor die ${E.name} da war. Mit weniger Abstand hätte es gereicht.${verlTx(V)}`)}
 const koePause=()=>Math.floor(S.t+KOEPAUSE[0]+R()*(KOEPAUSE[1]-KOEPAUSE[0]));
 // Nach dem Gefecht. gut: versenkt, geentert oder verjagt
 function koederNach(p,gut){const D=S.koeder,o=koederAn();if(!o||o.st<3||o.p!==p.id)return"";const F=byId(o.f);koederFrei(o);if(F?.anchor)order(F,{t:o.b});D.o=null;D.nx=koePause();delete p.koe;
- if(!gut){D.l++;const n=F?loot(F,.7):0;return` ${o.nm} nimmt mit, was auf dem Frachter noch zu holen ist${n?`: ${n} Fass`:""}.`}
+ if(!gut){D.l++;const V=verlNeu(),n=F?loot(F,WEGMAX,V):0;return` ${o.nm} nimmt vom Frachter mit, was er tragen kann${n?`: ${n} Fass`:""}.${verlTx(V)}`}
  D.n++;postGold("Kopfgeld",o.geld,`Falle für ${o.nm}`);fame(o.a,6);fame(o.b,4);T.forEach((_,t)=>fame(t,.5));ev("koederfang",o.a);return` Die Falle hat zugeschnappt! Der Rat von ${T[o.a][0]} zahlt die versprochenen ${f0(o.geld)} Taler.`}
 function koederDay(){const D=S.koeder??=koeNeuS(),o=D.o;
  if(o){if(!o.ja){if(S.t>o.end){D.o=null;D.nx=Math.floor(S.t)+KOEPAUSE[0]}}else if(S.t>o.bis&&o.st<3){koederFrei(o);D.o=null;D.nx=koePause();finMsg(`${o.nm} ist weitergezogen, in andere Gewässer. Die Falle braucht hier keiner mehr.`)}return}

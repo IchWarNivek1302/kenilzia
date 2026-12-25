@@ -47,7 +47,7 @@ function boxDay(day){const m=Math.floor(day/30);if(S.monN==null){S.monN=m;S.monW
 // Was gerade ansteht: [{k: Thema, u: dringend, x: Text, h: Hinweis, go}], go ist {s:Schiff} | {t:Stadt, tab} | {b:Reiter im Kontorbuch} | {car:1}
 function todo(){const L=[],add=(k,u,x,h,go)=>L.push({k,u,x,h,go}),left=d=>{const n=Math.max(0,Math.ceil(d-S.t));return n===1?"noch 1 Tag":`noch ${n} Tage`};
  for(const j of S.jobs||[])if(j.due-S.t<=30)add("tfrist",j.due-S.t<=12,jobText(j),left(j.due),dest(j)>=0?{t:dest(j),tab:"rathaus"}:{b:"karriere"});
- for(const c of S.suits||[])add("tfrist",1,`Klage in ${T[c.t][0]}: ${f0(c.amt)} Taler zahlen`,left(c.due),{b:"lage"});
+ for(const c of S.suits||[])add("tfrist",1,`Klage in ${T[c.t][0]}: ${f0(c.amt)} Taler zahlen, sonst wird gepfändet`,left(c.due),{b:"lage"});
  for(const l of S.loans||[])if(l.late)add("tfrist",1,`${l.name} kann nicht zahlen`,`In ${T[l.t][0]} pfänden oder stunden`,{t:l.t,tab:"pfand"});
  if(S.unpaid){// Liegt irgendwo noch Ware, führt der Eintrag gleich dorthin
   const[w,k]=kontors().map(k=>[sum(k.hold.map((n,g)=>n*G[g][1])),k]).sort((a,b)=>b[0]-a[0])[0]||[0];
@@ -70,5 +70,5 @@ function todo(){const L=[],add=(k,u,x,h,go)=>L.push({k,u,x,h,go}),left=d=>{const
  else for(const s of idle)add("tfrei",0,`Die ${s.name} wartet auf Befehle`,s.at>=0?`im Hafen von ${T[s.at][0]}`:"vor Anker auf See",{s:s.id});
  for(const k of kontors()){if(load(k)>=k.cap*.97)add("tkon",0,`Kontor in ${T[k.at][0]} ist voll`,"Verkaufen, umladen oder Lager ausbauen",{t:k.at,tab:"kontor"});
   else if(k.idle>=0&&k.biz[k.idle]){const miss=(NEED[k.idle]||[]).find(([i,q])=>k.hold[i]<q);add("tkon",0,`${bizName(k.idle)} in ${T[k.at][0]} steht`,miss?`Es fehlt ${G[miss[0]][0]}`:"Zu wenig Zutaten",{t:k.at,tab:"kontor"})}}
- for(const x of S.caps||[])if(x.ship==null&&!(x.train&&x.train.end>S.t))add("tkap",0,`Kapitän ${x.name} hat kein Schiff`,`wartet in ${T[x.t]?.[0]||T[HOME][0]}`,{t:x.t??HOME,tab:"schenke"});
+ for(const x of S.caps||[])if(x.ship==null&&x.back==null&&!(x.train&&x.train.end>S.t))add("tkap",0,`Kapitän ${x.name} hat kein Schiff`,`wartet in ${T[x.t]?.[0]||T[HOME][0]}`,{t:x.t??HOME,tab:"schenke"});
  return L.sort((a,b)=>b.u-a.u)}

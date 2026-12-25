@@ -1,6 +1,20 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 25.12.2026 · kz-174
+- Wahlen: Am Wahltag bleibt die Zeit stehen, auch im Zeitraffer und auf der Schnellreise. Man gibt seine Stimme ab (Bürgermeister, Eldermann, die drei Gesetze beim Hansetag) und sieht danach, wer gewonnen hat, mit allen Stimmen. Auch eine Abwahl steht jetzt groß da, samt Nachfolger.
+- Lieferaufträge fürs Rathaus: Was das Rathaus sucht, gibt es an diesem Markt solange nicht zu kaufen. Das gilt für angenommene Aufträge, offene Angebote, Briefe, Geschichten und Hauptaufgaben. Verkaufen geht weiter. Der Auftrag sagt, wo die Ware zuletzt günstig war, Frist und Lohn rechnen den Umweg mit.
+- Seegefecht, Ergebnis: Ein besiegter Konvoi steht groß da („5 Schiffe besiegt!“, geentert und versenkt mit Bildern), und jedes Schiff bringt Ware und eine Bordkasse. Vorher zählte nur die Ladung des ersten Schiffs. Die Beute steht in einem eigenen Kasten.
+- Ein geentertes Schiff fährt nicht mehr weiter: Ist die Flotte voll, wird es ausgeräumt und versenkt. Vorher ließ man es treiben, und es segelte einfach davon.
+- Händler laden, was ihr Schiff und die Route hergeben: im Schnitt rund 80 % statt 12 bis 20 % voll, mit bis zu sechs Waren. Gemessen in Testspielen: Die Preise in den Städten bleiben gleich.
+- Eigene Verluste: Sinkt ein Schiff oder kommen Piraten, gehen höchstens 40 % der Ladung verloren, beim Aufgeben 30 %. Der Rest wird gerettet. Dabei steht, was weg ist und was es im Einkauf wert war. Auch die Zöllner am Sund nehmen Schmugglern nur noch 40 %.
+- Strafen: Wer nicht zahlt, wird gepfändet, mit 20 % Aufschlag, erst aus der Kasse, dann aus dem Lager vor Ort. Geächtet wird nur noch, wer Städte überfällt oder Stimmen kauft und erwischt wird. Laufende Ächtungen aus unbezahlten Strafen sind aufgehoben.
+- Kapitän in der Lehre: Vorher steht da, wie lange er fehlt und wer solange führt. Danach kommt er von selbst zurück an Bord, auch wenn sein Schiff woanders liegt. Eine angehaltene Route geht dann weiter.
+- Verwalter: Im Markt mit eigenem Kontor steht immer, dass er da ist und wie viele Aufträge er hat. Er war nie weg, nur ausgeblendet.
+- Schiffsblatt: Die Reihe der Schiffsnamen lässt sich wischen, bleibt stehen und hat Pfeile. „Ganzer Konvoi“ und die Ladung sind zuklappbar, jedes Schiff darin lässt sich antippen. Steht ein Schiff im Konvoi, ist „Konvoi verlassen“ gleich oben, auch in der Flottenleiste.
+- Werft: „Angebot der Werft“ und „Neubau nach Liste“ sind zuklappbar.
+- Miete: Auf den Knöpfen steht jetzt „12 Taler am Tag“ und „Ansehen +3,6 im Monat“. Die Zahlen stimmten, man las sie nur leicht als Ansehen.
+
 ## 25.12.2026 · kz-173
 - Aufgabenleiste: Hauptaufgaben stehen jetzt immer oben, Vertiefungen füllen nur den Rest. Beim ausführlichen Start belegten vorher fünf Vertiefungen alle Plätze, und die drei Hauptaufgaben fand man nur im Kontorbuch. Eine Vertiefung, die man selbst auswählt, bleibt sichtbar.
 - Das erste Schiff heißt in neuen Karrieren wirklich „Möwe“, so wie in der Vorgeschichte und in den ersten Aufgaben. Vorher bekam es einen Zufallsnamen.

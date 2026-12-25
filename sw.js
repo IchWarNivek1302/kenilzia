@@ -43,7 +43,7 @@ const PIC={"ui":"paper soot tavern gold wine green leather oak seal crown skull 
  "stadt/boden":"eis gras pflaster pflaster_w planken schnee wasser",
  "karte/meerestiere":"buckelwal seehund kegelrobbe riesenhai",
  "stadt/gaeste":"katze_schwarz katze_gefleckt hund gans eichhoernchen igel hausratte dohle"};
-const VERSION="kz-173",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="kz-174",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
  ...["wasser","world","welt","namen","logic","glocke","rechner","linien","eigen","fahrt","korsar","career","duell","preis","zwei","geleit","rennen","wehr","befehle","stadtplan","state","icons","art","wetter","mapview","texts","controls","city","hafen","regung","tiere","leute","deckprof","panels","schiff3d","battle","kueste","carui","duellui","preisui","zweiui","geleitui","rennenui","wehrui","korsarui","glockui","net","konto","main","layout"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});

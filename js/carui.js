@@ -237,7 +237,7 @@ function questDraw(){
  }).join("");
  const deliveries=jobs.slice(0,CARSHOW-repairs.length-letters.length).map(j=>{
   const t=dest(j),local=sum(deliverySources(t).map(x=>x.hold[j.g])),have=sum(S.ships.map(x=>x.hold[j.g]))+(S.kon[t]?.hold[j.g]||0);
-  const step=j.bulk&&local>0&&local<j.n?"Teillieferung im Rathaus abgeben":local>=j.n?"Rathaus öffnen und abliefern":have>=j.n?`Roten Punkt von ${T[t][0]} wählen`:`Kaufe noch ${j.n-have} ${G[j.g][0]} im Markt`;
+  const step=j.bulk&&local>0&&local<j.n?"Teillieferung im Rathaus abgeben":local>=j.n?"Rathaus öffnen und abliefern":have>=j.n?`Roten Punkt von ${T[t][0]} wählen`:`Hol noch ${j.n-have} ${G[j.g][0]} aus einer anderen Stadt`;
   return `<div class="questRow"><button data-delivery="${j.id}"><b>${jobText(j)}</b>${step} · ${due(j.due)}</button><button data-quest-hide="delivery" data-hidejob="${j.id}" aria-label="Lieferung ausblenden">×</button></div>`
  }).join("");
  const flot=flotRows(),ziele=flot+duellRows()+gelRows()+rennRows()+zwRows()+preisRows()+zielRows(),gross=gvRows(),story=storyRows(),leer=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
@@ -390,7 +390,7 @@ function taleCard(id,r,local=false){
  const action=(label,i=0)=>`<button class="go" data-tact="${id}:${r.i}:${i}">${label}</button>`;
  const place=q.t==null?"":T[q.t][0]+" · "+({rathaus:"Rathaus",schenke:"Schenke",bad:"Badehaus",kontor:"Kontor"})[q.place];
  const progress=q.key?taleCount(r,q)+"/"+q.n:q.wait?due(r.since+q.wait):q.sea?r.days+"/"+q.sea+" Tage im Kreis":"";
- const list=(q.cargo||[]).map(([g,n])=>`<div>${ico(g)} ${G[g][0]} · ${r.paid[g]||0}/${n} · hier ${sum(deliverySources(q.t).map(x=>x.hold[g]))}</div>`).join("");
+ const list=(q.cargo||[]).map(([g,n])=>`<div>${ico(g)} ${G[g][0]} · ${r.paid[g]||0}/${n} · hier ${sum(deliverySources(q.t).map(x=>x.hold[g]))}</div>`).join("")+(q.cargo&&(w=>w.length?`<small>${holTipp(w,q.t)}</small>`:"")(q.cargo.filter(([g,n])=>sum(deliverySources(q.t).map(x=>x.hold[g]))<n-(r.paid[g]||0)).map(x=>x[0]))||"");
  return `<section class="card tale">${chart}${local?"<b>"+name+"</b>":text}
  ${taleWegHtml(id,r)}<small>Schritt ${r.i+1}/${m.steps.length} ${r.ship?" · "+(shipOfId(r.ship)?.name||""):""}</small><p><b>${place}</b> ${q.txt} ${progress}</p>${list}
  ${m.point&&(q.sea||id==="E1"||id==="S24")?`<button data-tmap="${id}">Suchkreis zeigen</button>`:""}

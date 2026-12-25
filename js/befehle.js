@@ -50,7 +50,7 @@ const CMD={
  // Route anhalten, ohne sie zu verlieren. Auf See fährt das Schiff noch bis zum nächsten Hafen
  routePause(id){const s=byId(id);if(!s?.route)return false;s.oldRoute=s.route;s.route=null;return true},
  routeVergessen(id){const s=byId(id);if(s)delete s.oldRoute;return true},
- routeWieder(id){const s=byId(id);if(!s?.oldRoute)return"";if(s.lead)return`Die ${s.name} fährt im Konvoi. Gliedere sie erst aus.`;s.chase=null;const w=routeWhy(s);if(w)return w;s.route=s.oldRoute;delete s.oldRoute;delete s.route.tief;if(!routeTief(s))return"Alle Halte dieser Route sind zu flach für den Verband.";const nx=s.route.stops[s.route.i].t;if(s.at===nx)doStop(s);else order(s,{t:nx});return s.route?"ok":""},
+ routeWieder(id){return routeWeiter(byId(id))},
  routeSichern(id,stops,nurPlan){const s=byId(id);return s?routeSave(s,stops,nurPlan):""},
  routeStart(id,stops,evn){const s=byId(id);if(!s)return"";const zf=stops.find(x=>x.halt!=="aus"&&zuTief(s,x.t)),w=routeWhy(s)||(zf?tiefTxt(s,zf.t):"");if(w)return w;startRoute(s,stops);if(s.route){delete s.oldRoute;delete s.rplan}if(evn)ev(evn);else if(s.route)say(`Die ${s.name} fährt jetzt eine feste Route.`);return s.route?"ok":""},
  umbenennen(id,name){const s=byId(id);return s?renameShip(s,String(name||"")):"Kein Schiff."},
@@ -96,34 +96,34 @@ const CMD={
   for(const[id,hp,,dead,name]of own||[]){const c=capOf(byId(id)||{});if(!c)continue;
    const outcome=dead===1?"Schiff verloren":dead===2?"Überwältigt":dead===4?"Gekapert":res==="won"?"Sieg":res==="taken"?"Prise erobert":["fled","abbruch","aufgabe"].includes(res)?"Rückzug":res==="lost"?"Niederlage":"Gegner entkommen";
    sailorTale(c,outcome+" · "+name+" · "+hp+" % Rumpf")}
-  const take=res==="taken";let r;
+  const take=res==="taken",V=verlNeu();let r;
   // Früher gekaperte Schiffe, die in diesem Gefecht gesunken oder wieder deins sind
   const heim=kind==="pirat"?(frei||[]).map(([id,tot,n])=>{const e=kaptOf(foe).find(e=>e.s.id===id);if(!e)return null;if(tot){S.kapt=S.kapt.filter(x=>x!==e);say(`Die ${e.s.name} ist gesunken.`);return null}return kaptHeim(e,s,foe,n)}).filter(Boolean):[];
   // Gesunkene eigene Schiffe gehen verloren. Ist das Flaggschiff gesunken, zählt das Schiff, das zuletzt geführt hat.
   const sunk=(own||[]).filter(u=>u[3]===1).map(u=>byId(u[0])).filter(Boolean),gek=kind==="pirat"?(own||[]).filter(u=>u[3]===4).map(u=>byId(u[0])).filter(Boolean):[],weg=[...sunk,...gek],L=lead!=null?byId(lead):null;
-  if(L&&weg.includes(s)){for(const x of S.ships)if(x.lead===s.id&&x!==L)x.lead=L.id;L.lead=null}const sl=L&&weg.includes(s)?L:s;
+  if(L&&weg.includes(s)){for(const x of S.ships)if(x.lead===s.id&&x!==L)x.lead=L.id;L.lead=null}const sl=L&&weg.includes(s)?L:s,uebrig=()=>S.ships.includes(sl)?members(sl).filter(x=>!weg.includes(x)):[];
   // Zurückgewonnene bekommen Leute von den Schiffen, die genug haben
   if(kind==="pirat")for(const u of own||[]){const x=u[3]===2&&byId(u[0]);if(!x)continue;for(const v of members(sl).filter(v=>v!==x&&!weg.includes(v)).sort((a,b)=>b.crew-a.crew)){const n=clamp(minCrew(x)-x.crew,0,Math.max(0,v.crew-minCrew(v)));v.crew-=n;x.crew+=n}}
   if(kind==="vorstoss")r=res==="won"||take?vorWon(sl,{...foe,bounty:Math.round(foe.bounty*vor.share)},vor.lostA,vor.fast):vorLost(sl);
   if(kind==="pirat"&&(res==="won"||take))ev("selbstsieg");
-  if(kind==="pirat")r=res==="won"||take?pirateWon(sl,foe,take):res==="lost"?pirateLost(sl,foe,weg):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):res==="aufgabe"?yieldTo(sl,foe):res==="abbruch"?(foe.cool=S.t+4,`Die ${sl.name} lässt von ${foe.name} ab.`):(foe.cool=S.t+3,`Die ${sl.name} ist entkommen.`);
+  if(kind==="pirat")r=res==="won"||take?pirateWon(sl,foe,take,vor?.ent!=null?{ent:vor.ent,tot:vor.tot,mehr}:null):res==="lost"?pirateLost(sl,foe,weg,V):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):res==="aufgabe"?yieldTo(sl,foe):res==="abbruch"?(foe.cool=S.t+4,`Die ${sl.name} lässt von ${foe.name} ab.`):(foe.cool=S.t+3,`Die ${sl.name} ist entkommen.`);
   if(kind==="nest")r=res==="won"||take?nestWon(sl,foe):res==="lost"?nestLost(sl,foe):(foe.cool=S.t+3,`Die ${sl.name} zieht sich vor ${foe.name} zurück.`);
   if(kind==="stadt"){const aus=turmTx(wehrSchaden(foe,wehr?.[0],wehr?.[1]));r=(res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),delete sl.vor,`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`))+aus}
   if(kind==="duell")r=duellEnde(sl,res);
   // Verteidigung: erst die Schäden an Türmen und Stadtwache, dann der Ausgang
   if(kind==="wehr"){const aus=turmTx(wehrSchaden(foe.flot.t,wehr?.[0],wehr?.[1]));r=flotKampf(sl,foe,res,vor?.weg||0,vor?.hp)+aus}
-  // Versenkte und geenterte Begleiter sind weg, auch wenn der Rest des Zugs entkommt
-  if(kind==="handel"&&vor?.esc?.length&&!(res==="won"||take)){foe.esc=(foe.esc||[]).filter((_,i)=>!vor.esc.includes(i));dunkelZahl(foe.house||0,vor.weg)}
-  if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take,vor?.weg):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):res==="abbruch"?(foe.cool=S.t+4,`Die ${sl.name} lässt die Händler ziehen.`):rivalLost(sl,foe);
-  // Mehrere Schiffe geentert: Jedes zählt, nicht nur das erste
-  if(take&&mehr?.length&&r&&S.ships.includes(sl))r+=mehrPrisen(sl,mehr,kind==="handel"?`einem Händler von ${S.houses[foe.house||0]?.n}`:kind==="stadt"?`der Stadtwache von ${T[foe][0]}`:kind==="duell"?S.houses[foe.h].n:foe.name,kind==="handel"?{g:foe.g,n:foe.rest}:null);
+  // Versenkte Begleiter zählen und bringen Beute, auch wenn der Rest des Zugs entkommt (zugTeil)
+  if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take,{...vor,mehr}):(res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):res==="abbruch"?(foe.cool=S.t+4,`Die ${sl.name} lässt die Händler ziehen.`):rivalLost(sl,foe))+zugTeil(sl,foe,vor);
+  // Mehrere Schiffe geentert: Jedes zählt, nicht nur das erste (Händler und Piraten verteilen ihre Prisen selbst)
+  if(take&&mehr?.length&&r&&kind!=="handel"&&!(kind==="pirat"&&vor?.ent!=null)&&S.ships.includes(sl))r+=mehrPrisen(sl,mehr,kind==="stadt"?`der Stadtwache von ${T[foe][0]}`:kind==="duell"?S.houses[foe.h].n:foe.name);
   // Überwältigte Schiffe (2): geplündert, wenn die Piraten davonkommen
-  if(kind!=="pirat"&&kind!=="duell"&&(res==="fled"||res==="escaped")){const p=(own||[]).filter(u=>u[3]===2).map(u=>byId(u[0])).filter(Boolean),n=sum(p.map(x=>loot(x,.7)));if(n)r+=` Geplündert: ${n} Fässer von ${p.map(x=>"der "+x.name).join(" und ")}.`}
+  if(kind!=="pirat"&&kind!=="duell"&&(res==="fled"||res==="escaped")){const p=(own||[]).filter(u=>u[3]===2).map(u=>byId(u[0])).filter(Boolean),n=sum(p.map(x=>loot(x,WEGMAX,V)));if(n)r+=` Geplündert: ${n} Fässer von ${p.map(x=>"der "+x.name).join(" und ")}.`}
   if(kind==="pirat"&&r&&(foe.tru||foe.koe))r+=geleitNach(foe,!S.pir.includes(foe)||res==="escaped"||!!vor?.frei,vor?.tru);
   if(r)r+=kaptTx(heim);
-  if(r&&gek.length){const da=gek.filter(x=>S.ships.includes(x)&&S.pir.includes(foe)).map(x=>"die "+kaptNimm(foe,x));if(da.length)r+=` ${foe.name} hat ${da.join(" und ")} gekapert und segelt damit weiter. Besiegst du ihn, bekommst du ${da.length>1?"sie":"das Schiff"} zurück. Auf der Karte ist sein Gebiet rot eingekreist.`}
-  if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>lose(x));if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
-  if(r)say(r);for(const m of members(s))delete m.fight;if(foe&&typeof foe==="object")delete foe.fight;return r||""},
+  if(r&&gek.length){const da=gek.filter(x=>S.ships.includes(x)&&S.pir.includes(foe)).map(x=>"die "+kaptNimm(foe,x,V,uebrig()));if(da.length)r+=` ${foe.name} hat ${da.join(" und ")} gekapert und segelt damit weiter. Besiegst du ihn, bekommst du ${da.length>1?"sie":"das Schiff"} zurück. Auf der Karte ist sein Gebiet rot eingekreist.`}
+  if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>{bergen(x,uebrig(),V);lose(x)});if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
+  // Was an eigener Ware weg ist und was es im Einkauf gekostet hat
+  if(r)r+=verlTx(V);if(r)say(r);for(const m of members(s))delete m.fight;if(foe&&typeof foe==="object")delete foe.fight;return r||""},
  // Duell und dunkler Auftrag (duell.js)
  flotAuto(t){return flotAuto(+t)},
  duellJa(){return duellJa()},duellNein(){return duellNein()},duellFordern(h,n){return duellFordern(+h,+n)},duellAuto(id){const s=byId(id);return s?duellAuto(convLead(s)):""},dunkelJa(){return dunkelJa()},dunkelNein(){return dunkelNein()},preisSpion(t){return preisSpion(+t)},preisNein(){return preisNein()},zweiGeben(g,n){return zwGeben(+g,+n,CMDPL)},
@@ -192,7 +192,7 @@ const CMD={
  // Regeln, die schon nur einfache Werte nehmen (Stadt, Nummer, Menge)
  ownFound,ownQuestSet,ownBau,ownTax,ownMore,vtTake,linieDo,stowDo,stowPost,maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,
  xPost,xGuard,xAnswer,xKampf,xKampfEnde,xAuto,xSkip,xSupply,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,bauStopp,found,buildTower,requestWall,mauerSpende,feast,extraTax,kasSet,forge,paySuit,bribeJudge,
- lend,seize,defer,buildHouse,drink,buyTip,askLookouts,runElder,hireInf,buyShip,sponsorArc,arcAction,arcWahl,letterAction,donate,borrow,repay,
+ wahlStimme,wahlGesehen,lend,seize,defer,buildHouse,drink,buyTip,askLookouts,runElder,hireInf,buyShip,sponsorArc,arcAction,arcWahl,letterAction,donate,borrow,repay,
  carDark,carShelve,quickVoyage,carAcceptAll,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carKenner,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
  rmPruef,rmKauf,rmNimm,
  warStart,warPeace,wed,handOver,gift,allyHouse,makePeace,vote,swapAgenda,pawnOffers,shadyOffer,shadyNo,shadyTake,sabStart,
