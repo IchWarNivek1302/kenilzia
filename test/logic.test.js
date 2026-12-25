@@ -888,20 +888,26 @@ new Function("assert",src+`
  for(const id of ["L12","L01","L02","L05","L06","L13"])carBegin(id);
  zeigt("L01","L02","L05","L06","L13");
  delete S.car.tracked;zeigt("L01","L02","L05","L06","L13");
- assert(carPin("L01"));zeigt("L12","L02","L05","L06","L13");
+ assert(carPin("L01"));zeigt("L02","L05","L06","L13","L12");
  assert(S.car.act.L01);
  S.car=JSON.parse(JSON.stringify(S.car));
- carBegin("L09");zeigt("L12","L02","L05","L06","L13");
+ carBegin("L09");zeigt("L02","L05","L06","L13","L09");
  carUI("zoomrein");assert.match(carNext("L02")[0],/oben rechts auf −/);
  ev("kauf",10,3,4);assert.deepStrictEqual(carNext("L13").slice(1),[4,10]);
- carFinish("L02");zeigt("L12","L09","L05","L06","L13");
- assert(carPin("L01"));zeigt("L12","L09","L05","L06","L01");
- assert(carPin("L01"));zeigt("L12","L09","L05","L06","L13");
+ carFinish("L02");zeigt("L05","L06","L13","L09","L12");
+ assert(carPin("L01"));zeigt("L01","L05","L06","L13","L09");
+ assert(carPin("L01"));zeigt("L05","L06","L13","L09","L12");
  for(let i=Object.keys(S.car.act).length;i>0&&carTracked().length;i--)carPin(carTracked()[0]);
  zeigt();carBegin("L07");zeigt("L07");
- carPin("L12");zeigt("L07","L12");
+ carPin("L12");zeigt("L12","L07");
+ // Karrierestart: Die Vertiefungen laufen schon, wenn die Hauptaufgaben dazukommen. Eine selbst gewählte Vertiefung bleibt sichtbar
+ S.car=carNew();for(const id of ["L07","L08","L11","L11g","L12"])carBegin(id);
+ zeigt("L07","L08","L11","L11g","L12");
+ for(const id of ["L01","L02","L05"])carBegin(id);
+ zeigt("L01","L02","L05","L07","L08");carPin("L12");zeigt("L01","L02","L05","L12","L07");
+ freshCareer();assert.equal(S.ships[0].name,"Möwe");assert(S.log.some(x=>x[1].includes("die Möwe")));
 `)(assert);
-ok("Älteste Aufgaben rücken nach, ausgeblendete bleiben aktiv und verborgen");
+ok("Hauptaufgaben stehen in der Übersicht oben, älteste rücken nach, ausgeblendete bleiben aktiv und verborgen");
 {
  const panels=fs.readFileSync(path.join(__dirname,"../js/panels.js"),"utf8");
  const box=panels.slice(panels.indexOf("function deliveryBox("),panels.indexOf("function hallTab("));

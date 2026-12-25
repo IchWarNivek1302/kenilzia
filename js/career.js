@@ -450,7 +450,7 @@ function carTake(id){const c=S.car;if(!c||!c.shelf.includes(id))return"Diese Auf
 // Sprung zu einer Aufgabe (Überspringen, Tests): alle Pflichtaufgaben davor gelten als erledigt
 function carGo(id){const c=S.car,i=CAR.findIndex(m=>m.id===id);if(!c||i<0)return;c.act={};c.offer=[];for(let j=0;j<i;j++)if(!CAR[j].opt)c.done[CAR[j].id]??=carDay();carBegin(id);carFill()}
 // Neues Spiel als Karriere: wenig Geld, kein Kontor, wenig Ansehen. Erst die Vorgeschichte, dann die ersten Angebote
-function freshCareer(){fresh(CAREER_HOME);S.gold=2000;S.cash=[];S.kon[HOME]=null;S.rep[HOME]=6;S.offers=S.offers.filter(o=>o.t!==HOME);S.log=[];S.box=[];S.boxN=0;
+function freshCareer(){fresh(CAREER_HOME);S.gold=2000;S.cash=[];S.kon[HOME]=null;S.rep[HOME]=6;S.offers=S.offers.filter(o=>o.t!==HOME);S.log=[];S.box=[];S.boxN=0;S.ships[0].name="Möwe";// so heißt sie in der Vorgeschichte und in den ersten Aufgaben
  say(`Dein Vater ist in einer Seeschlacht gefallen, sein Kontor in ${T[HOME][0]} ist verkauft, um die Schulden zu zahlen. Geblieben sind die ${S.ships[0].name}, ein Beutel Taler und ${CARF.wessel[0]}, der am Kai auf dich wartet.`);
  S.car=carNew();S.car.intro=1;carFill()}
 // Karriere im laufenden Spiel zuschalten: Kapitel 1 und, wer schon eine Weile handelt, Kapitel 2 sind abgehakt,
@@ -460,33 +460,22 @@ function carJoin(){if(S.car)return 0;S.car=carNew();const c=S.car,old=S.t>120||S
  for(const m of CAR)if(!c.kap[m.kap]&&carKapDone(m.kap))c.kap[m.kap]=carDay();
  if(S.t>90&&S.rank>=1)c.pir=90;c.news.push({join:n});carFill();say(`Die Karriere ist zugeschaltet. ${n} Aufgaben sind schon abgehakt.`);return n}
 
-// Bestehende Plätze behalten. Ausgeblendete Aufgaben bleiben aktiv.
+// Übersicht: Hauptaufgaben gehen vor und stehen oben, Vertiefungen füllen den Rest.
+// In beiden Gruppen bleibt die Reihenfolge, Neues kommt darunter. Ausgeblendete Aufgaben bleiben aktiv.
 function carTracked(){
  const c=S.car;
  if(!c)return [];
- const act=c.act,visible=id=>CARM[id]&&act[id]&&!act[id].hiddenQuest;
- const slots=c.tracked??=[];
- for(let i=0;i<CARSHOW;i++)if(!visible(slots[i]))slots[i]=null;
- if(slots.includes(null)){
-  const waiting=Object.keys(act).filter(id=>visible(id)&&!slots.includes(id))
-   .sort((a,b)=>(act[b].pin||0)-(act[a].pin||0)||!!CARM[a].opt-!!CARM[b].opt||act[a].t-act[b].t);
-  for(let i=0;i<CARSHOW&&waiting.length;i++)if(!slots[i])slots[i]=waiting.shift()
- }
- return slots.filter(Boolean)
+ const act=c.act,visible=id=>CARM[id]&&act[id]&&!act[id].hiddenQuest,da=(c.tracked||[]).filter(visible);
+ const neu=Object.keys(act).filter(id=>visible(id)&&!da.includes(id))
+  .sort((a,b)=>(act[b].pin||0)-(act[a].pin||0)||act[a].t-act[b].t);
+ return c.tracked=[...da,...neu].sort((a,b)=>!!CARM[a].opt-!!CARM[b].opt).slice(0,CARSHOW)
 }
 function carPin(id){
  const c=S.car;
  if(!c?.act[id]||!CARM[id])return false;
- carTracked();
- const slots=c.tracked,i=slots.indexOf(id);
- if(i>=0){
-  c.act[id].hiddenQuest=true;
-  slots[i]=null
- }else{
-  delete c.act[id].hiddenQuest;
-  const free=slots.indexOf(null);
-  slots[free<0?CARSHOW-1:free]=id
- }
+ // Von Hand gewählt: oben in ihrer Gruppe, sonst fiele sie bei voller Übersicht gleich wieder heraus
+ if(carTracked().includes(id))c.act[id].hiddenQuest=true;
+ else{delete c.act[id].hiddenQuest;c.tracked.unshift(id)}
  carTracked();
  return true
 }
@@ -664,7 +653,7 @@ const TALE_TEXT={
  ],
  "E1": [
   "Entführt",
-  "Ohm Wessel (oder, wenn er nicht mehr lebt, die Wirtin Ilsabe) verschwindet über Nacht. Ein Brief mit einem Falkensiegel fordert 50.000 Taler. Doch wer zahlt, sieht niemanden wieder. Die einzige Spur: ein Kartenausschnitt im Brief, unscharf, nur Küstenlinie."
+  "Ohm Wessel verschwindet über Nacht. Ein Brief mit einem Falkensiegel fordert 50.000 Taler. Doch wer zahlt, sieht niemanden wieder. Die einzige Spur: ein Kartenausschnitt im Brief, unscharf, nur Küstenlinie."
  ],
  "E2": [
   "Tod im Kontor",
