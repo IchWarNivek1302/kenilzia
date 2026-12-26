@@ -430,6 +430,18 @@ function carOff(ok){const c=S.car;let n=0;for(const m of CAR)if(ok(m)&&!(c.done[
 // Lernteil überspringen: alles bis Kapitel 10 abhaken
 function carSkip(){const c=S.car;if(!c)return 0;const n=carOff(m=>m.kap<=10&&!(m.dark&&c.dark!==1));
  if(c.dark==null){c.dark=0;c.askd=1}for(let k=1;k<=10;k++)if(!c.kap[k])c.kap[k]=carDay();carFill();return n}
+/* Eine einzelne Aufgabe des Lernteils (Kapitel 1 bis 10) überspringen, egal ob sie läuft, angeboten ist, aushängt oder in der Mappe liegt: abgehakt ohne Lohn, die nächste rückt nach.
+   Was sie beigebracht hätte, erklärt vorher das Fenster aus lernui.js mit den Texten und Bildern aus lern.js */
+const LERNKAP=10,carLern=id=>CARM[id]?.kap<=LERNKAP;
+function carWeg(id){const c=S.car,m=CARM[id];if(!c||!m||!carLern(id)||c.done[id]!=null)return false;carOff(x=>x.id===id);say(`„${m.ti}“ übersprungen.`);if(!c.kap[m.kap]&&carKapDone(m.kap))c.kap[m.kap]=carDay();carFill();return true}
+// Alles aus dem Lernteil, was noch offen ist (ein Kapitel k oder alles). Kapitel 9 zählt nur, wenn man es gewählt hat
+const carLernOffen=k=>S.car?CAR.filter(m=>m.kap<=LERNKAP&&(!k||m.kap===k)&&!(m.dark&&S.car.dark!==1)&&S.car.done[m.id]==null).map(m=>m.id):[];
+// Ein ganzes Kapitel des Lernteils auf einmal überspringen, gibt die Zahl der abgehakten Aufgaben zurück
+function carWegKap(k){const c=S.car,ids=k>=1&&k<=LERNKAP?carLernOffen(k):[];if(!ids.length)return 0;const n=carOff(m=>ids.includes(m.id));say(`Kapitel ${k} des Lernteils übersprungen.`);if(!c.kap[k]&&carKapDone(k))c.kap[k]=carDay();carFill();return n}
+/* Wann die nächste Aufgabe kommt, wenn gerade keine da ist (nach dem Überspringen oft): [Aufgabe, Rang, ab dem es weitergeht] oder [Aufgabe, 0], wenn etwas anderes fehlt. null = es gibt keine mehr.
+   Der nötige Rang steckt in need(), darum wird er kurz durchprobiert */
+function carWann(){const c=S.car,m=c&&CAR.find(m=>!m.opt&&!m.branch&&carOpen(m.id)&&!(m.dark&&c.dark!==1)&&!(m.wait&&!m.need()));if(!m)return null;if(!m.need||m.need())return[m,0];const r=S.rank;try{for(let k=r+1;k<RANKS.length;k++){S.rank=k;if(m.need())return[m,k]}}finally{S.rank=r}return[m,0]}
+const carWannTx=()=>{const w=carWann();return!w?"Alles erledigt, was es bisher gibt. Die nächsten Kapitel kommen mit einem der nächsten Updates.":w[1]?`Gerade wartet keine Aufgabe. Ab Rang ${RANKS[w[1]][0]} geht es weiter mit Kapitel ${w[0].kap}: ${CARKAP[w[0].kap]}.`:"Gerade wartet keine Aufgabe. Die nächste kommt, sobald du etwas weiter bist."};
 // Für Leute, die das Spiel kennen: nur die Übungen aus Kapitel 1 bis 8 abhaken, die echten Ziele bleiben
 const KENNER=new Set(["L19","L25","L30i","L32","L34","L36","L48","L48c","L53","L54","L55","L58","L60","L63","L66","L69","L70","L71"]);
 function carKenner(){const c=S.car;if(!c||c.kenn)return 0;c.kenn=1;const n=carOff(m=>m.kap<=8&&!KENNER.has(m.id));for(let k=1;k<=8;k++)if(!c.kap[k]&&carKapDone(k))c.kap[k]=carDay();carFill();return n}

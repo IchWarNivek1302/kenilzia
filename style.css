@@ -1083,7 +1083,7 @@ details[data-dt^="site"]>summary small{margin-left:8px}
 }
 @media(min-width:800px){.intown #tleave{right:auto;left:calc((var(--miniR,238px) + 8px)/.7);bottom:calc(max(86px,var(--dockB,0px))/.7)}}
 /* Schriftrollen: der Rand ist echt, darum läuft nichts mehr über die aufgerollten Enden */
-dialog .fx{position:sticky;top:0;float:right;z-index:3;width:38px;min-height:38px;margin:0 -6px 0 4px;padding:0;font:700 27px/1 Georgia,serif;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;color:var(--ink)}
+dialog .fx{position:sticky;top:0;float:right;z-index:3;width:38px;min-height:38px;margin:0 -6px 0 4px;padding:0;font:700 27px/1 Georgia,serif;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;color:var(--ink)!important}
 /* Aushang: rotes Band am Buch, blättert zum Aushang um */
 #postbtn,#routebtn,#mktbtn{position:absolute;z-index:2;width:max-content;white-space:nowrap;display:flex;align-items:center;gap:6px;color:#fff3d6;font-size:20px;line-height:1;background:linear-gradient(90deg,#6d1412,#a5241d 30%,#8d1b17);border:1px solid #4a0d0b;box-shadow:0 2px 6px #0007,inset 0 0 0 1px #ffffff1f;text-shadow:0 1px 1px #0008}
 #postbtn[hidden],#routebtn[hidden],#mktbtn[hidden]{display:none}#postbtn b{min-width:22px;height:22px;border-radius:11px;background:#f0b429;color:#2a1405;display:grid;place-items:center;font-size:13px;text-shadow:none}
@@ -1522,3 +1522,19 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 #wlicht{position:absolute;right:8px;top:calc(164px + min(170px,32vw)*.6923);min-height:40px;padding:0 12px;border-radius:10px;background:#0c414cee;color:#fff;font-size:14px;font-weight:700;border:1px solid #ffffff55;box-shadow:none}
 #wlicht[hidden]{display:none}#wlicht[aria-pressed=true]{background:#ffc447;color:#10272d}
 @media(max-height:500px){#wlicht{top:52px}}
+/* kz-177: „Kurz erklärt“ und die Anleitung mit Bildern (lernui.js). Die roten Nummern sind dieselben wie im Bild */
+#ask:has(.lernf){max-width:min(560px,98vw);max-height:92dvh;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y}
+.lernf{outline:none;text-align:left}.lernf>small{display:block;color:var(--soft);line-height:1.25}.lernf>p{margin:4px 0 8px}
+.lernf h2{margin:2px 0 8px;font-size:clamp(24px,6.6vw,30px);line-height:1.08;text-align:center}.lernf>h2{padding-inline:20px}.lernf h3{margin:12px 0 2px}
+.lern{margin:12px 0 20px}.lern:first-of-type{margin-top:4px}.lern h4{margin:0 0 6px;font-size:18px;line-height:1.2}
+.lern img{display:block;width:100%;max-width:420px;height:auto;min-height:90px;margin:0 auto 9px;border-radius:10px;border:2px solid #6b4520;box-shadow:0 2px 7px #1b120866;background:#6b452022}
+.lern :is(ol,ul){margin:6px 0 0;padding:0;list-style:none;font-size:16px;line-height:1.3}.lern li{position:relative;margin:0 0 7px;padding:0 0 0 32px;min-height:24px;border:0}
+.lern ol{counter-reset:schritt}.lern ol li{counter-increment:schritt;padding-top:2px}
+.lern ol li::before{content:counter(schritt);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;box-sizing:border-box;border:2px solid #fff;background:#b3261e;color:#fff;font:700 13px/20px system-ui,sans-serif;text-align:center;box-shadow:0 1px 2px #1b120899}
+.lern ul li::before{content:"";position:absolute;left:9px;top:.52em;width:6px;height:6px;border-radius:50%;background:#8a5a2a}
+.lkap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:8px 0}.lkap button{min-width:0;min-height:38px;padding:2px;font-weight:700}#ask .lkap button[aria-pressed=true]{background:#1d4a36;color:#fff7de;border-radius:8px}
+#body .wide[data-lernbuch]{margin:8px 0 12px}
+.row.lknopf{margin-top:8px}.row.lknopf button{flex:1 1 0;min-width:0;min-height:44px;line-height:1.12}.lnote{display:block;margin:8px 0 0;color:var(--soft);line-height:1.25}
+#ask .lmehr{width:100%;margin-top:8px;min-height:40px}.row.lweg button{flex:1 1 130px;min-height:46px;line-height:1.12}.row.lweg small{display:block;font-weight:500;color:inherit;opacity:.9}
+.carcard .row:has([data-carweg]) button{flex:1 1 96px;min-width:0;padding-inline:4px}.carmap [data-carweg]{flex:none;white-space:nowrap}
+@media(min-width:600px){.lkap{grid-template-columns:repeat(10,minmax(0,1fr))}}

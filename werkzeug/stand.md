@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 26.12.2026 · kz-177
+- Lernteil überspringen: Jede Aufgabe aus Kapitel 1 bis 10 hat jetzt einen Knopf „Überspringen“, in der Aufgabenliste, im Kontorbuch, im Fenster mit neuen Aufgaben, am Aushang und in der Mappe.
+- Vorher geht ein Fenster auf, das kurz erklärt, was die Aufgabe gezeigt hätte: ein Bild aus dem Spiel mit nummerierten Ringen, dazu die Schritte. Dann „Überspringen“ oder „Selbst machen“. Solange du liest, steht die Zeit. Übersprungenes bringt keinen Lohn.
+- Anleitung mit Bildern: alle zehn Kapitel zum Durchblättern, mit 75 Bildern. Dort lässt sich ein ganzes Kapitel oder der ganze Lernteil auf einmal überspringen, auch gleich beim Start eines neuen Spiels. Jederzeit unter Hilfe zu finden, die Suche dort zeigt auch die passenden Stellen.
+- Karriere: Ist gerade keine Aufgabe da, steht jetzt dort, ab welchem Rang es weitergeht. Vorher hieß es, es gäbe noch keine weiteren Kapitel.
+- Dunkles Aussehen: Das × zum Schließen der Fenster ist wieder zu sehen.
+
 ## 26.12.2026 · kz-176
 - Geraubte Schiffe: Kapert ein Pirat ein Schiff von dir, kommt jedes Mal ein Kopfgeldauftrag, um es zurückzuholen. Ohne Frist, der Lohn kommt zum Kopfgeld dazu. Nach ein paar Tagen sichtet jemand den Dieb: Eine Schiffsglocke läutet, die Zeit steht, und für 2 Tage liegt ein großer Suchkreis auf der Karte. Das Fenster dazu zeigt, wer hinfahren kann und wie lange das dauert, ein Knopf schickt das Schiff los. Wer zu spät kommt, hört erst nach 14 Tagen wieder etwas. Kommt der Dieb in Sicht, hält der Zeitraffer noch einmal an.
 - Der Auftrag steht in der Aufgabenliste, unter Lage und in der Glocke. In den Schenken weiß keiner, wo der Dieb steckt.

@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","korsar.js","career.js","duell.js","preis.js","zwei.js","geleit.js","rennen.js","wehr.js","spur.js","schauplatz.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","korsar.js","career.js","lern.js","duell.js","preis.js","zwei.js","geleit.js","rennen.js","wehr.js","spur.js","schauplatz.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -2210,6 +2210,26 @@ new Function("assert",src+`{
  // Alte Stände ohne die beiden Felder laden, ein Jahr lang läuft alles
  delete S.nacht;delete S.regatta;for(let i=0;i<400;i++){S.t++;rennenDay()}assert(S.nacht&&S.regatta&&S.regatta.y>0,"wächst nach")}`)(assert);
 ok("Nachtfahrt durch die Blockade: Preise bei Tag, Ladung, drei Ausgänge, Frist, alte Stände");
+// Lernteil: jede Aufgabe erklärt, mit Bild, und so viele Schritte wie Ringe im Bild. Überspringen einzeln, kapitelweise und ganz
+{const ringe=Object.fromEntries(require("../werkzeug/anleitung_szenen.js").map(s=>[s[0],(s[3]||[]).length])),da=fs.readdirSync(path.join(__dirname,"../img/anleitung")).map(f=>f.replace(".webp",""));
+new Function("assert","ringe","da",src+`
+{const L=CAR.filter(m=>m.kap<=LERNKAP).map(m=>m.id),bild=new Set(Object.values(LERN).map(l=>l.b));assert.deepEqual(L.filter(id=>!LERN[id]),[],"ohne Erklärung");assert.deepEqual(Object.keys(LERN).filter(id=>!L.includes(id)),[],"Erklärung ohne Aufgabe");
+ for(const id of L){const l=LERN[id],r=l.r||[],t=l.t||[];assert(l.n&&r.length+t.length>0,id);assert.equal(r.length,ringe[l.b],id+": Schritte und Ringe im Bild "+l.b);assert(![l.n,...r,...t].some(x=>/undefined|NaN/.test(x)||(x.match(/\\{\\{/g)||[]).length!==(x.match(/\\}\\}/g)||[]).length),id)}
+ assert.deepEqual([...bild].sort(),[...da].sort(),"Bilder im Ordner und in lern.js");assert.deepEqual(Object.keys(ringe).sort(),[...da].sort(),"Bilder und Szenen");
+ assert.deepEqual([1,2,3,4,5,6,7,8,9,10].flatMap(LERNSEITE).sort(),[...L].sort(),"jede Aufgabe steht auf einer Seite der Anleitung")}
+{// angeboten, laufend, in der Mappe, am Aushang: abgehakt ohne Lohn, die nächste rückt nach
+ freshCareer();const c=S.car,g=S.gold,K=S.karten?.length;assert(c.offer.includes("L01")&&carWeg("L01")&&c.done.L01<0&&!c.offer.includes("L01"));assert.equal(c.offer.length,CARSLOTS,"die nächste rückt nach");assert(!carWeg("L01"),"nur einmal");
+ carAcceptAll();const a=carMain()[0];assert(carWeg(a)&&!c.act[a]&&c.done[a]<0&&c.offer.length===1);assert(carWegKap(1)>0&&c.kap[1]&&carLernOffen(1).length===0);assert.equal(carWegKap(1),0);
+ const b=c.offer[0];assert(carShelve(b)&&c.shelf.includes(b)&&carWeg(b)&&!c.shelf.includes(b));c.post={L18:{t:HOME,p:"markt",d:0}};assert(CMD.carWeg("L18")&&!c.post.L18&&c.done.L18<0);
+ assert(!carWeg("F01")&&!carWeg("gibtsnicht")&&c.done.F01==null,"nur der Lernteil");assert.equal(carWegKap(11),0);assert.equal(carWegKap(0),0);assert.equal(S.gold,g,"kein Lohn");assert.equal(S.karten?.length,K,"keine Lohnkarte");
+ // ein späteres Kapitel vorweg: das jetzige läuft weiter, das spätere kommt nicht mehr
+ assert(CMD.carWegKap(5)>0&&c.kap[5]&&!c.kap[2]&&c.offer.concat(Object.keys(c.act)).every(id=>CARM[id].kap<5))}
+{// Alles nacheinander: Kapitel 9 zählt erst, wenn man es wählt, danach steht da, ab welchem Rang die Geschichte weitergeht
+ freshCareer();const c=S.car;for(const id of carLernOffen())assert(carWeg(id),id);assert(carBrief()&&carLernOffen().length===0&&c.done.L73==null&&c.kap[10]);
+ assert.deepEqual([carWann()[0].id,carWann()[1],S.rank],["F01",3,0]);assert(carWannTx().includes(RANKS[3][0]));carDark(true);assert(carLernOffen().includes("L73")&&carWegKap(9)>0&&carLernOffen().length===0);
+ S.rank=3;assert.equal(carWann()[1],0,"Rang reicht schon");carFill();assert(c.offer.includes("F01"));fresh();assert.deepEqual(carLernOffen(),[]);assert.equal(carWegKap(1),0);assert(!carWeg("L01"),"ohne Karriere")}
+`)(assert,ringe,da);
+ok("Lernteil: jede Aufgabe mit Bild erklärt, überspringen einzeln, kapitelweise und ganz")}
 // Konten: Regeln des Servers (werkzeug/konto.mjs), wie sie bei Cloudflare und im Testserver laufen
 import("../werkzeug/konto.mjs").then(async M=>{
  const m=new Map(),st={get:async k=>structuredClone(m.get(k)),put:async(k,v)=>{m.set(k,structuredClone(v))},delete:async k=>m.delete(k),deleteAll:async()=>m.clear()};

@@ -197,7 +197,7 @@ const CMD={
  ownFound,ownQuestSet,ownBau,ownTax,ownMore,vtTake,linieDo,stowDo,stowPost,maTake,maGive,gvTake,gvTip,bitTake,runFor,buyVotes,skim,buildKontor,storeUp,buildBiz,sellBiz,bribe,rumor,buyOffer,
  xPost,xGuard,xAnswer,xKampf,xKampfEnde,xAuto,xSkip,xSupply,yardUp,xSellRare,sellHouse,improveBiz,improveHouse,tearDown,bauStopp,found,buildTower,requestWall,mauerSpende,feast,extraTax,kasSet,forge,paySuit,bribeJudge,
  wahlStimme,wahlGesehen,lend,seize,defer,buildHouse,drink,buyTip,askLookouts,runElder,hireInf,buyShip,sponsorArc,arcAction,arcWahl,letterAction,donate,borrow,repay,
- carDark,carShelve,quickVoyage,carAcceptAll,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carKenner,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
+ carDark,carShelve,quickVoyage,carAcceptAll,traitClue,accuse,carPick,carJoin,carChoose,carSkip,carKenner,carWeg,carWegKap,carAccept,carDrop,carTake,carPin,taleStart,taleAct,
  rmPruef,rmKauf,rmNimm,
  warStart,warPeace,wed,handOver,gift,allyHouse,makePeace,vote,swapAgenda,pawnOffers,shadyOffer,shadyNo,shadyTake,sabStart,
 };

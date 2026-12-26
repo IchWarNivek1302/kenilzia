@@ -1147,10 +1147,12 @@ function guideResults(){
  ...WPN.map(w=>[w[0],"Reichweite "+w[3]+" · Schaden "+w[4]+" · Nachladen "+w[5]+" s"]),
  ...G.map(([n],g)=>[n,bizName(g)+" · "+(g===33?"Nebenprodukt der Imkerei, ein Wachs je zehn Honig. ":g===19?"Import. ":NEED[g]?"Zutaten "+NEED[g].map(([i,q])=>q+" × "+G[i][0]).join(", ")+". ":"")+"Erhältlich in "+T.filter(t=>t[3].includes(g)).map(t=>t[0]).join(", ")+". Gefragt in "+T.filter(t=>t[4].includes(g)).map(t=>t[0]).join(", ")+"."])
  ];
- return topics.filter(x=>x.join(" ").toLowerCase().includes(helpQuery.trim().toLowerCase())).map(([n,t])=>`<h3>${n}</h3><p>${t}</p>`).join("")||"Kein Treffer."
+ // Wer sucht, bekommt auch die passenden Stellen der Anleitung mit Bildern
+ const q=helpQuery.trim().toLowerCase(),L=q?Object.keys(LERN).filter(id=>[LERN[id].n,...LERN[id].r||[],...LERN[id].t||[]].join(" ").toLowerCase().includes(q)):[];
+ return(L.length?`<h3>In der Anleitung mit Bildern</h3><div class="row">${L.map(id=>`<button data-lernbuch="${CARM[id].kap}" data-ab="${id}">${LERN[id].n}</button>`).join("")}</div>`:"")+topics.filter(x=>x.join(" ").toLowerCase().includes(q)).map(([n,t])=>`<h3>${n}</h3><p>${t}</p>`).join("")||"Kein Treffer."
 }
 function resetDesk(){tradeFilter="all";fleetChosen.clear();fleetNote=[];fleetDest=0;helpQuery="";openD.clear();openD.add("tavcap");subReset()}
-function guideTab(){return `<label>Handbuch durchsuchen<input id="guideSearch" value="${helpQuery.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;")}" type="search" placeholder="Ware, Hafen, Waffe oder Thema"></label><div id="guideList">${guideResults()}</div>`}
+function guideTab(){return `<button class="wide" data-lernbuch="1">Anleitung mit Bildern</button><label>Handbuch durchsuchen<input id="guideSearch" value="${helpQuery.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;")}" type="search" placeholder="Ware, Hafen, Waffe oder Thema"></label><div id="guideList">${guideResults()}</div>`}
 
 function arcCard(t){if(!CITY_ARCS[t])return"";
  const {a,i,g,n,goal,started,m}=cityArc(t);
