@@ -1,6 +1,16 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 26.12.2026 · kz-176
+- Geraubte Schiffe: Kapert ein Pirat ein Schiff von dir, kommt jedes Mal ein Kopfgeldauftrag, um es zurückzuholen. Ohne Frist, der Lohn kommt zum Kopfgeld dazu. Nach ein paar Tagen sichtet jemand den Dieb: Eine Schiffsglocke läutet, die Zeit steht, und für 2 Tage liegt ein großer Suchkreis auf der Karte. Das Fenster dazu zeigt, wer hinfahren kann und wie lange das dauert, ein Knopf schickt das Schiff los. Wer zu spät kommt, hört erst nach 14 Tagen wieder etwas. Kommt der Dieb in Sicht, hält der Zeitraffer noch einmal an.
+- Der Auftrag steht in der Aufgabenliste, unter Lage und in der Glocke. In den Schenken weiß keiner, wo der Dieb steckt.
+- Flotte: bis zu 50 Schiffe, bei jedem Rang. Vorher wuchs die Grenze mit dem Rang (4 plus 2 je Stufe).
+- Handelszüge entern: Auf „Auto“ teilen sich deine Schiffe auf. Die langsamen halten die Wachen auf, die schnellen holen sich die Frachter. Gemessen mit drei guten Schiffen gegen einen Zug aus fünf: vorher im Schnitt 1 geentert, jetzt 3 bis 4. Steuerst du selbst, machen das die Begleiter mit „Angriff“, und der Befehl „Entern“ gilt auch auf „Auto“.
+- Frachter bleiben bei ihren Wachen und laufen nicht mehr gleich alleine davon. Voll beladen sind sie langsamer, und manche streichen vor einem starken Gegner die Flagge.
+- Verwalter: Der Knopf hieß immer „Verwalter einstellen“, auch wenn er längst da war. Jetzt steht da, dass er da ist und wie viele Aufträge er hat. Er kündigt nie, auch nicht bei leerer Kasse. Ausgeschaltete Aufträge verschwinden nicht mehr, sondern stehen als „pausiert“ da, mit „Weiter“ und den alten Preisen. Fällt ein Kontor an ein Handelshaus, warten seine Aufträge auf das nächste Kontor in dieser Stadt.
+- Karte: Unter der Piratenflagge steht nicht mehr über jedem Händler „Sieg 90 %“. Die Siegchance zeigt der Kasten, wenn du ein Schiff antippst.
+- Hilfe: neuer Eintrag „Geraubte Schiffe“, „Entern“ ergänzt.
+
 ## 25.12.2026 · kz-175
 Neue Schauplätze im Seegefecht. Berg, Wracks und die nähere Kamera gehören jetzt immer dazu, alles andere kommt nur ab und zu, höchstens zwei Dinge auf einmal. Etwa die Hälfte der Gefechte hat etwas Besonderes, die ersten drei bleiben schlicht.
 - Kamera: Einer gegen einen ist man bis zu doppelt so nah dran. Bei mehreren Schiffen geht sie von selbst so weit zurück, dass alle im Bild sind, auch neben der Übersicht und den Tafeln.

@@ -5,7 +5,7 @@ const setSpeed=v=>{if(mpTempo(v))return;speed=v;if(v)last=v;carUI(v===0?"tempo0"
 const STILL=new Set(["rmPruef","routeSichern","umbenennen","segel","schwierig","merken","brief","auftragZeigen","carShelve","carPin","carDark","ownQuestSet","behalten"]);
 CMDWATCH={vor:n=>!speed&&!MP.on&&!askHalt&&!STILL.has(n)?JSON.stringify(S):null,nach:v=>{if(v!=null&&!speed&&v!==JSON.stringify(S)){speed=.1;draw()}}};
 const learned=()=>{try{localStorage.setItem("bk-tipp","1")}catch{}};
-function jump(s){if(MP.on)return setSpeed(2);let week=Math.floor(S.t/7),wahl=0;for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p||o.n||o.r);if(Math.floor(S.t/7)>week){week++;weekBackup()}if(e.length){enc.push(...e);break}if(wahlAn()||S.erg?.length){wahl=1;break}}speed=.1;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();if(wahl&&moving(s)){save();return draw(true)}arrived(s)}
+function jump(s){if(MP.on)return setSpeed(2);let week=Math.floor(S.t/7),wahl=0;for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p||o.n||o.r);if(Math.floor(S.t/7)>week){week++;weekBackup()}if(e.length){enc.push(...e);break}if(wahlAn()||S.erg?.length||spurHalt()){wahl=1;break}}speed=.1;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();if(wahl&&moving(s)){save();return draw(true)}arrived(s)}
 const arrived=s=>{save();capToast(s,"arrive",.35);if(s.at>=0&&cityOn>=0&&cityOn!==s.at){draw(true);return}if(s.at>=0)open(s.at,"markt");else{shut();near(pos(s));if(s.vor!=null&&s.jolly)stadtBox(s);else if(duellDa(convLead(s)))duellBox(s)}};
 // Unter schwarzer Flagge vor einer Stadt: angreifen, Flagge einholen und einlaufen oder abdrehen
 // Was vor der Stadt wartet: Türme mit Stufe und Schaden, Wachschiffe, Ruinen
@@ -353,7 +353,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-t0)/1
  if(DONE.length&&!war)bellQuiet();
  if(FERTIG.length&&!war){const a=FERTIG.splice(0),halt=!MP.on&&speed>.1;if(halt){speed=.1;save();draw()}if(halt||cityOn<0)toast(a[0]+(a.length>1?` · ${a.length-1} mehr in der Glocke`:"")+(halt?" Zeitraffer aus.":""))}
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
- askAlt();xTon();hafenTon();carTick();bellTick(now);kartenTick(now);yrPop();wahlPop();linPop();flotPop();duellPop();preisPop();zwPop();gelPop(now);rennPop();warnHull();
+ askAlt();xTon();hafenTon();carTick();bellTick(now);kartenTick(now);yrPop();wahlPop();spurPop();linPop();flotPop();duellPop();preisPop();zwPop();gelPop(now);rennPop();warnHull();
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("rang",.9);toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
  if(war)return;// Im Gefecht sieht man Karte und Stadt nicht, also ruhen sie
  cityStep(dt);KZTIERE.step(dt);KZLEUTE.step(dt);REGUNG.step(dt);if(cityOn>=0&&innerWidth>=800&&now-CV.drag>220&&now-painted>600){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}}

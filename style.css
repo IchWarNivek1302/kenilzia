@@ -351,7 +351,7 @@ details.ctrl summary h3{margin:0}
 .guns{display:inline-grid;grid-template-columns:repeat(5,auto);gap:2px 2px;vertical-align:middle;justify-content:start}.guns i{position:relative;display:inline-block;width:20px;height:14px;color:light-dark(#10272d,#eef5f3);opacity:.18}.guns i svg{display:block;width:20px;height:14px;fill:currentColor}.guns i .hub{fill:light-dark(#fff,#0b2a33)}
 .guns i.on{opacity:1;color:#d9a21b}.guns i.half{opacity:1;color:light-dark(#10272d55,#eef5f340)}.guns i.half b{position:absolute;inset:0 50% 0 0;overflow:hidden;color:#d9a21b}.guns i.half b svg{width:20px}
 .guns.foe i.on,.guns.foe i.half b{color:#e0533d}.guns.maxed{outline:2px solid #f0b429;outline-offset:2px;border-radius:6px}
-.danger{flex-wrap:wrap}.danger .kk{display:grid;gap:2px}.danger .kk small{font-size:11px;opacity:.75}.danger b{flex-basis:100%;margin-left:0}
+.danger{flex-wrap:wrap}#foe .danger{color:inherit}.danger .kk{display:grid;gap:2px}.danger .kk small{font-size:11px;opacity:.75}.danger b{flex-basis:100%;margin-left:0}
 .kraft .guns i,.kraft .guns i svg{width:15px;height:11px}.shipstat .gs .guns{gap:2px 1px;justify-content:center;margin:0 auto 2px}.shipstat .gs .guns i,.shipstat .gs .guns i svg{width:13px;height:9px}.kraft{display:grid;justify-items:end;gap:2px}.kraft small{font-size:11px;opacity:.75}
 .vs .guns{margin:4px 0}
 .qpic{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;margin:8px 0 -4px}
@@ -1111,6 +1111,8 @@ details.cap{margin:0;padding:0;border:1px solid var(--line)}details.cap[open]{gr
 #sheet #body .mwt{min-height:38px;padding:4px 9px;font-size:14px}#sheet #body .mwt[aria-pressed=true]{background:#2f6b40;color:#fff7de;border-image:none;border-radius:7px;box-shadow:inset 0 0 0 1px #d9a94c}
 .mwl{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:14px;padding:2px 0 4px 4px}.mwl>span:not(.nu){text-align:right}
 .nu{display:inline-flex;align-items:stretch;gap:2px}.nu input{width:58px;min-height:36px;text-align:center;font-weight:700;padding:2px;border-radius:4px;background:light-dark(#fff8e4,#241509)}#sheet #body .nu button{min-width:36px;min-height:36px;padding:0;border:1px solid #3c2210;border-image:none;border-radius:5px;background:linear-gradient(#9a6a3a,#6b431f);color:#ffe9b8;font:700 20px/1 Georgia,serif;box-shadow:inset 0 1px 0 #ffffff33,0 1px 2px #0005}#sheet #body .nu button:disabled{opacity:.45}
+.mw.pau{border-left:3px solid #c98a1c;padding-left:6px}.mwp{grid-column:1/-1;display:flex;gap:6px;align-items:center;padding:2px 0 4px 4px;font-size:14px}.mwp>span{flex:1;min-width:0}.mwp small{display:block;font-size:12.5px;line-height:1.2}#sheet #body .mwp button{min-height:36px;padding:3px 10px;font-size:14px}#sheet #body .mwp [data-mgx]{min-width:38px;padding:3px}
+.mgst{margin:2px 0 6px;font-size:14px;line-height:1.3}.mgst b{color:light-dark(#2d6a3a,#9fd6a4)}
 @media(max-width:520px){#sheet #body .mwt{padding:4px 6px;font-size:13px}}
 input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
 /* Helle Kästen auf dem Pergament */
@@ -1466,7 +1468,8 @@ details.cap>summary::before{grid-area:1/1;margin:0;width:12px;height:12px;line-h
 .flz{display:flex;justify-content:center;height:84px;margin:0 -4px 6px;padding:4px 6px 0;border-radius:8px;overflow:hidden;background:linear-gradient(#8fb6c8 0 58%,#3f7f94 58%,#2b5f74)}.flz span{flex:0 1 74px;min-width:0;margin:0 -5px}.flz span:nth-child(even){transform:translateY(7px) scale(.94)}.flz svg{width:100%;height:78px;display:block}
 .flh{display:block;margin-top:8px}
 .flr{display:grid;gap:4px;margin:4px 0 8px}.flr>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(86px,auto);gap:6px;align-items:center;padding:3px 3px 3px 8px;border:1px solid #8a6a3c55;border-radius:8px}.flr span b,.flr span small{display:block;line-height:1.2}.flr button{min-height:40px;padding:3px 8px;line-height:1.1}.flr button small{display:block;font-weight:500}.flr i{font-size:.9em;text-align:center;line-height:1.15}.flr .spaet{opacity:.6}
-#ask:has(.flk){max-height:90dvh;overflow:auto}#ask:has(.flk)>p{margin:6px 0}
+.flr.sucht>div{grid-template-columns:minmax(0,1fr) auto}.flr.sucht .guns{margin-top:3px}.flr.sucht .guns i,.flr.sucht .guns i svg{width:15px;height:11px}.flr.sucht button{min-width:112px;min-height:44px}
+#ask:has(.flk){max-height:90dvh;overflow:hidden auto}#ask:has(.flk)>p{margin:6px 0}#ask:has(.flk) .lpb.zwei{position:sticky;bottom:-1px;z-index:1;margin:4px 0 0;padding:10px 0 1px;background:linear-gradient(#f1dba400,#f1dba4 9px)}@media(max-height:800px){.flz{height:58px}.flz svg{height:56px}}
 /* Seite der Stadt: drei Karten Leute, Miete, Schutz */
 .tk h3{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tk h3 b{margin-left:auto;font-size:16px}.tk p{margin:4px 0}.tk h4{margin:8px 0 0}.tk .popz{grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) minmax(74px,auto)}.tk summary{min-height:36px;padding:4px 0}.tk .chips.risk button{min-height:50px;padding:6px 10px;line-height:1.2}.tkf{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.tkf span{display:inline-flex;align-items:center;gap:3px}
 .tkt{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}.tkt span{display:grid;justify-items:center;align-content:end}.tkt svg{width:28px;height:70px}.tkt small{line-height:1.15}

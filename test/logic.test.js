@@ -2,7 +2,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert");
 // Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","korsar.js","career.js","duell.js","preis.js","zwei.js","geleit.js","rennen.js","wehr.js","schauplatz.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["wasser.js","world.js","welt.js","namen.js","logic.js","glocke.js","rechner.js","linien.js","eigen.js","fahrt.js","korsar.js","career.js","duell.js","preis.js","zwei.js","geleit.js","rennen.js","wehr.js","spur.js","schauplatz.js","befehle.js","stadtplan.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 // Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
 {
@@ -447,8 +447,8 @@ CARAUTO=true;freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&
  carAcceptAll();assert(carMain().length===3&&/schon 3/.test(carTake(a)),"Wieder aufnehmen braucht einen freien Platz");
  const b=carMain()[2];carShelve(b);assert(carTake(a)===null&&c.act[a]&&c.shelf.includes(b)&&carMain().length===3,"Mappe gibt die Aufgabe zurück");
  assert(carDrop(b)&&!c.shelf.includes(b)&&c.done[b]<0&&!c.offer.includes(b),"Ablehnen streicht für immer");
- const n0=S.ships.length;for(let k=0;k<12;k++)S.ships.push(newShip(0,HOME));assert(fleetFull());carPay({pay:{ship:0}});
- assert(S.ships.length===n0+13&&S.ships[S.ships.length-1].at===HOME,"Lohn-Schiff kommt auch bei voller Flotte, im Heimathafen");S.ships.length=n0;
+ const n0=S.ships.length;while(!fleetFull())S.ships.push(newShip(0,HOME));const voll=S.ships.length;carPay({pay:{ship:0}});
+ assert(S.ships.length===voll+1&&S.ships[S.ships.length-1].at===HOME,"Lohn-Schiff kommt auch bei voller Flotte, im Heimathafen");S.ships.length=n0;
  S.t=200;S.rank=3;S.pir=[];for(let k=0;k<310;k++)advance(.5);assert(!S.car.pir&&S.pir.length<=3&&S.pir.every(p=>p.shy)&&S.nests.length===0,"in der Karriere vor Kapitel 6 nur vorsichtige Piraten");
  CARON.pir();assert(S.car.pir>=200);S.rank=3;for(let k=0;k<1200&&!S.pir.length;k++)advance(.5);assert(S.pir.length>0,"ab der Übungsaufgabe kommen Piraten");
  S.car={v:1,act:{L01:{b:{},t:0}},done:{},shelf:[],c:{},pop:[{start:1,add:["L01"]}],kap:{}};defaults();assert(S.car.v===2&&S.car.intro&&!S.car.pop&&Array.isArray(S.car.offer)&&Array.isArray(S.car.news),"alter Karriere-Stand wird angepasst");
@@ -517,14 +517,14 @@ fresh();{const t=T.findIndex(x=>x[3].includes(27)),k=S.kon[t]=newKontor(t);S.gol
 // Konvoi im schnellen Kampf: alle, die sich ergeben, gehören dir
 fresh();{S.rank=8;const s=S.ships[0];let mehr=0;for(let i=0;i<40;i++){S.ships=[s];s.at=-1;s.w=null;s.to=-1;s.anchor=[T[9][1]+300,T[9][2]-60];s.crew=60;s.hp=100;s.arms=[0,40,0,0,0,0,0,0];s.guns=40;const r=newRival(0,HOME);r.at=-1;r.anchor=[...s.anchor];r.g=0;r.n=3000;r.arms=NOARMS();r.crew=2;r.esc=[1,2,3].map(()=>({k:1,arms:NOARMS(),crew:1,cargo:1,dmg:0,q:0}));S.riv.push(r);
   const x=board(s,r,true),n=S.ships.filter(p=>p.prise).length;if(x.includes("gehört jetzt dir")){if(n>1)mehr++;const m=x.match(/([0-9]+) Schiffe? (geentert|versenkt)(?: und ([0-9]+) versenkt)?/),weg=x.startsWith("Die Prise ist gesunken")?1:0;assert(m&&+m[1]+(+m[3]||0)===4,"jedes Schiff zählt: "+x);assert.equal(n,+m[1],"so viele Prisen wie gesagt: "+x);if(n>1&&!weg)assert(S.ships.filter(p=>p.prise&&p.hold[0]>0).length>1,"Ladung verteilt")}}
- assert(mehr>=10,"mehrere Prisen: "+mehr);S.rank=0;S.ships=[s,newShip(1,3),newShip(1,3)];const r=newRival(0,HOME);r.at=-1;r.anchor=[...s.anchor];r.esc=[{k:1,arms:NOARMS(),crew:1,cargo:1,dmg:0}];assert(mehrPrisen(s,[...Array(9)].map(()=>({k:1,arms:NOARMS(),cargo:1})),"x").includes("Flotte ist voll"));ok("Konvoi entern bringt alle Schiffe, die sich ergeben")}
+ assert(mehr>=10,"mehrere Prisen: "+mehr);S.rank=0;S.ships=[s];while(S.ships.length<maxShips()-2)S.ships.push(newShip(1,3));const r=newRival(0,HOME);r.at=-1;r.anchor=[...s.anchor];r.esc=[{k:1,arms:NOARMS(),crew:1,cargo:1,dmg:0}];assert(mehrPrisen(s,[...Array(9)].map(()=>({k:1,arms:NOARMS(),cargo:1})),"x").includes("Flotte ist voll"));ok("Konvoi entern bringt alle Schiffe, die sich ergeben")}
 // Sichtweite der anderen: kürzer mit Piraterie und im Nebel, Piraten verraten niemanden
 fresh();{const s=S.ships[0],c=capOf(s);s.at=-1;s.w=null;s.anchor=[-9e3,-9e3];S.fog=[];S.pir=[{name:"X",x:-9e3,y:-9e3}];S.riv.forEach(r=>{r.at=0});assert.equal(seenBy(s),"");const r=S.riv[0];r.at=-1;r.w=null;r.anchor=[-9e3+KSICHT*.8,-9e3];if(c)c.sk[4]=1;assert(sehWer(s)&&seenBy(s));
  assert.equal(sichtAuf(s,100),100);if(c){c.sk[4]=5;assert.equal(sichtAuf(s,100),68);assert.equal(sehWer(s),"","guter Pirat bleibt ungesehen");c.sk[4]=1}S.fog=[{x:-9e3,y:-9e3,r:200}];assert.equal(sichtAuf(s,100),NEBELSICHT);ok("Sichtweite der anderen beim Hissen und Kapern")}
 // Gekaperte Schiffe: der Pirat behält sie, nach dem Sieg kommen sie zurück
 fresh();{const s=S.ships[0];S.rank=8;s.at=-1;s.w=null;s.to=-1;s.anchor=[T[9][1]+300,T[9][2]-60];s.crew=40;s.hp=100;const a=newShip(1,3);Object.assign(a,{at:-1,to:-1,w:null,anchor:[...s.anchor],lead:s.id,crew:10});a.hold[0]=30;S.ships.push(a);S.pir=[];spawnPirate();const p=S.pir[0];p.crew=30;const k0=pstr(p);
  let r=CMD.gefechtEnde("pirat",s.id,p.id,"fled",[[s.id,80,40,0,s.name],[a.id,50,1,4,a.name]],[],s.id,null,[],[]);assert(r.includes("gekapert und segelt")&&!S.ships.includes(a)&&kaptOf(p).length===1&&pstr(p)>k0,"Pirat behält das Schiff und wird stärker: "+r);assert.equal(sum(a.hold),0);
- S.t+=20;tick();assert(S.t-p.report.d<8&&kaptOf(p).length===1);S=JSON.parse(JSON.stringify(S));{const s=S.ships[0],p=S.pir.find(x=>kaptOf(x).length);s.at=-1;s.crew=40;r=pirateWon(s,p,false);const b=S.ships.find(x=>x.id===a.id);assert(b&&!S.kapt.length&&b.crew>=1&&r.includes("gehört wieder dir"),"zurück nach dem Sieg: "+r);
+ S.t+=20;tick();assert(kaptOf(p).length===1&&spurOf(p));S=JSON.parse(JSON.stringify(S));{const s=S.ships[0],p=S.pir.find(x=>kaptOf(x).length);s.at=-1;s.crew=40;r=pirateWon(s,p,false);const b=S.ships.find(x=>x.id===a.id);assert(b&&!S.kapt.length&&b.crew>=1&&r.includes("gehört wieder dir"),"zurück nach dem Sieg: "+r);
   // Sieg im selben Gefecht: das Schiff bleibt deins und bekommt Leute
   b.lead=s.id;b.prise=null;b.at=-1;b.w=null;b.anchor=[...here(s)];spawnPirate();const q=S.pir.at(-1);CMD.gefechtEnde("pirat",s.id,q.id,"won",[[s.id,80,40,0,s.name],[b.id,50,0,2,b.name]],[],s.id,null,[],[]);assert(S.ships.includes(b)&&!short(b)&&!S.kapt.length);
   // Führungsschiff gekapert, Pirat verschwindet: Fischer bringen es heim
@@ -532,6 +532,25 @@ fresh();{const s=S.ships[0];S.rank=8;s.at=-1;s.w=null;s.to=-1;s.anchor=[T[9][1]+
   // Alles gekapert
   const n=S.ships.length;spawnPirate();const y=S.pir.at(-1);for(const x of S.ships)x.lead=null;s.at=-1;s.w=null;s.anchor=[T[9][1]+300,T[9][2]-60];r=CMD.gefechtEnde("pirat",s.id,y.id,"lost",[[s.id,40,0,4,s.name]],[],null,null,[],[]);assert(S.ships.length===n-1&&kaptOf(y).length===1&&r.includes("Niederlage"),r)}
  ok("Piraten behalten gekaperte Schiffe, bis du sie zurückholst")}
+// Kopfgeldauftrag für geraubte Schiffe (spur.js): jedes Mal, Suchkreis für zwei Tage, der nächste erst nach vierzehn, Lohn beim Zurückholen
+fresh();{const s=S.ships[0];S.rank=5;S.t=700;S.pir=[];S.kon=T.map(()=>null);const mit=n=>{const x=newShip(1,3);x.name=n;Object.assign(x,{at:-1,to:-1,w:null,anchor:[1200,1000]});S.ships.push(x);return x};s.at=-1;s.w=null;s.to=-1;s.anchor=[60,60];s.arms=NOARMS();s.arms[1]=30;s.guns=30;s.crew=40;
+ spawnPirate(1);const p=S.pir[0];Object.assign(p,{x:1300,y:1500,w:null,cool:1e9,n:1});const f=nearFree([1300,1500]);[p.x,p.y]=xy(f);const a=mit("Stella"),b=mit("Greif");kaptNimm(p,a);const o=S.spur[0];
+ assert(S.spur.length===1&&o.p===p.id&&o.pay>=500&&!spurKreis(o)&&hatRaub(p)&&S.jobs.length===0,"Auftrag kommt von allein und zählt nicht zu den vier aus dem Rathaus");
+ const g=nearest([p.x,p.y]);s.at=g;s.anchor=null;assert(askLookouts(g).includes("Suchkreis"),"in der Schenke weiß keiner etwas");s.at=-1;s.anchor=[60,60];for(let i=0;i<400;i++)assert(newOffer(3)?.pid!==p.id,"kein zweites Kopfgeld im Rathaus");
+ kaptNimm(p,b);assert(S.spur.length===1&&spurTx(o)==="die Stella und die Greif","ein Auftrag je Pirat, für alle Schiffe");
+ const tag=()=>{S.t++;S.pir=[p];kaptTag()};let n=0;while(!spurKreis(o)&&n++<20)tag();const k={...o.k};assert(n>=SPURERST[0]&&n<=SPURERST[1]&&k.r===SPURKREIS&&k.bis-S.t===SPURTAGE,"erster Hinweis nach wenigen Tagen: "+n);
+ assert(Math.hypot(k.x-p.x,k.y-p.y)<k.r&&isFree([k.x,k.y]),"der Pirat steckt im Kreis");assert(todo().some(x=>x.go?.sp===o.id)&&S.log[0][1].startsWith("Suchkreis:"));
+ // Wer kann hin: bewaffnet und frei, mit Tagen bis zum Rand
+ s.anchor=[k.x,k.y];assert(spurHilfe(o)[0].da&&spurHilfe(o)[0].id===s.id);s.anchor=xy(nearFree([k.x+700,k.y]));const h=spurHilfe(o)[0];assert(!h.da&&h.n>=1&&h.n<30);s.guns=0;s.knives=0;assert(!spurHilfe(o).length,"unbewaffnet hilft nicht");s.guns=30;s.anchor=[60,60];
+ tag();assert(spurKreis(o));tag();assert(!spurKreis(o)&&!o.k,"nach zwei Tagen ist er weg");n=2;while(!spurKreis(o)&&n<40){tag();n++}assert.equal(n,SPURPAUSE,"der nächste kommt erst nach vierzehn Tagen");
+ // Wer ihn selbst sieht, bekommt keinen Kreis. Alte Stände ohne Liste bekommen den Auftrag nachträglich
+ S.t+=20;o.k=null;s.anchor=[p.x+20,p.y];kaptTag();assert(!spurKreis(o));s.anchor=[60,60];S=JSON.parse(JSON.stringify(S));delete S.spur;upgrade(S);S.pir[0].cool=1e9;kaptTag();assert(S.spur.length===1&&S.spur[0].p===p.id,"alter Stand");
+ // Ein Schiff sinkt im Gefecht, das andere kommt zurück: bezahlt wird trotzdem
+ {const s=S.ships[0],p=S.pir[0],o=S.spur[0],v=S.jobsDone[HOME]||0;s.anchor=[p.x,p.y];S.abh=[];const r=CMD.gefechtEnde("pirat",s.id,p.id,"won",[[s.id,80,40,0,s.name]],[],s.id,{ent:0,tot:1},[],[[a.id,1,0],[b.id,0,5]]);
+  assert(!S.spur.length&&!S.kapt.length&&S.ships.some(x=>x.id===b.id)&&!S.ships.some(x=>x.id===a.id),r);assert(S.abh.some(x=>x.ok&&x.g===o.pay&&x.tx.includes("zurückgeholt"))&&S.jobsDone[HOME]===v+1,"Lohn wartet: "+JSON.stringify(S.abh))}
+ // Der Pirat verschwindet anders: Fischer bringen das Schiff, der Auftrag endet ohne Lohn
+ {spawnPirate(1);const q=S.pir.at(-1),c=mit("Möwe");const r=kaptSatz(q,[c]);assert(r.includes("gekapert und segelt")&&r.includes("Suchkreis"),r);kaptNimm(q,c);S.abh=[];S.pir=[];S.t++;kaptTag();assert(!S.spur.length&&S.ships.some(x=>x.id===c.id&&x.at>=0)&&S.abh.some(x=>!x.ok&&x.tx.includes("Fischer")))}
+ ok("Geraubtes Schiff: Kopfgeldauftrag, Suchkreis für zwei Tage, nächster nach vierzehn")}
 // Treffen auf der Seekarte: frontal, von hinten, und Gefecht abbrechen
 fresh();{const s=S.ships[0];s.at=-1;s.w=null;s.anchor=[1000,1000];const p={x:1030,y:1000,ang:Math.PI};assert(frontal(treffKurs(s,p))>.99);p.ang=0;assert(frontal(treffKurs(s,p))<-.99);p.ang=Math.PI/2;assert(Math.abs(frontal(treffKurs(s,p)))<.01);
  S.pir=[];spawnPirate();const q=S.pir[0];s.hold[0]=20;s.hp=90;const g=S.gold;let r=CMD.gefechtEnde("pirat",s.id,q.id,"abbruch",[[s.id,90,s.crew,0,s.name]],[],s.id,null,[],[]);assert(r.includes("lässt von")&&s.hold[0]===20&&S.gold===g&&q.cool>S.t&&S.pir.includes(q));
@@ -1520,7 +1539,7 @@ ok("Lohnregel: Aufwand A1 bis A5, Rechenwert über 2 Mio, Meisterbriefe, Liefera
 new Function("assert",src+`
  fresh();assert.equal(RANKS.length,11);assert.deepEqual(RANKS.slice(8).map(r=>[r[1],r[2],r[3]]),[[15e5,85,3],[3e6,90,5],[6e6,95,8]]);
  S.rank=7;S.rankSince=0;S.t=2000;S.gold=2e6;S.rep[HOME]=90;S.jokers=2;assert(!checkRank(),"Meisterbriefe fehlen");
- S.jokers=4;assert(checkRank());assert.equal(S.rank,8);assert.equal(S.jokers,1);assert.equal(maxShips(),20);assert.equal(maxKontor(),9);
+ S.jokers=4;assert(checkRank());assert.equal(S.rank,8);assert.equal(S.jokers,1);assert.equal(maxShips(),50);assert.equal(maxKontor(),9);
  assert.equal(costPlan().pay,150+SALARY*S.mayor.length);const z=zollF();S.rank=7;assert(Math.abs(z/zollF()-.9)<1e-9,"Sundzoll 10 % billiger");
  S.rank=10;assert.equal(nextRank(),undefined);assert(!checkRank());
  assert(HON.some(h=>h[0]==="h50")&&HON.filter(h=>/der höchste Rang/.test(h[2])).length===1);
@@ -1912,13 +1931,21 @@ new Function("assert",src+`
  assert(hullWear(s,1,true,0)>hullWear(s,1,false,0)*5&&Math.abs(hullWear({...s,id:-1},1,true,0)-.7)<.01);
  S.storms=[];const p={x:1200,y:900,n:1};s.at=-1;s.anchor=[1290,900];s.route=null;const v0=seeR(s)>90;S.fog=[{x:1200,y:900,r:150,end:S.t+3}];assert(verhuellt(1200,900)&&!sighted(p),"im Nebel verborgen");S.fog=[];assert(sighted(p)===v0||!v0);
  delete S.fog;defaults();assert(Array.isArray(S.fog),"alter Stand")}
+{// Der Verwalter kündigt nie: leere Kasse, lange Zeit, ausgeschaltet und wieder an, verlorenes Kontor
+ fresh();S.car=null;const t=HOME,k=S.kon[t]??=newKontor(t),art=(g,b,s)=>runCmd("verwalterArt",[t,g,b,s]);art(3,1,0);k.mgr[3][1]=12;k.mgr[3][2]=40;art(5,0,1);art(7,1,1);const vor=JSON.stringify(k.mgr);assert.equal(mgrAn(k),3);
+ for(let i=0;i<400;i++){S.pir=[];S.storms=[];S.t++;S.gold=Math.min(S.gold,0);tick()}assert.equal(JSON.stringify(S.kon[t].mgr),vor,"400 Tage ohne Geld: alle Aufträge noch da");
+ // Aus ist nur Pause: Preise und Art bleiben gemerkt, erst „×“ vergisst den Auftrag
+ const m=S.kon[t].mgr;art(3,0,0);art(7,0,0);assert(mgrAn(S.kon[t])===1&&mgrPau(m[3])===2&&mgrPau(m[7])===3&&mgrPau(m[5])===0);S=JSON.parse(JSON.stringify(S));upgrade(S);const n=S.kon[t].mgr;art(3,1,0);art(7,1,1);assert.equal(JSON.stringify(n.map(m=>m.slice(0,7))),JSON.stringify(JSON.parse(vor).map(m=>m.slice(0,7))),"weiter wie vorher");
+ assert(!runCmd("verwalterWeg",[t,3]),"läuft noch");art(3,0,0);assert(runCmd("verwalterWeg",[t,3])&&mgrPau(n[3])===0&&n[3][5]===12,"vergessen, der Preis bleibt als Vorschlag");
+ // Kontor verloren: seine Aufträge warten auf das nächste an derselben Stelle
+ (S.mgrAlt??={})[t]=S.kon[t].mgr;S.kon[t]=null;S.gold=1e5;S.rank=5;assert(buildKontor(t)&&mgrAn(S.kon[t])===2&&!S.mgrAlt[t]&&S.log[0][1].includes("alter Verwalter"),S.log[0][1])}
 {// Route pausieren und weiterfahren
  fresh();S.car=null;S.pir=[];const s=S.ships[0],w=(g,o)=>({g,a:"w",k:-1,v:-1,l:-1,n:-1,...o});S.gold=6e4;S.caps[0].sk.fill(4);S.caps[0].ship=s.id;
  startRoute(s,[{t:HOME,items:[w(27,{k:0,n:20})]},{t:11,items:[w(0,{k:0,n:10})]}]);const r=s.route;assert(r);
  assert(runCmd("routePause",[s.id])&&!s.route&&s.oldRoute===r);assert.equal(runCmd("routeWieder",[s.id]),"ok");assert(s.route===r&&!s.oldRoute);
  assert.equal(runCmd("segeln",[s.id,{t:12}]),"route");assert(s.oldRoute===r&&s.to===12);S.storms=[];while(s.at!==12){S.pir=[];S.storms=[];advance(.2)}assert(!s.route);assert.equal(runCmd("routeWieder",[s.id]),"ok");assert(s.route===r&&s.at<0&&s.to===r.stops[r.i].t,"fährt beim nächsten Halt weiter")}
 `)(assert);
-ok("Aushang, zweites Schiff, Verwalter kauft und verkauft")
+ok("Aushang, zweites Schiff, Verwalter kauft und verkauft, kündigt nie")
 ok("Gewitter umfahren, Nebel, Route pausieren und weiterfahren")
 new Function("assert",src+`
 {// Geschichten und Jahreszeit-Aufgaben erklären sich selbst (kz-81)

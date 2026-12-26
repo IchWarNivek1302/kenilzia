@@ -19,7 +19,7 @@ const NREGEL=[
  ["kampf",/^Eine Legende|überfällt|^Die Türme von|lässt dich jagen|setzt .*Kopfgeldjäger/],
  ["geld",/ist eingespielt/],["kap",/blinde Passagier/],["bau",/ist gegründet|ist jetzt (ein|die) .*(Dorf|Marktflecken|Stadt|Hansestadt|Perle)/],
  ["not",/^Rache für|^Fieber auf|^Sabotage|^Die Gegner des/],
- ["aufg",/^(Das )?Großvorhaben|^Meisterauftrag|^Auftrag|^Die Bitte|^Bitte |^Aufgabe|umsonst gewartet|schickt dir einen Meisterbrief/],
+ ["aufg",/^Kopfgeldauftrag|^(Der )?Suchkreis|^(Das )?Großvorhaben|^Meisterauftrag|^Auftrag|^Die Bitte|^Bitte |^Aufgabe|umsonst gewartet|schickt dir einen Meisterbrief/],
  ["exp",/Expedition|Niederlassung|Logbuch|Übersee|Landfall|Fernreise|Neuland/],
  ["not",/gesunken|sinkt(?! um)|^Achtung|hält ihre Route|^Route (der|angehalten)|fehlen Leute|streift einen Eisberg|über Bord\.$|wütet die Pest|Quarantäne|hat ihr Ziel verloren|gibt die Jagd|verraten\. /],
  ["rang",/Bürgermeister|Eldermann|Skandal|[Ww]ahl |abgewählt|Rangsold/],
@@ -44,9 +44,10 @@ function monthNote(m){const r=(S.cash||[]).find(x=>x.month===m);if(!r||!(r.incom
  const w=Math.round(worth()),old=S.monW;S.monW=w;
  return note(`Abrechnung: ${d>=0?"Plus":"Minus"} ${f0(Math.abs(d))} Taler`,"monat",{m,in:Math.round(r.income),out:Math.round(r.expense),up,dn,w,dw:old==null?null:w-old})}
 function boxDay(day){const m=Math.floor(day/30);if(S.monN==null){S.monN=m;S.monW=Math.round(worth());return}if(m>S.monN){S.monN=m;monthNote(m-1)}}
-// Was gerade ansteht: [{k: Thema, u: dringend, x: Text, h: Hinweis, go}], go ist {s:Schiff} | {t:Stadt, tab} | {b:Reiter im Kontorbuch} | {car:1}
+// Was gerade ansteht: [{k: Thema, u: dringend, x: Text, h: Hinweis, go}], go ist {s:Schiff} | {t:Stadt, tab} | {b:Reiter im Kontorbuch} | {car:1} | {sp:Suchkreis}
 function todo(){const L=[],add=(k,u,x,h,go)=>L.push({k,u,x,h,go}),left=d=>{const n=Math.max(0,Math.ceil(d-S.t));return n===1?"noch 1 Tag":`noch ${n} Tage`};
  for(const j of S.jobs||[])if(j.due-S.t<=30)add("tfrist",j.due-S.t<=12,jobText(j),left(j.due),dest(j)>=0?{t:dest(j),tab:"rathaus"}:{b:"karriere"});
+ for(const o of S.spur||[]){const k=spurKreis(o);if(k)add("tfrist",1,`Suchkreis: ${spurTx(o)}`,left(k.bis),{sp:o.id})}
  for(const c of S.suits||[])add("tfrist",1,`Klage in ${T[c.t][0]}: ${f0(c.amt)} Taler zahlen, sonst wird gepfändet`,left(c.due),{b:"lage"});
  for(const l of S.loans||[])if(l.late)add("tfrist",1,`${l.name} kann nicht zahlen`,`In ${T[l.t][0]} pfänden oder stunden`,{t:l.t,tab:"pfand"});
  if(S.unpaid){// Liegt irgendwo noch Ware, führt der Eintrag gleich dorthin

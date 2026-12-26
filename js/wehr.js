@@ -53,7 +53,7 @@ const flotDank=t=>Math.round((1200+S.pop[t]*.35)*(1+(S.rank||0)*.12)/50)*50;
 function flotRettung(p,s){const t=p.flot.t,g=flotDank(t);flotZaehlt(p,1);postGold("Dank der Stadt",g,T[t][0]);fame(t,12);fame(HOME,3);T.forEach((_,i)=>fame(i,1));merit(t,25);if(s)learn(s,2,.4);ev("stadtwehr",t);
  const n=S.famName;famEach(()=>say(`${n?`Familie ${n}`:"Ein anderes Handelshaus"} hat ${T[t][0]} vor ${p.name} gerettet.`));return` ${T[t][0]} ist gerettet! Der Rat dankt mit ${f0(g)} Talern, und dein Name ist in aller Munde.`}
 // Sieg vor der Stadt. flucht: der Rest ist abgedreht, dann gibt es nur einen Teil des Kopfgelds
-function flotSieg(p,s,flucht){const kopf=flucht?Math.round(p.bounty*.4/10)*10:p.bounty;postGold("Kopfgeld",kopf);S.bounty+=kopf;S.wins++;fear(2);ev("sieg");const x=flotRettung(p,s);sinkPirate(p);
+function flotSieg(p,s,flucht){const kopf=flucht?Math.round(p.bounty*.4/10)*10:p.bounty;postGold("Kopfgeld",kopf);S.bounty+=kopf;S.wins++;fear(2);ev("sieg");const x=(s&&!flucht?kaptTx(kaptOf(p).map(e=>kaptHeim(e,s,p))):"")+flotRettung(p,s);sinkPirate(p);
  return`${flucht?`${p.name} dreht ab, die Flotte flieht.`:`Sieg! Die Flotte von ${p.name} ist geschlagen.`} Kopfgeld ${f0(kopf)} Taler.${x}`}
 // Deine Schiffe im Hafen, die auslaufen und kämpfen können, das stärkste führt
 const flotKann=s=>!s.away&&!s.work&&!s.prise?.f&&!s.fight&&s.hp>=25&&s.crew>=Math.max(2,Math.ceil(minK(s.k)/2))&&!!(s.guns||s.knives);

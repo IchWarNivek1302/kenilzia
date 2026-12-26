@@ -36,7 +36,7 @@ function mini(){if(!TERR.naturalWidth)return;const d=Math.min(2,devicePixelRatio
  const r=d*Math.min(4,1.6+mz*.6);
  T.forEach((t,i)=>{const[x,y]=P(t[1],t[2]);if(x<-5||y<-5||x>w+5||y>h+5)return;mcx.beginPath();mcx.arc(x,y,r,0,7);mcx.fillStyle=S.kon[i]?"#f0b429":"#c0392b";mcx.fill();mcx.lineWidth=d;mcx.strokeStyle="#fff";mcx.stroke();mhit.push({x:x/d,y:y/d,t:i})});
  for(const l of S.loot)if(lootMini(l)){const[x,y]=P(l.x,l.y);mcx.fillStyle="#ffda54";mcx.strokeStyle="#452808";mcx.lineWidth=d;mcx.fillRect(x-2*d,y-2*d,4*d,4*d);mcx.strokeRect(x-2*d,y-2*d,4*d,4*d)}
- for(const p of S.pir)if(sighted(p)){const[x,y]=P(p.x,p.y);mcx.fillStyle="#111";mcx.fillRect(x-r,y-r,2*r,2*r)}
+ spurMini(mcx,P,k,d);for(const p of S.pir)if(sighted(p)){const[x,y]=P(p.x,p.y);mcx.fillStyle="#111";mcx.fillRect(x-r,y-r,2*r,2*r)}
  S.ships.forEach((s,i)=>{if(s.lead!=null&&S.ships.some(v=>v.id===s.lead))return;const p=pos(s),[x,y]=P(p.x,p.y);mcx.beginPath();mcx.arc(x,y,r*1.3,0,7);mcx.fillStyle="#2a62c9";mcx.fill();mcx.lineWidth=(i===cur?2.5:1)*d;mcx.strokeStyle=i===cur?"#fff":"#10272d";mcx.stroke();mhit.push({x:x/d,y:y/d,s:i})})}
 const mworld=e=>{const b=mcv.getBoundingClientRect(),m=mview(),k=b.width/m.w;return{X:e.clientX-b.left,Y:e.clientY-b.top,x:m.x+(e.clientX-b.left)/k,y:m.y+(e.clientY-b.top)/k}};
 const mnear=(X,Y,f)=>mhit.filter(f).sort((a,b)=>Math.hypot(a.x-X,a.y-Y)-Math.hypot(b.x-X,b.y-Y)).find(h=>Math.hypot(h.x-X,h.y-Y)<12);
@@ -141,21 +141,21 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
   if(mine){cx.fillStyle="#f0b429";cx.strokeStyle="#5b3a12";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-2,-41);cx.lineTo(10,-38);cx.lineTo(-2,-35);cx.closePath();cx.fill();cx.stroke()}cx.restore()};
  // Piratenflagge, auch weit herausgezoomt noch gut zu sehen
  const flagge=(p,i)=>pirFlagge(cx,p.x,p.y+bob(i*1.7)*1.2-34*SHIPK,Math.max(17,15/V.z),still?0:now/1000+i);
- const jolly=S.ships.filter(v=>v.jolly&&!v.lead);
  // Dunkler Auftrag und Kaperkrieg: die Schiffe des Hauses sind rot umrandet
  const rot=S.houses.map((_,h)=>jagdHaus(h));
  S.riv.forEach((v,i)=>{if(v.at<0){const p=pos(v);if(on(p.x,p.y)&&!verhuellt(p.x,p.y)){aura(v,p,.55);if(rot[v.house||0]){cx.strokeStyle="#d8382a";cx.lineWidth=2.5/V.z;cx.beginPath();cx.arc(p.x,p.y-8,29,0,7);cx.stroke()}if(v.rich){cx.strokeStyle="#f0c040";cx.lineWidth=2.5/V.z;cx.setLineDash([6/V.z,4/V.z]);cx.beginPath();cx.arc(p.x,p.y-8,24,0,7);cx.stroke();cx.setLineDash([])}boat(foe,p,.8,v.id??i,MAPSHIP[v.k??1],v);badge(p,1+(v.esc?.length||0),.8);const wb=!S.layers?.keinWappen&&hausBild(v.house||0);if(wb){const h=Math.max(7,6.5/V.z);cx.imageSmoothingQuality="high";cx.globalAlpha=.6;cx.drawImage(wb,p.x-3-h*.87,p.y-7-h,h*.87,h);cx.globalAlpha=1}
-  // Unter schwarzer Flagge: Siegchance gegen Händler in der Nähe
-  const j=jolly.find(o=>{const q=pos(o);return Math.hypot(q.x-p.x,q.y-p.y)<320});if(j){const n=Math.round(winChance(fleetStr(j),rstr(v))*100);cx.font=`700 ${13/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#111";cx.lineWidth=3/V.z;const sy=p.y-Math.max(48,34+11/V.z);cx.strokeText(`Sieg ${n} %`,p.x,sy);cx.fillText(`Sieg ${n} %`,p.x,sy)}}}});
- flotMal(cx,on,now,still);duellMal(cx,on,(q,k,i,img,e)=>boat(foe,q,k,i,img,e),now,still);gelMal(cx,on,(q,k,i,img,e)=>boat(foe,q,k,i,img,e),now,still);rennMal(cx,on,(q,k,i,img,e)=>boat(foe,q,k,i,img,e),now,still);
+  // Die Siegchance steht nur im Kasten beim Antippen (foeBox), nicht über jedem Händler
+  }}});
+ spurMal(cx,on,now,still);flotMal(cx,on,now,still);duellMal(cx,on,(q,k,i,img,e)=>boat(foe,q,k,i,img,e),now,still);gelMal(cx,on,(q,k,i,img,e)=>boat(foe,q,k,i,img,e),now,still);rennMal(cx,on,(q,k,i,img,e)=>boat(foe,q,k,i,img,e),now,still);
  // Die Silberflotte (Piratenauftrag) und Westphals Silberschiff (Karriere): immer markiert, auch im Hafen
  for(const r of S.riv)if(r.silver){const gv=S.gv?.act.some(a=>a.rid===r.id),name=gv?"Silberflotte":"Westphals Silber";if(!gv&&!(S.car?.act?.F114&&S.car.silber===r.id))continue;const p=r.at>=0?{x:T[r.at][1],y:T[r.at][2]}:pos(r);if(!on(p.x,p.y))continue;cx.strokeStyle="#e8e8f0";cx.lineWidth=3/V.z;cx.setLineDash([8/V.z,5/V.z]);cx.beginPath();cx.arc(p.x,p.y-8,48,0,7);cx.stroke();cx.setLineDash([]);
   cx.font=`700 ${14/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#2a2a3a";cx.lineWidth=4/V.z;cx.strokeText(name,p.x,p.y-62);cx.fillText(name,p.x,p.y-62)}
- const hunt=new Set([...S.jobs.filter(j=>j.type==="jagd").map(j=>j.pid),...(S.kapt||[]).map(e=>e.p)]);
+ // Wo der Dieb deiner Schiffe steckt, zeigt nur sein Suchkreis (spurMal). In Sicht ist er rot umrandet wie ein Pirat mit Auftrag
+ const hunt=new Set(S.jobs.filter(j=>j.type==="jagd").map(j=>j.pid));
  // Suchgebiet nur für Piraten mit Auftrag, erfragte Berichte (q) und den zuletzt angetippten. Alle zeigt der Schalter „Piratenberichte“ der Seekarte. Alte Hinweise verblassen
  S.pir.forEach(p=>{const h=recentReport(p);if(!h||sighted(p)||!(hunt.has(p.id)||h.q||p.id===suchId||S.layers?.danger))return;cx.globalAlpha=clamp((h.d+7-S.t)/3,.3,1);cx.fillStyle="#d8382a1c";cx.strokeStyle="#d8382a";cx.lineWidth=2.5/V.z;cx.setLineDash([10/V.z,7/V.z]);cx.beginPath();cx.arc(h.x,h.y,190,0,7);cx.fill();cx.stroke();cx.setLineDash([]);
   cx.font=`700 ${15/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#7a1d14";cx.lineWidth=4/V.z;cx.strokeText("Suchgebiet: "+p.name,h.x,h.y);cx.fillText("Suchgebiet: "+p.name,h.x,h.y);cx.globalAlpha=1});
- S.pir.forEach((p,i)=>{if(!on(p.x,p.y)||!sighted(p))return;if(hunt.has(p.id)){cx.strokeStyle="#d8382a";cx.lineWidth=3/V.z;cx.setLineDash([6/V.z,5/V.z]);cx.beginPath();cx.arc(p.x,p.y-14,40,0,7);cx.stroke();cx.setLineDash([])}aura(p,p,.82);boat(rogue,{x:p.x,y:p.y,ang:p.ang||0},.9,i+30,"pirat",p);flagge(p,i+30);badge({x:p.x-31,y:p.y+2},(p.n||1)+kaptOf(p).length,.9)});
+ S.pir.forEach((p,i)=>{if(!on(p.x,p.y)||!sighted(p))return;if(hunt.has(p.id)||spurOf(p)){cx.strokeStyle="#d8382a";cx.lineWidth=3/V.z;cx.setLineDash([6/V.z,5/V.z]);cx.beginPath();cx.arc(p.x,p.y-14,40,0,7);cx.stroke();cx.setLineDash([])}aura(p,p,.82);boat(rogue,{x:p.x,y:p.y,ang:p.ang||0},.9,i+30,"pirat",p);flagge(p,i+30);badge({x:p.x-31,y:p.y+2},(p.n||1)+kaptOf(p).length,.9)});
  // Sichtweiten nach dem Antippen eines Piraten: rot seine, blau die deiner Schiffe
  // Eigene Sicht immer leicht sichtbar: blau für Schiffe, gold für Treibgut (wächst mit der Weitsicht des Kapitäns)
  for(const v of S.ships){if(v.at>=0||(v.lead!=null&&S.ships.some(o=>o.id===v.lead)))continue;const q=here(v);if(!on(q[0],q[1]))continue;cx.setLineDash([6/V.z,8/V.z]);cx.lineWidth=1.5/V.z;
@@ -193,7 +193,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
    if(fb.length>=5){cx.fillStyle="#fff";cx.font='700 11px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.fillText(fb.length,a-21,b+14)}
    S.fams.forEach((f,fi)=>{if(f&&fi!==S.fi&&f.home===i&&pactOf(fi).st==="partner"){cx.strokeStyle=plCol(fi)+"b0";cx.lineWidth=2;cx.setLineDash([4,3]);cx.beginPath();cx.arc(a,b,19,0,7);cx.stroke();cx.setLineDash([])}})}
   if(n>=6){const bx=sp[0],by=sp[1];cx.fillStyle="#f3e4bf";cx.strokeStyle="#4a2c12";cx.lineWidth=1.8;cx.beginPath();cx.roundRect(bx,by-12.5,50,25,12.5);cx.fill();cx.stroke();if(!picDraw(cx,"karte/schiffe/"+MAPSHIP[0],bx+15,by+9,24,.5,1,shipCol(hb[0])))stamp(boats[0],bx+7,by-8,.22);cx.fillStyle="#2a1707";cx.font='700 15px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";cx.fillText(n,bx+36,by+1);portHits.push([bx+25,by,S.ships.indexOf(hb.find(v=>S.ships.indexOf(v)===cur)||hb[0]),i])}}
- cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";
+ spurSchild(cx,used);cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";
  for(const i of order){const[n0,x,y]=T[i],n=(i===HOME?"🏠 ":"")+n0+(ICY.includes(i)?" ❄":""),w=cx.measureText(n).width+12,a=(x-V.x)*V.z-w/2,b=(y-V.y)*V.z+11;if(a+w<0||b<-25||a>V.w||b>V.h||used.some(u=>a<u[0]+u[2]+3&&u[0]<a+w+3&&Math.abs(u[1]-b)<22))continue;used.push([a,b,w]);labHits.push([a,b,w,i]);
   cx.fillStyle=i===sel?"#b92f1dee":"#10272dcc";cx.beginPath();cx.roundRect(a,b,w,19,5);cx.fill();cx.fillStyle="#fff";cx.fillText(n,a+w/2,b+10)}
  // Ring füllt sich beim langen Drücken

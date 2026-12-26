@@ -240,7 +240,7 @@ function questDraw(){
   const step=j.bulk&&local>0&&local<j.n?"Teillieferung im Rathaus abgeben":local>=j.n?"Rathaus öffnen und abliefern":have>=j.n?`Roten Punkt von ${T[t][0]} wählen`:`Hol noch ${j.n-have} ${G[j.g][0]} aus einer anderen Stadt`;
   return `<div class="questRow"><button data-delivery="${j.id}"><b>${jobText(j)}</b>${step} · ${due(j.due)}</button><button data-quest-hide="delivery" data-hidejob="${j.id}" aria-label="Lieferung ausblenden">×</button></div>`
  }).join("");
- const flot=flotRows(),ziele=flot+duellRows()+gelRows()+rennRows()+zwRows()+preisRows()+zielRows(),gross=gvRows(),story=storyRows(),leer=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
+ const flot=flotRows()+spurRows(),ziele=flot+duellRows()+gelRows()+rennRows()+zwRows()+preisRows()+zielRows(),gross=gvRows(),story=storyRows(),leer=!notes&&!ziele&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
  const nix=leer&&!story&&!gross,rows=nix?"":tasks+notes+deliveries+ids.slice(0,Math.max(0,CARSHOW-repairs.length-letters.length-jobs.length)).map(id=>{
   const [step,v,n]=carNext(id);
   const m=CARM[id],o=questOpen===id;

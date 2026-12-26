@@ -46,6 +46,7 @@ function bellSet(){return NTAB.map(([t,n])=>`<h4>${n}</h4>${Object.entries(NTHEM
 function bellShow(on,t){bellLoad();bellOpen=on;if(on){if(sheet&&!wide())shut();bellTodo=todo().filter(o=>bellOn(o.k));bellTab=t||(bellNew("tun")?"tun":NTAB.find(([x])=>bellNew(x))?.[0]||(bellTab==="rad"?"tun":bellTab));bellFrom=bellSeen[bellTab]||0;$("bellbox")._k="";bellSee(bellTab);sfx("page",.4);carUI("glocke")}bellDraw()}
 function bellGo(g){if(!g)return;if(!wide())bellOpen=false;
  if(g.car){carNews();bellDraw();return}
+ if(g.sp!=null){bellDraw();return spurKarte(g.sp)}
  if(g.b){if(cityOn>=0)leaveTown();book(g.b,g.band)}
  else if(g.s!=null){const i=S.ships.findIndex(v=>v.id===g.s);if(i<0)return;if(cityOn>=0)leaveTown();cur=i;mark=null;part="";open(-1);centre(pos(ship()))}
  else if(g.c!=null){if(cityOn>=0)leaveTown();shut();centre({x:T[g.c][1],y:T[g.c][2]})}

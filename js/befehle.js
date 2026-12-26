@@ -98,7 +98,7 @@ const CMD={
    sailorTale(c,outcome+" · "+name+" · "+hp+" % Rumpf")}
   const take=res==="taken",V=verlNeu();let r;
   // Früher gekaperte Schiffe, die in diesem Gefecht gesunken oder wieder deins sind
-  const heim=kind==="pirat"?(frei||[]).map(([id,tot,n])=>{const e=kaptOf(foe).find(e=>e.s.id===id);if(!e)return null;if(tot){S.kapt=S.kapt.filter(x=>x!==e);say(`Die ${e.s.name} ist gesunken.`);return null}return kaptHeim(e,s,foe,n)}).filter(Boolean):[];
+  const heim=kind==="pirat"?(frei||[]).map(([id,tot,n])=>{const e=kaptOf(foe).find(e=>e.s.id===id);if(!e)return null;if(tot){S.kapt=S.kapt.filter(x=>x!==e);say(`Die ${e.s.name} ist gesunken.`);return null}return kaptHeim(e,s,foe,n)}).filter(Boolean):[];if(kind==="pirat"&&frei?.length)spurPruef();
   // Gesunkene eigene Schiffe gehen verloren. Ist das Flaggschiff gesunken, zählt das Schiff, das zuletzt geführt hat.
   const sunk=(own||[]).filter(u=>u[3]===1).map(u=>byId(u[0])).filter(Boolean),gek=kind==="pirat"?(own||[]).filter(u=>u[3]===4).map(u=>byId(u[0])).filter(Boolean):[],weg=[...sunk,...gek],L=lead!=null?byId(lead):null;
   if(L&&weg.includes(s)){for(const x of S.ships)if(x.lead===s.id&&x!==L)x.lead=L.id;L.lead=null}const sl=L&&weg.includes(s)?L:s,uebrig=()=>S.ships.includes(sl)?members(sl).filter(x=>!weg.includes(x)):[];
@@ -120,7 +120,7 @@ const CMD={
   if(kind!=="pirat"&&kind!=="duell"&&(res==="fled"||res==="escaped")){const p=(own||[]).filter(u=>u[3]===2).map(u=>byId(u[0])).filter(Boolean),n=sum(p.map(x=>loot(x,WEGMAX,V)));if(n)r+=` Geplündert: ${n} Fässer von ${p.map(x=>"der "+x.name).join(" und ")}.`}
   if(kind==="pirat"&&r&&(foe.tru||foe.koe))r+=geleitNach(foe,!S.pir.includes(foe)||res==="escaped"||!!vor?.frei,vor?.tru);
   if(r)r+=kaptTx(heim);
-  if(r&&gek.length){const da=gek.filter(x=>S.ships.includes(x)&&S.pir.includes(foe)).map(x=>"die "+kaptNimm(foe,x,V,uebrig()));if(da.length)r+=` ${foe.name} hat ${da.join(" und ")} gekapert und segelt damit weiter. Besiegst du ihn, bekommst du ${da.length>1?"sie":"das Schiff"} zurück. Auf der Karte ist sein Gebiet rot eingekreist.`}
+  if(r&&gek.length){const da=gek.filter(x=>S.ships.includes(x)&&S.pir.includes(foe));for(const x of da)kaptNimm(foe,x,V,uebrig());if(da.length)r+=kaptSatz(foe,da)}
   if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>{bergen(x,uebrig(),V);lose(x)});if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
   // Aus Wracks Geborgenes und der Lohn vom Geisterschiff (schauplatz.js)
   if(r&&res!=="lost")r+=fundRein(uebrig(),fund);
@@ -170,7 +170,7 @@ const CMD={
  // Fester Bestand: So viel bleibt immer im Kontor (0 = nichts festgelegt)
  behalten(t,g,n){const k=S.kon[t];if(!k||!(g>=0&&g<NG))return false;k.keep??={};n=Math.floor(+n||0);if(n>0)k.keep[g]=Math.min(n,9999);else delete k.keep[g];return true},
  // Verwalter: Kaufen und Verkaufen je Ware einzeln an oder aus. Zeile: [Art, Preis, Menge, Verkaufspreis, Rest], bei Art 1 stehen Verkaufspreis und Rest vorn.
- // Ausgeschaltetes merkt sich die Zeile (Verkauf in 3 und 4, Kauf in 5 und 6)
+ // Ausgeschaltetes merkt sich die Zeile (Verkauf in 3 und 4, Kauf in 5 und 6, in 7 womit es nach der Pause weitergeht)
  zutatAuto(t,g){const k=S.kon[t];if(!k||!NEED[g])return false;k.zaus??={};if(k.zaus[g])delete k.zaus[g];else k.zaus[g]=1;return true},
  // vwVor schlägt Preise vor. Gemerkt wird nur, was der Spieler wirklich eingestellt hat (0 = noch nie, alte Vorgaben zählen nicht)
  verwalterArt(t,g,b,s){const m=S.kon[t]?.mgr?.[g];if(!m)return false;const base=G[g][1],a=m[0],V=vwVor(t,g),
@@ -179,7 +179,9 @@ const CMD={
   buy=mb[0]?[...mb]:[V[0],40],sell=ms[0]?[...ms]:[V[1],0];
   // Beides zugleich lohnt nur mit Abstand. Angepasst wird nur ein Vorschlag, nie ein Preis des Spielers
   if(b&&s&&sell[0]<buy[0]*1.15){if(!ms[0])sell[0]=Math.max(Math.round(base*1.15),Math.ceil(buy[0]*1.15));else if(!mb[0])buy[0]=Math.max(1,Math.min(Math.round(base*.85),Math.floor(sell[0]/1.15)))}
-  const n=b&&s?[3,...buy,...sell]:b?[2,...buy,...ms]:s?[1,...sell,...sell,...mb]:[0,0,0,...ms,...mb];m.length=0;m.push(...n);return true},
+  const n=b&&s?[3,...buy,...sell]:b?[2,...buy,...ms]:s?[1,...sell,...sell,...mb]:[0,0,0,...ms,...mb],alt=n[0]?0:a||m[7]||0;m.length=0;m.push(...n);if(alt)m.push(alt);return true},
+ // Pausierten Auftrag aus der Liste nehmen. Die Preise bleiben gemerkt
+ verwalterWeg(t,g){const m=S.kon[t]?.mgr?.[g];if(!m||!mgrPau(m))return false;m.length=7;return true},
  brief(i){if(S.letters?.[i])delete S.letters[i].hidden;return true},
  lohnHolen(id){return lohnHolen(id)},
  honaNimm(id){return honaNimm(id)},honaWeg(id){return honaWeg(id)},

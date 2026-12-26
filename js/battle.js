@@ -27,7 +27,7 @@ function startBattle(kind,s,foe,kurs){speed=.1;const X=SONDER[kind],L=foe?.exp?x
  if(kind==="pirat"&&foe.tru)us.push(Object.assign(unitOf({k:7,name:truheAn()?.nm||"Hulk",arms:NOARMS(),crew:KINDS[7][5],hp:100},0),{x:520,y:660,a:Math.PI,ally:true}));
  // Der Vorstoß: drei Piraten weit rechts, zwei Händler der Hanse in der Mitte fliehen nach links aus dem Bild
  if(kind==="vorstoss"){them=pirs(foe,1300);for(const [i,k,nm] of [[0,7,"Hulk Margarethe"],[1,1,"Kogge Anna"]])us.push(Object.assign(unitOf({k,name:nm,arms:NOARMS(),crew:KINDS[k][5],hp:100},0),{x:640+i*40,y:470+i*200,a:Math.PI,ally:true}))}
- if(kind==="handel")them=[Object.assign(unitOf(foe,1),{x:980,y:540,a:Math.PI,flee:true}),...(foe.esc||[]).map((e,i,a)=>Object.assign(unitOf({...e,name:e.cargo?"Frachter":"Begleitschiff",hp:100-(e.dmg||0)},1),{ei:i,x:910,y:400+i*(a.length>2?220:280),a:Math.PI,flee:!!e.cargo}))];
+ if(kind==="handel")them=[Object.assign(unitOf(foe,1),{x:980,y:540,a:Math.PI,flee:true}),...(foe.esc||[]).map((e,i,a)=>Object.assign(unitOf({...e,name:e.cargo?"Frachter":"Begleitschiff",hp:100-(e.dmg||0)},1),{ei:i,x:910,y:400+i*(a.length>2?220:280),a:Math.PI,flee:!!e.cargo})).map(u=>{if(u.flee)u.spd*=loadF(foe);return u})];
  // Korsaren auf einer Expedition (korsarui.js): jedes Schiff mit eigener Bauart, vorn manchmal ein fremdes
  if(kind==="korsar")them=korsarUnits(foe);
  // Duell: ihre Schiffe stehen in einer Reihe, entern auch und fliehen erst, wenn sie fast sinken
@@ -78,17 +78,34 @@ function wirkt(u){const k=u.arms.map((n,i)=>n*WPN[i][4]/WPN[i][5]),ges=sum(k);if
 const wehrNah=()=>war.nah||=war.t>80||war.units.some(o=>!o.side&&alive(o)&&war.units.some(f=>f.side&&alive(f)&&Math.hypot(f.x-o.x,f.y-o.y)<430+fern(o,f)));
 // Entfernung zu einem Ziel. Beim Überfall auf ein Schatzschiff zieht es die Angreifer zuerst dorthin
 const beute=(u,o)=>Math.hypot(o.x-u.x,o.y-u.y)*(o.ally&&u.side&&war.foe?.tru?.45:1);
+/* Kaperfahrt: Die Wachen kämpfen, die Frachter fliehen. Stürzen sich alle auf die nächste Wache, ist die Beute weg. Darum teilen sich die eigenen Schiffe auf (auf „Auto“ alle, sonst die Begleiter mit „Angriff“):
+   Die langsamen halten die Wachen auf, bis es reicht, die schnellen holen sich je einen Frachter, den sie vor dem Rand noch einholen. Neu verteilt wird jede Sekunde (war.jz) */
+const fahrtU=u=>u.spd*(u.slow?.45:1)*Math.max(u.side?.18:.4,hpF(u.hp))*(u.crew>=u.min?1:.6);
+function jagdTeil(){const m=new Map(),da=war.units.filter(alive),kr=o=>melee(o)+2*sum(o.arms),L=da.filter(o=>!o.side&&!o.ally&&!o.mel&&o.hp>=22&&!o.tgt&&(war.auto||o!==sel()||o.ord)&&"ae".includes(ordOf(o))).sort((a,b)=>fahrtU(a)-fahrtU(b)),
+  W=da.filter(o=>o.side&&!o.flee&&!o.still&&!o.mel),F=da.filter(o=>o.side&&o.flee&&!o.mel&&L.some(u=>seen(o,u)));
+  // So viele bleiben bei den Wachen. Bei klarer Übermacht jagt mindestens das schnellste
+  let n=0,k=0;const soll=sum(W.map(kr))*1.3;while(n<L.length&&k<soll)k+=kr(L[n++]);if(n===L.length&&n&&k>soll*1.5)n--;
+  const P=[];for(const u of L.slice(n))for(const o of F){const d=Math.hypot(o.x-u.x,o.y-u.y),v=fahrtU(u)-fahrtU(o)*o.sail,raus=(Math.min(o.x,AW-o.x,AH-o.y,war.land?1e9:o.y)+AGR)/(fahrtU(o)*55),t=Math.max(0,d-70)/(55*Math.max(.02,v));if(t<raus||d<260)P.push([t,u,o])}
+  P.sort((a,b)=>a[0]-b[0]);const weg=new Set();for(const doppelt of[0,1])for(const[,u,o]of P)if(!m.has(u)&&(doppelt||!weg.has(o))){m.set(u,o);weg.add(o)}
+  return m}
+/* Ein Zug bleibt zusammen: Solange eine Wache kämpft, halten sich die Frachter hinter ihr und schießen mit. Einzeln fliehen sie erst ohne Wachen, schwer getroffen oder wenn ein stärkerer Gegner längsseits kommt.
+   Ohne Wache in der Nähe ergibt sich, wer schon Treffer hat und einen viel stärkeren Gegner dicht neben sich sieht */
+function zugHalt(u,t,d,dt){const F=war.units.filter(o=>o.side&&alive(o)),W=F.filter(o=>!o.flee&&!o.still&&o.hp>=22).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)),g=W[0];
+ if(d<230&&u.hp<70&&!u.mel&&melee(t)>=wehrt(u)*1.6&&!(g&&Math.hypot(g.x-u.x,g.y-u.y)<420)&&R()<dt*(u.hp<40?.45:.15)){u.gone=u.taken=true;sfx("board");war.msg=`${u.name} streicht die Flagge und ergibt sich der ${t.name}!`;war.fx.push({x:u.x,y:u.y-30,t:0,k:"shout",s:"Wir ergeben uns!"});return true}
+ if(!g||u.hp<45||d<170&&melee(t)>wehrt(u))return false;
+ const L=F.filter(o=>o.flee),i=L.indexOf(u)-(L.length-1)/2,w=Math.atan2(g.y-t.y,g.x-t.x),x=clamp(g.x+Math.cos(w)*250-Math.sin(w)*i*150,150,AW-150);goTo(u,x,clamp(g.y+Math.sin(w)*250+Math.cos(w)*i*150,ufer(x)+150,AH-150),90);broadside(u);return true}
+function jagdZiel(u){if(war.kind!=="handel"||u.side||u.ally)return null;if(!(war.jz?.t>war.t-1))war.jz={t:war.t,m:jagdTeil()};const o=war.jz.m.get(u);return o&&alive(o)&&!o.mel?o:null}
 function steerAI(u,dt,T0){if(u.hx!=null&&!T0&&(u.wache||war.auto)&&!wehrNah()){goTo(u,u.hx,u.hy,50);return broadside(u)}
- const foes=war.units.filter(o=>o.side!==u.side&&alive(o)&&(u.side===0||seen(o,u)));if(!T0&&!foes.length){if(war.sp&&spSuche(u))return;u.steer=Math.sin(war.t*.3+u.x)*.3;u.sail=.5;return}const t=T0||foes.sort((a,b)=>beute(u,a)-beute(u,b))[0];
- const d=Math.hypot(t.x-u.x,t.y-u.y),to=Math.atan2(t.y-u.y,t.x-u.x);
+ const foes=war.units.filter(o=>o.side!==u.side&&alive(o)&&(u.side===0||seen(o,u)));if(!T0&&!foes.length){if(war.sp&&spSuche(u))return;u.steer=Math.sin(war.t*.3+u.x)*.3;u.sail=.5;return}const t=T0||jagdZiel(u)||foes.sort((a,b)=>beute(u,a)-beute(u,b))[0];
+ const d=Math.hypot(t.x-u.x,t.y-u.y),to=Math.atan2(t.y-u.y,t.x-u.x);if(u.flee&&u.side&&war.kind==="handel"&&zugHalt(u,t,d,dt))return;
  // Entern: gezählt wird, was gemeinsam herankommt. Eigene Schiffe entern bei klarer Übermacht, ohne Waffen oder auf Befehl; mutige Piraten auch. Wer kämpft, bekommt Hilfe.
  const own=u.side===0&&!u.ally,free=own&&(war.auto||u!==sel()||!!u.ord),can=(own?free:(u.pir||u.duell)&&(u.brave||t.mel)&&u.hp>=22)&&!t.still&&!u.flee&&!(u.bcool>war.t);
  if(can){const mates=war.units.filter(o=>o.side===u.side&&!o.ally&&!o.still&&!o.flee&&alive(o)&&(o===u||(o.mel?o.mel===t.mel:Math.hypot(o.x-t.x,o.y-t.y)<520&&(own?war.auto||o!==sel()||o.ord||o.armed:o.pir||o.duell)))),
    force=sum(mates.map(melee)),need=t.mel?gPow(t.mel,u.side?0:1):wehrt(t);
-  const ram=own?ordOf(u)==="e"&&(!war.auto||!!u.ord)||(t.mel?force>=need*.5:force>=need*(sum(u.arms)?1.6:1.25)):t.mel?force>=need*.6:war.t>12&&force>=need*1.45&&d<300;u.armed=ram;
-  if(ram&&(d<300||t.mel||!sum(u.arms)||own&&ordOf(u)==="e")){if(!t.mel)aimAll(u,to,d,t);u.go={x:t.x,y:t.y};steerGo(u);u.go=null;u.sail=1;
-   // Ist der Gegner schneller, jagen ihm die eigenen Schiffe nicht ewig nach, sondern schießen wieder
-   if(own&&!t.mel&&ordOf(u)!=="e"&&(u.jagt=(u.jagt||0)+dt)>6){u.jagt=0;u.bcool=war.t+14}return}}
+  const ram=own?ordOf(u)==="e"&&(!war.auto||!!u.ord||force>=need*1.1)||(t.mel?force>=need*.5:force>=need*(sum(u.arms)?1.6:1.25)):t.mel?force>=need*.6:war.t>12&&force>=need*1.45&&d<300;u.armed=ram;
+  if(ram&&!(u.schuss>war.t)&&(d<300||t.mel||!sum(u.arms)||own&&ordOf(u)==="e")){if(!t.mel)aimAll(u,to,d,t);u.go={x:t.x,y:t.y};steerGo(u);u.go=null;u.sail=1;
+   // Ist der Gegner schneller, jagen ihm die eigenen Schiffe nicht ewig nach, sondern schießen wieder. Solange sie näher kommen, bleiben sie dran
+   if(own&&!t.mel&&(war.kind==="handel"||ordOf(u)!=="e")){if(war.kind==="handel"&&(u.jz!==t||d<u.jd-5)){u.jz=t;u.jd=d;u.jagt=0}if((u.jagt=(u.jagt||0)+dt)>6){u.jagt=0;u.jd=1e9;if(ordOf(u)==="e")u.schuss=war.t+9;else u.bcool=war.t+14}}return}}
  // Begleiter ohne Waffen halten sich hinter dem Flaggschiff
  {const m=me();if(u.side===0&&!u.ally&&m&&u!==m&&!sum(u.arms)&&u.hp>=22&&ordOf(u)!=="x"&&(war.auto||u!==sel()||u.ord))return goTo(u,m.x-Math.cos(to)*160,m.y-Math.sin(to)*160)}
  // Eigene Begleiter gehen so nah ran, dass der Großteil ihrer Waffen trifft, statt nur mit den Langrohren zu schießen
@@ -126,8 +143,8 @@ function flankAI(u,dt){const t=u.tgt||nearFoe(u);if(!t)return steerAI(u,dt);cons
 function orderAI(u,dt){const o=ordOf(u),m=war.auto?me():sel();
  if(o==="l")return flankAI(u,dt);if(m===u&&o!=="x")return steerAI(u,dt,o==="e"?u.tgt||nearFoe(u):null);
  if(o==="a"||!m||m===u)return steerAI(u,dt);
- // Alle auf ein Schiff: das Ziel des gewählten, sonst das nächste vor dem gewählten
- if(o==="e")return steerAI(u,dt,m.mel?m.mel.b.find(alive):m.tgt&&alive(m.tgt)&&!m.tgt.still?m.tgt:nearFoe(u,m));
+ // Alle auf ein Schiff: das Ziel des gewählten, sonst das nächste vor dem gewählten. Auf „Auto“ sucht sich jedes selbst eins
+ if(o==="e"&&war.auto)return steerAI(u,dt);if(o==="e")return steerAI(u,dt,m.mel?m.mel.b.find(alive):m.tgt&&alive(m.tgt)&&!m.tgt.still?m.tgt:nearFoe(u,m));
  if(o==="x"){const t=nearFoe(u);const away=t?Math.atan2(u.y-t.y,u.x-t.x):Math.PI;u.flee=true;goTo(u,u.x+Math.cos(away)*400,u.y+Math.sin(away)*400);u.flee=false;return}
  if(o==="s"){const g=war.units.filter(x=>x.ally&&alive(x)).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0]||m,t=nearFoe(u,g);
   if(t&&Math.hypot(t.x-g.x,t.y-g.y)<520)return steerAI(u,dt,t);goTo(u,g.x+Math.cos(g.a+2.4)*90,g.y+Math.sin(g.a+2.4)*90);return broadside(u)}
@@ -242,7 +259,7 @@ function wstep(dt){war.t+=dt;if(war.sp)spTakt(dt);meleeStep(dt);const m=me();for
   if(u.ki&&rand<0){u.x=clamp(u.x,-AGR,AW+AGR);u.y=clamp(u.y,-AGR,AH+AGR)}
   else if(!u.gone&&rand<0){u.gone=true;u.fled=true;if(u.ally)u.safe=true;war.msg=u.wache?`${u.name} dreht schwer beschädigt ab.`:u.ally?`Die ${u.name} ist durch!`:`${u.name} ist entkommen.`}
   if(u.hp<70&&R()<dt*(2+(70-u.hp)/6))war.fx.push({x:u.x+(R()-.5)*u.len*.6,y:u.y-u.len*.4+(R()-.5)*u.wid,t:0,k:"smoke",s:1+(70-u.hp)/70})}
- bump();
+ bump(dt);
  for(const b of war.balls){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;const st=inIsle(b.x,b.y);if(st||war.sp&&spKugel(b)){b.life=-1;if(st){war.fx.push({x:b.x,y:b.y,t:0,k:"hit"});if(war.sp)spTreffer(st,b)}continue}for(const u of war.units){if(u.side===b.side||!alive(u))continue;const dx=b.x-u.x,dy=b.y-u.y,lx=dx*Math.cos(u.a)+dy*Math.sin(u.a),ly=-dx*Math.sin(u.a)+dy*Math.cos(u.a);if((lx/u.len)**2+(ly/u.wid)**2<1){hit(u,b);b.life=-1;break}}if(b.life<=0&&b.life>-1){const an=war.land&&b.y<ufer(b.x);war.fx.push({x:b.x,y:b.y,t:0,k:an?"hit":"splash"});if(!an)sfx("splash",.4)}}
  war.balls=war.balls.filter(b=>b.life>0);war.fx=war.fx.filter(f=>(f.t+=dt)<(FXZ[f.k]||.7));war.treib=(war.treib||[]).filter(f=>{f.x+=Math.cos(wW())*5*dt;f.y+=Math.sin(wW())*5*dt;return(f.t+=dt)<34});
  // Ende des Gefechts
@@ -255,14 +272,15 @@ const siegArt=()=>{const F=war.units.filter(u=>u.side===1&&!deins(u));return F.s
 
 // Jedes Schiff als drei Kreise längs der Achse. Überlappen zwei, werden sie auseinander geschoben und bremsen.
 const hullPts=u=>[-.55,0,.55].map(f=>[u.x+Math.cos(u.a)*u.len*f,u.y+Math.sin(u.a)*u.len*f]);
-function bump(){const contacts=new Set(),previous=war.contacts;war.contacts=contacts;const L=war.units.filter(u=>alive(u)||u.dead&&u.dead<1);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.hypot(a.x-b.x,a.y-b.y)>a.len+b.len)continue;
+function bump(dt){const contacts=new Set(),previous=war.contacts;war.contacts=contacts;const L=war.units.filter(u=>alive(u)||u.dead&&u.dead<1);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.hypot(a.x-b.x,a.y-b.y)>a.len+b.len)continue;
  const r=(a.wid+b.wid)*.92;let px=0,py=0,hit=false;for(const[x1,y1]of hullPts(a))for(const[x2,y2]of hullPts(b)){const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);if(d<r){const k=(r-d)/(d||1);px+=dx*k;py+=dy*k;hit=true}}
  if(!hit)continue;
  const key=war.units.indexOf(a)+"/"+war.units.indexOf(b);contacts.add(key);
  // Entern: beim neuen Rammstoß, oder sofort, wenn dort schon gekämpft wird (auch über das Deck eines Verbündeten)
  if(!a.still&&!b.still)for(const[m,o]of[[a,b],[b,a]])if(m.armed&&!m.mel&&(m.bcool||0)<=war.t&&(a.side!==b.side?o.mel||m.v>0&&!previous.has(key):o.mel)){
   if(a.side!==b.side)boardIt(o,m);else boardIt((m.side?o.mel.a:o.mel.b)[0],m);break}
- const wa=a.still?0:b.still?1:.5,wb=1-wa;a.x-=px*wa*.5;a.y-=py*wa*.5;b.x+=px*wb*.5;b.y+=py*wb*.5;const br=SONDER[war.kind]?.995:.9;a.v*=br;b.v*=br}}
+ const wa=a.still?0:b.still?1:.5,wb=1-wa;a.x-=px*wa*.5;a.y-=py*wa*.5;b.x+=px*wb*.5;b.y+=py*wb*.5;// Bei der Kaperfahrt gleiten Freunde aneinander vorbei, sonst stehen sie sich im Weg, während die Beute flieht (in anderen Gefechten würde das den Kampf spürbar leichter machen)
+ const br=SONDER[war.kind]?.995:war.kind==="handel"&&a.side===b.side&&!a.mel&&!b.mel?.5**dt:.9;a.v*=br;b.v*=br}}
 /* Abbrechen: ist kein kampflustiger Gegner in der Nähe, geht es umsonst (auch die Jagd auf Fliehende). Sonst holt der Pirat dich ein und nimmt sich seinen Teil */
 const raub=()=>war.kind==="pirat"||war.kind==="korsar";
 function abbruchArt(){const U=war.units.filter(u=>u.side===0&&!u.ally&&alive(u));if(U.some(u=>u.mel))return raub()?"aufgabe":"mel";if(!raub())return"abbruch";
@@ -559,7 +577,7 @@ function warMode(auto){
  if(war.auto===auto)return;
  war.auto=auto;war.keys={};
  for(const u of war.units)if(!u.side&&!u.ally){u.go=null;u.steer=0}
- war.msg=SONDER[war.kind]?auto?"Dein Steuermann übernimmt.":"Du steuerst selbst.":auto?"Auto steuert und feuert.":war.units.some(u=>u.side===0&&!u.ally&&alive(u)&&u!==sel())?"Manuell · Du steuerst die "+sel().name+", die anderen folgen dem Befehl.":"Manuell · Kurs und Feuer selbst bestimmen."
+ war.msg=SONDER[war.kind]?auto?"Dein Steuermann übernimmt.":"Du steuerst selbst.":auto?war.kind==="handel"&&war.units.filter(u=>u.side===0&&!u.ally&&alive(u)).length>1&&war.units.some(u=>u.side&&alive(u)&&!u.flee)&&war.units.some(u=>u.side&&alive(u)&&u.flee)?"Auto: Ein Teil hält die Wachen auf, die anderen holen sich die Frachter.":"Auto steuert und feuert.":war.units.some(u=>u.side===0&&!u.ally&&alive(u)&&u!==sel())?"Manuell · Du steuerst die "+sel().name+", die anderen folgen dem Befehl.":"Manuell · Kurs und Feuer selbst bestimmen."
 }
 function warBoard(){
  if(!war||war.over)return;
