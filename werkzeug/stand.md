@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 26.12.2026 · kz-178
+- Geld verleihen: Das Pfand war oft mehr wert als der Kredit, man verlor also nie etwas. Jetzt fehlt immer ein Teil, wenn jemand nicht zahlt: bei „grundsolide“ rund 5 %, „zuverlässig“ 10 %, „wackelig“ 15 %, „windig“ 25 %. Gerechnet wird mit dem, was die Stadt heute für die Ware zahlt. Was fehlen würde, steht vorher dabei.
+- Ist die Ware bis dahin teurer geworden, geht der Überschuss an den Schuldner zurück. Ist kein Platz, verkauft der Pfandmeister sie und behält 10 %.
+- Stunden geht nur noch einmal je Kredit. Vorher konnte man beliebig oft stunden und bekam jedes Mal 10 % mehr, bis doch gezahlt wurde. Danach zahlt nur noch etwa jeder Zweite.
+- Gepfändete Ware hat jetzt einen Einkaufspreis, nämlich den Kredit. Vorher stand sie mit 0 im Kontor und der Verkauf sah nach reinem Gewinn aus.
+- Pfandhaus am Handy: Bei Schuldnern, die nicht zahlen, stehen die Knöpfe unter dem Text und nicht mehr daneben.
+
 ## 26.12.2026 · kz-177
 - Lernteil überspringen: Jede Aufgabe aus Kapitel 1 bis 10 hat jetzt einen Knopf „Überspringen“, in der Aufgabenliste, im Kontorbuch, im Fenster mit neuen Aufgaben, am Aushang und in der Mappe.
 - Vorher geht ein Fenster auf, das kurz erklärt, was die Aufgabe gezeigt hätte: ein Bild aus dem Spiel mit nummerierten Ringen, dazu die Schritte. Dann „Überspringen“ oder „Selbst machen“. Solange du liest, steht die Zeit. Übersprungenes bringt keinen Lohn.

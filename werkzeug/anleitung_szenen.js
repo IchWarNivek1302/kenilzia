@@ -65,7 +65,7 @@ module.exports=[
 ["miete",[EIN+"S.homes[10]=[2,0,0];haus(10,'stadt')","hin('#body h3','Miete')"],{oben:"tx('#body button','Sehr niedrig')",hoch:180},["[tx('#body button','Sehr niedrig'),tx('#body button','Niedrig')]"]],
 ["brunnen",[EIN+"haus(10,'bauen')","tx('#body [data-bk]','Stadt').click()","tx('#body [data-bp]','Brunnen').click()"],{oben:"tx('#body button','Wohnen')",hoch:210},["tx('#body [data-bk]','Stadt')","tx('#body [data-bp]','Brunnen')"]],
 ["pfand","S.gold=2000;S.debt=500;haus(10,'pfand')",{oben:150,hoch:270},["[tx('#body button','500 leihen'),tx('#body button','5.000 leihen')]","tx('#body button','Alles tilgen')"]],
-["kredit",["S.gold=5000;haus(10,'pfand')","hin('#body h3','Kredit vergeben')"],{oben:"tx('#body h3','Kredit vergeben')",hoch:400},["tx('#body *','grundsolide')","tx('#body *','grundsolide').closest('.kv,li,div:has(button)').querySelector('button')"]],
+["kredit",["S.gold=5000;pawnOffers(10).sort((a,b)=>a.risk-b.risk);haus(10,'pfand')","hin('#body h3','Kredit vergeben')"],{oben:"tx('#body h3','Kredit vergeben')",hoch:400},["tx('#body *','grundsolide')","tx('#body *','grundsolide').closest('.kv,li,div:has(button)').querySelector('button')"]],
 ["bad","S.gold=9000;haus(10,'bad')",{oben:"tx('#body h3','Badehaus')||180",hoch:225},["tx('#body button','Gerüchte streuen')"]],
 // Kapitel 8: Werftkunst
 ["guete",["S.gold=9000;S.ships[0].q=24;haus(10,'werft')"],{oben:150,hoch:380},[AN("#body [data-gi]")]],

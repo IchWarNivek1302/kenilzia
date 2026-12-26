@@ -343,6 +343,19 @@ fresh();{const t=S.ships[0].at;S.gold=1e5;const o=pawnOffers(t)[0];assert(lend(t
  const h=S.kon[t].hold[l.g];assert(seize(l.id)&&S.kon[t].hold[l.g]>h&&!S.loans.length,"Pfand landet im Kontor");
  S.gold=0;S.debt=0;S.t=Math.ceil(S.t/7+1)*7;tick();assert(S.debt===0&&S.unpaid>0,"leere Kasse macht keine Schulden von selbst");assert(borrow(700)&&S.debt===700,"Kredit gezielt aufnehmen")}
 ok("Pfandhaus: Kredite vergeben, pfänden, gezielt leihen");
+// Das Pfand ist immer etwas weniger wert als der Kredit, auch wenn die Ware teurer geworden ist oder kein Platz ist. Stunden geht einmal
+fresh();{const t=HOME,s=S.ships[0],g=13;S.gold=1e6;S.kon[t]??=newKontor(t);const k=S.kon[t];
+ for(const r of [0,3,7]){S.rank=r;for(let i=0;i<T.length*20;i++){const u=i%T.length,o=newPawn(u),v=o.n*pfandPreis(u,o.g),w=RISKW.find(x=>x[1]===o.word)[2];assert(v<o.amount*.99&&v>=o.amount*(1-w)*.9&&T[u][4].includes(o.g),T[u][0]+": "+o.amount+" gegen "+v)}}
+ const kredit=(word,n,amount)=>{const l={id:S.nid++,name:"Probe",amount,days:30,back:amount*1.2,risk:1,word,g,n,t,due:S.t,late:false};S.loans=[l];loansDue();assert(l.late);return l};
+ k.hold.fill(0);k.paid.fill(0);const p=pfandPreis(t,g);let l=kredit("grundsolide",1000,1000),q=pfandStand(l),G0=S.gold;
+ assert(q.n<1000&&q.n*p>950-p&&q.rest===0&&q.fehlt>=10&&q.fehlt===1000-Math.round(q.n*p),"teurer geworden: der Überschuss geht zurück");assert(/gehen zurück/.test(seize(l.id))&&k.hold[g]===q.n&&S.gold===G0&&k.hold[g]*sellP(t,g)<1000);assert(Math.abs(k.paid[g]-1000)<1e-6,"Einkaufspreis ist der Kredit");
+ // Ohne Platz verkauft der Pfandmeister, auch dann bleibt ein kleiner Verlust
+ S.kon[t]=null;s.at=t;s.hold.fill(0);s.hold[0]=fits(s,0);l=kredit("windig",Math.floor(3750/p),5000);q=pfandStand(l);G0=S.gold;assert(q.rest===q.n&&q.fehlt>1250&&q.fehlt<1900,"kein Platz: "+q.fehlt);assert(/kein Platz/.test(seize(l.id))&&S.gold===G0+q.geld&&!S.loans.length);S.kon[t]=k;
+ // Einmal stunden, danach bleibt nur das Pfand
+ l=kredit("grundsolide",10,1000);l.risk=.05;assert(defer(l.id)&&!l.late&&l.st===1&&l.back===1320&&l.risk===.5);S.t=l.due;l.risk=1;loansDue();assert(l.late&&!defer(l.id)&&/nur das Pfand/.test(S.log[0][1])&&todo().some(o=>/das Pfand holen/.test(o.h)));assert(seize(l.id));
+ // Alte Stände: Bittsteller mit zu gutem Pfand werden ersetzt, laufende Kredite gehen weiter
+ S.pawn[t]={day:Math.floor(S.t),o:[{id:1,name:"Alt",amount:1000,days:30,back:1100,risk:.05,word:"grundsolide",g:3,n:99}]};assert(pawnOffers(t).length===3&&pawnOffers(t).every(o=>o.name!=="Alt"&&o.n*pfandPreis(t,o.g)<o.amount)&&pawnOffers(t)===S.pawn[t].o)}
+ok("Pfandhaus: Das Pfand deckt nie den ganzen Kredit, gestundet wird nur einmal");
 {fresh();const s=S.ships[0],t=s.at;s.hp=40;S.gold=100000;s.hold[1]=10;s.hold[5]=5;const c=fixCost(s);assert(repair(s)&&s.hold[1]<10&&s.hp===40&&S.gold>=100000-c-1&&s.work.end===S.t+repairDays(s,60),"Reparatur braucht Zeit");S.t=s.work.end;yardWork();assert(s.hp===100&&!s.work&&!repair(s),"immer ganz");s.hp=65;S.gold=1;assert(!repair(s)&&s.hp===65,"ohne Geld kein Ausbessern");S.gold=convCost([s])-1;assert(!repair(s)&&/Geld/.test(repWhy(s)),"ganz oder gar nicht");S.gold=1e5;s.hold[1]=0;S.stock[t][1]=0;assert(!repair(s,true),"Route: ohne Holz kein Ausbessern");{const g=S.gold,k=convCost([s]);assert(convMat([s])[0].fern>0&&repair(s)&&g-S.gold===k,"Holz von auswärts");S.t=s.work.end;yardWork();assert(s.hp===100)}
 S.gold=100000;S.ban[t]=S.t+50;assert(banned(t)&&bribe(t)&&!banned(t),"Im Badehaus Ächtung wegschmieren");const r0=S.rep[t];const h=rumorTarget();assert(rumor(t)&&S.rep[t]===r0&&houseRep(h)===47,"Gerüchte treffen die Konkurrenz")}
 ok("Ausbessern in Teilen, Badehaus");

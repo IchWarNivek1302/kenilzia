@@ -49,7 +49,7 @@ function todo(){const L=[],add=(k,u,x,h,go)=>L.push({k,u,x,h,go}),left=d=>{const
  for(const j of S.jobs||[])if(j.due-S.t<=30)add("tfrist",j.due-S.t<=12,jobText(j),left(j.due),dest(j)>=0?{t:dest(j),tab:"rathaus"}:{b:"karriere"});
  for(const o of S.spur||[]){const k=spurKreis(o);if(k)add("tfrist",1,`Suchkreis: ${spurTx(o)}`,left(k.bis),{sp:o.id})}
  for(const c of S.suits||[])add("tfrist",1,`Klage in ${T[c.t][0]}: ${f0(c.amt)} Taler zahlen, sonst wird gepfändet`,left(c.due),{b:"lage"});
- for(const l of S.loans||[])if(l.late)add("tfrist",1,`${l.name} kann nicht zahlen`,`In ${T[l.t][0]} pfänden oder stunden`,{t:l.t,tab:"pfand"});
+ for(const l of S.loans||[])if(l.late)add("tfrist",1,`${l.name} kann nicht zahlen`,l.st?`In ${T[l.t][0]} das Pfand holen`:`In ${T[l.t][0]} pfänden oder stunden`,{t:l.t,tab:"pfand"});
  if(S.unpaid){// Liegt irgendwo noch Ware, führt der Eintrag gleich dorthin
   const[w,k]=kontors().map(k=>[sum(k.hold.map((n,g)=>n*G[g][1])),k]).sort((a,b)=>b[0]-a[0])[0]||[0];
   if(w>=500)add("tfrist",1,"Die Kasse ist leer",`Löhne bleiben aus. Im Kontor in ${T[k.at][0]} liegt Ware für rund ${f0(Math.round(w/100)*100)} Taler.`,{t:k.at,tab:"markt"});else add("tfrist",1,"Die Kasse ist leer","Löhne bleiben aus. Leih dir Geld oder verkaufe etwas.",{t:HOME,tab:"pfand"})}

@@ -1130,19 +1130,33 @@ function donate(t,x){
  say(`${T[t][0]} dankt für ${f0(x)} Taler in der Stadtkasse. ${gain?"Ansehen +"+String(+gain.toFixed(1)).replace(".",","):"Das Ansehen bleibt unverändert."}`);return true
 }
 const loanMax=()=>Math.max(0,Math.round((1500+S.rank*4000+Math.max(0,worth())*.25)/100)*100-S.debt);
-// Pfandhaus: Bürger leihen sich Geld bei dir. Zahlen sie nicht, pfändest du ihr Pfand.
+/* Pfandhaus: Bürger leihen sich Geld bei dir. Zahlen sie nicht, bleibt nur ihr Pfand, und das ist immer etwas weniger wert als der Kredit (kz-178).
+   RISKW: [Ausfallrisiko, Wort, Anteil vom Kredit, der dann fehlt]. PFANDLOHN behält der Pfandmeister, wenn er für dich verkauft, weil kein Platz ist */
 const BORROW=["Schuster Hinrik","Witwe Gesa","Fischer Ole","Böttcher Jasper","Krämerin Telse","Schmied Albrecht","Bäcker Wilm","Seiler Marten","Färber Detlev","Gerberin Elsbe","Zimmermann Tönnies","Brauer Hartwig"];
-const RISKW=[[.05,"grundsolide"],[.12,"zuverlässig"],[.25,"wackelig"],[.55,"windig"]];
-function newPawn(t){const[risk,word]=pick(RISKW),amount=Math.round((300+Math.max(700+S.rank*1400,Math.max(0,worth())*.18)*(.25+.75*R()))/50)*50,days=pick([30,60,90]),rate=.035+risk*1.35+days/1500,g=pick([...T[t][3],...T[t][4]]),n=Math.max(1,Math.round(amount*(1.15-risk*.8)/G[g][1]));
+const RISKW=[[.05,"grundsolide",.05],[.12,"zuverlässig",.1],[.25,"wackelig",.15],[.55,"windig",.25]],PFANDLOHN=.1;
+const rundZ=n=>f0(Math.round(n/10)*10);// ungefähre Beträge auf Zehner
+// Wert je Stück: was die Stadt heute dafür zahlt, mindestens der Grundpreis
+const pfandPreis=(t,g)=>Math.max(G[g][1],sellP(t,g)),kreditSoll=l=>l.amount*(1-(RISKW.find(r=>r[1]===l.word)?.[2]??.1)),pfandZiel=t=>[S.kon[t],...S.ships.filter(s=>s.at===t&&!s.away)].filter(Boolean);
+// Wie viele Stück dem Kredit ohne den fehlenden Anteil entsprechen, nie so viele, dass du ihn ganz zurückbekommst. pfandWert: was ein Pfand demnach in Stadt t bringt
+const pfandZahl=(l,p)=>{const s=kreditSoll(l)/p,r=Math.round(s);return Math.max(1,r*p<l.amount*.99?r:Math.floor(s))},pfandWert=(l,t)=>{const p=pfandPreis(t,l.g);return Math.round(Math.min(l.n,pfandZahl(l,p))*p)};
+// Als Pfand nur Ware, die die Stadt selbst braucht: Dort ist sie teuer, Weiterfahren bringt kaum mehr. Mindestens 20 Stück (sonst rundet es zu grob), wenn es geht höchstens 1500
+function newPawn(t){const[risk,word]=pick(RISKW),amount=Math.round((300+Math.max(700+S.rank*1400,Math.max(0,worth())*.18)*(.25+.75*R()))/50)*50,days=pick([30,60,90]),rate=.035+risk*1.35+days/1500,soll=kreditSoll({amount,word}),A=[...(T[t][4].length?T[t][4]:GRUND)].sort((a,b)=>pfandPreis(t,a)-pfandPreis(t,b)),L=A.filter(g=>soll>=20*pfandPreis(t,g)),M=L.filter(g=>soll<=1500*pfandPreis(t,g)),g=M.length?pick(M):L.length?L[L.length-1]:A[0],n=pfandZahl({amount,word},pfandPreis(t,g));
  return{id:S.nid++,name:pick(BORROW),amount,days,back:Math.round(amount*(1+rate)/10)*10,risk,word,g,n}}
-function pawnOffers(t){const p=S.pawn[t];if((!p||p.day<=S.t-30)&&beimHost("pawnOffers",t))return p?.o||[];if(!p||p.day<=S.t-30)S.pawn[t]={day:Math.floor(S.t),o:Array.from({length:3},()=>newPawn(t))};return S.pawn[t].o}
+// v:2 seit kz-178, ältere Bittsteller hatten noch zu gute Pfänder und werden ersetzt
+function pawnOffers(t){const p=S.pawn[t];if(p&&p.v===2&&p.day>S.t-30)return p.o;if(beimHost("pawnOffers",t))return p?.o||[];return(S.pawn[t]={v:2,day:Math.floor(S.t),o:Array.from({length:3},()=>newPawn(t))}).o}
 function lend(t,id){const a=pawnOffers(t),o=a.find(x=>x.id===id);if(!o||!present(t)||S.gold<o.amount)return false;postGold("Kredite",-(o.amount));a.splice(a.indexOf(o),1);S.loans.push({...o,t,due:Math.floor(S.t)+o.days,late:false});ev("verleihen",t);say(`${o.name} in ${T[t][0]} leiht sich ${o.amount} Taler und gibt ${o.n} ${G[o.g][0]} als Pfand.`);return true}
-function loansDue(){for(const l of[...S.loans]){if(l.late||l.due>S.t)continue;if(R()>l.risk){postGold("Kredite",+(l.back));S.loans.splice(S.loans.indexOf(l),1);ev("kreditende",l.t);say(`${l.name} aus ${T[l.t][0]} zahlt pünktlich zurück: ${l.back} Taler.`)}else{l.late=true;say(`${l.name} aus ${T[l.t][0]} kann nicht zahlen! Im Pfandhaus kannst du das Pfand holen oder stunden.`)}}}
-// Pfänden: Ware ins Kontor oder aufs Schiff im Hafen, sonst verkauft der Pfandmeister sie für dich
-function seize(id){const l=S.loans.find(x=>x.id===id);if(!l||!l.late||!present(l.t))return null;let n=l.n;const to=[S.kon[l.t],...S.ships.filter(s=>s.at===l.t&&!s.away)].filter(Boolean);
- for(const x of to){const m=Math.min(n,fits(x,l.g));x.hold[l.g]+=m;n-=m}let r=`Du pfändest ${l.n-n} ${G[l.g][0]} von ${l.name}.`;if(n>0){const v=Math.round(n*price(l.t,l.g)*.7);postGold("Pfändung",+(v));r+=` Den Rest verkauft der Pfandmeister für ${f0(v)} Taler.`}
+function loansDue(){for(const l of[...S.loans]){if(l.late||l.due>S.t)continue;if(R()>l.risk){postGold("Kredite",+(l.back));S.loans.splice(S.loans.indexOf(l),1);ev("kreditende",l.t);say(`${l.name} aus ${T[l.t][0]} zahlt pünktlich zurück: ${l.back} Taler.`)}else{l.late=true;say(`${l.name} aus ${T[l.t][0]} kann nicht zahlen${l.st?", auch nach dem Stunden nicht! Jetzt bleibt nur das Pfand.":"! Im Pfandhaus kannst du das Pfand holen oder einmal stunden."}`)}}}
+// Was das Pfand heute bringt: n Stück für dich, rest davon ohne Platz, geld vom Pfandmeister dafür, wert zusammen, fehlt am Kredit. Ist die Ware teurer geworden, geht der Überschuss an den Schuldner zurück
+function pfandStand(l){const p=pfandPreis(l.t,l.g),n=Math.min(l.n,pfandZahl(l,p));let rest=present(l.t)?n:0;if(rest)for(const x of pfandZiel(l.t))rest-=Math.min(rest,Math.max(0,fits(x,l.g)));
+ const geld=Math.round(rest*p*(1-PFANDLOHN)),wert=Math.round((n-rest)*p)+geld;return{n,rest,geld,wert,fehlt:Math.max(0,l.amount-wert)}}
+// Pfänden: Ware ins Kontor oder aufs Schiff im Hafen, sonst verkauft der Pfandmeister sie für dich. Als Einkaufspreis zählt der Kredit
+function seize(id){const l=S.loans.find(x=>x.id===id);if(!l||!l.late||!present(l.t))return null;const q=pfandStand(l),w=G[l.g][0];let n=q.n;
+ for(const x of pfandZiel(l.t)){const m=Math.min(n,Math.max(0,fits(x,l.g)));if(m>0){x.hold[l.g]+=m;x.paid[l.g]+=m*l.amount/q.n;n-=m}}
+ let r=n<q.n?`Du pfändest ${f0(q.n-n)} ${w} von ${l.name}.`:`Für das Pfand von ${l.name} ist kein Platz.`;if(n>0){postGold("Pfändung",q.geld);r+=` ${n<q.n?"Den Rest":`Die ${f0(n)} ${w}`} verkauft der Pfandmeister für ${f0(q.geld)} Taler.`}
+ if(l.n>q.n)r+=` Die Ware ist teurer geworden, ${f0(l.n-q.n)} davon ${l.n-q.n===1?"geht":"gehen"} zurück.`;r+=` Vom Kredit fehlen dir rund ${rundZ(q.fehlt)} Taler.`;
  S.loans.splice(S.loans.indexOf(l),1);fame(l.t,-1);ev("kreditende",l.t);say(r);return r}
-function defer(id){const l=S.loans.find(x=>x.id===id);if(!l||!l.late)return false;l.late=false;l.due=Math.floor(S.t)+30;l.back=Math.round(l.back*1.1/10)*10;l.risk=Math.min(.8,l.risk+.1);fame(l.t,1);ev("kreditende",l.t);say(`Du stundest ${l.name} die Schuld um 30 Tage, gegen ${Math.round(l.back/11)} Taler Aufschlag.`);return true}
+// Stunden geht einmal je Kredit (l.st), sonst wäre Warten immer besser als Pfänden. Danach zahlt höchstens jeder Zweite
+function defer(id){const l=S.loans.find(x=>x.id===id);if(!l||!l.late||l.st)return false;const alt=l.back;l.st=1;l.late=false;l.due=Math.floor(S.t)+30;l.back=Math.round(l.back*1.1/10)*10;l.risk=Math.max(.5,Math.min(.8,l.risk+.1));fame(l.t,1);ev("kreditende",l.t);say(`Du stundest ${l.name} die Schuld um 30 Tage, gegen ${f0(l.back-alt)} Taler Aufschlag.`);return true}
 function borrow(x){x=Math.min(x,loanMax());if(x<=0)return false;S.debt+=x;postGold("Darlehen",x);ev("leihen");return true}
 function repay(x){x=Math.min(x,S.debt,S.gold);if(x<=0)return false;S.debt-=x;postGold("Tilgung",-x);if(S.debt<1){S.debt=0;ev("schuldenfrei")}return true}
 

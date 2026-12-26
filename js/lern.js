@@ -67,7 +67,7 @@ L60:{n:"Häuser bauen",b:"haus",r:["In der Stadt „Bauen“, dann Wohnen.","Die
 L61:{n:"Die Miete einstellen",b:"miete",r:["Niedrige Miete bringt jeden Monat Ansehen, hohe mehr Geld."],t:["Du findest das in der Stadt unter Bauen → „Leute, Miete und Schutz“."]},
 L63:{n:"Für die Stadt stiften",b:"brunnen",r:["In der Stadt „Bauen“, dann Stadt.","Brunnen auswählen, dann „In Auftrag geben“."],t:["Mit frischem Wasser wächst die Stadt schneller. Solche Stiftungen bringen dir Ansehen und Verdienste."]},
 L64:{n:"Geld leihen",b:"pfand",r:["Im Pfandhaus Geld leihen.","„Alles tilgen“ zahlt es zurück."],t:["Der Zins ist 0,12 % am Tag. Gut für eine große Gelegenheit, aber zahl es bald zurück."]},
-L66:{n:"Geld verleihen",b:"kredit",r:["Wer „grundsolide“ ist, zahlt fast immer zurück.","Der Knopf mit dem Betrag gibt ihm das Geld."],t:["Zahlt jemand nicht, behältst du sein Pfand oder stundest gegen Aufschlag."]},
+L66:{n:"Geld verleihen",b:"kredit",r:["Wer „grundsolide“ ist, zahlt fast immer zurück.","Der Knopf mit dem Betrag gibt ihm das Geld."],t:["Zahlt jemand nicht, holst du das Pfand. Das ist immer etwas weniger wert als der Kredit.","Einmal kannst du auch stunden: 30 Tage mehr Zeit, 10 % Aufschlag. Danach zahlt nur etwa jeder Zweite."]},
 L67:{n:"Das Badehaus",b:"bad",r:["„Gerüchte streuen“ schadet dem Ruf eines Konkurrenten."],t:["Im Badehaus wird man auch eine Ächtung wieder los, gegen Geld."]},
 // Kapitel 8: Werftkunst
 L68:{n:"Die Güte der Schiffe",b:"guete",r:["Die Zahl am Schiff ist seine Güte. {{Antippen|Anklicken}} zeigt, was genau besser ist."],t:["100 ist gewöhnlich, mehr ist besser. Dahinter stecken Laderaum, Rumpf, Tempo oder Waffenplätze."]},
