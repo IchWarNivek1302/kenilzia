@@ -156,7 +156,8 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Grünstich aus Schiffstexturen: `werkzeug/schiffe3d/entgruenen.py <name …>` (nach jedem neuen Schiff mit grünem Hintergrund). Der Wasserschatten läuft in `schiff3d.js` am Bildrand weich aus.
 - Meisterwerk der Werft: `refitBox` (`panels.js`), Klassen `.mstr …`, Rezeptwahl `data-fir`.
 - Marktkopf `.mhead`: ab 800 px festes Raster (Schiffswahl | Lagerbild + Mengen-Knöpfe). Nichts darin darf umbrechen, sonst springt die Liste beim Handeln. Im Doppelfenster unter 1200 px ohne Lagerbild.
-- Offene Bilder: `werkzeug/prompt_offen.md`, neutrale Vorlagen `werkzeug/bildbogen/vorlage/fremd-1…6.webp` (Namen der fremden Schiffe nie hineinschreiben).
+- Bilder und 3D-Modelle von ChatGPT (26.12.2026): 15 Aufträge mit Regeln in `werkzeug/bildauftraege.md`, dort steht am Ende auch, wohin jedes Bild gehört. Ergebnisse landen in `werkzeug/bildbogen/neu/`, `python3 werkzeug/bildcheck.py [Nummer]` zeigt, was da und was brauchbar ist. Kommt ein Auftrag dazu, auch in `A` im Prüfer eintragen.
+- Weitere offene Bilder: `werkzeug/prompt_offen.md`, neutrale Vorlagen `werkzeug/bildbogen/vorlage/fremd-1…6.webp` (Namen der fremden Schiffe nie hineinschreiben).
 
 ## Karte, Eis, Treibgut, Messen, Informanten
 - Landkarte: `werkzeug/kartenstil.py` rechnet die Kacheln aus echten Küsten, Flüssen und Höhen (Stil `regionen`, drei weitere vorhanden; Datenquellen im Kopf des Skripts). In Blöcken von 5 × 3 Kacheln rechnen, höchstens zwei gleichzeitig (Speicher). Danach `karteein.py ORDNER regionen` (Kacheln und `img/map.webp`), dann `wasser.py`. `kartenkacheln.py` ist der alte Weg.

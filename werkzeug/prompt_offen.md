@@ -1,4 +1,6 @@
-# Alle Prompts, die noch fehlen (Stand 24.12.2026)
+# Weitere Prompts für später (Stand 26.12.2026)
+
+**Zuerst dran ist `werkzeug/bildauftraege.md`**, die 15 wichtigsten Bilder und Modelle. Dort stecken schon die Fischerhütten (hier A1) und die kleinen Boote (hier A2 und A4, dort als 3D-Modelle). Übrig für die nächste Runde: A3, C und D.
 
 Zum Kopieren für ChatGPT (oder Gemini). Reihenfolge = Wichtigkeit, jeder Block ist für sich vollständig. **Immer die genannten Bilder anhängen**, sonst passt der Stil nicht. Alle liegen im Repo, einfach herunterladen und in den Chat ziehen.
 
@@ -6,12 +8,12 @@ Fertige Bilder in den Chat mit Claude schicken oder unter dem genannten Namen na
 
 | Teil | Was | Bilder | Wofür |
 |---|---|---|---|
-| A | Fischerei am Ufer | 4 | Fischerhütte mit Steg, Boote fahren raus, Fischer arbeiten |
+| A | Fischerei am Ufer | 1 | Fischer bei der Arbeit (A3), der Rest steht in `bildauftraege.md` |
 | B | Sechs Schiffe fremder Bauweise | 12 | freiwillig: Seit kz-165 sind alle sechs in 3D, die Texturen kommen aus den vorhandenen Bildern. Nur wer sie echter haben will, braucht diesen Teil |
 | C | Handwerker bei der Arbeit | 6 | Leben vor den Betrieben |
 | D | Neue Leute in der Stadt | 8 | mehr Abwechslung auf den Straßen |
 
-Schon fertig und **nicht** nötig: alle zwölf normalen Schiffe, alle Betriebsgebäude, die neun laufenden Figuren (Bauer, Dame, Fischer, Händler, Junge, Magd, Marktfrau, Matrose, Zimmermann) und die Hafenleute.
+Schon fertig und **nicht** nötig: alle zwölf normalen Schiffe, die neun laufenden Figuren (Bauer, Dame, Fischer, Händler, Junge, Magd, Marktfrau, Matrose, Zimmermann) und die Hafenleute.
 
 ## A. Fischerei am Ufer
 
@@ -205,7 +207,7 @@ The ship is cut out completely: flat pure magenta (#FF00FF) background everywher
 
 ## C. Handwerker bei der Arbeit
 
-Jeder Bogen zeigt vier Gewerke mit je vier Bewegungsbildern. Anhängen: `img/stadt/arbeit/fass.webp` und `img/stadt/arbeit/seil.webp`.
+Jeder Bogen zeigt vier Gewerke mit je vier Bewegungsbildern. Anhängen: `img/stadt/arbeit/kiste.webp` und `img/stadt/arbeit/fisch.webp`.
 
 ### Bogen C1
 Speichern als `gewerke-1.png`

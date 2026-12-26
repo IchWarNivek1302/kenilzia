@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 26.12.2026 · Bildaufträge für ChatGPT (nichts am Spiel geändert)
+- `werkzeug/bildauftraege.md`: die 15 wichtigsten Bilder und 3D-Modelle, die noch fehlen, als fertige Prompts mit Regeln und Startprompt. ChatGPT arbeitet sie selbst ab und lädt nach jedem zweiten hoch, nach `werkzeug/bildbogen/neu/`.
+- Drin sind: eigene Stadtbilder für alle 24 Städte auf der Seekarte, sechs fehlende Häuser (das Spital zeigt bisher die Schule), Inseln fürs Seegefecht, zwölf Ansichten für Übersee, acht Ereignisbilder, 48 Raritäten und Vorräte, Fischerhütten, zwölf Bittsteller, dazu als 3D-Modelle Mannschaft, kleine Boote und Treibgut.
+- `python3 werkzeug/bildcheck.py` zeigt, was schon da ist und was nicht passt. Nächster Schritt, sobald Bilder da sind: einbauen, wohin steht am Ende von `bildauftraege.md`.
+
 ## 26.12.2026 · kz-178
 - Geld verleihen: Das Pfand war oft mehr wert als der Kredit, man verlor also nie etwas. Jetzt fehlt immer ein Teil, wenn jemand nicht zahlt: bei „grundsolide“ rund 5 %, „zuverlässig“ 10 %, „wackelig“ 15 %, „windig“ 25 %. Gerechnet wird mit dem, was die Stadt heute für die Ware zahlt. Was fehlen würde, steht vorher dabei.
 - Ist die Ware bis dahin teurer geworden, geht der Überschuss an den Schuldner zurück. Ist kein Platz, verkauft der Pfandmeister sie und behält 10 %.

@@ -3,6 +3,8 @@
 Stand 21.12.2026: Kenilzia `kz-26`. Was seitdem kam, steht in `werkzeug/stand.md`.
 Ausführlich: `UEBERGABE.md` (offene Punkte, Ideen), `CLAUDE.md` (Regeln im Code), `werkzeug/mehrspieler.md` (Mehrspieler).
 
+**Nur neue Bilder oder 3D-Modelle machen?** Dann gilt allein `werkzeug/bildauftraege.md`: 15 fertige Aufträge mit Startprompt, Ablage und Regeln. Der Rest dieser Datei ist dafür nicht nötig.
+
 ## Erste Nachricht an die KI (kopieren)
 > Du hilfst mir beim Browserspiel **Kenilzia** (Handelsspiel mit Segelschiffen an Nord- und Ostsee um 1400, auf Deutsch, zuerst fürs Handy, jetzt auch zu zweit übers Internet).
 > Gearbeitet wird nur noch im Repo **kenilzia**:

@@ -5,6 +5,7 @@ Endloses Handelsspiel im Browser (Segelschiffe, Hanse, 24 Häfen, 37 Waren), zue
 ## Sparsam lesen
 Nicht das ganze Projekt lesen (rund 1,4 Mio Zeichen). Mit `grep -n` die Stelle suchen, dann nur diese Zeilen. Die Zeilen im Code sind sehr lang: Ausgaben mit `cut -c1-300` kürzen.
 - Einzelheiten je Thema: `werkzeug/technik.md`, nur den passenden Abschnitt (`grep -n "^## " werkzeug/technik.md`). Vor Änderungen an einem Thema dort nachsehen
+- Bilder und 3D-Modelle von ChatGPT: Aufträge und Einbau in `werkzeug/bildauftraege.md`, Stand mit `python3 werkzeug/bildcheck.py`
 - Stand, Wünsche, offene Punkte, Ideen: `UEBERGABE.md` (Abschnitte 5 und 6), nur wenn gefragt
 - Verlauf: `head -30 werkzeug/stand.md`. Mehrspieler: `werkzeug/mehrspieler.md`
 
